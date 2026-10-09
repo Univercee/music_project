@@ -1,0 +1,212 @@
+/**
+ * Helpers that play the part of a learner who always knows the answer.
+ *
+ * The API never sends solutions, so the tests work the answers out from what a
+ * learner is shown or played: the note on the staff, the notes of the melody.
+ */
+import { expect, type APIRequestContext, type Locator, type Page } from '@playwright/test';
+
+export const API = '/api/v1';
+export const PASSWORD = 'correct horse battery staple';
+/** The stack's administrator: its first account, created by global-setup.ts. */
+export const ADMIN = 'admin@example.com';
+
+export interface Exercise {
+  type: string;
+  prompt: { text: string | null; params: Record<string, string> };
+  stimuli: {
+    kind: string;
+    score?: { clef: string; measures: { keys: string[]; dur: string; dots: number; rest: boolean }[][] };
+    audio?: { events: { notes: string[] }[] };
+  }[];
+  response: {
+    kind: string;
+    clef?: string;
+    fixed?: string[];
+    options?: { id: string; music?: string | null }[];
+  };
+}
+
+export interface Attempt {
+  id: string;
+  status: string;
+  items: { index: number; exercise: Exercise; result: unknown }[];
+}
+
+export type Answer =
+  | { kind: 'choice'; selected: string[] }
+  | { kind: 'notes'; notes: string[] }
+  | { kind: 'rhythm'; pattern: { dur: string; dots: number; rest: boolean }[] }
+  | { kind: 'onsets'; onsetsMs: number[] };
+
+/** Unique across parallel workers and repeated runs against the same database. */
+export const uniqueEmail = () => `learner-${crypto.randomUUID()}@example.com`;
+
+const LETTERS = 'CDEFGAB';
+const BEATS: Record<string, number> = { w: 4, h: 2, q: 1, '8': 0.5, '16': 0.25 };
+
+/** Staff position of a natural note in treble clef: 0 is the top line (F5), 8 the bottom (E4). */
+function treblePosition(pitch: string): number {
+  const octave = Number(pitch.at(-1));
+  return 38 - (octave * 7 + LETTERS.indexOf(pitch[0]!));
+}
+
+/** The demo course's fixed multiple-choice questions, recognised by what they show. */
+function knownChoice(exercise: Exercise): string {
+  const ids = exercise.response.options!.map((option) => option.id);
+  const shown = exercise.stimuli.find((s) => s.kind === 'notation')?.score?.measures[0]?.[0];
+  // "Which note value is this?" shows the value it asks about.
+  if (shown) return shown.dur === '8' ? 'e' : shown.dur;
+  if (ids.includes('second')) return 'second'; // the line that holds G
+  if (ids.includes('C5')) return 'C5'; // the note in the third space
+  if (ids.includes('C4')) return 'C4'; // the note on a ledger line below the staff
+  throw new Error(`no known answer among ${ids.join(', ')}`);
+}
+
+/** Onset times of a notated rhythm, in milliseconds from its first beat. */
+export function onsetsOf(exercise: Exercise, tempo: number): number[] {
+  const notes = exercise.stimuli.find((s) => s.kind === 'notation')!.score!.measures.flat();
+  const onsets: number[] = [];
+  let beats = 0;
+  for (const note of notes) {
+    if (!note.rest) onsets.push((beats * 60_000) / tempo);
+    beats += BEATS[note.dur]! * (2 - 1 / 2 ** note.dots);
+  }
+  return onsets;
+}
+
+/** The correct answer to an exercise, derived from its public description. */
+export function solve(exercise: Exercise, tempo = 72): Answer {
+  const score = exercise.stimuli.find((s) => s.kind === 'notation')?.score;
+  const audio = exercise.stimuli.find((s) => s.kind === 'audio')?.audio;
+  switch (exercise.type) {
+    case 'note-identify': {
+      const note = score!.measures[0]![0]!.keys[0]!;
+      return exercise.response.kind === 'choice'
+        ? { kind: 'choice', selected: [note.slice(0, -1)] }
+        : { kind: 'notes', notes: [`${note.slice(0, -1)}4`] };
+    }
+    case 'note-place':
+      return { kind: 'notes', notes: [exercise.prompt.params.note!.replace('note:', '')] };
+    case 'melodic-dictation':
+      return { kind: 'notes', notes: audio!.events.map((event) => event.notes[0]!) };
+    case 'theory-choice':
+      return { kind: 'choice', selected: [knownChoice(exercise)] };
+    case 'rhythm-tap':
+      return { kind: 'onsets', onsetsMs: onsetsOf(exercise, tempo) };
+    default:
+      throw new Error(`the e2e helpers cannot solve ${exercise.type}`);
+  }
+}
+
+// ------------------------------------------------------------------- through the UI
+
+export async function register(page: Page, email = uniqueEmail()): Promise<string> {
+  await page.goto('/register');
+  await page.getByLabel('Your name').fill('Test Learner');
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Solfeggio: the basics' })).toBeVisible();
+  return email;
+}
+
+/** Resolves with the attempt the page opens next (a practice step or a test). */
+export function nextAttempt(page: Page): Promise<Attempt> {
+  return page
+    .waitForResponse(
+      (response) =>
+        response.request().method() === 'POST' &&
+        new URL(response.url()).pathname === `${API}/attempts` &&
+        response.ok(),
+    )
+    .then((response) => response.json() as Promise<Attempt>);
+}
+
+/** Write notes on the staff with the keyboard alone, starting from the active slot. */
+async function writeOnStaff(staff: Locator, notes: string[]): Promise<void> {
+  await staff.focus();
+  for (const [index, note] of notes.entries()) {
+    if (index > 0) await staff.press('ArrowRight');
+    await staff.press('ArrowUp'); // an empty slot starts on the middle line (position 4)
+    const steps = treblePosition(note) - 4;
+    for (let step = 0; step < Math.abs(steps); step += 1) {
+      await staff.press(steps > 0 ? 'ArrowDown' : 'ArrowUp');
+    }
+  }
+}
+
+/** Enter the correct answer into the exercise currently on screen, without submitting it. */
+export async function enterAnswer(page: Page, exercise: Exercise): Promise<void> {
+  const answer = solve(exercise);
+  const kind = exercise.response.kind;
+  if (kind === 'choice' && answer.kind === 'choice') {
+    const option = exercise.response.options!.findIndex((o) => o.id === answer.selected[0]);
+    await page.getByRole('radio').nth(option).click();
+  } else if (kind === 'keyboard' && answer.kind === 'notes') {
+    await page.getByRole('button', { name: answer.notes[0]!, exact: true }).click();
+  } else if (kind === 'staff' && answer.kind === 'notes') {
+    const staff = page.getByRole('group', { name: /Staff for writing notes/ }).first();
+    // Wait for the engraved staff: before that there is nothing to write on.
+    await expect(page.locator('svg').first()).toBeVisible();
+    const given = exercise.response.fixed?.length ?? 0;
+    await writeOnStaff(staff, answer.notes.slice(exercise.type === 'melodic-dictation' ? given : 0));
+  } else {
+    throw new Error(`cannot enter an answer into a ${kind} widget`);
+  }
+}
+
+/** Work through a practice step: answer, check, move on, until it is complete. */
+export async function completePractice(page: Page, attempt: Attempt): Promise<void> {
+  for (const [position, item] of attempt.items.entries()) {
+    await expect(page.getByText(`Exercise ${position + 1} of ${attempt.items.length}`)).toBeVisible();
+    await enterAnswer(page, item.exercise);
+    await page.getByRole('button', { name: 'Check' }).click();
+    await expect(page.getByText('Correct!')).toBeVisible();
+    const last = position === attempt.items.length - 1;
+    await page.getByRole('button', { name: last ? 'Finish practice' : 'Next exercise' }).click();
+  }
+  await expect(page.getByText('Practice complete')).toBeVisible();
+}
+
+// ------------------------------------------------------------------ through the API
+
+/** Create an account over the API and return headers that authenticate as it. */
+export async function registerViaApi(request: APIRequestContext, email: string) {
+  const response = await request.post(`${API}/auth/register`, {
+    data: { email, password: PASSWORD, displayName: 'Test Learner', locale: 'en' },
+  });
+  expect(response.status()).toBe(201);
+  const session = (await response.json()) as { accessToken: string };
+  return { Authorization: `Bearer ${session.accessToken}` };
+}
+
+/** Pass the first lesson's test over the API, to get straight to what it unlocks. */
+export async function passFirstLessonViaApi(
+  request: APIRequestContext,
+  headers: Record<string, string>,
+): Promise<void> {
+  const started = await request.post(`${API}/attempts`, {
+    headers,
+    data: { kind: 'lesson_test', targetId: 'notes-on-the-staff', restart: false },
+  });
+  const attempt = (await started.json()) as Attempt;
+  for (const item of attempt.items) {
+    const answered = await request.post(`${API}/attempts/${attempt.id}/answers`, {
+      headers,
+      data: { itemIndex: item.index, answer: solve(item.exercise) },
+    });
+    expect(answered.ok()).toBe(true);
+  }
+  const finished = await request.post(`${API}/attempts/${attempt.id}/finish`, { headers });
+  expect(((await finished.json()) as { passed: boolean }).passed).toBe(true);
+}
+
+/** Sign in through the form. Works for any account, the admin included. */
+export async function signIn(page: Page, email: string): Promise<void> {
+  await page.goto('/login');
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Solfeggio: the basics' })).toBeVisible();
+}

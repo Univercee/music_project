@@ -1,0 +1,134 @@
+{
+  "loading": "加载中…",
+  "language": "语言",
+  "offline": "网络已断开。你的答案已保存，恢复连接后会自动发送。",
+  "nav": {
+    "skip": "跳到正文",
+    "main": "主导航",
+    "course": "课程",
+    "editor": "编辑器",
+    "settings": "设置",
+    "logout": "退出登录"
+  },
+  "status": {
+    "completed": "已完成",
+    "in_progress": "进行中",
+    "not_started": "未开始",
+    "locked": "未解锁"
+  },
+  "course": {
+    "minutes_other": "{{count}} 分钟",
+    "best": "最好成绩 {{score}}",
+    "check": "专题测验",
+    "checkDescription": "涵盖本专题全部内容的练习。通过后将解锁下一个专题。",
+    "questions_other": "{{count}} 道题"
+  },
+  "lesson": {
+    "progress": "本课进度",
+    "step": "第 {{current}} 步，共 {{total}} 步",
+    "previous": "上一步",
+    "next": "下一步",
+    "toTest": "参加本课测试",
+    "finishPractice": "请先完成所有练习，再继续。",
+    "locked": "这一课还没有解锁。请先通过上一课的测试。"
+  },
+  "practice": {
+    "counter": "第 {{current}} 题，共 {{total}} 题",
+    "next": "下一题",
+    "finish": "完成练习",
+    "doneTitle": "练习完成",
+    "summary": "答对 {{correct}} 题，共 {{total}} 题。",
+    "again": "换一组新题再练一次"
+  },
+  "assessment": {
+    "lessonTest": "本课测试",
+    "topicCheck": "专题测验",
+    "locked": {
+      "lesson_test": "这个测试还没有解锁。请先通过上一课的测试。",
+      "topic_check": "完成本专题的所有课程后，专题测验才会开放。"
+    },
+    "replaced": "这次作答已被新的一次取代。",
+    "retry": "再试一次",
+    "items": "测试题目",
+    "itemLabel": "第 {{number}} 题",
+    "previous": "上一题",
+    "next": "下一题",
+    "finish": "交卷",
+    "undelivered": "部分答案还没有发送到服务器。发送完成后才能交卷。",
+    "unanswered_other": "还有 {{count}} 道题没有作答，将按答错计算。",
+    "finishAnyway": "仍然交卷",
+    "keepGoing": "继续作答",
+    "correctCount": "答对 {{correct}} 题，共 {{total}} 题",
+    "passed": "通过了，做得好！",
+    "failed": "暂未通过",
+    "needed": "达到 {{percent}}% 才算通过。每次作答的题目都不同。",
+    "toCourse": "返回课程",
+    "review": "答案回顾",
+    "noAnswer": "没有作答。",
+    "nextLesson": "下一课",
+    "toCheck": "前往专题测验"
+  },
+  "auth": {
+    "login": {
+      "title": "登录",
+      "submit": "登录",
+      "switchPrompt": "还没有账号？",
+      "switchLink": "注册"
+    },
+    "register": {
+      "title": "注册账号",
+      "submit": "创建账号",
+      "switchPrompt": "已有账号？",
+      "switchLink": "登录"
+    },
+    "firstAccount": "这是本系统的第一个账号，因此它将成为管理员：可以打开所有课程并编辑课程内容。",
+    "displayName": "你的名字",
+    "email": "电子邮箱",
+    "password": "密码",
+    "passwordHint_other": "至少 {{count}} 个字符。"
+  },
+  "errors": {
+    "unknown": "出了点问题，请再试一次。",
+    "loadFailed": "页面加载失败。请检查网络后再试。",
+    "finishFailed": "交卷失败，请再试一次。",
+    "lesson_not_found": "没有这一课。",
+    "invalid_credentials": "邮箱或密码不正确。",
+    "email_taken": "这个邮箱已经注册过账号。",
+    "validation_error": "请检查填写的内容后再试。",
+    "locked": "这部分内容还没有解锁。",
+    "attempt_closed": "这次作答已经结束。",
+    "already_answered": "这道题已经作答。",
+    "attempt_outdated": "题目已更新，请重新开始。",
+    "invalid_answer": "这个答案与题目不符。",
+    "item_not_found": "这次作答中没有这道题。",
+    "attempt_not_found": "找不到这次作答。"
+  },
+  "settings": {
+    "title": "设置",
+    "language": "语言",
+    "naming": {
+      "title": "音名",
+      "help": "整个课程中音的称呼方式，与界面语言无关。",
+      "auto": "按所选语言的习惯",
+      "letters": "字母：C、D、E…",
+      "solfege": "唱名：do、re、mi…",
+      "example": "例如：{{notes}}"
+    },
+    "volume": "音量",
+    "latency": {
+      "title": "声音延迟",
+      "help": "音箱，尤其是无线耳机，播放声音时会有延迟。测量一次之后，节奏练习就会把它计算在内。",
+      "current": "当前修正值：{{ms}} 毫秒。",
+      "reset": "重置",
+      "start": "测量延迟",
+      "pad": "每听到一下节拍，就点这里或按空格键",
+      "done": "完成。修正值现在是 {{ms}} 毫秒。",
+      "failed_other": "点击次数太少。请至少跟上 {{count}} 下节拍，然后再试一次。",
+      "range": "可接受的修正范围：{{min}} 到 {{max}} 毫秒。"
+    }
+  },
+  "notFound": {
+    "title": "找不到页面",
+    "text": "这个地址没有对应的内容。"
+  }
+}

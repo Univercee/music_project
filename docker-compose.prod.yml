@@ -1,0 +1,94 @@
+# Production-like stack: built images, several stateless backend replicas behind a gateway.
+#
+#   FML_SECRET_KEY=... docker compose -f docker-compose.prod.yml up --build -d
+#   docker compose -f docker-compose.prod.yml up -d --scale backend=4     # horizontal
+#   WEB_CONCURRENCY=4 docker compose -f docker-compose.prod.yml up -d     # vertical
+#
+# Open http://localhost:8080. For a real deployment put TLS in front of the gateway,
+# keep FML_COOKIE_SECURE=true and use a managed PostgreSQL.
+
+name: fml-prod
+
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+    target: runtime
+  environment:
+    FML_ENVIRONMENT: production
+    FML_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-fml}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-fml}
+    FML_SECRET_KEY: ${FML_SECRET_KEY:?set FML_SECRET_KEY to a long random string}
+    FML_COOKIE_SECURE: ${FML_COOKIE_SECURE:-true}
+    FML_LOG_LEVEL: ${FML_LOG_LEVEL:-INFO}
+    # Per worker. Total connections = replicas x WEB_CONCURRENCY x (pool + overflow);
+    # keep that below PostgreSQL's max_connections or add PgBouncer.
+    FML_DB_POOL_SIZE: ${FML_DB_POOL_SIZE:-5}
+    FML_DB_MAX_OVERFLOW: ${FML_DB_MAX_OVERFLOW:-5}
+    WEB_CONCURRENCY: ${WEB_CONCURRENCY:-1}
+    # How often a replica looks for content saved through another one, in seconds.
+    FML_CONTENT_REFRESH_SECONDS: ${FML_CONTENT_REFRESH_SECONDS:-2}
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fml}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-fml}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  # Runs once per deploy, before the new backend starts. Migrations must stay
+  # compatible with the previous release (expand first, contract later), because
+  # old and new replicas briefly run side by side.
+  migrate:
+    <<: *backend
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  backend:
+    <<: *backend
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    deploy:
+      replicas: ${BACKEND_REPLICAS:-2}
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      target: runtime
+      args:
+        BUILD_ID: ${BUILD_ID:-local}
+    restart: unless-stopped
+
+  gateway:
+    image: nginx:1.29-alpine
+    environment:
+      # Sign-ins and registrations allowed per client address. End-to-end tests, which
+      # all come from one address, need more than a person does.
+      AUTH_RATE_LIMIT: ${AUTH_RATE_LIMIT:-20r/m}
+    volumes:
+      # The image fills in the environment variables used in the template at start.
+      - ./infra/gateway/prod.conf:/etc/nginx/templates/default.conf.template:ro
+    ports:
+      - "${GATEWAY_PORT:-8080}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  db-data:

@@ -1,0 +1,1423 @@
+{
+  "locales": [
+    "en",
+    "ru",
+    "zh"
+  ],
+  "defaultLocale": "en",
+  "templates": {
+    "lesson": {
+      "id": "",
+      "title": {
+        "$t": {
+          "en": "",
+          "ru": "",
+          "zh": ""
+        }
+      },
+      "description": {
+        "$t": {
+          "en": "",
+          "ru": "",
+          "zh": ""
+        }
+      },
+      "estimatedMinutes": 50,
+      "retired": true,
+      "steps": [
+        {
+          "id": "step-1",
+          "kind": "theory",
+          "title": {
+            "$t": {
+              "en": "",
+              "ru": "",
+              "zh": ""
+            }
+          },
+          "blocks": [
+            {
+              "type": "markdown",
+              "text": {
+                "$t": {
+                  "en": "",
+                  "ru": "",
+                  "zh": ""
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "test": {
+        "passScore": 0.8,
+        "feedback": "on_finish",
+        "shuffle": true,
+        "items": [
+          {
+            "generator": {
+              "type": "note-identify",
+              "count": 4,
+              "params": {
+                "range": [
+                  "C4",
+                  "C5"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "topic": {
+      "id": "",
+      "title": {
+        "$t": {
+          "en": "",
+          "ru": "",
+          "zh": ""
+        }
+      },
+      "description": {
+        "$t": {
+          "en": "",
+          "ru": "",
+          "zh": ""
+        }
+      },
+      "retired": true,
+      "lessons": [],
+      "check": {
+        "passScore": 0.7,
+        "feedback": "on_finish",
+        "shuffle": true,
+        "items": [
+          {
+            "generator": {
+              "type": "note-identify",
+              "count": 4,
+              "params": {
+                "range": [
+                  "C4",
+                  "C5"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "theoryStep": {
+      "id": "step-1",
+      "kind": "theory",
+      "title": {
+        "$t": {
+          "en": "",
+          "ru": "",
+          "zh": ""
+        }
+      },
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": {
+            "$t": {
+              "en": "",
+              "ru": "",
+              "zh": ""
+            }
+          }
+        }
+      ]
+    },
+    "practiceStep": {
+      "id": "step-1",
+      "kind": "practice",
+      "title": {
+        "$t": {
+          "en": "",
+          "ru": "",
+          "zh": ""
+        }
+      },
+      "generator": {
+        "type": "note-identify",
+        "count": 4,
+        "params": {
+          "range": [
+            "C4",
+            "C5"
+          ]
+        }
+      }
+    },
+    "item": {
+      "generator": {
+        "type": "note-identify",
+        "count": 4,
+        "params": {
+          "range": [
+            "C4",
+            "C5"
+          ]
+        }
+      }
+    },
+    "blocks": {
+      "markdown": {
+        "type": "markdown",
+        "text": {
+          "$t": {
+            "en": "",
+            "ru": "",
+            "zh": ""
+          }
+        }
+      },
+      "callout": {
+        "type": "callout",
+        "variant": "tip",
+        "text": {
+          "$t": {
+            "en": "",
+            "ru": "",
+            "zh": ""
+          }
+        }
+      },
+      "notation": {
+        "type": "notation",
+        "playable": true,
+        "tempo": 80,
+        "caption": {
+          "$t": {
+            "en": "",
+            "ru": "",
+            "zh": ""
+          }
+        },
+        "score": {
+          "clef": "treble",
+          "measures": [
+            [
+              {
+                "keys": [
+                  "C4"
+                ],
+                "dur": "q"
+              },
+              {
+                "keys": [
+                  "D4"
+                ],
+                "dur": "q"
+              },
+              {
+                "keys": [
+                  "E4"
+                ],
+                "dur": "q"
+              },
+              {
+                "keys": [
+                  "F4"
+                ],
+                "dur": "q"
+              },
+              {
+                "keys": [
+                  "G4"
+                ],
+                "dur": "q"
+              }
+            ]
+          ]
+        }
+      },
+      "audio": {
+        "type": "audio",
+        "tempo": 80,
+        "caption": {
+          "$t": {
+            "en": "",
+            "ru": "",
+            "zh": ""
+          }
+        },
+        "sequence": [
+          [
+            "C4"
+          ],
+          [
+            "E4"
+          ],
+          [
+            "C4",
+            "E4"
+          ]
+        ]
+      },
+      "keyboard": {
+        "type": "keyboard",
+        "low": "C4",
+        "high": "B4",
+        "highlight": [
+          "C4",
+          "E4",
+          "G4"
+        ],
+        "labels": true,
+        "caption": {
+          "$t": {
+            "en": "",
+            "ru": "",
+            "zh": ""
+          }
+        }
+      }
+    },
+    "exercises": {
+      "theory-choice": {
+        "type": "theory-choice",
+        "prompt": {
+          "$t": {
+            "en": "",
+            "ru": "",
+            "zh": ""
+          }
+        },
+        "data": {
+          "options": [
+            {
+              "id": "h",
+              "music": "duration:h"
+            },
+            {
+              "id": "q",
+              "music": "duration:q"
+            },
+            {
+              "id": "e",
+              "music": "duration:8"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "q"
+          ]
+        }
+      },
+      "note-identify": {
+        "type": "note-identify",
+        "data": {
+          "clef": "treble",
+          "note": "G4"
+        }
+      },
+      "note-place": {
+        "type": "note-place",
+        "data": {
+          "clef": "treble",
+          "note": "A4"
+        }
+      },
+      "interval-build": {
+        "type": "interval-build",
+        "data": {
+          "clef": "treble",
+          "root": "D4",
+          "interval": "M3",
+          "direction": "up"
+        }
+      },
+      "chord-build": {
+        "type": "chord-build",
+        "data": {
+          "clef": "treble",
+          "root": "C4",
+          "quality": "maj",
+          "input": "keyboard"
+        }
+      },
+      "interval-ear": {
+        "type": "interval-ear",
+        "data": {
+          "root": "C4",
+          "interval": "P5",
+          "mode": "melodic-asc",
+          "options": [
+            "M3",
+            "P4",
+            "P5"
+          ]
+        }
+      },
+      "chord-ear": {
+        "type": "chord-ear",
+        "data": {
+          "root": "C4",
+          "quality": "min",
+          "mode": "harmonic",
+          "options": [
+            "maj",
+            "min"
+          ]
+        }
+      },
+      "scale-ear": {
+        "type": "scale-ear",
+        "data": {
+          "tonic": "C4",
+          "scale": "major",
+          "options": [
+            "major",
+            "natural-minor"
+          ]
+        }
+      },
+      "melodic-dictation": {
+        "type": "melodic-dictation",
+        "data": {
+          "tempo": 72,
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "D4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C4"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        }
+      },
+      "rhythm-tap": {
+        "type": "rhythm-tap",
+        "data": {
+          "tempo": 72,
+          "pattern": [
+            {
+              "dur": "q"
+            },
+            {
+              "dur": "q"
+            },
+            {
+              "dur": "q"
+            },
+            {
+              "dur": "q"
+            }
+          ]
+        }
+      },
+      "rhythm-dictation": {
+        "type": "rhythm-dictation",
+        "data": {
+          "tempo": 72,
+          "pattern": [
+            {
+              "dur": "q"
+            },
+            {
+              "dur": "8"
+            },
+            {
+              "dur": "8"
+            },
+            {
+              "dur": "h"
+            }
+          ]
+        }
+      }
+    },
+    "generators": {
+      "note-identify": {
+        "type": "note-identify",
+        "count": 4,
+        "params": {
+          "range": [
+            "C4",
+            "C5"
+          ]
+        }
+      },
+      "note-place": {
+        "type": "note-place",
+        "count": 4,
+        "params": {
+          "range": [
+            "C4",
+            "C5"
+          ]
+        }
+      },
+      "interval-build": {
+        "type": "interval-build",
+        "count": 4,
+        "params": {
+          "intervals": [
+            "M2",
+            "M3",
+            "P5"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ]
+        }
+      },
+      "chord-build": {
+        "type": "chord-build",
+        "count": 2,
+        "params": {
+          "qualities": [
+            "maj",
+            "min"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ],
+          "input": "keyboard"
+        }
+      },
+      "interval-ear": {
+        "type": "interval-ear",
+        "count": 5,
+        "params": {
+          "intervals": [
+            "M2",
+            "M3",
+            "P5"
+          ],
+          "rootRange": [
+            "C4",
+            "C5"
+          ]
+        }
+      },
+      "chord-ear": {
+        "type": "chord-ear",
+        "count": 4,
+        "params": {
+          "qualities": [
+            "maj",
+            "min"
+          ],
+          "rootRange": [
+            "C4",
+            "A4"
+          ]
+        }
+      },
+      "scale-ear": {
+        "type": "scale-ear",
+        "count": 3,
+        "params": {
+          "scales": [
+            "major",
+            "natural-minor"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ]
+        }
+      },
+      "melodic-dictation": {
+        "type": "melodic-dictation",
+        "count": 2,
+        "params": {
+          "key": "C",
+          "measures": 1,
+          "range": [
+            "C4",
+            "G4"
+          ],
+          "maxLeap": 1
+        }
+      },
+      "rhythm-tap": {
+        "type": "rhythm-tap",
+        "count": 3,
+        "params": {
+          "tempo": 72,
+          "measures": 1,
+          "cells": [
+            "q",
+            "8-8",
+            "h"
+          ]
+        }
+      },
+      "rhythm-dictation": {
+        "type": "rhythm-dictation",
+        "count": 2,
+        "params": {
+          "tempo": 72,
+          "measures": 1,
+          "cells": [
+            "q",
+            "8-8",
+            "h"
+          ]
+        }
+      }
+    }
+  },
+  "course": {
+    "id": "solfeggio-basics",
+    "title": {
+      "$key": "title",
+      "$t": {
+        "en": "Solfeggio: the basics",
+        "ru": "Сольфеджио: основы",
+        "zh": "视唱练耳基础"
+      }
+    },
+    "locales": [
+      "en",
+      "ru",
+      "zh"
+    ],
+    "defaultLocale": "en",
+    "unlock": "sequential",
+    "topics": [
+      "notation-basics"
+    ]
+  },
+  "topic": {
+    "id": "notation-basics",
+    "title": {
+      "$key": "title",
+      "$t": {
+        "en": "Basics of music notation",
+        "ru": "Основы нотной записи",
+        "zh": "乐谱基础"
+      }
+    },
+    "description": {
+      "$key": "description",
+      "$t": {
+        "en": "Read and write notes, feel the beat and hear your first intervals.",
+        "ru": "Читаем и записываем ноты, чувствуем пульс и слышим первые интервалы.",
+        "zh": "认读和书写音符，感受节拍，听辨最初的几个音程。"
+      }
+    },
+    "lessons": [
+      "notes-on-the-staff",
+      "rhythm-and-intervals"
+    ],
+    "check": {
+      "passScore": 0.7,
+      "feedback": "immediate",
+      "shuffle": true,
+      "items": [
+        {
+          "generator": {
+            "type": "note-identify",
+            "count": 3,
+            "params": {
+              "clef": "treble",
+              "range": [
+                "C4",
+                "C5"
+              ]
+            }
+          }
+        },
+        {
+          "generator": {
+            "type": "note-place",
+            "count": 2,
+            "params": {
+              "clef": "treble",
+              "range": [
+                "C4",
+                "C5"
+              ]
+            }
+          }
+        },
+        {
+          "exercise": {
+            "type": "theory-choice",
+            "prompt": {
+              "$key": "check.longest.prompt",
+              "$t": {
+                "en": "Which of these note values lasts the longest?",
+                "ru": "Какая из этих длительностей самая долгая?",
+                "zh": "下面哪种音符的时值最长？"
+              }
+            },
+            "data": {
+              "options": [
+                {
+                  "id": "q",
+                  "music": "duration:q"
+                },
+                {
+                  "id": "w",
+                  "music": "duration:w"
+                },
+                {
+                  "id": "e",
+                  "music": "duration:8"
+                },
+                {
+                  "id": "h",
+                  "music": "duration:h"
+                }
+              ]
+            },
+            "solution": {
+              "correct": [
+                "w"
+              ]
+            }
+          }
+        },
+        {
+          "generator": {
+            "type": "rhythm-tap",
+            "count": 1,
+            "params": {
+              "tempo": 72,
+              "measures": 1,
+              "cells": [
+                "q",
+                "8-8",
+                "h"
+              ]
+            }
+          }
+        },
+        {
+          "generator": {
+            "type": "interval-build",
+            "count": 1,
+            "params": {
+              "intervals": [
+                "M2",
+                "M3",
+                "P5"
+              ],
+              "rootRange": [
+                "C4",
+                "G4"
+              ]
+            }
+          }
+        },
+        {
+          "generator": {
+            "type": "interval-ear",
+            "count": 2,
+            "params": {
+              "intervals": [
+                "M2",
+                "M3",
+                "P5"
+              ],
+              "rootRange": [
+                "C4",
+                "C5"
+              ]
+            }
+          }
+        },
+        {
+          "generator": {
+            "type": "melodic-dictation",
+            "count": 1,
+            "params": {
+              "key": "C",
+              "measures": 1,
+              "range": [
+                "C4",
+                "G4"
+              ],
+              "maxLeap": 1
+            }
+          }
+        }
+      ]
+    }
+  },
+  "lesson": {
+    "id": "notes-on-the-staff",
+    "title": {
+      "$key": "title",
+      "$t": {
+        "en": "Notes on the staff",
+        "ru": "Ноты на нотном стане",
+        "zh": "五线谱上的音符"
+      }
+    },
+    "description": {
+      "$key": "description",
+      "$t": {
+        "en": "The staff, the treble clef and the notes from {{note:C4}} to {{note:C5}}.",
+        "ru": "Нотный стан, скрипичный ключ и ноты от {{note:C4}} до {{note:C5}}.",
+        "zh": "五线谱、高音谱号，以及从 {{note:C4}} 到 {{note:C5}} 的音。"
+      }
+    },
+    "estimatedMinutes": 50,
+    "steps": [
+      {
+        "id": "staff",
+        "kind": "theory",
+        "title": {
+          "$key": "staff.title",
+          "$t": {
+            "en": "The staff",
+            "ru": "Нотный стан",
+            "zh": "五线谱"
+          }
+        },
+        "blocks": [
+          {
+            "type": "markdown",
+            "text": {
+              "$key": "staff.intro",
+              "$t": {
+                "en": "Music is written on a **staff**: five lines and the four spaces between them. Each line and each space holds one note. The higher a note sits, the higher it sounds.\n\nLines are counted from the bottom: the first line is the lowest one.",
+                "ru": "Музыку записывают на **нотном стане**: это пять линеек и четыре промежутка между ними. На каждой линейке и в каждом промежутке помещается одна нота. Чем выше расположена нота, тем выше она звучит.\n\nЛинейки считают снизу вверх: первая линейка — нижняя.",
+                "zh": "音乐记写在**五线谱**上：五条线，以及线与线之间的四个间。每条线、每个间都可以记一个音符。音符的位置越高，音就越高。\n\n线从下往上数：第一线是最下面的一条。"
+              }
+            }
+          },
+          {
+            "type": "notation",
+            "playable": true,
+            "tempo": 90,
+            "caption": {
+              "$key": "staff.lines",
+              "$t": {
+                "en": "Notes on the five lines, from the bottom up",
+                "ru": "Ноты на пяти линейках, снизу вверх",
+                "zh": "五条线上的音，从下到上"
+              }
+            },
+            "score": {
+              "clef": "treble",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "E4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "G4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "D5"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "F5"
+                    ],
+                    "dur": "q"
+                  }
+                ]
+              ]
+            }
+          },
+          {
+            "type": "notation",
+            "playable": true,
+            "tempo": 90,
+            "caption": {
+              "$key": "staff.spaces",
+              "$t": {
+                "en": "Notes in the four spaces",
+                "ru": "Ноты в четырёх промежутках",
+                "zh": "四个间里的音"
+              }
+            },
+            "score": {
+              "clef": "treble",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "F4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "A4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "C5"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "E5"
+                    ],
+                    "dur": "q"
+                  }
+                ]
+              ]
+            }
+          },
+          {
+            "type": "callout",
+            "variant": "tip",
+            "text": {
+              "$key": "staff.tip",
+              "$t": {
+                "en": "Lines and spaces alternate. Moving from a line to the next space, or from a space to the next line, takes you to the neighbouring note.",
+                "ru": "Линейки и промежутки чередуются. Шаг с линейки в соседний промежуток или из промежутка на соседнюю линейку — это переход к соседней ноте.",
+                "zh": "线和间交替排列。从一条线移到相邻的间，或者从一个间移到相邻的线，就是移到相邻的音。"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "treble-clef",
+        "kind": "theory",
+        "title": {
+          "$key": "clef.title",
+          "$t": {
+            "en": "The treble clef",
+            "ru": "Скрипичный ключ",
+            "zh": "高音谱号"
+          }
+        },
+        "blocks": [
+          {
+            "type": "markdown",
+            "text": {
+              "$key": "clef.intro",
+              "$t": {
+                "en": "A **clef** at the start of the staff tells which notes the lines stand for. The treble clef is also called the G clef: its curl wraps around the second line, and a note on that line is {{note:G4}}.",
+                "ru": "**Ключ** в начале нотного стана показывает, каким нотам соответствуют линейки. Скрипичный ключ называют ещё ключом «соль»: его завиток охватывает вторую линейку, и нота на этой линейке — {{note:G4}}.",
+                "zh": "五线谱开头的**谱号**说明各条线代表哪些音。高音谱号又叫 G 谱号：它的螺旋围绕着第二线，记在这条线上的音就是 {{note:G4}}。"
+              }
+            }
+          },
+          {
+            "type": "notation",
+            "playable": true,
+            "caption": {
+              "$key": "clef.g",
+              "$t": {
+                "en": "The second line holds {{note:G}}",
+                "ru": "На второй линейке — {{note:G}}",
+                "zh": "第二线上是 {{note:G}}"
+              }
+            },
+            "score": {
+              "clef": "treble",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "G4"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          {
+            "type": "markdown",
+            "text": {
+              "$key": "clef.scale",
+              "$t": {
+                "en": "Every other note is counted from there. {{note:C4}} lies below the staff on a short line of its own, called a **ledger line**. Going up step by step from it, we arrive at {{note:C5}} in the third space.",
+                "ru": "От этой ноты отсчитываются все остальные. {{note:C4}} пишется под нотным станом на собственной короткой линейке, она называется **добавочной**. Поднимаясь от неё по ступеням, мы приходим к ноте {{note:C5}} в третьем промежутке.",
+                "zh": "其他的音都可以从这里数出来。{{note:C4}} 记在五线谱下方单独的一条短线上，这条线叫做**加线**。从它逐级向上，就到达第三间的 {{note:C5}}。"
+              }
+            }
+          },
+          {
+            "type": "notation",
+            "playable": true,
+            "tempo": 90,
+            "caption": {
+              "$key": "clef.scale-caption",
+              "$t": {
+                "en": "From {{note:C4}} up to {{note:C5}}. Press play and follow the notes.",
+                "ru": "От {{note:C4}} вверх до {{note:C5}}. Нажмите «Слушать» и следите за нотами.",
+                "zh": "从 {{note:C4}} 向上到 {{note:C5}}。点击播放，跟着音符听。"
+              }
+            },
+            "score": {
+              "clef": "treble",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "C4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "D4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "E4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "F4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "G4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "A4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "C5"
+                    ],
+                    "dur": "q"
+                  }
+                ]
+              ]
+            }
+          },
+          {
+            "type": "keyboard",
+            "low": "C4",
+            "high": "C5",
+            "highlight": [
+              "C4",
+              "D4",
+              "E4",
+              "F4",
+              "G4",
+              "A4",
+              "B4",
+              "C5"
+            ],
+            "labels": true,
+            "caption": {
+              "$key": "clef.keyboard",
+              "$t": {
+                "en": "The same eight notes on the piano: the white keys from {{note:C4}} to {{note:C5}}.",
+                "ru": "Те же восемь нот на фортепиано: белые клавиши от {{note:C4}} до {{note:C5}}.",
+                "zh": "钢琴上同样的八个音：从 {{note:C4}} 到 {{note:C5}} 的白键。"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "read-notes",
+        "kind": "practice",
+        "title": {
+          "$key": "read.title",
+          "$t": {
+            "en": "Read the notes",
+            "ru": "Прочитайте ноты",
+            "zh": "认读音符"
+          }
+        },
+        "generator": {
+          "type": "note-identify",
+          "count": 6,
+          "params": {
+            "clef": "treble",
+            "range": [
+              "C4",
+              "C5"
+            ]
+          }
+        }
+      },
+      {
+        "id": "find-on-keyboard",
+        "kind": "practice",
+        "title": {
+          "$key": "keyboard.title",
+          "$t": {
+            "en": "Find the note on the keyboard",
+            "ru": "Найдите ноту на клавиатуре",
+            "zh": "在键盘上找到这个音"
+          }
+        },
+        "generator": {
+          "type": "note-identify",
+          "count": 4,
+          "params": {
+            "clef": "treble",
+            "range": [
+              "C4",
+              "C5"
+            ],
+            "input": "keyboard"
+          }
+        }
+      },
+      {
+        "id": "write-notes",
+        "kind": "practice",
+        "title": {
+          "$key": "write.title",
+          "$t": {
+            "en": "Write the notes",
+            "ru": "Запишите ноты",
+            "zh": "写出音符"
+          }
+        },
+        "generator": {
+          "type": "note-place",
+          "count": 5,
+          "params": {
+            "clef": "treble",
+            "range": [
+              "C4",
+              "C5"
+            ]
+          }
+        }
+      },
+      {
+        "id": "g-line-question",
+        "kind": "practice",
+        "title": {
+          "$key": "quiz.title",
+          "$t": {
+            "en": "A quick question",
+            "ru": "Короткий вопрос",
+            "zh": "小问题"
+          }
+        },
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": {
+            "$key": "quiz.prompt",
+            "$t": {
+              "en": "In the treble clef, which line holds {{note:G4}}?",
+              "ru": "На какой линейке в скрипичном ключе пишется {{note:G4}}?",
+              "zh": "在高音谱号中，{{note:G4}} 记在第几线上？"
+            }
+          },
+          "data": {
+            "options": [
+              {
+                "id": "first",
+                "text": {
+                  "$key": "quiz.first",
+                  "$t": {
+                    "en": "The first line",
+                    "ru": "На первой линейке",
+                    "zh": "第一线"
+                  }
+                }
+              },
+              {
+                "id": "second",
+                "text": {
+                  "$key": "quiz.second",
+                  "$t": {
+                    "en": "The second line",
+                    "ru": "На второй линейке",
+                    "zh": "第二线"
+                  }
+                }
+              },
+              {
+                "id": "third",
+                "text": {
+                  "$key": "quiz.third",
+                  "$t": {
+                    "en": "The third line",
+                    "ru": "На третьей линейке",
+                    "zh": "第三线"
+                  }
+                }
+              },
+              {
+                "id": "fourth",
+                "text": {
+                  "$key": "quiz.fourth",
+                  "$t": {
+                    "en": "The fourth line",
+                    "ru": "На четвёртой линейке",
+                    "zh": "第四线"
+                  }
+                }
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "second"
+            ]
+          }
+        }
+      },
+      {
+        "id": "melody-direction",
+        "kind": "theory",
+        "title": {
+          "$key": "listen.title",
+          "$t": {
+            "en": "Hearing the direction of a melody",
+            "ru": "Слышим направление мелодии",
+            "zh": "听旋律的方向"
+          }
+        },
+        "blocks": [
+          {
+            "type": "markdown",
+            "text": {
+              "$key": "listen.intro",
+              "$t": {
+                "en": "When notes climb the staff, the melody rises; when they move down, it falls. Notes on neighbouring positions are one **step** apart.\n\nIn a **melodic dictation** you hear a short melody and write it down. The first note is given. For each following note, listen whether it goes up, goes down or stays, and place it on the staff.",
+                "ru": "Когда ноты поднимаются по нотному стану, мелодия идёт вверх; когда опускаются — вниз. Ноты на соседних позициях отстоят друг от друга на одну **ступень**.\n\nВ **мелодическом диктанте** нужно прослушать короткую мелодию и записать её. Первая нота дана. Для каждой следующей ноты слушайте, идёт ли она вверх, вниз или остаётся на месте, и ставьте её на нотный стан.",
+                "zh": "音符在五线谱上逐渐升高时，旋律上行；逐渐降低时，旋律下行。位置相邻的两个音相距一**级**。\n\n**旋律听写**就是听一段短旋律并把它记下来。第一个音已经给出。对后面的每个音，听它是上行、下行还是保持不变，然后把它记在五线谱上。"
+              }
+            }
+          },
+          {
+            "type": "audio",
+            "tempo": 80,
+            "caption": {
+              "$key": "listen.caption",
+              "$t": {
+                "en": "Three notes rising by step",
+                "ru": "Три ноты, поднимающиеся по ступеням",
+                "zh": "三个逐级上行的音"
+              }
+            },
+            "sequence": [
+              [
+                "C4"
+              ],
+              [
+                "D4"
+              ],
+              [
+                "E4"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dictation",
+        "kind": "practice",
+        "title": {
+          "$key": "dictation.title",
+          "$t": {
+            "en": "Melodic dictation",
+            "ru": "Мелодический диктант",
+            "zh": "旋律听写"
+          }
+        },
+        "generator": {
+          "type": "melodic-dictation",
+          "count": 2,
+          "params": {
+            "key": "C",
+            "measures": 1,
+            "range": [
+              "C4",
+              "G4"
+            ],
+            "maxLeap": 1,
+            "tempo": 66
+          }
+        }
+      }
+    ],
+    "test": {
+      "passScore": 0.8,
+      "feedback": "on_finish",
+      "shuffle": true,
+      "items": [
+        {
+          "generator": {
+            "type": "note-identify",
+            "count": 4,
+            "params": {
+              "clef": "treble",
+              "range": [
+                "C4",
+                "C5"
+              ]
+            }
+          }
+        },
+        {
+          "generator": {
+            "type": "note-place",
+            "count": 3,
+            "params": {
+              "clef": "treble",
+              "range": [
+                "C4",
+                "C5"
+              ]
+            }
+          }
+        },
+        {
+          "exercise": {
+            "type": "theory-choice",
+            "prompt": {
+              "$key": "test.ledger.prompt",
+              "$t": {
+                "en": "Which of these notes is written on a ledger line below the treble staff?",
+                "ru": "Какая из этих нот пишется на добавочной линейке под нотным станом в скрипичном ключе?",
+                "zh": "下面哪个音记在高音谱表下方的加线上？"
+              }
+            },
+            "data": {
+              "options": [
+                {
+                  "id": "E4",
+                  "music": "note:E4"
+                },
+                {
+                  "id": "C4",
+                  "music": "note:C4"
+                },
+                {
+                  "id": "G4",
+                  "music": "note:G4"
+                },
+                {
+                  "id": "B4",
+                  "music": "note:B4"
+                }
+              ]
+            },
+            "solution": {
+              "correct": [
+                "C4"
+              ]
+            }
+          }
+        },
+        {
+          "exercise": {
+            "type": "theory-choice",
+            "prompt": {
+              "$key": "test.space.prompt",
+              "$t": {
+                "en": "A note sits in the third space of the treble staff. Which note is it?",
+                "ru": "Нота стоит в третьем промежутке нотного стана в скрипичном ключе. Какая это нота?",
+                "zh": "一个音符位于高音谱表的第三间，它是哪个音？"
+              }
+            },
+            "data": {
+              "options": [
+                {
+                  "id": "A4",
+                  "music": "note:A4"
+                },
+                {
+                  "id": "B4",
+                  "music": "note:B4"
+                },
+                {
+                  "id": "C5",
+                  "music": "note:C5"
+                },
+                {
+                  "id": "D5",
+                  "music": "note:D5"
+                }
+              ]
+            },
+            "solution": {
+              "correct": [
+                "C5"
+              ]
+            }
+          }
+        },
+        {
+          "generator": {
+            "type": "melodic-dictation",
+            "count": 1,
+            "params": {
+              "key": "C",
+              "measures": 1,
+              "range": [
+                "C4",
+                "G4"
+              ],
+              "maxLeap": 1,
+              "tempo": 66
+            }
+          }
+        }
+      ]
+    }
+  }
+}

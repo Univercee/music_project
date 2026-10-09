@@ -1,0 +1,126 @@
+@import 'tailwindcss';
+
+/* Semantic colours. Components use these names, so a theme is one block of variables. */
+:root {
+  --canvas: #f5f6fa;
+  --surface: #ffffff;
+  --sunken: #eef0f6;
+  --ink: #1b1f2e;
+  --muted: #5d6580;
+  --line: #dde1ec;
+  --brand: #4f46e5;
+  --brand-strong: #4338ca;
+  --brand-soft: #eef0ff;
+  --on-brand: #ffffff;
+  --ok: #15803d;
+  --ok-soft: #e7f6ec;
+  --bad: #b91c1c;
+  --bad-soft: #fdecec;
+  --warn: #a16207;
+  --warn-soft: #fdf5dc;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #0f1118;
+    --surface: #181b26;
+    --sunken: #11131b;
+    --ink: #e7e9f3;
+    --muted: #9aa2bb;
+    --line: #2b3044;
+    --brand: #818cf8;
+    --brand-strong: #a5b4fc;
+    --brand-soft: #23274a;
+    --on-brand: #11131b;
+    --ok: #4ade80;
+    --ok-soft: #12301f;
+    --bad: #f87171;
+    --bad-soft: #3a1717;
+    --warn: #facc15;
+    --warn-soft: #33290b;
+  }
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-on-brand: var(--on-brand);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+
+  /* System fonts only: a CJK web font would cost megabytes. */
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei',
+    'Noto Sans SC', 'Noto Sans', sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+}
+
+/* Running text of a lesson (rendered Markdown). */
+.prose-lesson {
+  line-height: 1.7;
+}
+.prose-lesson > * + * {
+  margin-top: 0.9em;
+}
+.prose-lesson ul {
+  list-style: disc;
+  padding-left: 1.4em;
+}
+.prose-lesson ol {
+  list-style: decimal;
+  padding-left: 1.4em;
+}
+.prose-lesson li + li {
+  margin-top: 0.3em;
+}
+.prose-lesson strong {
+  font-weight: 650;
+}
+
+/* Music glyphs from the SMuFL font that the notation renderer registers. */
+.music-glyph {
+  font-family: Bravura, serif;
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

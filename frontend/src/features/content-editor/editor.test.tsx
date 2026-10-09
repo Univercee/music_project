@@ -1,0 +1,594 @@
+/**
+ * The content editor's forms, driven the way an author drives them, against what the
+ * editor API really returns: `fixtures/editor.json` is exported by the backend
+ * (python -m scripts.export_schemas) from the repository's own content.
+ */
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useState, type ReactNode } from 'react';
+import { createMemoryRouter, Link, RouterProvider, useNavigate } from 'react-router';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import type {
+  DraftCourse,
+  DraftLesson,
+  DraftTopic,
+  EditorTemplates,
+  LocalizedText,
+  SaveOut,
+} from '@/shared/api/types';
+import fixture from '@/test/fixtures/editor.json';
+
+import { EditorEnvProvider, type EditorEnv } from './EditorContext';
+import { EditorFrame, type SaveResult } from './EditorFrame';
+import { JsonField, LocalizedField } from './fields';
+import { CourseForm, LessonForm, TopicForm } from './forms';
+
+const env: EditorEnv = {
+  locales: fixture.locales,
+  defaultLocale: fixture.defaultLocale,
+  templates: fixture.templates as unknown as EditorTemplates,
+};
+const lesson = fixture.lesson as unknown as DraftLesson;
+const topic = fixture.topic as unknown as DraftTopic;
+const course = fixture.course as unknown as DraftCourse;
+
+const saved = (problems: SaveOut['problems'] = []): SaveResult => ({
+  data: { saved: true, revision: 'r2', contentVersion: 'v2', problems },
+});
+const refused = (status: number, code: string, details?: unknown): SaveResult => ({
+  error: { status, data: { error: { code, message: code, details } } },
+});
+
+/** The editor needs a data router (it guards navigation) and the course's environment. */
+function renderEditor(ui: ReactNode) {
+  const router = createMemoryRouter([
+    {
+      path: '/',
+      element: (
+        <EditorEnvProvider value={env}>
+          {ui}
+          <Link to="/elsewhere">Leave</Link>
+        </EditorEnvProvider>
+      ),
+    },
+    { path: '/elsewhere', element: <p>Elsewhere</p> },
+  ]);
+  return { ...render(<RouterProvider router={router} />), user: userEvent.setup() };
+}
+
+function editLesson(
+  save = vi.fn<(draft: DraftLesson, dryRun: boolean) => Promise<SaveResult>>(() =>
+    Promise.resolve(saved()),
+  ),
+  extra: { onReload?: () => void; source?: DraftLesson } = {},
+) {
+  const view = renderEditor(
+    <EditorFrame
+      heading="Lesson"
+      source={extra.source ?? lesson}
+      save={save}
+      onReload={extra.onReload}
+    >
+      {(draft, change) => <LessonForm draft={draft} onChange={change} isNew={false} />}
+    </EditorFrame>,
+  );
+  return { ...view, save, sent: () => save.mock.lastCall![0] };
+}
+
+const status = () => screen.getByTestId('draft-state');
+const saveButton = () => screen.getByRole('button', { name: 'Save' });
+const steps = () => [...document.querySelectorAll<HTMLElement>('[data-step]')];
+/** Unfold a step (they start folded) and return queries scoped to it. */
+async function openStep(user: ReturnType<typeof userEvent.setup>, number: number) {
+  const step = steps()[number - 1]!;
+  await user.click(within(step).getByRole('button', { name: new RegExp(`^Step ${number}\\.`) }));
+  return within(step);
+}
+
+afterEach(() => vi.restoreAllMocks());
+
+// ------------------------------------------------------------------------ fields
+
+describe('LocalizedField', () => {
+  function Harness({ initial }: { initial: LocalizedText | null }) {
+    const [value, setValue] = useState(initial);
+    return (
+      <EditorEnvProvider value={env}>
+        <LocalizedField label="Title" value={value} onChange={setValue} />
+        <output>{JSON.stringify(value)}</output>
+      </EditorEnvProvider>
+    );
+  }
+  const value = () => JSON.parse(screen.getByRole('status').textContent!) as LocalizedText;
+
+  it('shows one input per language and keeps the key of the text', async () => {
+    render(<Harness initial={{ $key: 'title', $t: { en: 'Staff', ru: 'Стан', zh: '谱' } }} />);
+    expect(screen.getByLabelText('Title (EN)')).toHaveValue('Staff');
+    expect(screen.getByLabelText('Title (ZH)')).toHaveValue('谱');
+
+    const russian = screen.getByLabelText('Title (RU)');
+    await userEvent.clear(russian);
+    await userEvent.type(russian, 'Нотный стан');
+    expect(value()).toEqual({ $key: 'title', $t: { en: 'Staff', ru: 'Нотный стан', zh: '谱' } });
+  });
+
+  it('starts a new text, with every language present, when there was none', async () => {
+    render(<Harness initial={null} />);
+    await userEvent.type(screen.getByLabelText('Title (RU)'), 'Да');
+    expect(value()).toEqual({ $t: { en: '', ru: 'Да', zh: '' } });
+  });
+});
+
+describe('JsonField', () => {
+  function Harness({ initial, onChange }: { initial: unknown; onChange: (v: unknown) => void }) {
+    const [value, setValue] = useState(initial);
+    return (
+      <EditorEnvProvider value={env}>
+        <JsonField
+          label="Score"
+          value={value}
+          onChange={(next) => {
+            setValue(next);
+            onChange(next);
+          }}
+        />
+        <button type="button" onClick={() => setValue({ replaced: true })}>
+          Replace
+        </button>
+      </EditorEnvProvider>
+    );
+  }
+
+  it('passes on only text that parses, and says what is wrong otherwise', () => {
+    const onChange = vi.fn();
+    render(<Harness initial={{ clef: 'treble' }} onChange={onChange} />);
+    const box = screen.getByLabelText('Score');
+    expect(box).toHaveValue('{\n  "clef": "treble"\n}');
+
+    fireEvent.change(box, { target: { value: '{"clef": "bass"}' } });
+    expect(onChange).toHaveBeenLastCalledWith({ clef: 'bass' });
+    expect(box).toHaveValue('{"clef": "bass"}'); // the author's formatting is kept while typing
+
+    fireEvent.change(box, { target: { value: '{"clef": ' } });
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('alert')).toHaveTextContent('This is not valid JSON');
+    expect(box).toBeInvalid();
+  });
+
+  it('shows a value that was replaced from outside', async () => {
+    render(<Harness initial={{ clef: 'treble' }} onChange={vi.fn()} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Replace' }));
+    expect(screen.getByLabelText('Score')).toHaveValue('{\n  "replaced": true\n}');
+  });
+});
+
+// ------------------------------------------------------------- editing a lesson
+
+describe('editing a lesson', () => {
+  it('starts clean and saves an edit with the text key intact', async () => {
+    const { user, save, sent } = editLesson();
+    expect(status()).toHaveTextContent('No unsaved changes');
+    expect(saveButton()).toBeDisabled();
+    expect(screen.getByLabelText('Id')).toBeDisabled(); // ids are permanent
+
+    const title = screen.getByLabelText('Title (RU)'); // steps are folded: only the lesson's own
+    expect(title).toHaveValue('Ноты на нотном стане');
+    await user.clear(title);
+    await user.type(title, 'Ноты и стан');
+    expect(status()).toHaveTextContent('There are unsaved changes');
+
+    await user.click(saveButton());
+    expect(save).toHaveBeenCalledWith(expect.anything(), false);
+    expect(sent().title).toEqual({
+      $key: 'title',
+      $t: { en: 'Notes on the staff', ru: 'Ноты и стан', zh: '五线谱上的音符' },
+    });
+    expect(sent().steps).toEqual(lesson.steps); // nothing else changed
+    expect(await screen.findByText('Saved. Learners see the new version now.')).toBeVisible();
+  });
+
+  it('checks a draft without saving it', async () => {
+    const { user, save } = editLesson();
+    await user.click(screen.getByRole('button', { name: 'Check' }));
+    expect(save).toHaveBeenCalledWith(lesson, true);
+    expect(await screen.findByText('No errors found. Nothing was saved.')).toBeVisible();
+  });
+
+  it('lists what the server found wrong, with the place of each fault', async () => {
+    const problems = [
+      { severity: 'error', where: 'lesson:notes-on-the-staff [en]', message: 'missing translation' },
+      { severity: 'warning', where: 'lesson:notes-on-the-staff [zh]', message: 'missing translation' },
+    ];
+    const { user } = editLesson(
+      vi.fn(() => Promise.resolve(refused(422, 'content_invalid', { problems }))),
+    );
+    await user.type(screen.getByLabelText('Title (EN)'), '!');
+    await user.click(saveButton());
+
+    expect(await screen.findByText('Not saved: the content has errors.')).toBeVisible();
+    const listed = screen.getAllByRole('listitem').filter((item) => item.querySelector('code'));
+    expect(listed.map((item) => item.textContent)).toEqual([
+      'Errorlesson:notes-on-the-staff [en]: missing translation',
+      'Warninglesson:notes-on-the-staff [zh]: missing translation',
+    ]);
+    expect(status()).toHaveTextContent('There are unsaved changes'); // the work is still there
+  });
+
+  it('shows warnings of a successful save', async () => {
+    const warning = { severity: 'warning' as const, where: 'lesson:x [zh]', message: 'missing' };
+    const { user } = editLesson(vi.fn(() => Promise.resolve(saved([warning]))));
+    await user.type(screen.getByLabelText('Title (EN)'), '!');
+    await user.click(saveButton());
+    expect(await screen.findByText(/lesson:x \[zh\]/)).toBeVisible();
+    expect(screen.getByText('Saved. Learners see the new version now.')).toBeVisible();
+  });
+
+  it('drops the last report while the next answer is on its way', async () => {
+    let answer!: (result: SaveResult) => void;
+    const save = vi
+      .fn<(draft: DraftLesson, dryRun: boolean) => Promise<SaveResult>>()
+      .mockResolvedValueOnce(saved())
+      .mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    const { user } = editLesson(save);
+    await user.type(screen.getByLabelText('Title (EN)'), '!');
+    await user.click(saveButton());
+    expect(await screen.findByText('Saved. Learners see the new version now.')).toBeVisible();
+
+    await user.type(screen.getByLabelText('Title (EN)'), '?');
+    await user.click(saveButton());
+    // Otherwise "Saved" would be on screen before this change has been saved.
+    expect(screen.queryByText('Saved. Learners see the new version now.')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Saving…' })).toBeDisabled();
+
+    answer(refused(409, 'content_changed'));
+    expect(await screen.findByText(/someone else changed this/)).toBeVisible();
+  });
+
+  it('offers to reload when someone else saved first', async () => {
+    const onReload = vi.fn();
+    const { user } = editLesson(
+      vi.fn(() => Promise.resolve(refused(409, 'content_changed'))),
+      { onReload },
+    );
+    await user.type(screen.getByLabelText('Title (EN)'), '!');
+    await user.click(saveButton());
+    expect(await screen.findByText(/someone else changed this/)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Reload the latest version' }));
+    expect(onReload).toHaveBeenCalled();
+  });
+
+  it('reports a failure it knows nothing about', async () => {
+    const { user } = editLesson(vi.fn(() => Promise.resolve({ error: { status: 'FETCH_ERROR' } })));
+    await user.click(screen.getByRole('button', { name: 'Check' }));
+    expect(await screen.findByText(/Could not save/)).toBeVisible();
+  });
+
+  it('takes over the version the server sends after a save', async () => {
+    const { user, rerender } = editLesson();
+    await user.type(screen.getByLabelText('Title (EN)'), ' (draft)');
+    expect(status()).toHaveTextContent('unsaved');
+
+    const fromServer: DraftLesson = {
+      ...lesson,
+      title: { $key: 'title', $t: { ...lesson.title.$t, en: 'New' } },
+    };
+    const router = createMemoryRouter([
+      {
+        path: '/',
+        element: (
+          <EditorEnvProvider value={env}>
+            <EditorFrame heading="Lesson" source={fromServer} save={vi.fn()}>
+              {(draft, change) => <LessonForm draft={draft} onChange={change} isNew={false} />}
+            </EditorFrame>
+          </EditorEnvProvider>
+        ),
+      },
+    ]);
+    rerender(<RouterProvider router={router} />);
+    expect(screen.getByLabelText('Title (EN)')).toHaveValue('New');
+    expect(status()).toHaveTextContent('No unsaved changes');
+  });
+});
+
+describe('the steps of a lesson', () => {
+  it('lists every step with its kind, folded until asked for', async () => {
+    const { user } = editLesson();
+    expect(steps()).toHaveLength(lesson.steps.length);
+    expect(steps()[0]).toHaveTextContent('Step 1. The staff (theory)');
+    expect(steps()[2]).toHaveTextContent('Step 3. Read the notes (practice)');
+    expect(screen.queryByLabelText('Step id')).not.toBeInTheDocument();
+
+    const first = await openStep(user, 1);
+    expect(first.getByLabelText('Step id')).toHaveValue('staff');
+    expect(first.getByRole('button', { name: /^Step 1\./ })).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('adds a step from the server template, with an id of its own', async () => {
+    const { user, sent } = editLesson();
+    await user.click(screen.getByRole('button', { name: '+ Theory step' }));
+    expect(steps()).toHaveLength(lesson.steps.length + 1);
+    // The new step is unfolded, ready to be written.
+    expect(within(steps().at(-1)!).getByLabelText('Step id')).toHaveValue('step-9');
+
+    await user.click(saveButton());
+    const added = sent().steps.at(-1)!;
+    expect(added).toMatchObject({ id: 'step-9', kind: 'theory' });
+    expect(added.kind === 'theory' && added.blocks).toEqual([
+      { type: 'markdown', text: { $t: { en: '', ru: '', zh: '' } } },
+    ]);
+
+    // A second one must not share anything with the first, not even its id.
+    await user.click(screen.getByRole('button', { name: '+ Practice step' }));
+    await user.click(saveButton());
+    expect(sent().steps.at(-1)).toMatchObject({ id: 'step-10', kind: 'practice' });
+  });
+
+  it('reorders and removes steps', async () => {
+    const { user, sent } = editLesson();
+    await user.click(screen.getByRole('button', { name: 'Move down: Step 1' }));
+    await user.click(screen.getByRole('button', { name: 'Remove: Step 3' }));
+    await user.click(saveButton());
+    const ids = lesson.steps.map((step) => step.id);
+    expect(sent().steps.map((step) => step.id)).toEqual([ids[1], ids[0], ...ids.slice(3)]);
+    expect(screen.getByRole('button', { name: 'Move up: Step 1' })).toBeDisabled();
+  });
+
+  it('edits, adds and removes the blocks of a theory step', async () => {
+    const { user, sent } = editLesson();
+    const first = await openStep(user, 1);
+
+    await user.click(first.getByRole('button', { name: 'Remove: Block 4: note' }));
+    await user.click(first.getByRole('button', { name: 'sound' })); // add a sound example
+    await user.type(first.getByLabelText('Text (ZH)'), '。');
+    fireEvent.change(first.getByLabelText('Notes (JSON)'), { target: { value: '[["G4"]]' } });
+    await user.click(saveButton());
+
+    const step = sent().steps[0]!;
+    if (step.kind !== 'theory') throw new Error('expected a theory step');
+    expect(step.blocks.map((block) => block.type)).toEqual([
+      'markdown',
+      'notation',
+      'notation',
+      'audio',
+    ]);
+    expect(step.blocks[3]).toMatchObject({ type: 'audio', sequence: [['G4']] });
+    const text = step.blocks[0]!;
+    expect(text.type === 'markdown' && text.text.$t.zh!.endsWith('。')).toBe(true);
+    expect(text.type === 'markdown' && text.text.$key).toBe('staff.intro');
+  });
+
+  it('switches what a practice step gives, starting from a valid template', async () => {
+    const { user, sent } = editLesson();
+    const practice = await openStep(user, 3); // "Read the notes": a note-identify generator
+    expect(practice.getByLabelText('Exercise type')).toHaveValue('note-identify');
+    expect(practice.getByLabelText('How many')).toHaveValue(6);
+
+    await user.selectOptions(practice.getByLabelText('Exercise type'), 'interval-ear');
+    await user.click(saveButton());
+    let step = sent().steps[2]!;
+    expect(step).toMatchObject({ id: 'read-notes', kind: 'practice' }); // the step itself is kept
+    expect(step.kind === 'practice' && step.generator).toEqual(env.templates.generators['interval-ear']);
+
+    await user.selectOptions(practice.getByLabelText('What to give'), 'exercise');
+    await user.type(practice.getByLabelText('Question (EN)'), 'Which interval?');
+    await user.click(saveButton());
+    step = sent().steps[2]!;
+    if (step.kind !== 'practice') throw new Error('expected a practice step');
+    expect(step.generator).toBeUndefined();
+    expect(step.exercise).toMatchObject({
+      ...env.templates.exercises['interval-ear'],
+      prompt: { $t: { en: 'Which interval?', ru: '', zh: '' } },
+    });
+  });
+
+  it('holds back saving while a JSON field does not parse', async () => {
+    const { user, save } = editLesson();
+    const practice = await openStep(user, 3);
+    const settings = practice.getByLabelText('Generator settings (JSON)');
+
+    fireEvent.change(settings, { target: { value: '{"range": ["C4", ' } });
+    expect(status()).toHaveTextContent('Fix the JSON marked in red to continue');
+    expect(saveButton()).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Check' })).toBeDisabled();
+
+    fireEvent.change(settings, { target: { value: '{"range": ["C4", "G5"]}' } });
+    await user.click(saveButton());
+    const step = save.mock.lastCall![0].steps[2]!;
+    expect(step.kind === 'practice' && step.generator).toMatchObject({
+      type: 'note-identify',
+      params: { range: ['C4', 'G5'] },
+    });
+  });
+});
+
+describe('the lesson test', () => {
+  it('edits the pass mark and the items', async () => {
+    const { user, sent } = editLesson();
+    const test = within(screen.getByRole('heading', { name: 'Lesson test' }).parentElement!);
+    const passMark = test.getByLabelText('Pass mark, %');
+    expect(passMark).toHaveValue(80);
+    fireEvent.change(passMark, { target: { value: '65' } });
+    await user.click(test.getByRole('button', { name: 'Remove: Item 1' }));
+    await user.click(test.getByRole('button', { name: '+ Add an item' }));
+    await user.click(saveButton());
+
+    expect(sent().test.passScore).toBe(0.65);
+    expect(sent().test.items).toEqual([...lesson.test.items.slice(1), env.templates.item]);
+  });
+});
+
+// ------------------------------------------------------------------ new documents
+
+describe('a new lesson', () => {
+  function create(onSaved = vi.fn()) {
+    const save = vi.fn<(draft: DraftLesson, dryRun: boolean) => Promise<SaveResult>>(() =>
+      Promise.resolve(saved()),
+    );
+    const view = renderEditor(
+      <EditorFrame<DraftLesson>
+        heading="New lesson"
+        source={env.templates.lesson}
+        blocked={(draft) => (/^[a-z0-9]+(-[a-z0-9]+)*$/.test(draft.id) ? null : 'Enter an id')}
+        save={save}
+        onSaved={onSaved}
+      >
+        {(draft, change) => <LessonForm draft={draft} onChange={change} isNew />}
+      </EditorFrame>,
+    );
+    return { ...view, save, onSaved };
+  }
+
+  it('needs a valid id before anything can be sent', async () => {
+    const { user, save, onSaved } = create();
+    const id = screen.getByLabelText('Id');
+    expect(id).toBeEnabled();
+    expect(status()).toHaveTextContent('Enter an id');
+    expect(saveButton()).toBeDisabled();
+
+    await user.type(id, 'Minor Scales');
+    expect(id).toHaveValue('minorscales'); // spaces are dropped, capitals lowered as you type
+    await user.clear(id);
+    await user.type(id, 'minor_scales');
+    expect(id).toBeInvalid();
+    expect(saveButton()).toBeDisabled();
+
+    await user.clear(id);
+    await user.type(id, 'minor-scales');
+    await user.click(saveButton());
+    expect(save.mock.lastCall![0]).toMatchObject({ id: 'minor-scales', retired: true });
+    await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+    expect(onSaved.mock.lastCall![0].id).toBe('minor-scales');
+  });
+
+  it('moves on to the saved lesson without asking about unsaved changes', async () => {
+    // The template never becomes the saved lesson, so the draft still differs from it.
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    function NewLesson() {
+      const navigate = useNavigate();
+      return (
+        <EditorFrame<DraftLesson>
+          heading="New lesson"
+          source={env.templates.lesson}
+          save={() => Promise.resolve(saved())}
+          onSaved={() => void navigate('/elsewhere')}
+        >
+          {(draft, change) => <LessonForm draft={draft} onChange={change} isNew />}
+        </EditorFrame>
+      );
+    }
+    const { user } = renderEditor(<NewLesson />);
+    await user.type(screen.getByLabelText('Id'), 'minor-scales');
+    await user.click(saveButton());
+    expect(await screen.findByText('Elsewhere')).toBeVisible();
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
+  it('is reported as saved on the page that goes on editing it', () => {
+    const created: SaveOut = {
+      saved: true,
+      revision: 'r2',
+      contentVersion: 'v2',
+      problems: [
+        {
+          where: 'lesson:minor-scales [zh]',
+          message: "missing translation for 'title'",
+          severity: 'warning',
+        },
+      ],
+    };
+    renderEditor(
+      <EditorFrame heading="Lesson" source={lesson} save={vi.fn()} created={created}>
+        {(draft, change) => <LessonForm draft={draft} onChange={change} isNew={false} />}
+      </EditorFrame>,
+    );
+    expect(screen.getByText('Saved. Learners see the new version now.')).toBeVisible();
+    expect(screen.getByText(/missing translation for 'title'/)).toBeVisible();
+    expect(status()).toHaveTextContent('No unsaved changes');
+  });
+});
+
+// ---------------------------------------------------------------- topic and course
+
+describe('topic and course', () => {
+  it('reorders the lessons of a topic by name', async () => {
+    const save = vi.fn<(draft: DraftTopic, dryRun: boolean) => Promise<SaveResult>>(() =>
+      Promise.resolve(saved()),
+    );
+    const titles = { 'notes-on-the-staff': 'Notes on the staff', 'rhythm-and-intervals': 'Rhythm' };
+    const { user } = renderEditor(
+      <EditorFrame heading="Topic" source={topic} save={save}>
+        {(draft, change) => (
+          <TopicForm draft={draft} onChange={change} isNew={false} lessonTitles={titles} />
+        )}
+      </EditorFrame>,
+    );
+    expect(screen.getByLabelText('Title (RU)')).toHaveValue('Основы нотной записи');
+    await user.click(screen.getByRole('button', { name: 'Move down: Notes on the staff' }));
+    await user.click(screen.getByLabelText('Hidden from learners'));
+    await user.click(saveButton());
+    expect(save.mock.lastCall![0]).toMatchObject({
+      id: 'notation-basics',
+      lessons: ['rhythm-and-intervals', 'notes-on-the-staff'],
+      retired: true,
+    });
+  });
+
+  it('says so when a topic has no lessons to order', () => {
+    renderEditor(
+      <EditorFrame heading="Topic" source={env.templates.topic} save={vi.fn()}>
+        {(draft, change) => <TopicForm draft={draft} onChange={change} isNew lessonTitles={{}} />}
+      </EditorFrame>,
+    );
+    expect(screen.getByText(/This topic has no lessons yet/)).toBeVisible();
+  });
+
+  it('changes how the course unlocks', async () => {
+    const save = vi.fn<(draft: DraftCourse, dryRun: boolean) => Promise<SaveResult>>(() =>
+      Promise.resolve(saved()),
+    );
+    const { user } = renderEditor(
+      <EditorFrame heading="Course" source={course} save={save}>
+        {(draft, change) => (
+          <CourseForm
+            draft={draft}
+            onChange={change}
+            topicTitles={{ 'notation-basics': 'Basics' }}
+          />
+        )}
+      </EditorFrame>,
+    );
+    await user.selectOptions(screen.getByLabelText('How lessons open'), 'free');
+    await user.click(saveButton());
+    expect(save.mock.lastCall![0]).toMatchObject({ unlock: 'free', topics: ['notation-basics'] });
+    expect(screen.getByText('Basics')).toBeVisible();
+  });
+});
+
+// --------------------------------------------------------------- unsaved changes
+
+describe('leaving with unsaved changes', () => {
+  it('asks first, and stays when the answer is no', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const { user } = editLesson();
+    await user.type(screen.getByLabelText('Title (EN)'), '!');
+    await user.click(screen.getByRole('link', { name: 'Leave' }));
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('Elsewhere')).not.toBeInTheDocument();
+
+    confirm.mockReturnValue(true);
+    await user.click(screen.getByRole('link', { name: 'Leave' }));
+    expect(await screen.findByText('Elsewhere')).toBeVisible();
+  });
+
+  it('does not ask when nothing was changed, or once it has been saved', async () => {
+    const confirm = vi.spyOn(window, 'confirm');
+    const { user } = editLesson();
+    await user.type(screen.getByLabelText('Title (EN)'), '!');
+    await user.click(saveButton());
+    await screen.findByText('Saved. Learners see the new version now.');
+    await user.click(screen.getByRole('link', { name: 'Leave' }));
+    expect(await screen.findByText('Elsewhere')).toBeVisible();
+    expect(confirm).not.toHaveBeenCalled();
+  });
+});

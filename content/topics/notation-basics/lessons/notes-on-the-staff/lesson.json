@@ -1,0 +1,227 @@
+{
+  "$schema": "../../../../schemas/lesson.schema.json",
+  "id": "notes-on-the-staff",
+  "title": "title",
+  "description": "description",
+  "estimatedMinutes": 50,
+  "steps": [
+    {
+      "id": "staff",
+      "kind": "theory",
+      "title": "staff.title",
+      "blocks": [
+        { "type": "markdown", "text": "staff.intro" },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 90,
+          "caption": "staff.lines",
+          "score": {
+            "clef": "treble",
+            "measures": [
+              [
+                { "keys": ["E4"], "dur": "q" },
+                { "keys": ["G4"], "dur": "q" },
+                { "keys": ["B4"], "dur": "q" },
+                { "keys": ["D5"], "dur": "q" },
+                { "keys": ["F5"], "dur": "q" }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 90,
+          "caption": "staff.spaces",
+          "score": {
+            "clef": "treble",
+            "measures": [
+              [
+                { "keys": ["F4"], "dur": "q" },
+                { "keys": ["A4"], "dur": "q" },
+                { "keys": ["C5"], "dur": "q" },
+                { "keys": ["E5"], "dur": "q" }
+              ]
+            ]
+          }
+        },
+        { "type": "callout", "variant": "tip", "text": "staff.tip" }
+      ]
+    },
+    {
+      "id": "treble-clef",
+      "kind": "theory",
+      "title": "clef.title",
+      "blocks": [
+        { "type": "markdown", "text": "clef.intro" },
+        {
+          "type": "notation",
+          "playable": true,
+          "caption": "clef.g",
+          "score": { "clef": "treble", "measures": [[{ "keys": ["G4"], "dur": "w" }]] }
+        },
+        { "type": "markdown", "text": "clef.scale" },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 90,
+          "caption": "clef.scale-caption",
+          "score": {
+            "clef": "treble",
+            "measures": [
+              [
+                { "keys": ["C4"], "dur": "q" },
+                { "keys": ["D4"], "dur": "q" },
+                { "keys": ["E4"], "dur": "q" },
+                { "keys": ["F4"], "dur": "q" },
+                { "keys": ["G4"], "dur": "q" },
+                { "keys": ["A4"], "dur": "q" },
+                { "keys": ["B4"], "dur": "q" },
+                { "keys": ["C5"], "dur": "q" }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "keyboard",
+          "low": "C4",
+          "high": "C5",
+          "highlight": ["C4", "D4", "E4", "F4", "G4", "A4", "B4", "C5"],
+          "labels": true,
+          "caption": "clef.keyboard"
+        }
+      ]
+    },
+    {
+      "id": "read-notes",
+      "kind": "practice",
+      "title": "read.title",
+      "generator": {
+        "type": "note-identify",
+        "count": 6,
+        "params": { "clef": "treble", "range": ["C4", "C5"] }
+      }
+    },
+    {
+      "id": "find-on-keyboard",
+      "kind": "practice",
+      "title": "keyboard.title",
+      "generator": {
+        "type": "note-identify",
+        "count": 4,
+        "params": { "clef": "treble", "range": ["C4", "C5"], "input": "keyboard" }
+      }
+    },
+    {
+      "id": "write-notes",
+      "kind": "practice",
+      "title": "write.title",
+      "generator": {
+        "type": "note-place",
+        "count": 5,
+        "params": { "clef": "treble", "range": ["C4", "C5"] }
+      }
+    },
+    {
+      "id": "g-line-question",
+      "kind": "practice",
+      "title": "quiz.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "quiz.prompt",
+        "data": {
+          "options": [
+            { "id": "first", "text": "quiz.first" },
+            { "id": "second", "text": "quiz.second" },
+            { "id": "third", "text": "quiz.third" },
+            { "id": "fourth", "text": "quiz.fourth" }
+          ]
+        },
+        "solution": { "correct": ["second"] }
+      }
+    },
+    {
+      "id": "melody-direction",
+      "kind": "theory",
+      "title": "listen.title",
+      "blocks": [
+        { "type": "markdown", "text": "listen.intro" },
+        {
+          "type": "audio",
+          "tempo": 80,
+          "caption": "listen.caption",
+          "sequence": [["C4"], ["D4"], ["E4"]]
+        }
+      ]
+    },
+    {
+      "id": "dictation",
+      "kind": "practice",
+      "title": "dictation.title",
+      "generator": {
+        "type": "melodic-dictation",
+        "count": 2,
+        "params": { "key": "C", "measures": 1, "range": ["C4", "G4"], "maxLeap": 1, "tempo": 66 }
+      }
+    }
+  ],
+  "test": {
+    "passScore": 0.8,
+    "feedback": "on_finish",
+    "shuffle": true,
+    "items": [
+      {
+        "generator": {
+          "type": "note-identify",
+          "count": 4,
+          "params": { "clef": "treble", "range": ["C4", "C5"] }
+        }
+      },
+      {
+        "generator": {
+          "type": "note-place",
+          "count": 3,
+          "params": { "clef": "treble", "range": ["C4", "C5"] }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.ledger.prompt",
+          "data": {
+            "options": [
+              { "id": "E4", "music": "note:E4" },
+              { "id": "C4", "music": "note:C4" },
+              { "id": "G4", "music": "note:G4" },
+              { "id": "B4", "music": "note:B4" }
+            ]
+          },
+          "solution": { "correct": ["C4"] }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.space.prompt",
+          "data": {
+            "options": [
+              { "id": "A4", "music": "note:A4" },
+              { "id": "B4", "music": "note:B4" },
+              { "id": "C5", "music": "note:C5" },
+              { "id": "D5", "music": "note:D5" }
+            ]
+          },
+          "solution": { "correct": ["C5"] }
+        }
+      },
+      {
+        "generator": {
+          "type": "melodic-dictation",
+          "count": 1,
+          "params": { "key": "C", "measures": 1, "range": ["C4", "G4"], "maxLeap": 1, "tempo": 66 }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "tree": {
+    "label": "Course structure",
+    "course": "Course settings",
+    "hidden": "hidden",
+    "addLesson": "+ Add a lesson",
+    "addTopic": "+ Add a topic",
+    "noLessons": "This topic has no lessons yet. Add one from the course structure."
+  },
+  "new": {
+    "topic": "New topic",
+    "lesson": "New lesson in “{{topic}}”"
+  },
+  "sections": {
+    "course": "Course",
+    "topicOrder": "Order of topics",
+    "topic": "Topic",
+    "lessonOrder": "Order of lessons",
+    "check": "Topic check",
+    "lesson": "Lesson",
+    "steps": "Steps",
+    "test": "Lesson test"
+  },
+  "fields": {
+    "id": "Id",
+    "idHint": "Lower-case Latin letters, digits and hyphens, for example “minor-scales”. It cannot be changed later: learners' progress refers to it.",
+    "idFixed": "An id cannot be changed: learners' progress refers to it.",
+    "stepId": "Step id",
+    "stepIdHint": "Lower-case Latin letters, digits and hyphens; unique within the lesson.",
+    "title": "Title",
+    "description": "Description",
+    "minutes": "Duration, minutes",
+    "hidden": "Hidden from learners",
+    "hiddenHint": "A hidden lesson does not appear in the course and does not hold up the lessons after it. Use it while the lesson is being written.",
+    "hiddenTopicHint": "A hidden topic does not appear in the course. A topic can be shown once it has at least one visible lesson.",
+    "unlock": "How lessons open",
+    "text": "Text",
+    "textHint": "Markdown. Terms such as {{note}} or {{interval}} are named in the reader's language.",
+    "caption": "Caption",
+    "variant": "Kind of note",
+    "score": "Score (JSON)",
+    "scoreHint": "clef, optional key and time, and measures of notes: {\"keys\": [\"C4\"], \"dur\": \"q\"}.",
+    "playable": "Can be played",
+    "tempo": "Tempo",
+    "sequence": "Notes (JSON)",
+    "sequenceHint": "Groups of notes played one after another, a beat each: [[\"C4\"], [\"E4\"], [\"C4\", \"E4\"]].",
+    "low": "Lowest key",
+    "high": "Highest key",
+    "highlight": "Highlighted keys (JSON)",
+    "labels": "Show note names on the keys",
+    "json": "Block (JSON)",
+    "source": "What to give",
+    "type": "Exercise type",
+    "count": "How many",
+    "params": "Generator settings (JSON)",
+    "paramsHint": "Ranges and pools the generator draws from. Every attempt gets different exercises.",
+    "prompt": "Question",
+    "promptHint": "Leave empty to use the standard wording for this type of exercise.",
+    "settings": "Exercise (JSON)",
+    "settingsHint": "The data of the exercise and, where it has one, its solution.",
+    "passScore": "Pass mark, %",
+    "feedback": "When results are shown",
+    "shuffle": "Shuffle the exercises"
+  },
+  "variants": {
+    "info": "Information",
+    "tip": "Tip",
+    "warning": "Warning"
+  },
+  "feedback": {
+    "on_finish": "After finishing (answers can be changed until then)",
+    "immediate": "Right after each answer"
+  },
+  "unlock": {
+    "sequential": "One by one: a lesson opens when the previous test is passed",
+    "free": "Everything is open at once"
+  },
+  "blocks": {
+    "block": "Block {{number}}: {{type}}",
+    "add": "Add a block:",
+    "markdown": "text",
+    "callout": "note",
+    "notation": "score",
+    "audio": "sound",
+    "keyboard": "keyboard"
+  },
+  "steps": {
+    "step": "Step {{number}}",
+    "theory": "theory",
+    "practice": "practice",
+    "addTheory": "+ Theory step",
+    "addPractice": "+ Practice step"
+  },
+  "items": {
+    "item": "Item {{number}}",
+    "generator": "Generated exercises (new every time)",
+    "exercise": "One fixed exercise",
+    "add": "+ Add an item"
+  },
+  "actions": {
+    "save": "Save",
+    "saving": "Saving…",
+    "check": "Check",
+    "reload": "Reload the latest version",
+    "open": "Open the lesson",
+    "up": "Move up: {{name}}",
+    "down": "Move down: {{name}}",
+    "remove": "Remove: {{name}}"
+  },
+  "status": {
+    "clean": "No unsaved changes",
+    "unsaved": "There are unsaved changes",
+    "saved": "Saved. Learners see the new version now.",
+    "checked": "No errors found. Nothing was saved.",
+    "failed": "Could not save. Check your connection and try again.",
+    "content_invalid": "Not saved: the content has errors.",
+    "content_changed": "Not saved: someone else changed this while you were editing.",
+    "admin_required": "Not saved: administrator rights are required.",
+    "fixJson": "Fix the JSON marked in red to continue",
+    "invalidJson": "This is not valid JSON: {{message}}",
+    "invalidId": "Enter an id: lower-case Latin letters, digits and hyphens",
+    "needsTopic": "Choose the topic for the new lesson in the course structure.",
+    "confirmLeave": "There are unsaved changes. Leave without saving?"
+  },
+  "problems": {
+    "error": "Error",
+    "warning": "Warning"
+  }
+}

@@ -1,0 +1,129 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: fml
+          POSTGRES_PASSWORD: fml
+          POSTGRES_DB: fml
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U fml" --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      FML_DATABASE_URL: postgresql+asyncpg://fml:fml@localhost:5432/fml
+      FML_TEST_DATABASE_URL: postgresql+asyncpg://fml:fml@localhost:5432/fml_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+
+      - name: Lint and format
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Types
+        run: uv run mypy app scripts
+      - name: Module boundaries
+        run: uv run lint-imports
+
+      # Content is checked like code: schema, translations, terms, solutions, ids.
+      - name: Validate content
+        run: uv run python -m scripts.validate_content
+      - name: Generated schemas are up to date
+        run: uv run python -m scripts.export_schemas --check
+
+      - name: Migrations apply and match the models
+        run: |
+          uv run alembic upgrade head
+          uv run alembic check
+      - name: Tests
+        run: |
+          PGPASSWORD=fml psql -h localhost -U fml -d fml -c 'CREATE DATABASE fml_test'
+          uv run pytest
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+
+      # The API types are generated from backend/openapi.json; a stale copy fails here.
+      - name: API types are up to date
+        run: pnpm check:api
+      - name: Lint (including layer boundaries)
+        run: pnpm lint
+      - name: Types
+        run: pnpm typecheck
+      - name: Unit tests
+        run: pnpm test
+      - name: Build
+        run: pnpm build
+
+  e2e:
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: ci-only
+      FML_SECRET_KEY: ci-only-secret-key-not-used-anywhere-else
+      FML_COOKIE_SECURE: "false"
+      BACKEND_REPLICAS: "2"
+      # Every test signs in from the same address; the default is sized for a person.
+      AUTH_RATE_LIMIT: 600r/m
+    steps:
+      - uses: actions/checkout@v4
+      # The production images, behind the gateway, with two backend replicas. The
+      # stack is new, so the account the tests register first becomes its admin.
+      - name: Start the stack
+        run: docker compose -f docker-compose.prod.yml up --build --detach --wait
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: corepack enable
+      - name: Install test tools
+        working-directory: frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+      - name: End-to-end tests
+        working-directory: frontend
+        run: pnpm e2e
+        env:
+          CI: "true"
+          E2E_BASE_URL: http://localhost:8080
+
+      - name: Logs
+        if: failure()
+        run: docker compose -f docker-compose.prod.yml logs --no-color --tail 200
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            frontend/playwright-report
+            frontend/test-results

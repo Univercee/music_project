@@ -1,0 +1,2747 @@
+{
+  "$defs": {
+    "Assessment": {
+      "additionalProperties": false,
+      "description": "A graded set of exercises: the test after a lesson or the check after a topic.",
+      "properties": {
+        "passScore": {
+          "default": 0.8,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Passscore",
+          "type": "number"
+        },
+        "feedback": {
+          "default": "on_finish",
+          "enum": [
+            "immediate",
+            "on_finish"
+          ],
+          "title": "Feedback",
+          "type": "string"
+        },
+        "shuffle": {
+          "default": false,
+          "title": "Shuffle",
+          "type": "boolean"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/ItemSource"
+          },
+          "maxItems": 40,
+          "minItems": 1,
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "title": "Assessment",
+      "type": "object"
+    },
+    "AudioBlock": {
+      "additionalProperties": false,
+      "description": "A sound example: groups of notes played one after another, a beat each.",
+      "properties": {
+        "type": {
+          "const": "audio",
+          "title": "Type",
+          "type": "string"
+        },
+        "sequence": {
+          "items": {
+            "items": {
+              "pattern": "^[A-G](##?|bb?)?[0-9]$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Sequence",
+          "type": "array"
+        },
+        "tempo": {
+          "default": 80,
+          "maximum": 240,
+          "minimum": 30,
+          "title": "Tempo",
+          "type": "integer"
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.-]+$",
+              "type": "string",
+              "x-l10n": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caption"
+        }
+      },
+      "required": [
+        "type",
+        "sequence"
+      ],
+      "title": "AudioBlock",
+      "type": "object"
+    },
+    "AudioSequenceStimulus": {
+      "additionalProperties": false,
+      "description": "Authoring shorthand: groups of notes played one after another, a beat each.",
+      "properties": {
+        "kind": {
+          "const": "audio",
+          "default": "audio",
+          "title": "Kind",
+          "type": "string"
+        },
+        "sequence": {
+          "items": {
+            "items": {
+              "pattern": "^[A-G](##?|bb?)?[0-9]$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Sequence",
+          "type": "array"
+        },
+        "tempo": {
+          "default": 80,
+          "maximum": 240,
+          "minimum": 30,
+          "title": "Tempo",
+          "type": "integer"
+        },
+        "maxPlays": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Maxplays"
+        }
+      },
+      "required": [
+        "sequence"
+      ],
+      "title": "AudioSequenceStimulus",
+      "type": "object"
+    },
+    "BuildGrading": {
+      "additionalProperties": false,
+      "description": "Spelling matters on the staff (A up a major third is C#, not Db) but not on keys.",
+      "properties": {
+        "enharmonic": {
+          "anyOf": [
+            {
+              "enum": [
+                "strict",
+                "equivalent"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Enharmonic"
+        }
+      },
+      "title": "BuildGrading",
+      "type": "object"
+    },
+    "CalloutBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "callout",
+          "title": "Type",
+          "type": "string"
+        },
+        "variant": {
+          "default": "info",
+          "enum": [
+            "info",
+            "tip",
+            "warning"
+          ],
+          "title": "Variant",
+          "type": "string"
+        },
+        "text": {
+          "pattern": "^[A-Za-z0-9_.-]+$",
+          "title": "Text",
+          "type": "string",
+          "x-l10n": true
+        }
+      },
+      "required": [
+        "type",
+        "text"
+      ],
+      "title": "CalloutBlock",
+      "type": "object"
+    },
+    "ChoiceOptionSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 32,
+          "pattern": "^[A-Za-z0-9_#-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.-]+$",
+              "type": "string",
+              "x-l10n": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Text"
+        },
+        "music": {
+          "anyOf": [
+            {
+              "pattern": "^(note|interval|chord|scale|duration):[A-Za-z0-9#-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Music"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "ChoiceOptionSpec",
+      "type": "object"
+    },
+    "ChoiceSolution": {
+      "additionalProperties": false,
+      "properties": {
+        "correct": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Correct",
+          "type": "array"
+        }
+      },
+      "required": [
+        "correct"
+      ],
+      "title": "ChoiceSolution",
+      "type": "object"
+    },
+    "ChordBuildData": {
+      "additionalProperties": false,
+      "properties": {
+        "clef": {
+          "default": "treble",
+          "enum": [
+            "treble",
+            "bass"
+          ],
+          "title": "Clef",
+          "type": "string"
+        },
+        "root": {
+          "pattern": "^[A-G](##?|bb?)?[0-9]$",
+          "title": "Root",
+          "type": "string"
+        },
+        "quality": {
+          "enum": [
+            "maj",
+            "min",
+            "dim",
+            "aug",
+            "dom7",
+            "maj7",
+            "min7",
+            "hdim7",
+            "dim7"
+          ],
+          "title": "Quality",
+          "type": "string"
+        },
+        "input": {
+          "default": "staff",
+          "enum": [
+            "staff",
+            "keyboard"
+          ],
+          "title": "Input",
+          "type": "string"
+        }
+      },
+      "required": [
+        "root",
+        "quality"
+      ],
+      "title": "ChordBuildData",
+      "type": "object"
+    },
+    "ChordBuildGenerator": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "default": 1,
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "type": {
+          "const": "chord-build",
+          "default": "chord-build",
+          "title": "Type",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/ChordBuildParams"
+        }
+      },
+      "required": [
+        "params"
+      ],
+      "title": "ChordBuildGenerator",
+      "type": "object"
+    },
+    "ChordBuildParams": {
+      "additionalProperties": false,
+      "properties": {
+        "clef": {
+          "default": "treble",
+          "enum": [
+            "treble",
+            "bass"
+          ],
+          "title": "Clef",
+          "type": "string"
+        },
+        "rootRange": {
+          "default": [
+            "C4",
+            "C5"
+          ],
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-G](##?|bb?)?[0-9]$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-G](##?|bb?)?[0-9]$",
+              "type": "string"
+            }
+          ],
+          "title": "Rootrange",
+          "type": "array"
+        },
+        "input": {
+          "default": "staff",
+          "enum": [
+            "staff",
+            "keyboard"
+          ],
+          "title": "Input",
+          "type": "string"
+        },
+        "qualities": {
+          "items": {
+            "enum": [
+              "maj",
+              "min",
+              "dim",
+              "aug",
+              "dom7",
+              "maj7",
+              "min7",
+              "hdim7",
+              "dim7"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Qualities",
+          "type": "array"
+        }
+      },
+      "required": [
+        "qualities"
+      ],
+      "title": "ChordBuildParams",
+      "type": "object"
+    },
+    "ChordBuildSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "chord-build",
+          "default": "chord-build",
+          "title": "Type",
+          "type": "string"
+        },
+        "prompt": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.-]+$",
+              "type": "string",
+              "x-l10n": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt"
+        },
+        "data": {
+          "$ref": "#/$defs/ChordBuildData"
+        },
+        "grading": {
+          "$ref": "#/$defs/BuildGrading"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "ChordBuildSpec",
+      "type": "object"
+    },
+    "ChordEarData": {
+      "additionalProperties": false,
+      "properties": {
+        "root": {
+          "pattern": "^[A-G](##?|bb?)?[0-9]$",
+          "title": "Root",
+          "type": "string"
+        },
+        "quality": {
+          "enum": [
+            "maj",
+            "min",
+            "dim",
+            "aug",
+            "dom7",
+            "maj7",
+            "min7",
+            "hdim7",
+            "dim7"
+          ],
+          "title": "Quality",
+          "type": "string"
+        },
+        "mode": {
+          "default": "harmonic",
+          "enum": [
+            "harmonic",
+            "arpeggio"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "options": {
+          "items": {
+            "enum": [
+              "maj",
+              "min",
+              "dim",
+              "aug",
+              "dom7",
+              "maj7",
+              "min7",
+              "hdim7",
+              "dim7"
+            ],
+            "type": "string"
+          },
+          "maxItems": 9,
+          "minItems": 2,
+          "title": "Options",
+          "type": "array"
+        }
+      },
+      "required": [
+        "root",
+        "quality",
+        "options"
+      ],
+      "title": "ChordEarData",
+      "type": "object"
+    },
+    "ChordEarGenerator": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "default": 1,
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "type": {
+          "const": "chord-ear",
+          "default": "chord-ear",
+          "title": "Type",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/ChordEarParams"
+        }
+      },
+      "required": [
+        "params"
+      ],
+      "title": "ChordEarGenerator",
+      "type": "object"
+    },
+    "ChordEarParams": {
+      "additionalProperties": false,
+      "properties": {
+        "rootRange": {
+          "default": [
+            "C4",
+            "C5"
+          ],
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-G](##?|bb?)?[0-9]$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-G](##?|bb?)?[0-9]$",
+              "type": "string"
+            }
+          ],
+          "title": "Rootrange",
+          "type": "array"
+        },
+        "qualities": {
+          "items": {
+            "enum": [
+              "maj",
+              "min",
+              "dim",
+              "aug",
+              "dom7",
+              "maj7",
+              "min7",
+              "hdim7",
+              "dim7"
+            ],
+            "type": "string"
+          },
+          "maxItems": 9,
+          "minItems": 2,
+          "title": "Qualities",
+          "type": "array"
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "enum": [
+                "harmonic",
+                "arpeggio"
+              ],
+              "type": "string"
+            },
+            {
+              "items": {
+                "enum": [
+                  "harmonic",
+                  "arpeggio"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "default": "harmonic",
+          "title": "Mode"
+        }
+      },
+      "required": [
+        "qualities"
+      ],
+      "title": "ChordEarParams",
+      "type": "object"
+    },
+    "ChordEarSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "chord-ear",
+          "default": "chord-ear",
+          "title": "Type",
+          "type": "string"
+        },
+        "prompt": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.-]+$",
+              "type": "string",
+              "x-l10n": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt"
+        },
+        "data": {
+          "$ref": "#/$defs/ChordEarData"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "ChordEarSpec",
+      "type": "object"
+    },
+    "DictationGrading": {
+      "additionalProperties": false,
+      "properties": {
+        "enharmonic": {
+          "default": "strict",
+          "enum": [
+            "strict",
+            "equivalent"
+          ],
+          "title": "Enharmonic",
+          "type": "string"
+        }
+      },
+      "title": "DictationGrading",
+      "type": "object"
+    },
+    "IntervalBuildData": {
+      "additionalProperties": false,
+      "properties": {
+        "clef": {
+          "default": "treble",
+          "enum": [
+            "treble",
+            "bass"
+          ],
+          "title": "Clef",
+          "type": "string"
+        },
+        "root": {
+          "pattern": "^[A-G](##?|bb?)?[0-9]$",
+          "title": "Root",
+          "type": "string"
+        },
+        "interval": {
+          "pattern": "^(P|M|m|A|d)([1-9]|1[0-5])$",
+          "title": "Interval",
+          "type": "string"
+        },
+        "direction": {
+          "default": "up",
+          "enum": [
+            "up",
+            "down"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "input": {
+          "default": "staff",
+          "enum": [
+            "staff",
+            "keyboard"
+          ],
+          "title": "Input",
+          "type": "string"
+        }
+      },
+      "required": [
+        "root",
+        "interval"
+      ],
+      "title": "IntervalBuildData",
+      "type": "object"
+    },
+    "IntervalBuildGenerator": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "default": 1,
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "type": {
+          "const": "interval-build",
+          "default": "interval-build",
+          "title": "Type",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/IntervalBuildParams"
+        }
+      },
+      "required": [
+        "params"
+      ],
+      "title": "IntervalBuildGenerator",
+      "type": "object"
+    },
+    "IntervalBuildParams": {
+      "additionalProperties": false,
+      "properties": {
+        "clef": {
+          "default": "treble",
+          "enum": [
+            "treble",
+            "bass"
+          ],
+          "title": "Clef",
+          "type": "string"
+        },
+        "rootRange": {
+          "default": [
+            "C4",
+            "C5"
+          ],
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-G](##?|bb?)?[0-9]$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-G](##?|bb?)?[0-9]$",
+              "type": "string"
+            }
+          ],
+          "title": "Rootrange",
+          "type": "array"
+        },
+        "input": {
+          "default": "staff",
+          "enum": [
+            "staff",
+            "keyboard"
+          ],
+          "title": "Input",
+          "type": "string"
+        },
+        "intervals": {
+          "items": {
+            "pattern": "^(P|M|m|A|d)([1-9]|1[0-5])$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Intervals",
+          "type": "array"
+        },
+        "direction": {
+          "default": "up",
+          "enum": [
+            "up",
+            "down"
+          ],
+          "title": "Direction",
+          "type": "string"
+        }
+      },
+      "required": [
+        "intervals"
+      ],
+      "title": "IntervalBuildParams",
+      "type": "object"
+    },
+    "IntervalBuildSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "interval-build",
+          "default": "interval-build",
+          "title": "Type",
+          "type": "string"
+        },
+        "prompt": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.-]+$",
+              "type": "string",
+              "x-l10n": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt"
+        },
+        "data": {
+          "$ref": "#/$defs/IntervalBuildData"
+        },
+        "grading": {
+          "$ref": "#/$defs/BuildGrading"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "IntervalBuildSpec",
+      "type": "object"
+    },
+    "IntervalEarData": {
+      "additionalProperties": false,
+      "properties": {
+        "root": {
+          "pattern": "^[A-G](##?|bb?)?[0-9]$",
+          "title": "Root",
+          "type": "string"
+        },
+        "interval": {
+          "pattern": "^(P|M|m|A|d)([1-9]|1[0-5])$",
+          "title": "Interval",
+          "type": "string"
+        },
+        "mode": {
+          "default": "melodic-asc",
+          "enum": [
+            "melodic-asc",
+            "melodic-desc",
+            "harmonic"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "options": {
+          "items": {
+            "pattern": "^(P|M|m|A|d)([1-9]|1[0-5])$",
+            "type": "string"
+          },
+          "maxItems": 13,
+          "minItems": 2,
+          "title": "Options",
+          "type": "array"
+        }
+      },
+      "required": [
+        "root",
+        "interval",
+        "options"
+      ],
+      "title": "IntervalEarData",
+      "type": "object"
+    },
+    "IntervalEarGenerator": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "default": 1,
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "type": {
+          "const": "interval-ear",
+          "default": "interval-ear",
+          "title": "Type",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/IntervalEarParams"
+        }
+      },
+      "required": [
+        "params"
+      ],
+      "title": "IntervalEarGenerator",
+      "type": "object"
+    },
+    "IntervalEarParams": {
+      "additionalProperties": false,
+      "properties": {
+        "rootRange": {
+          "default": [
+            "C4",
+            "C5"
+          ],
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-G](##?|bb?)?[0-9]$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-G](##?|bb?)?[0-9]$",
+              "type": "string"
+            }
+          ],
+          "title": "Rootrange",
+          "type": "array"
+        },
+        "intervals": {
+          "items": {
+            "pattern": "^(P|M|m|A|d)([1-9]|1[0-5])$",
+            "type": "string"
+          },
+          "maxItems": 13,
+          "minItems": 2,
+          "title": "Intervals",
+          "type": "array"
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "enum": [
+                "melodic-asc",
+                "melodic-desc",
+                "harmonic"
+              ],
+              "type": "string"
+            },
+            {
+              "items": {
+                "enum": [
+                  "melodic-asc",
+                  "melodic-desc",
+                  "harmonic"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "default": "melodic-asc",
+          "title": "Mode"
+        }
+      },
+      "required": [
+        "intervals"
+      ],
+      "title": "IntervalEarParams",
+      "type": "object"
+    },
+    "IntervalEarSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "interval-ear",
+          "default": "interval-ear",
+          "title": "Type",
+          "type": "string"
+        },
+        "prompt": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.-]+$",
+              "type": "string",
+              "x-l10n": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt"
+        },
+        "data": {
+          "$ref": "#/$defs/IntervalEarData"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "IntervalEarSpec",
+      "type": "object"
+    },
+    "ItemSource": {
+      "additionalProperties": false,
+      "description": "Either one authored exercise or a generator producing several.",
+      "properties": {
+        "exercise": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "chord-build": "#/$defs/ChordBuildSpec",
+                  "chord-ear": "#/$defs/ChordEarSpec",
+                  "interval-build": "#/$defs/IntervalBuildSpec",
+                  "interval-ear": "#/$defs/IntervalEarSpec",
+                  "melodic-dictation": "#/$defs/MelodicDictationSpec",
+                  "note-identify": "#/$defs/NoteIdentifySpec",
+                  "note-place": "#/$defs/NotePlaceSpec",
+                  "rhythm-dictation": "#/$defs/RhythmDictationSpec",
+                  "rhythm-tap": "#/$defs/RhythmTapSpec",
+                  "scale-ear": "#/$defs/ScaleEarSpec",
+                  "theory-choice": "#/$defs/TheoryChoiceSpec"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/TheoryChoiceSpec"
+                },
+                {
+                  "$ref": "#/$defs/NoteIdentifySpec"
+                },
+                {
+                  "$ref": "#/$defs/NotePlaceSpec"
+                },
+                {
+                  "$ref": "#/$defs/IntervalBuildSpec"
+                },
+                {
+                  "$ref": "#/$defs/ChordBuildSpec"
+                },
+                {
+                  "$ref": "#/$defs/IntervalEarSpec"
+                },
+                {
+                  "$ref": "#/$defs/ChordEarSpec"
+                },
+                {
+                  "$ref": "#/$defs/ScaleEarSpec"
+                },
+                {
+                  "$ref": "#/$defs/MelodicDictationSpec"
+                },
+                {
+                  "$ref": "#/$defs/RhythmTapSpec"
+                },
+                {
+                  "$ref": "#/$defs/RhythmDictationSpec"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exercise"
+        },
+        "generator": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "chord-build": "#/$defs/ChordBuildGenerator",
+                  "chord-ear": "#/$defs/ChordEarGenerator",
+                  "interval-build": "#/$defs/IntervalBuildGenerator",
+                  "interval-ear": "#/$defs/IntervalEarGenerator",
+                  "melodic-dictation": "#/$defs/MelodicDictationGenerator",
+                  "note-identify": "#/$defs/NoteIdentifyGenerator",
+                  "note-place": "#/$defs/NotePlaceGenerator",
+                  "rhythm-dictation": "#/$defs/RhythmDictationGenerator",
+                  "rhythm-tap": "#/$defs/RhythmTapGenerator",
+                  "scale-ear": "#/$defs/ScaleEarGenerator"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/NoteIdentifyGenerator"
+                },
+                {
+                  "$ref": "#/$defs/NotePlaceGenerator"
+                },
+                {
+                  "$ref": "#/$defs/IntervalBuildGenerator"
+                },
+                {
+                  "$ref": "#/$defs/ChordBuildGenerator"
+                },
+                {
+                  "$ref": "#/$defs/IntervalEarGenerator"
+                },
+                {
+                  "$ref": "#/$defs/ChordEarGenerator"
+                },
+                {
+                  "$ref": "#/$defs/ScaleEarGenerator"
+                },
+                {
+                  "$ref": "#/$defs/MelodicDictationGenerator"
+                },
+                {
+                  "$ref": "#/$defs/RhythmTapGenerator"
+                },
+                {
+                  "$ref": "#/$defs/RhythmDictationGenerator"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generator"
+        }
+      },
+      "title": "ItemSource",
+      "type": "object"
+    },
+    "KeyboardBlock": {
+      "additionalProperties": false,
+      "description": "A piano keyboard with highlighted keys.",
+      "properties": {
+        "type": {
+          "const": "keyboard",
+          "title": "Type",
+          "type": "string"
+        },
+        "low": {
+          "default": "C4",
+          "pattern": "^[A-G](##?|bb?)?[0-9]$",
+          "title": "Low",
+          "type": "string"
+        },
+        "high": {
+          "default": "B4",
+          "pattern": "^[A-G](##?|bb?)?[0-9]$",
+          "title": "High",
+          "type": "string"
+        },
+        "highlight": {
+          "items": {
+            "pattern": "^[A-G](##?|bb?)?[0-9]$",
+            "type": "string"
+          },
+          "title": "Highlight",
+          "type": "array"
+        },
+        "labels": {
+          "default": true,
+          "title": "Labels",
+          "type": "boolean"
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.-]+$",
+              "type": "string",
+              "x-l10n": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caption"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "KeyboardBlock",
+      "type": "object"
+    },
+    "MarkdownBlock": {
+      "additionalProperties": false,
+      "description": "Running text. Markdown, with music tokens such as {{interval:m3}}.",
+      "properties": {
+        "type": {
+          "const": "markdown",
+          "title": "Type",
+          "type": "string"
+        },
+        "text": {
+          "pattern": "^[A-Za-z0-9_.-]+$",
+          "title": "Text",
+          "type": "string",
+          "x-l10n": true
+        }
+      },
+      "required": [
+        "type",
+        "text"
+      ],
+      "title": "MarkdownBlock",
+      "type": "object"
+    },
+    "MelodicDictationData": {
+      "additionalProperties": false,
+      "properties": {
+        "score": {
+          "$ref": "#/$defs/Score"
+        },
+        "tempo": {
+          "default": 72,
+          "maximum": 240,
+          "minimum": 30,
+          "title": "Tempo",
+          "type": "integer"
+        },
+        "maxPlays": {
+          "default": 3,
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Maxplays",
+          "type": "integer"
+        },
+        "giveFirst": {
+          "default": true,
+          "title": "Givefirst",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "score"
+      ],
+      "title": "MelodicDictationData",
+      "type": "object"
+    },
+    "MelodicDictationGenerator": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "default": 1,
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "type": {
+          "const": "melodic-dictation",
+          "default": "melodic-dictation",
+          "title": "Type",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/MelodicDictationParams"
+        }
+      },
+      "title": "MelodicDictationGenerator",
+      "type": "object"
+    },
+    "MelodicDictationParams": {
+      "additionalProperties": false,
+      "properties": {
+        "clef": {
+          "default": "treble",
+          "enum": [
+            "treble",
+            "bass"
+          ],
+          "title": "Clef",
+          "type": "string"
+        },
+        "key": {
+          "default": "C",
+          "pattern": "^[A-G](#|b)?m?$",
+          "title": "Key",
+          "type": "string"
+        },
+        "time": {
+          "default": "4/4",
+          "pattern": "^([1-9]|1[0-2])/(2|4|8)$",
+          "title": "Time",
+          "type": "string"
+        },
+        "tempo": {
+          "default": 72,
+          "maximum": 240,
+          "minimum": 30,
+          "title": "Tempo",
+          "type": "integer"
+        },
+        "measures": {
+          "default": 1,
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Measures",
+          "type": "integer"
+        },
+        "range": {
+          "default": [
+            "C4",
+            "C5"
+          ],
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-G](##?|bb?)?[0-9]$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-G](##?|bb?)?[0-9]$",
+              "type": "string"
+            }
+          ],
+          "title": "Range",
+          "type": "array"
+        },
+        "maxLeap": {
+          "default": 2,
+          "description": "Largest step, in scale degrees",
+          "maximum": 7,
+          "minimum": 1,
+          "title": "Maxleap",
+          "type": "integer"
+        },
+        "cells": {
+          "items": {
+            "pattern": "^(w|h|q|8|16)\\.?r?(-(w|h|q|8|16)\\.?r?)*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Cells",
+          "type": "array"
+        },
+        "giveFirst": {
+          "default": true,
+          "title": "Givefirst",
+          "type": "boolean"
+        },
+        "maxPlays": {
+          "default": 3,
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Maxplays",
+          "type": "integer"
+        }
+      },
+      "title": "MelodicDictationParams",
+      "type": "object"
+    },
+    "MelodicDictationSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "melodic-dictation",
+          "default": "melodic-dictation",
+          "title": "Type",
+          "type": "string"
+        },
+        "prompt": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.-]+$",
+              "type": "string",
+              "x-l10n": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt"
+        },
+        "data": {
+          "$ref": "#/$defs/MelodicDictationData"
+        },
+        "grading": {
+          "$ref": "#/$defs/DictationGrading"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "MelodicDictationSpec",
+      "type": "object"
+    },
+    "NotationBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "notation",
+          "title": "Type",
+          "type": "string"
+        },
+        "score": {
+          "$ref": "#/$defs/Score"
+        },
+        "playable": {
+          "default": false,
+          "title": "Playable",
+          "type": "boolean"
+        },
+        "tempo": {
+          "default": 80,
+          "maximum": 240,
+          "minimum": 30,
+          "title": "Tempo",
+          "type": "integer"
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.-]+$",
+              "type": "string",
+              "x-l10n": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caption"
+        }
+      },
+      "required": [
+        "type",
+        "score"
+      ],
+      "title": "NotationBlock",
+      "type": "object"
+    },
+    "NotationStimulus": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "notation",
+          "default": "notation",
+          "title": "Kind",
+          "type": "string"
+        },
+        "score": {
+          "$ref": "#/$defs/Score"
+        }
+      },
+      "required": [
+        "score"
+      ],
+      "title": "NotationStimulus",
+      "type": "object"
+    },
+    "NoteIdentifyData": {
+      "additionalProperties": false,
+      "properties": {
+        "clef": {
+          "default": "treble",
+          "enum": [
+            "treble",
+            "bass"
+          ],
+          "title": "Clef",
+          "type": "string"
+        },
+        "note": {
+          "pattern": "^[A-G](##?|bb?)?[0-9]$",
+          "title": "Note",
+          "type": "string"
+        },
+        "input": {
+          "default": "names",
+          "enum": [
+            "names",
+            "keyboard"
+          ],
+          "title": "Input",
+          "type": "string"
+        }
+      },
+      "required": [
+        "note"
+      ],
+      "title": "NoteIdentifyData",
+      "type": "object"
+    },
+    "NoteIdentifyGenerator": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "default": 1,
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "type": {
+          "const": "note-identify",
+          "default": "note-identify",
+          "title": "Type",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/NoteIdentifyParams"
+        }
+      },
+      "title": "NoteIdentifyGenerator",
+      "type": "object"
+    },
+    "NoteIdentifyParams": {
+      "additionalProperties": false,
+      "properties": {
+        "clef": {
+          "default": "treble",
+          "enum": [
+            "treble",
+            "bass"
+          ],
+          "title": "Clef",
+          "type": "string"
+        },
+        "range": {
+          "default": [
+            "C4",
+            "A5"
+          ],
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-G](##?|bb?)?[0-9]$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-G](##?|bb?)?[0-9]$",
+              "type": "string"
+            }
+          ],
+          "title": "Range",
+          "type": "array"
+        },
+        "accidentals": {
+          "default": false,
+          "title": "Accidentals",
+          "type": "boolean"
+        },
+        "input": {
+          "default": "names",
+          "enum": [
+            "names",
+            "keyboard"
+          ],
+          "title": "Input",
+          "type": "string"
+        }
+      },
+      "title": "NoteIdentifyParams",
+      "type": "object"
+    },
+    "NoteIdentifySpec": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "note-identify",
+          "default": "note-identify",
+          "title": "Type",
+          "type": "string"
+        },
+        "prompt": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.-]+$",
+              "type": "string",
+              "x-l10n": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt"
+        },
+        "data": {
+          "$ref": "#/$defs/NoteIdentifyData"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "NoteIdentifySpec",
+      "type": "object"
+    },
+    "NotePlaceData": {
+      "additionalProperties": false,
+      "properties": {
+        "clef": {
+          "default": "treble",
+          "enum": [
+            "treble",
+            "bass"
+          ],
+          "title": "Clef",
+          "type": "string"
+        },
+        "note": {
+          "pattern": "^[A-G](##?|bb?)?[0-9]$",
+          "title": "Note",
+          "type": "string"
+        },
+        "accidentals": {
+          "default": false,
+          "title": "Accidentals",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "note"
+      ],
+      "title": "NotePlaceData",
+      "type": "object"
+    },
+    "NotePlaceGenerator": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "default": 1,
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "type": {
+          "const": "note-place",
+          "default": "note-place",
+          "title": "Type",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/NotePlaceParams"
+        }
+      },
+      "title": "NotePlaceGenerator",
+      "type": "object"
+    },
+    "NotePlaceGrading": {
+      "additionalProperties": false,
+      "properties": {
+        "octave": {
+          "default": "strict",
+          "enum": [
+            "strict",
+            "ignore"
+          ],
+          "title": "Octave",
+          "type": "string"
+        }
+      },
+      "title": "NotePlaceGrading",
+      "type": "object"
+    },
+    "NotePlaceParams": {
+      "additionalProperties": false,
+      "properties": {
+        "clef": {
+          "default": "treble",
+          "enum": [
+            "treble",
+            "bass"
+          ],
+          "title": "Clef",
+          "type": "string"
+        },
+        "range": {
+          "default": [
+            "C4",
+            "A5"
+          ],
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-G](##?|bb?)?[0-9]$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-G](##?|bb?)?[0-9]$",
+              "type": "string"
+            }
+          ],
+          "title": "Range",
+          "type": "array"
+        },
+        "accidentals": {
+          "default": false,
+          "title": "Accidentals",
+          "type": "boolean"
+        },
+        "octave": {
+          "default": "strict",
+          "enum": [
+            "strict",
+            "ignore"
+          ],
+          "title": "Octave",
+          "type": "string"
+        }
+      },
+      "title": "NotePlaceParams",
+      "type": "object"
+    },
+    "NotePlaceSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "note-place",
+          "default": "note-place",
+          "title": "Type",
+          "type": "string"
+        },
+        "prompt": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.-]+$",
+              "type": "string",
+              "x-l10n": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt"
+        },
+        "data": {
+          "$ref": "#/$defs/NotePlaceData"
+        },
+        "grading": {
+          "$ref": "#/$defs/NotePlaceGrading"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "NotePlaceSpec",
+      "type": "object"
+    },
+    "PracticeStep": {
+      "additionalProperties": false,
+      "description": "Ungraded practice inside a lesson, with immediate feedback.",
+      "properties": {
+        "exercise": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "chord-build": "#/$defs/ChordBuildSpec",
+                  "chord-ear": "#/$defs/ChordEarSpec",
+                  "interval-build": "#/$defs/IntervalBuildSpec",
+                  "interval-ear": "#/$defs/IntervalEarSpec",
+                  "melodic-dictation": "#/$defs/MelodicDictationSpec",
+                  "note-identify": "#/$defs/NoteIdentifySpec",
+                  "note-place": "#/$defs/NotePlaceSpec",
+                  "rhythm-dictation": "#/$defs/RhythmDictationSpec",
+                  "rhythm-tap": "#/$defs/RhythmTapSpec",
+                  "scale-ear": "#/$defs/ScaleEarSpec",
+                  "theory-choice": "#/$defs/TheoryChoiceSpec"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/TheoryChoiceSpec"
+                },
+                {
+                  "$ref": "#/$defs/NoteIdentifySpec"
+                },
+                {
+                  "$ref": "#/$defs/NotePlaceSpec"
+                },
+                {
+                  "$ref": "#/$defs/IntervalBuildSpec"
+                },
+                {
+                  "$ref": "#/$defs/ChordBuildSpec"
+                },
+                {
+                  "$ref": "#/$defs/IntervalEarSpec"
+                },
+                {
+                  "$ref": "#/$defs/ChordEarSpec"
+                },
+                {
+                  "$ref": "#/$defs/ScaleEarSpec"
+                },
+                {
+                  "$ref": "#/$defs/MelodicDictationSpec"
+                },
+                {
+                  "$ref": "#/$defs/RhythmTapSpec"
+                },
+                {
+                  "$ref": "#/$defs/RhythmDictationSpec"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exercise"
+        },
+        "generator": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "chord-build": "#/$defs/ChordBuildGenerator",
+                  "chord-ear": "#/$defs/ChordEarGenerator",
+                  "interval-build": "#/$defs/IntervalBuildGenerator",
+                  "interval-ear": "#/$defs/IntervalEarGenerator",
+                  "melodic-dictation": "#/$defs/MelodicDictationGenerator",
+                  "note-identify": "#/$defs/NoteIdentifyGenerator",
+                  "note-place": "#/$defs/NotePlaceGenerator",
+                  "rhythm-dictation": "#/$defs/RhythmDictationGenerator",
+                  "rhythm-tap": "#/$defs/RhythmTapGenerator",
+                  "scale-ear": "#/$defs/ScaleEarGenerator"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/NoteIdentifyGenerator"
+                },
+                {
+                  "$ref": "#/$defs/NotePlaceGenerator"
+                },
+                {
+                  "$ref": "#/$defs/IntervalBuildGenerator"
+                },
+                {
+                  "$ref": "#/$defs/ChordBuildGenerator"
+                },
+                {
+                  "$ref": "#/$defs/IntervalEarGenerator"
+                },
+                {
+                  "$ref": "#/$defs/ChordEarGenerator"
+                },
+                {
+                  "$ref": "#/$defs/ScaleEarGenerator"
+                },
+                {
+                  "$ref": "#/$defs/MelodicDictationGenerator"
+                },
+                {
+                  "$ref": "#/$defs/RhythmTapGenerator"
+                },
+                {
+                  "$ref": "#/$defs/RhythmDictationGenerator"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generator"
+        },
+        "id": {
+          "maxLength": 64,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "practice",
+          "title": "Kind",
+          "type": "string"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.-]+$",
+              "type": "string",
+              "x-l10n": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ],
+      "title": "PracticeStep",
+      "type": "object"
+    },
+    "RhythmData": {
+      "additionalProperties": false,
+      "properties": {
+        "time": {
+          "default": "4/4",
+          "pattern": "^([1-9]|1[0-2])/(2|4|8)$",
+          "title": "Time",
+          "type": "string"
+        },
+        "tempo": {
+          "default": 80,
+          "maximum": 160,
+          "minimum": 40,
+          "title": "Tempo",
+          "type": "integer"
+        },
+        "pattern": {
+          "items": {
+            "$ref": "#/$defs/RhythmValue"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "title": "Pattern",
+          "type": "array"
+        },
+        "countInBeats": {
+          "default": 4,
+          "maximum": 8,
+          "minimum": 1,
+          "title": "Countinbeats",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pattern"
+      ],
+      "title": "RhythmData",
+      "type": "object"
+    },
+    "RhythmDictationData": {
+      "additionalProperties": false,
+      "properties": {
+        "time": {
+          "default": "4/4",
+          "pattern": "^([1-9]|1[0-2])/(2|4|8)$",
+          "title": "Time",
+          "type": "string"
+        },
+        "tempo": {
+          "default": 80,
+          "maximum": 160,
+          "minimum": 40,
+          "title": "Tempo",
+          "type": "integer"
+        },
+        "pattern": {
+          "items": {
+            "$ref": "#/$defs/RhythmValue"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "title": "Pattern",
+          "type": "array"
+        },
+        "countInBeats": {
+          "default": 4,
+          "maximum": 8,
+          "minimum": 1,
+          "title": "Countinbeats",
+          "type": "integer"
+        },
+        "palette": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/RhythmValue"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Palette"
+        },
+        "maxPlays": {
+          "default": 3,
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Maxplays",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pattern"
+      ],
+      "title": "RhythmDictationData",
+      "type": "object"
+    },
+    "RhythmDictationGenerator": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "default": 1,
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "type": {
+          "const": "rhythm-dictation",
+          "default": "rhythm-dictation",
+          "title": "Type",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/RhythmDictationParams"
+        }
+      },
+      "title": "RhythmDictationGenerator",
+      "type": "object"
+    },
+    "RhythmDictationParams": {
+      "additionalProperties": false,
+      "properties": {
+        "time": {
+          "default": "4/4",
+          "pattern": "^([1-9]|1[0-2])/(2|4|8)$",
+          "title": "Time",
+          "type": "string"
+        },
+        "tempo": {
+          "default": 80,
+          "maximum": 160,
+          "minimum": 40,
+          "title": "Tempo",
+          "type": "integer"
+        },
+        "measures": {
+          "default": 1,
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Measures",
+          "type": "integer"
+        },
+        "cells": {
+          "items": {
+            "pattern": "^(w|h|q|8|16)\\.?r?(-(w|h|q|8|16)\\.?r?)*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Cells",
+          "type": "array"
+        },
+        "countInBeats": {
+          "default": 4,
+          "maximum": 8,
+          "minimum": 1,
+          "title": "Countinbeats",
+          "type": "integer"
+        },
+        "maxPlays": {
+          "default": 3,
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Maxplays",
+          "type": "integer"
+        }
+      },
+      "title": "RhythmDictationParams",
+      "type": "object"
+    },
+    "RhythmDictationSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "rhythm-dictation",
+          "default": "rhythm-dictation",
+          "title": "Type",
+          "type": "string"
+        },
+        "prompt": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.-]+$",
+              "type": "string",
+              "x-l10n": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt"
+        },
+        "data": {
+          "$ref": "#/$defs/RhythmDictationData"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "RhythmDictationSpec",
+      "type": "object"
+    },
+    "RhythmParams": {
+      "additionalProperties": false,
+      "properties": {
+        "time": {
+          "default": "4/4",
+          "pattern": "^([1-9]|1[0-2])/(2|4|8)$",
+          "title": "Time",
+          "type": "string"
+        },
+        "tempo": {
+          "default": 80,
+          "maximum": 160,
+          "minimum": 40,
+          "title": "Tempo",
+          "type": "integer"
+        },
+        "measures": {
+          "default": 1,
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Measures",
+          "type": "integer"
+        },
+        "cells": {
+          "items": {
+            "pattern": "^(w|h|q|8|16)\\.?r?(-(w|h|q|8|16)\\.?r?)*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Cells",
+          "type": "array"
+        },
+        "countInBeats": {
+          "default": 4,
+          "maximum": 8,
+          "minimum": 1,
+          "title": "Countinbeats",
+          "type": "integer"
+        }
+      },
+      "title": "RhythmParams",
+      "type": "object"
+    },
+    "RhythmTapGenerator": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "default": 1,
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "type": {
+          "const": "rhythm-tap",
+          "default": "rhythm-tap",
+          "title": "Type",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/RhythmParams"
+        }
+      },
+      "title": "RhythmTapGenerator",
+      "type": "object"
+    },
+    "RhythmTapGrading": {
+      "additionalProperties": false,
+      "properties": {
+        "toleranceMs": {
+          "default": 130,
+          "maximum": 400,
+          "minimum": 30,
+          "title": "Tolerancems",
+          "type": "integer"
+        },
+        "passScore": {
+          "default": 0.8,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Passscore",
+          "type": "number"
+        }
+      },
+      "title": "RhythmTapGrading",
+      "type": "object"
+    },
+    "RhythmTapSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "rhythm-tap",
+          "default": "rhythm-tap",
+          "title": "Type",
+          "type": "string"
+        },
+        "prompt": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.-]+$",
+              "type": "string",
+              "x-l10n": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt"
+        },
+        "data": {
+          "$ref": "#/$defs/RhythmData"
+        },
+        "grading": {
+          "$ref": "#/$defs/RhythmTapGrading"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "RhythmTapSpec",
+      "type": "object"
+    },
+    "RhythmValue": {
+      "additionalProperties": false,
+      "description": "A duration without pitch: one tap, click or rest.",
+      "properties": {
+        "dur": {
+          "enum": [
+            "w",
+            "h",
+            "q",
+            "8",
+            "16"
+          ],
+          "title": "Dur",
+          "type": "string"
+        },
+        "dots": {
+          "default": 0,
+          "maximum": 2,
+          "minimum": 0,
+          "title": "Dots",
+          "type": "integer"
+        },
+        "rest": {
+          "default": false,
+          "title": "Rest",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "dur"
+      ],
+      "title": "RhythmValue",
+      "type": "object"
+    },
+    "ScaleEarData": {
+      "additionalProperties": false,
+      "properties": {
+        "tonic": {
+          "pattern": "^[A-G](##?|bb?)?[0-9]$",
+          "title": "Tonic",
+          "type": "string"
+        },
+        "scale": {
+          "enum": [
+            "major",
+            "natural-minor",
+            "harmonic-minor",
+            "melodic-minor",
+            "dorian",
+            "phrygian",
+            "lydian",
+            "mixolydian"
+          ],
+          "title": "Scale",
+          "type": "string"
+        },
+        "options": {
+          "items": {
+            "enum": [
+              "major",
+              "natural-minor",
+              "harmonic-minor",
+              "melodic-minor",
+              "dorian",
+              "phrygian",
+              "lydian",
+              "mixolydian"
+            ],
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 2,
+          "title": "Options",
+          "type": "array"
+        }
+      },
+      "required": [
+        "tonic",
+        "scale",
+        "options"
+      ],
+      "title": "ScaleEarData",
+      "type": "object"
+    },
+    "ScaleEarGenerator": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "default": 1,
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "type": {
+          "const": "scale-ear",
+          "default": "scale-ear",
+          "title": "Type",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/ScaleEarParams"
+        }
+      },
+      "required": [
+        "params"
+      ],
+      "title": "ScaleEarGenerator",
+      "type": "object"
+    },
+    "ScaleEarParams": {
+      "additionalProperties": false,
+      "properties": {
+        "rootRange": {
+          "default": [
+            "C4",
+            "C5"
+          ],
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-G](##?|bb?)?[0-9]$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-G](##?|bb?)?[0-9]$",
+              "type": "string"
+            }
+          ],
+          "title": "Rootrange",
+          "type": "array"
+        },
+        "scales": {
+          "items": {
+            "enum": [
+              "major",
+              "natural-minor",
+              "harmonic-minor",
+              "melodic-minor",
+              "dorian",
+              "phrygian",
+              "lydian",
+              "mixolydian"
+            ],
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 2,
+          "title": "Scales",
+          "type": "array"
+        }
+      },
+      "required": [
+        "scales"
+      ],
+      "title": "ScaleEarParams",
+      "type": "object"
+    },
+    "ScaleEarSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "scale-ear",
+          "default": "scale-ear",
+          "title": "Type",
+          "type": "string"
+        },
+        "prompt": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.-]+$",
+              "type": "string",
+              "x-l10n": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt"
+        },
+        "data": {
+          "$ref": "#/$defs/ScaleEarData"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "ScaleEarSpec",
+      "type": "object"
+    },
+    "Score": {
+      "additionalProperties": false,
+      "description": "One staff of music. `time=None` renders free notes without a time signature.",
+      "properties": {
+        "clef": {
+          "default": "treble",
+          "enum": [
+            "treble",
+            "bass",
+            "percussion"
+          ],
+          "title": "Clef",
+          "type": "string"
+        },
+        "key": {
+          "default": "C",
+          "pattern": "^[A-G](#|b)?m?$",
+          "title": "Key",
+          "type": "string"
+        },
+        "time": {
+          "anyOf": [
+            {
+              "pattern": "^([1-9]|1[0-2])/(2|4|8)$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Time"
+        },
+        "measures": {
+          "items": {
+            "items": {
+              "$ref": "#/$defs/ScoreNote"
+            },
+            "type": "array"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Measures",
+          "type": "array"
+        }
+      },
+      "required": [
+        "measures"
+      ],
+      "title": "Score",
+      "type": "object"
+    },
+    "ScoreNote": {
+      "additionalProperties": false,
+      "description": "A note, a chord (several keys) or a rest.",
+      "properties": {
+        "keys": {
+          "items": {
+            "pattern": "^[A-G](##?|bb?)?[0-9]$",
+            "type": "string"
+          },
+          "maxItems": 8,
+          "title": "Keys",
+          "type": "array"
+        },
+        "dur": {
+          "enum": [
+            "w",
+            "h",
+            "q",
+            "8",
+            "16"
+          ],
+          "title": "Dur",
+          "type": "string"
+        },
+        "dots": {
+          "default": 0,
+          "maximum": 2,
+          "minimum": 0,
+          "title": "Dots",
+          "type": "integer"
+        },
+        "rest": {
+          "default": false,
+          "title": "Rest",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "dur"
+      ],
+      "title": "ScoreNote",
+      "type": "object"
+    },
+    "TheoryChoiceData": {
+      "additionalProperties": false,
+      "properties": {
+        "stimulus": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "audio": "#/$defs/AudioSequenceStimulus",
+                  "notation": "#/$defs/NotationStimulus"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/NotationStimulus"
+                },
+                {
+                  "$ref": "#/$defs/AudioSequenceStimulus"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stimulus"
+        },
+        "options": {
+          "items": {
+            "$ref": "#/$defs/ChoiceOptionSpec"
+          },
+          "maxItems": 8,
+          "minItems": 2,
+          "title": "Options",
+          "type": "array"
+        },
+        "multiple": {
+          "default": false,
+          "title": "Multiple",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "options"
+      ],
+      "title": "TheoryChoiceData",
+      "type": "object"
+    },
+    "TheoryChoiceSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "theory-choice",
+          "default": "theory-choice",
+          "title": "Type",
+          "type": "string"
+        },
+        "prompt": {
+          "pattern": "^[A-Za-z0-9_.-]+$",
+          "title": "Prompt",
+          "type": "string",
+          "x-l10n": true
+        },
+        "data": {
+          "$ref": "#/$defs/TheoryChoiceData"
+        },
+        "solution": {
+          "$ref": "#/$defs/ChoiceSolution"
+        }
+      },
+      "required": [
+        "prompt",
+        "data",
+        "solution"
+      ],
+      "title": "TheoryChoiceSpec",
+      "type": "object"
+    },
+    "TheoryStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "theory",
+          "title": "Kind",
+          "type": "string"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.-]+$",
+              "type": "string",
+              "x-l10n": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "blocks": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "audio": "#/$defs/AudioBlock",
+                "callout": "#/$defs/CalloutBlock",
+                "keyboard": "#/$defs/KeyboardBlock",
+                "markdown": "#/$defs/MarkdownBlock",
+                "notation": "#/$defs/NotationBlock"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/MarkdownBlock"
+              },
+              {
+                "$ref": "#/$defs/CalloutBlock"
+              },
+              {
+                "$ref": "#/$defs/NotationBlock"
+              },
+              {
+                "$ref": "#/$defs/AudioBlock"
+              },
+              {
+                "$ref": "#/$defs/KeyboardBlock"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "Blocks",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "blocks"
+      ],
+      "title": "TheoryStep",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "$Schema"
+    },
+    "id": {
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "title": "Id",
+      "type": "string"
+    },
+    "title": {
+      "pattern": "^[A-Za-z0-9_.-]+$",
+      "title": "Title",
+      "type": "string",
+      "x-l10n": true
+    },
+    "description": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9_.-]+$",
+          "type": "string",
+          "x-l10n": true
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Description"
+    },
+    "estimatedMinutes": {
+      "default": 50,
+      "maximum": 240,
+      "minimum": 1,
+      "title": "Estimatedminutes",
+      "type": "integer"
+    },
+    "steps": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "practice": "#/$defs/PracticeStep",
+            "theory": "#/$defs/TheoryStep"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/TheoryStep"
+          },
+          {
+            "$ref": "#/$defs/PracticeStep"
+          }
+        ]
+      },
+      "minItems": 1,
+      "title": "Steps",
+      "type": "array"
+    },
+    "test": {
+      "$ref": "#/$defs/Assessment"
+    },
+    "retired": {
+      "default": false,
+      "title": "Retired",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "steps",
+    "test"
+  ],
+  "title": "Lesson",
+  "type": "object"
+}

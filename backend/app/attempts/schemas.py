@@ -1,0 +1,67 @@
+from __future__ import annotations
+
+import uuid
+from datetime import datetime
+from typing import Any, Literal
+
+from pydantic import Field
+
+from app.core.schema import CamelModel
+from app.exercises.schema import Answer, PublicExercise
+
+AttemptKind = Literal["practice", "lesson_test", "topic_check"]
+AttemptStatus = Literal["in_progress", "finished", "abandoned"]
+FeedbackMode = Literal["immediate", "on_finish"]
+
+
+class AttemptStart(CamelModel):
+    kind: AttemptKind
+    target_id: str = Field(
+        max_length=160,
+        description='Lesson id, topic id, or "<lessonId>/<stepId>" for practice',
+    )
+    restart: bool = Field(
+        default=False, description="Abandon the open attempt, if any, and begin a fresh one"
+    )
+
+
+class ItemResult(CamelModel):
+    """What the learner answered and, once `revealed`, how it was graded."""
+
+    answer: Answer
+    tries: int
+    revealed: bool
+    score: float | None = None
+    correct: bool | None = None
+    solution: Answer | None = None
+    details: dict[str, Any] | None = None
+
+
+class AttemptItemOut(CamelModel):
+    index: int
+    exercise: PublicExercise
+    result: ItemResult | None
+
+
+class AttemptOut(CamelModel):
+    id: uuid.UUID
+    kind: AttemptKind
+    target_id: str
+    status: AttemptStatus
+    feedback: FeedbackMode
+    pass_score: float
+    items: list[AttemptItemOut]
+    score: float | None
+    passed: bool | None
+    started_at: datetime
+    finished_at: datetime | None
+
+
+class AnswerIn(CamelModel):
+    item_index: int = Field(ge=0)
+    answer: Answer
+
+
+class AnswerOut(CamelModel):
+    item_index: int
+    result: ItemResult

@@ -1,0 +1,37 @@
+{
+  "title": "Notes on the staff",
+  "description": "The staff, the treble clef and the notes from {{note:C4}} to {{note:C5}}.",
+
+  "staff.title": "The staff",
+  "staff.intro": "Music is written on a **staff**: five lines and the four spaces between them. Each line and each space holds one note. The higher a note sits, the higher it sounds.\n\nLines are counted from the bottom: the first line is the lowest one.",
+  "staff.lines": "Notes on the five lines, from the bottom up",
+  "staff.spaces": "Notes in the four spaces",
+  "staff.tip": "Lines and spaces alternate. Moving from a line to the next space, or from a space to the next line, takes you to the neighbouring note.",
+
+  "clef.title": "The treble clef",
+  "clef.intro": "A **clef** at the start of the staff tells which notes the lines stand for. The treble clef is also called the G clef: its curl wraps around the second line, and a note on that line is {{note:G4}}.",
+  "clef.g": "The second line holds {{note:G}}",
+  "clef.scale": "Every other note is counted from there. {{note:C4}} lies below the staff on a short line of its own, called a **ledger line**. Going up step by step from it, we arrive at {{note:C5}} in the third space.",
+  "clef.scale-caption": "From {{note:C4}} up to {{note:C5}}. Press play and follow the notes.",
+  "clef.keyboard": "The same eight notes on the piano: the white keys from {{note:C4}} to {{note:C5}}.",
+
+  "read.title": "Read the notes",
+  "keyboard.title": "Find the note on the keyboard",
+  "write.title": "Write the notes",
+
+  "quiz.title": "A quick question",
+  "quiz.prompt": "In the treble clef, which line holds {{note:G4}}?",
+  "quiz.first": "The first line",
+  "quiz.second": "The second line",
+  "quiz.third": "The third line",
+  "quiz.fourth": "The fourth line",
+
+  "listen.title": "Hearing the direction of a melody",
+  "listen.intro": "When notes climb the staff, the melody rises; when they move down, it falls. Notes on neighbouring positions are one **step** apart.\n\nIn a **melodic dictation** you hear a short melody and write it down. The first note is given. For each following note, listen whether it goes up, goes down or stays, and place it on the staff.",
+  "listen.caption": "Three notes rising by step",
+
+  "dictation.title": "Melodic dictation",
+
+  "test.ledger.prompt": "Which of these notes is written on a ledger line below the treble staff?",
+  "test.space.prompt": "A note sits in the third space of the treble staff. Which note is it?"
+}

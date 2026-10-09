@@ -1,0 +1,285 @@
+{
+  "$schema": "../../../../schemas/lesson.schema.json",
+  "id": "rhythm-and-intervals",
+  "title": "title",
+  "description": "description",
+  "estimatedMinutes": 50,
+  "steps": [
+    {
+      "id": "note-values",
+      "kind": "theory",
+      "title": "dur.title",
+      "blocks": [
+        { "type": "markdown", "text": "dur.intro" },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 80,
+          "caption": "dur.caption",
+          "score": {
+            "clef": "percussion",
+            "time": "4/4",
+            "measures": [
+              [{ "keys": ["B4"], "dur": "w" }],
+              [
+                { "keys": ["B4"], "dur": "h" },
+                { "keys": ["B4"], "dur": "h" }
+              ],
+              [
+                { "keys": ["B4"], "dur": "q" },
+                { "keys": ["B4"], "dur": "q" },
+                { "keys": ["B4"], "dur": "q" },
+                { "keys": ["B4"], "dur": "q" }
+              ],
+              [
+                { "keys": ["B4"], "dur": "8" },
+                { "keys": ["B4"], "dur": "8" },
+                { "keys": ["B4"], "dur": "8" },
+                { "keys": ["B4"], "dur": "8" },
+                { "keys": ["B4"], "dur": "8" },
+                { "keys": ["B4"], "dur": "8" },
+                { "keys": ["B4"], "dur": "8" },
+                { "keys": ["B4"], "dur": "8" }
+              ]
+            ]
+          }
+        },
+        { "type": "callout", "variant": "info", "text": "dur.time" }
+      ]
+    },
+    {
+      "id": "name-the-value",
+      "kind": "practice",
+      "title": "durquiz.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "durquiz.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": { "clef": "percussion", "measures": [[{ "keys": ["B4"], "dur": "h" }]] }
+          },
+          "options": [
+            { "id": "w", "music": "duration:w" },
+            { "id": "h", "music": "duration:h" },
+            { "id": "q", "music": "duration:q" },
+            { "id": "e", "music": "duration:8" }
+          ]
+        },
+        "solution": { "correct": ["h"] }
+      }
+    },
+    {
+      "id": "how-to-tap",
+      "kind": "theory",
+      "title": "tap.title",
+      "blocks": [
+        { "type": "markdown", "text": "tap.intro" },
+        { "type": "callout", "variant": "tip", "text": "tap.tip" }
+      ]
+    },
+    {
+      "id": "tap-the-rhythm",
+      "kind": "practice",
+      "title": "tappractice.title",
+      "generator": {
+        "type": "rhythm-tap",
+        "count": 3,
+        "params": { "tempo": 72, "measures": 1, "cells": ["q", "8-8", "h"] }
+      }
+    },
+    {
+      "id": "rhythm-dictation",
+      "kind": "practice",
+      "title": "rhythmdict.title",
+      "generator": {
+        "type": "rhythm-dictation",
+        "count": 2,
+        "params": { "tempo": 72, "measures": 1, "cells": ["q", "8-8", "h"] }
+      }
+    },
+    {
+      "id": "intervals",
+      "kind": "theory",
+      "title": "int.title",
+      "blocks": [
+        { "type": "markdown", "text": "int.intro" },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 72,
+          "caption": "int.third",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                { "keys": ["C4"], "dur": "h" },
+                { "keys": ["E4"], "dur": "h" }
+              ],
+              [{ "keys": ["C4", "E4"], "dur": "w" }]
+            ]
+          }
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 72,
+          "caption": "int.fifth",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                { "keys": ["C4"], "dur": "h" },
+                { "keys": ["G4"], "dur": "h" }
+              ],
+              [{ "keys": ["C4", "G4"], "dur": "w" }]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "build-intervals",
+      "kind": "practice",
+      "title": "build.title",
+      "generator": {
+        "type": "interval-build",
+        "count": 4,
+        "params": { "intervals": ["M2", "M3", "P5"], "rootRange": ["C4", "G4"] }
+      }
+    },
+    {
+      "id": "hear-intervals",
+      "kind": "practice",
+      "title": "hear.title",
+      "generator": {
+        "type": "interval-ear",
+        "count": 5,
+        "params": { "intervals": ["M2", "M3", "P5"], "rootRange": ["C4", "C5"] }
+      }
+    },
+    {
+      "id": "chords-and-scales",
+      "kind": "theory",
+      "title": "next.title",
+      "blocks": [
+        { "type": "markdown", "text": "next.intro" },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 72,
+          "caption": "next.triad",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                { "keys": ["C4"], "dur": "q" },
+                { "keys": ["E4"], "dur": "q" },
+                { "keys": ["G4"], "dur": "h" }
+              ],
+              [{ "keys": ["C4", "E4", "G4"], "dur": "w" }]
+            ]
+          }
+        },
+        {
+          "type": "keyboard",
+          "low": "C4",
+          "high": "B4",
+          "highlight": ["C4", "E4", "G4"],
+          "labels": true,
+          "caption": "next.keyboard"
+        }
+      ]
+    },
+    {
+      "id": "build-a-triad",
+      "kind": "practice",
+      "title": "chordbuild.title",
+      "generator": {
+        "type": "chord-build",
+        "count": 2,
+        "params": { "qualities": ["maj"], "rootRange": ["C4", "G4"], "input": "keyboard" }
+      }
+    },
+    {
+      "id": "major-or-minor",
+      "kind": "practice",
+      "title": "chordear.title",
+      "generator": {
+        "type": "chord-ear",
+        "count": 4,
+        "params": { "qualities": ["maj", "min"], "rootRange": ["C4", "A4"] }
+      }
+    },
+    {
+      "id": "which-scale",
+      "kind": "practice",
+      "title": "scaleear.title",
+      "generator": {
+        "type": "scale-ear",
+        "count": 3,
+        "params": { "scales": ["major", "natural-minor"], "rootRange": ["C4", "G4"] }
+      }
+    }
+  ],
+  "test": {
+    "passScore": 0.75,
+    "feedback": "on_finish",
+    "shuffle": false,
+    "items": [
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.value.prompt",
+          "data": {
+            "options": [
+              { "id": "w", "music": "duration:w" },
+              { "id": "h", "music": "duration:h" },
+              { "id": "q", "music": "duration:q" },
+              { "id": "e", "music": "duration:8" }
+            ]
+          },
+          "solution": { "correct": ["q"] }
+        }
+      },
+      {
+        "generator": {
+          "type": "rhythm-tap",
+          "count": 2,
+          "params": { "tempo": 72, "measures": 1, "cells": ["q", "8-8", "h"] }
+        }
+      },
+      {
+        "generator": {
+          "type": "rhythm-dictation",
+          "count": 1,
+          "params": { "tempo": 72, "measures": 1, "cells": ["q", "8-8", "h"] }
+        }
+      },
+      {
+        "generator": {
+          "type": "interval-build",
+          "count": 2,
+          "params": { "intervals": ["M2", "M3", "P5"], "rootRange": ["C4", "G4"] }
+        }
+      },
+      {
+        "generator": {
+          "type": "interval-ear",
+          "count": 3,
+          "params": { "intervals": ["M2", "M3", "P5"], "rootRange": ["C4", "C5"] }
+        }
+      },
+      {
+        "generator": {
+          "type": "chord-ear",
+          "count": 2,
+          "params": { "qualities": ["maj", "min"], "rootRange": ["C4", "A4"] }
+        }
+      }
+    ]
+  }
+}

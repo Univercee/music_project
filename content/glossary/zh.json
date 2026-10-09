@@ -1,0 +1,72 @@
+{
+  "$schema": "../schemas/glossary.schema.json",
+  "defaultNaming": "letters",
+  "notes": {
+    "letters": {
+      "names": { "C": "C", "D": "D", "E": "E", "F": "F", "G": "G", "A": "A", "B": "B" },
+      "accidentals": { "#": "升", "b": "降", "##": "重升", "bb": "重降" },
+      "pattern": "{acc}{note}"
+    },
+    "solfege": {
+      "names": { "C": "do", "D": "re", "E": "mi", "F": "fa", "G": "sol", "A": "la", "B": "si" },
+      "accidentals": { "#": "升", "b": "降", "##": "重升", "bb": "重降" },
+      "pattern": "{acc}{note}"
+    }
+  },
+  "octavePattern": "{octave}{note}",
+  "octaves": {
+    "0": "大字二组",
+    "1": "大字一组",
+    "2": "大字组",
+    "3": "小字组",
+    "4": "小字一组",
+    "5": "小字二组",
+    "6": "小字三组",
+    "7": "小字四组",
+    "8": "小字五组"
+  },
+  "intervals": {
+    "P1": { "name": "纯一度" },
+    "m2": { "name": "小二度" },
+    "M2": { "name": "大二度" },
+    "m3": { "name": "小三度" },
+    "M3": { "name": "大三度" },
+    "P4": { "name": "纯四度" },
+    "A4": { "name": "增四度" },
+    "d5": { "name": "减五度" },
+    "P5": { "name": "纯五度" },
+    "m6": { "name": "小六度" },
+    "M6": { "name": "大六度" },
+    "m7": { "name": "小七度" },
+    "M7": { "name": "大七度" },
+    "P8": { "name": "纯八度" }
+  },
+  "chords": {
+    "maj": { "name": "大三和弦" },
+    "min": { "name": "小三和弦" },
+    "dim": { "name": "减三和弦" },
+    "aug": { "name": "增三和弦" },
+    "dom7": { "name": "属七和弦" },
+    "maj7": { "name": "大七和弦" },
+    "min7": { "name": "小七和弦" },
+    "hdim7": { "name": "半减七和弦" },
+    "dim7": { "name": "减七和弦" }
+  },
+  "scales": {
+    "major": { "name": "自然大调音阶" },
+    "natural-minor": { "name": "自然小调音阶" },
+    "harmonic-minor": { "name": "和声小调音阶" },
+    "melodic-minor": { "name": "旋律小调音阶" },
+    "dorian": { "name": "多利亚调式" },
+    "phrygian": { "name": "弗里几亚调式" },
+    "lydian": { "name": "利底亚调式" },
+    "mixolydian": { "name": "混合利底亚调式" }
+  },
+  "durations": {
+    "w": { "name": "全音符" },
+    "h": { "name": "二分音符" },
+    "q": { "name": "四分音符" },
+    "8": { "name": "八分音符" },
+    "16": { "name": "十六分音符" }
+  }
+}

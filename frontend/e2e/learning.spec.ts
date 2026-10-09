@@ -1,0 +1,205 @@
+import { expect, test } from '@playwright/test';
+
+import {
+  completePractice,
+  enterAnswer,
+  nextAttempt,
+  onsetsOf,
+  passFirstLessonViaApi,
+  register,
+  registerViaApi,
+  signIn,
+  uniqueEmail,
+  type Attempt,
+} from './helpers';
+
+test('a new learner completes the first lesson and unlocks the second', async ({ page }) => {
+  // Nothing in the whole journey may throw, in the page or in the audio and notation engines.
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+
+  await register(page);
+
+  // Course map: only the first lesson is open.
+  const first = page.getByRole('link', { name: /Notes on the staff/ });
+  await expect(first).toContainText('Not started');
+  await expect(page.getByText('Note values, rhythm and first intervals')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Note values/ })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /Topic check/ })).toHaveCount(0);
+
+  // --- the lesson: theory, then every kind of practice it contains
+  await first.click();
+  const next = page.getByRole('button', { name: 'Next', exact: true });
+  await expect(page.getByRole('heading', { level: 1, name: 'The staff' })).toBeVisible();
+  await expect(page.getByText('Step 1 of 8')).toBeVisible();
+  // Notation is engraved, and its notes are named in the reader's language.
+  await expect(page.getByRole('img', { name: /Treble clef; E4, quarter note/ })).toBeVisible();
+  await expect(page.locator('svg').first()).toBeVisible();
+
+  // A notated example can be played: the audio engine starts, plays to the end and stops.
+  const listen = page.getByRole('button', { name: 'Listen' }).first();
+  await listen.click();
+  await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Stop' })).toHaveCount(0, { timeout: 20_000 });
+  // By now the piano samples, if installed, have loaded: a second play uses them.
+  await listen.click();
+  await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible();
+  await page.getByRole('button', { name: 'Stop' }).click();
+  await expect(listen).toBeVisible();
+  await next.click();
+
+  await expect(page.getByRole('heading', { level: 1, name: 'The treble clef' })).toBeVisible();
+  await expect(page.getByText('a note on that line is G4')).toBeVisible(); // a rendered music token
+  await expect(page.getByRole('group', { name: 'Piano keyboard' })).toBeVisible();
+
+  for (const title of [
+    'Read the notes', // choose the name of a note shown on the staff
+    'Find the note on the keyboard', // press a piano key
+    'Write the notes', // place a note on the staff
+    'A quick question', // a fixed multiple-choice question
+  ]) {
+    const attempt = nextAttempt(page);
+    await next.click();
+    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+    await expect(next).toBeDisabled(); // practice must be done before moving on
+    await completePractice(page, await attempt);
+  }
+
+  await next.click();
+  await expect(page.getByRole('heading', { level: 1, name: /direction of a melody/ })).toBeVisible();
+  const dictation = nextAttempt(page);
+  await next.click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Melodic dictation' })).toBeVisible();
+  await completePractice(page, await dictation); // write a heard melody, the first note given
+
+  // --- the lesson test: answers are saved, results appear only after finishing
+  const opened = nextAttempt(page);
+  await page.getByRole('link', { name: 'Take the lesson test' }).click();
+  const attempt: Attempt = await opened;
+  expect(attempt.items).toHaveLength(10);
+  for (const [position, item] of attempt.items.entries()) {
+    await enterAnswer(page, item.exercise);
+    await page.getByRole('button', { name: 'Save answer' }).click();
+    await expect(page.getByText(/Your answer is saved/)).toBeVisible();
+    await expect(page.getByText('Correct!')).toHaveCount(0);
+    if (position < attempt.items.length - 1) {
+      await page.getByRole('button', { name: 'Next', exact: true }).click();
+    }
+  }
+  await page.getByRole('button', { name: 'Finish' }).click();
+
+  await expect(page.getByTestId('score')).toHaveText('100%');
+  await expect(page.getByText('Passed. Well done!')).toBeVisible();
+  await expect(page.getByText('Correct!')).toHaveCount(10); // the review reveals every grade
+
+  // --- passing unlocked the next lesson
+  await page.getByRole('link', { name: 'Next lesson' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Note values' })).toBeVisible();
+
+  await page.getByRole('link', { name: '← Course' }).click();
+  await expect(page.getByRole('link', { name: /Notes on the staff/ })).toContainText('Completed');
+  await expect(page.getByRole('link', { name: /Notes on the staff/ })).toContainText('best result 100%');
+  await expect(page.getByRole('link', { name: /Note values/ })).toContainText('In progress');
+
+  expect(errors).toEqual([]);
+});
+
+test('language and progress survive a reload', async ({ page, request }) => {
+  const email = uniqueEmail();
+  await passFirstLessonViaApi(request, await registerViaApi(request, email));
+  await signIn(page, email);
+
+  await page.getByLabel('Language').selectOption('ru');
+  await expect(page.getByRole('heading', { level: 1, name: 'Сольфеджио: основы' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Ноты на нотном стане/ })).toContainText('Пройден');
+
+  // Lesson text follows the language, and so do the musical terms in it.
+  await page.getByRole('link', { name: /Ноты на нотном стане/ }).click();
+  const positionSaved = page.waitForResponse(
+    (response) => response.url().endsWith('/position') && response.ok(),
+  );
+  await page.getByRole('button', { name: 'Далее', exact: true }).click();
+  await expect(page.getByText('нота на этой линейке — соль первой октавы')).toBeVisible();
+  await positionSaved;
+
+  await page.reload();
+  // The lesson reopens on the step that was reached (the second one), not at the start.
+  // The session is restored from the refresh cookie, the language from this device.
+  await expect(page.getByText('нота на этой линейке — соль первой октавы')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+
+  await page.getByLabel('Язык').selectOption('zh');
+  await expect(page.getByText('记在这条线上的音就是 小字一组G')).toBeVisible();
+});
+
+test('signing out ends the session', async ({ page }) => {
+  const email = await register(page);
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+
+  await page.goto('/settings');
+  await expect(page).toHaveURL(/\/login$/); // protected pages send visitors to sign in
+
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByLabel('Password').fill('not the password');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByText('Wrong e-mail or password.')).toBeVisible();
+});
+
+test('a rhythm tapped in time with the metronome is graded as correct', async ({ page, request }) => {
+  const email = uniqueEmail();
+  await passFirstLessonViaApi(request, await registerViaApi(request, email));
+  await signIn(page, email);
+
+  // Walk to the fourth step of the second lesson, "Tap the rhythm".
+  await page.getByRole('link', { name: /Note values/ }).click();
+  const next = page.getByRole('button', { name: 'Next', exact: true });
+  await expect(page.getByRole('heading', { level: 1, name: 'Note values' })).toBeVisible();
+  const quiz = nextAttempt(page);
+  await next.click();
+  await completePractice(page, await quiz);
+  await next.click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Tapping a rhythm' })).toBeVisible();
+  const tapping = nextAttempt(page);
+  await next.click();
+  const attempt = await tapping;
+  await expect(page.getByRole('heading', { level: 1, name: 'Tap the rhythm' })).toBeVisible();
+
+  const exercise = attempt.items[0]!.exercise;
+  const onsets = onsetsOf(exercise, 72);
+
+  // Tap from inside the page, where timers are precise: on every written onset,
+  // counted from the moment the widget asks to tap (a quarter second before beat one).
+  await page.getByRole('button', { name: 'Start' }).click();
+  await page.evaluate(async (times) => {
+    const lead = 250;
+    await new Promise<void>((resolve) => {
+      const check = () =>
+        document.body.textContent?.includes('Tap!') ? resolve() : requestAnimationFrame(check);
+      check();
+    });
+    const began = performance.now();
+    await Promise.all(
+      times.map(
+        (time) =>
+          new Promise<void>((resolve) =>
+            setTimeout(
+              () => {
+                window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+                resolve();
+              },
+              Math.max(0, began + lead + time - performance.now()),
+            ),
+          ),
+      ),
+    );
+  }, onsets);
+
+  await expect(page.getByText(new RegExp(`${onsets.length} taps? recorded`))).toBeVisible();
+  await page.getByRole('button', { name: 'Check' }).click();
+  await expect(page.getByText('Correct!')).toBeVisible();
+  await expect(page.getByText(`On time: ${onsets.length} of ${onsets.length}.`)).toBeVisible();
+});

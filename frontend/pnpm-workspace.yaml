@@ -1,0 +1,5 @@
+# Install scripts of dependencies run only if allowed here.
+# unrs-resolver (used by the ESLint import resolver) ships prebuilt binaries as
+# optional dependencies, so its script is not needed.
+allowBuilds:
+  unrs-resolver: false

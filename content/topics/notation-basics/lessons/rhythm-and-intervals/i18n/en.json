@@ -1,0 +1,38 @@
+{
+  "title": "Note values, rhythm and first intervals",
+  "description": "How long notes last, how to tap a rhythm, and how to measure the distance between two notes.",
+
+  "dur.title": "Note values",
+  "dur.intro": "Notes differ not only in pitch but also in length. Length is counted in **beats**:\n\n- {{duration:w}}: 4 beats\n- {{duration:h}}: 2 beats\n- {{duration:q}}: 1 beat\n- {{duration:8}}: half a beat, so two of them fill one beat\n\nEach value is half as long as the one before it.",
+  "dur.caption": "One whole note, two halves, four quarters and eight eighths: every measure lasts four beats.",
+  "dur.time": "The two numbers after the clef are the **time signature**. 4/4 means that each measure holds four beats and that a quarter note gets one beat. Vertical bar lines separate the measures.",
+
+  "durquiz.title": "Name the value",
+  "durquiz.prompt": "Which note value is this?",
+
+  "tap.title": "Tapping a rhythm",
+  "tap.intro": "To perform a rhythm, keep a steady beat and tap once for every note.\n\nIn the next exercise you first hear four clicks that set the tempo. Then tap the written rhythm with the **Space** key or the button on screen. A quarter note is one tap on a beat. Two eighth notes are two even taps within one beat. A half note is one tap that lasts two beats.",
+  "tap.tip": "Wireless headphones delay the sound. If your taps are marked late although you feel on time, run the latency calibration in Settings.",
+
+  "tappractice.title": "Tap the rhythm",
+  "rhythmdict.title": "Rhythmic dictation",
+
+  "int.title": "Intervals",
+  "int.intro": "An **interval** is the distance between two notes. To name it, count the staff positions from the lower note to the upper one, including both: from {{note:C}} up to {{note:D}} is a second, from {{note:C}} to {{note:E}} a third, from {{note:C}} to {{note:G}} a fifth.\n\nIntervals with the same number can differ in size. A {{interval:M3}} spans 4 semitones, a {{interval:m3}} only 3. To get the exact size you sometimes need a sharp (♯ raises a note by a semitone) or a flat (♭ lowers it): a {{interval:M3}} above {{note:D4}} is {{note:F#4}}.",
+  "int.third": "A major third: one note after the other, then both together",
+  "int.fifth": "A perfect fifth",
+
+  "build.title": "Build the interval",
+  "hear.title": "Recognise the interval",
+
+  "next.title": "A look ahead: chords and scales",
+  "next.intro": "Three notes stacked in thirds form a **triad**. A {{chord:maj}} has a major third at the bottom and sounds bright. A {{chord:min}} has a minor third at the bottom and sounds darker.\n\nA **scale** is a ladder of notes within one octave. The {{scale:major}} and the {{scale:natural-minor}} differ in the same way: listen for the bright or the dark colour.",
+  "next.triad": "The major triad on {{note:C}}: {{note:C}}, {{note:E}} and {{note:G}}",
+  "next.keyboard": "The same triad on the keyboard",
+
+  "chordbuild.title": "Build a triad",
+  "chordear.title": "Major or minor?",
+  "scaleear.title": "Which scale is it?",
+
+  "test.value.prompt": "Which note value lasts exactly one beat in 4/4 time?"
+}

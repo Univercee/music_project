@@ -1,0 +1,129 @@
+{
+  "tree": {
+    "label": "课程结构",
+    "course": "课程设置",
+    "hidden": "已隐藏",
+    "addLesson": "+ 添加课程",
+    "addTopic": "+ 添加专题",
+    "noLessons": "这个专题还没有课程。请在课程结构中添加。"
+  },
+  "new": {
+    "topic": "新专题",
+    "lesson": "“{{topic}}”中的新课程"
+  },
+  "sections": {
+    "course": "课程",
+    "topicOrder": "专题顺序",
+    "topic": "专题",
+    "lessonOrder": "课程顺序",
+    "check": "专题测验",
+    "lesson": "课",
+    "steps": "步骤",
+    "test": "本课测试"
+  },
+  "fields": {
+    "id": "标识符",
+    "idHint": "小写拉丁字母、数字和连字符，例如“minor-scales”。保存后不能更改：学员的进度会引用它。",
+    "idFixed": "标识符不能更改：学员的进度会引用它。",
+    "stepId": "步骤标识符",
+    "stepIdHint": "小写拉丁字母、数字和连字符；在本课内不能重复。",
+    "title": "标题",
+    "description": "简介",
+    "minutes": "时长（分钟）",
+    "hidden": "对学员隐藏",
+    "hiddenHint": "隐藏的课不会出现在课程中，也不会阻挡它后面的课。适合在编写过程中使用。",
+    "hiddenTopicHint": "隐藏的专题不会出现在课程中。专题至少有一节可见的课之后才能显示。",
+    "unlock": "课程的解锁方式",
+    "text": "正文",
+    "textHint": "Markdown。{{note}}、{{interval}} 这样的术语会按读者的语言显示。",
+    "caption": "说明文字",
+    "variant": "提示类型",
+    "score": "乐谱（JSON）",
+    "scoreHint": "clef，可选的 key 和 time，以及由音符组成的小节：{\"keys\": [\"C4\"], \"dur\": \"q\"}。",
+    "playable": "可以播放",
+    "tempo": "速度",
+    "sequence": "音（JSON）",
+    "sequenceHint": "依次奏出的几组音，每组一拍：[[\"C4\"], [\"E4\"], [\"C4\", \"E4\"]]。",
+    "low": "最低的琴键",
+    "high": "最高的琴键",
+    "highlight": "高亮的琴键（JSON）",
+    "labels": "在琴键上显示音名",
+    "json": "内容块（JSON）",
+    "source": "出题方式",
+    "type": "题型",
+    "count": "数量",
+    "params": "生成器设置（JSON）",
+    "paramsHint": "生成器从这些范围和集合中选取。每次作答的题目都不同。",
+    "prompt": "题目",
+    "promptHint": "留空则使用这种题型的标准表述。",
+    "settings": "练习（JSON）",
+    "settingsHint": "练习的数据，以及（如果有的话）它的答案。",
+    "passScore": "及格线（%）",
+    "feedback": "何时显示结果",
+    "shuffle": "打乱题目顺序"
+  },
+  "variants": {
+    "info": "信息",
+    "tip": "提示",
+    "warning": "警告"
+  },
+  "feedback": {
+    "on_finish": "交卷之后（在此之前可以修改答案）",
+    "immediate": "每答一题立即显示"
+  },
+  "unlock": {
+    "sequential": "逐课解锁：通过上一课的测试后才开放下一课",
+    "free": "全部直接开放"
+  },
+  "blocks": {
+    "block": "内容块 {{number}}：{{type}}",
+    "add": "添加内容块：",
+    "markdown": "文字",
+    "callout": "提示",
+    "notation": "乐谱",
+    "audio": "声音",
+    "keyboard": "键盘"
+  },
+  "steps": {
+    "step": "第 {{number}} 步",
+    "theory": "理论",
+    "practice": "练习",
+    "addTheory": "+ 理论步骤",
+    "addPractice": "+ 练习步骤"
+  },
+  "items": {
+    "item": "第 {{number}} 项",
+    "generator": "生成的练习（每次都不同）",
+    "exercise": "一道固定的练习",
+    "add": "+ 添加一项"
+  },
+  "actions": {
+    "save": "保存",
+    "saving": "保存中…",
+    "check": "检查",
+    "reload": "加载最新版本",
+    "open": "打开这一课",
+    "up": "上移：{{name}}",
+    "down": "下移：{{name}}",
+    "remove": "删除：{{name}}"
+  },
+  "status": {
+    "clean": "没有未保存的更改",
+    "unsaved": "有未保存的更改",
+    "saved": "已保存。学员现在看到的就是新版本。",
+    "checked": "没有发现错误。未保存任何内容。",
+    "failed": "保存失败。请检查网络后再试。",
+    "content_invalid": "未保存：内容中有错误。",
+    "content_changed": "未保存：在你编辑期间，其他人修改了这部分内容。",
+    "admin_required": "未保存：需要管理员权限。",
+    "fixJson": "请先修正标红的 JSON",
+    "invalidJson": "这不是有效的 JSON：{{message}}",
+    "invalidId": "请输入标识符：小写拉丁字母、数字和连字符",
+    "needsTopic": "请在课程结构中为新课程选择专题。",
+    "confirmLeave": "有未保存的更改。确定不保存就离开吗？"
+  },
+  "problems": {
+    "error": "错误",
+    "warning": "警告"
+  }
+}

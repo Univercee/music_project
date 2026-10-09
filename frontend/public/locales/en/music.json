@@ -1,0 +1,46 @@
+{
+  "staff": {
+    "inputLabel": "Staff for writing notes. Click to place a note, or use the arrow keys: up and down change the pitch, left and right move between notes, Delete removes a note.",
+    "accidental": "Accidental",
+    "accidentals": {
+      "key": "No accidental",
+      "sharp": "Sharp",
+      "flat": "Flat",
+      "natural": "Natural"
+    },
+    "up": "One step higher",
+    "down": "One step lower",
+    "clear": "Clear",
+    "hint": {
+      "single": "Click the staff to place the note. The arrows move it by one step.",
+      "chord": "Click the staff to add a note. Clicking a note again removes it.",
+      "sequence": "Click the staff to place each note in turn. The arrows move the highlighted note."
+    }
+  },
+  "audio": {
+    "play": "Listen",
+    "stop": "Stop",
+    "playsLeft_one": "{{count}} listen left",
+    "playsLeft_other": "{{count}} listens left",
+    "failed": "Sound could not be played."
+  },
+  "keyboard": {
+    "label": "Piano keyboard"
+  },
+  "clef": {
+    "treble": "Treble clef",
+    "bass": "Bass clef",
+    "percussion": "Rhythm"
+  },
+  "time": "time signature {{time}}",
+  "rest": "rest, {{duration}}",
+  "emptySlot": "empty place for a note",
+  "position": {
+    "line": "line {{number}}",
+    "space": "space {{number}}",
+    "above_one": "{{count}} step above the staff",
+    "above_other": "{{count}} steps above the staff",
+    "below_one": "{{count}} step below the staff",
+    "below_other": "{{count}} steps below the staff"
+  }
+}

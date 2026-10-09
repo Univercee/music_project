@@ -1,0 +1,86 @@
+# Development stack with hot reload:  docker compose up --build
+# Open http://localhost:8080 (the gateway). API docs: http://localhost:8080/api/docs
+
+name: fml
+
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+    target: dev
+  environment: &backend-env
+    FML_ENVIRONMENT: ${FML_ENVIRONMENT:-development}
+    FML_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-fml}:${POSTGRES_PASSWORD:-fml}@db:5432/${POSTGRES_DB:-fml}
+    FML_SECRET_KEY: ${FML_SECRET_KEY:-dev-only-change-me}
+    FML_COOKIE_SECURE: ${FML_COOKIE_SECURE:-false}
+    FML_LOG_LEVEL: ${FML_LOG_LEVEL:-INFO}
+  volumes:
+    - ./backend:/app/backend
+    - ./content:/app/content
+    # `export_schemas` also writes the fixture the frontend tests its editor against.
+    - ./frontend/src/test/fixtures:/app/frontend/src/test/fixtures
+    - /app/backend/.venv
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fml}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fml}
+      POSTGRES_DB: ${POSTGRES_DB:-fml}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    ports:
+      # Published on localhost only, for running backend tests and tools from the host.
+      - "127.0.0.1:${DB_PORT:-54329}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # One-off job. The app never migrates on start, so replicas cannot race on the schema.
+  migrate:
+    <<: *backend
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  backend:
+    <<: *backend
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(urllib.request.urlopen('http://127.0.0.1:8000/api/v1/healthz', timeout=2).status != 200)"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  frontend:
+    build:
+      context: ./frontend
+      target: dev
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      # File watching through a Windows bind mount needs polling.
+      VITE_USE_POLLING: ${VITE_USE_POLLING:-true}
+
+  gateway:
+    image: nginx:1.29-alpine
+    volumes:
+      - ./infra/gateway/dev.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "${GATEWAY_PORT:-8080}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_started
+
+volumes:
+  db-data:

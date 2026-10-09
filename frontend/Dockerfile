@@ -1,0 +1,37 @@
+# syntax=docker/dockerfile:1
+#   docker build --target runtime ./frontend
+
+FROM node:24-alpine AS base
+ENV PNPM_HOME=/pnpm \
+    PATH=/pnpm:$PATH \
+    COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+# The pnpm version is the one pinned in package.json ("packageManager").
+RUN corepack enable
+WORKDIR /app
+
+# ---- dependencies only: cached until the manifest or the lockfile change ----
+FROM base AS deps
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store pnpm install --frozen-lockfile
+
+# ---- dev: Vite with hot reload; source is bind-mounted by docker compose ----
+FROM deps AS dev
+COPY . .
+EXPOSE 5173
+CMD ["pnpm", "dev"]
+
+# ---- build: static files ----
+FROM deps AS build
+# Identifies the build; used to bust caches of translation files.
+ARG BUILD_ID=local
+ENV VITE_BUILD_ID=$BUILD_ID
+COPY . .
+RUN pnpm build
+
+# ---- runtime: nginx serving the static build as a non-root user ----
+FROM nginxinc/nginx-unprivileged:1.29-alpine AS runtime
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist /usr/share/nginx/html
+EXPOSE 8080
+HEALTHCHECK --interval=10s --timeout=3s --retries=3 \
+    CMD ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]

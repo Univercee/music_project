@@ -1,0 +1,10 @@
+# Normalise line endings: files are stored with LF and checked out with LF,
+# so shell scripts and configs work inside Linux containers on a Windows host.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.mp3 binary
+*.ogg binary
+*.woff2 binary

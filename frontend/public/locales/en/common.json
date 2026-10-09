@@ -1,0 +1,139 @@
+{
+  "loading": "Loading…",
+  "language": "Language",
+  "offline": "No connection. Your answers are kept and will be sent when it returns.",
+  "nav": {
+    "skip": "Skip to content",
+    "main": "Main navigation",
+    "course": "Course",
+    "editor": "Editor",
+    "settings": "Settings",
+    "logout": "Sign out"
+  },
+  "status": {
+    "completed": "Completed",
+    "in_progress": "In progress",
+    "not_started": "Not started",
+    "locked": "Locked"
+  },
+  "course": {
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "best": "best result {{score}}",
+    "check": "Topic check",
+    "checkDescription": "Exercises on everything from this topic. Passing it opens the next topic.",
+    "questions_one": "{{count}} exercise",
+    "questions_other": "{{count}} exercises"
+  },
+  "lesson": {
+    "progress": "Progress through the lesson",
+    "step": "Step {{current}} of {{total}}",
+    "previous": "Back",
+    "next": "Next",
+    "toTest": "Take the lesson test",
+    "finishPractice": "Answer every exercise to continue.",
+    "locked": "This lesson is still locked. Pass the test of the previous lesson to open it."
+  },
+  "practice": {
+    "counter": "Exercise {{current}} of {{total}}",
+    "next": "Next exercise",
+    "finish": "Finish practice",
+    "doneTitle": "Practice complete",
+    "summary": "Correct: {{correct}} of {{total}}.",
+    "again": "Practise again with new exercises"
+  },
+  "assessment": {
+    "lessonTest": "Lesson test",
+    "topicCheck": "Topic check",
+    "locked": {
+      "lesson_test": "This test is still locked. Pass the test of the previous lesson first.",
+      "topic_check": "The topic check opens once every lesson of the topic is completed."
+    },
+    "replaced": "This attempt was replaced by a newer one.",
+    "retry": "Try again",
+    "items": "Exercises of the test",
+    "itemLabel": "Exercise {{number}}",
+    "previous": "Previous",
+    "next": "Next",
+    "finish": "Finish",
+    "undelivered": "Some answers have not reached the server yet. You can finish once they are sent.",
+    "unanswered_one": "{{count}} exercise has no answer and will count as wrong.",
+    "unanswered_other": "{{count}} exercises have no answer and will count as wrong.",
+    "finishAnyway": "Finish anyway",
+    "keepGoing": "Keep answering",
+    "correctCount": "Correct: {{correct}} of {{total}}",
+    "passed": "Passed. Well done!",
+    "failed": "Not passed yet",
+    "needed": "{{percent}}% is needed to pass. Every attempt brings new exercises.",
+    "toCourse": "Back to the course",
+    "review": "Review of your answers",
+    "noAnswer": "No answer was given.",
+    "nextLesson": "Next lesson",
+    "toCheck": "Go to the topic check"
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in",
+      "submit": "Sign in",
+      "switchPrompt": "No account yet?",
+      "switchLink": "Create one"
+    },
+    "register": {
+      "title": "Create an account",
+      "submit": "Create account",
+      "switchPrompt": "Already have an account?",
+      "switchLink": "Sign in"
+    },
+    "firstAccount": "This is the first account here, so it will be the administrator: every lesson is open to it, and it can edit the course.",
+    "displayName": "Your name",
+    "email": "E-mail",
+    "password": "Password",
+    "passwordHint_one": "At least {{count}} character.",
+    "passwordHint_other": "At least {{count}} characters."
+  },
+  "errors": {
+    "unknown": "Something went wrong. Please try again.",
+    "loadFailed": "Could not load this page. Check your connection and try again.",
+    "finishFailed": "Could not finish the test. Please try again.",
+    "lesson_not_found": "There is no such lesson.",
+    "invalid_credentials": "Wrong e-mail or password.",
+    "email_taken": "An account with this e-mail already exists.",
+    "validation_error": "Please check the fields and try again.",
+    "locked": "This is still locked.",
+    "attempt_closed": "This attempt is already finished.",
+    "already_answered": "This exercise is already answered.",
+    "attempt_outdated": "The exercises were updated. Please start again.",
+    "invalid_answer": "This answer does not fit the exercise.",
+    "item_not_found": "There is no such exercise in this attempt.",
+    "attempt_not_found": "The attempt was not found."
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "naming": {
+      "title": "Note names",
+      "help": "How notes are named throughout the course. This is independent of the interface language.",
+      "auto": "As usual for the chosen language",
+      "letters": "Letters: C, D, E…",
+      "solfege": "Syllables: do, re, mi…",
+      "example": "For example: {{notes}}"
+    },
+    "volume": "Volume",
+    "latency": {
+      "title": "Sound delay",
+      "help": "Speakers and especially wireless headphones play sound with a delay. Measure it once, and rhythm exercises will take it into account.",
+      "current": "Current correction: {{ms}} ms.",
+      "reset": "Reset",
+      "start": "Measure the delay",
+      "pad": "Tap here or press Space on every click",
+      "done": "Done. The correction is now {{ms}} ms.",
+      "failed_one": "Too few taps. Tap on at least {{count}} click and try again.",
+      "failed_other": "Too few taps. Tap on at least {{count}} clicks and try again.",
+      "range": "Corrections from {{min}} to {{max}} ms are accepted."
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "This address does not lead anywhere."
+  }
+}

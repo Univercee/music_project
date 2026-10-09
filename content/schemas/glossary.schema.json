@@ -1,0 +1,168 @@
+{
+  "$defs": {
+    "NoteNaming": {
+      "additionalProperties": false,
+      "description": "How notes are named in one system (letters or solfege syllables) in one language.",
+      "properties": {
+        "names": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "propertyNames": {
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ]
+          },
+          "title": "Names",
+          "type": "object"
+        },
+        "accidentals": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "propertyNames": {
+            "enum": [
+              "#",
+              "b",
+              "##",
+              "bb"
+            ]
+          },
+          "title": "Accidentals",
+          "type": "object"
+        },
+        "pattern": {
+          "title": "Pattern",
+          "type": "string"
+        }
+      },
+      "required": [
+        "names",
+        "accidentals",
+        "pattern"
+      ],
+      "title": "NoteNaming",
+      "type": "object"
+    },
+    "Term": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "short": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Short"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Term",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Musical terminology of one language: the single source for every term shown to learners.",
+  "properties": {
+    "$schema": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "$Schema"
+    },
+    "defaultNaming": {
+      "enum": [
+        "letters",
+        "solfege"
+      ],
+      "title": "Defaultnaming",
+      "type": "string"
+    },
+    "notes": {
+      "additionalProperties": {
+        "$ref": "#/$defs/NoteNaming"
+      },
+      "propertyNames": {
+        "enum": [
+          "letters",
+          "solfege"
+        ]
+      },
+      "title": "Notes",
+      "type": "object"
+    },
+    "octavePattern": {
+      "title": "Octavepattern",
+      "type": "string"
+    },
+    "octaves": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Octaves",
+      "type": "object"
+    },
+    "intervals": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Term"
+      },
+      "title": "Intervals",
+      "type": "object"
+    },
+    "chords": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Term"
+      },
+      "title": "Chords",
+      "type": "object"
+    },
+    "scales": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Term"
+      },
+      "title": "Scales",
+      "type": "object"
+    },
+    "durations": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Term"
+      },
+      "title": "Durations",
+      "type": "object"
+    }
+  },
+  "required": [
+    "defaultNaming",
+    "notes",
+    "octavePattern",
+    "octaves",
+    "intervals",
+    "chords",
+    "scales",
+    "durations"
+  ],
+  "title": "Glossary",
+  "type": "object"
+}

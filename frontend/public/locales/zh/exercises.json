@@ -1,0 +1,63 @@
+{
+  "prompt": {
+    "theory-choice": "请选择正确答案。",
+    "note-identify": "这是哪个音？",
+    "note-place": "请在五线谱上写出 {{note}}。",
+    "interval-build_up": "请从 {{root}} 向上构成{{interval}}。",
+    "interval-build_down": "请从 {{root}} 向下构成{{interval}}。",
+    "chord-build": "请在 {{root}} 上构成{{chord}}。",
+    "interval-ear": "你听到的是哪个音程？",
+    "chord-ear": "你听到的是哪种和弦？",
+    "scale-ear": "你听到的是哪种音阶？",
+    "melodic-dictation": "听旋律，并把它的音符写下来。",
+    "rhythm-tap": "跟着节拍器打出这个节奏。",
+    "rhythm-dictation": "听节奏，并把它记下来。"
+  },
+  "actions": {
+    "check": "检查",
+    "answer": "保存答案",
+    "change": "修改答案",
+    "sending": "发送中…"
+  },
+  "feedback": {
+    "correct": "正确！",
+    "incorrect": "不太对",
+    "accuracy": "准确度：{{percent}}%。",
+    "partial": "部分正确：{{percent}}%。",
+    "saved": "答案已保存。交卷之前都可以修改。",
+    "waiting": "网络已断开。恢复连接后，答案会自动发送。",
+    "solution": "正确答案"
+  },
+  "staff": {
+    "yourAnswer": "你的答案"
+  },
+  "keyboard": {
+    "hint_other": "最多按下 {{count}} 个琴键。再按一次可以取消。"
+  },
+  "rhythm": {
+    "palette": "时值",
+    "undo": "撤销",
+    "clear": "清空",
+    "filled": "已填 {{filled}} 拍，共 {{total}} 拍",
+    "dotted": "附点{{duration}}",
+    "rest": "休止符：{{duration}}"
+  },
+  "tap": {
+    "start": "开始",
+    "again": "重新录制",
+    "stop": "停止",
+    "pad": "点这里或按空格键",
+    "go": "开始打！",
+    "countIn_other": "准备：{{count}}",
+    "hint_other": "先听 {{count}} 下预备拍，然后开始打。",
+    "recorded_other": "已记录 {{count}} 下。",
+    "nothing": "没有记录到任何敲击。请再试一次。",
+    "audioFailed": "无法启动声音。请确认浏览器允许播放音频，然后再试一次。",
+    "timeline": "时间轴：节奏的拍点和你的敲击",
+    "legendBeat": "应该敲击的位置",
+    "legendTap": "你的敲击",
+    "hits": "准时：{{hits}} 下，共 {{total}} 下。",
+    "late": "平均晚 {{ms}} 毫秒。",
+    "early": "平均早 {{ms}} 毫秒。"
+  }
+}

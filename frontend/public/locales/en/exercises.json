@@ -1,0 +1,67 @@
+{
+  "prompt": {
+    "theory-choice": "Choose the correct answer.",
+    "note-identify": "Which note is this?",
+    "note-place": "Write the note {{note}} on the staff.",
+    "interval-build_up": "Build a {{interval}} up from {{root}}.",
+    "interval-build_down": "Build a {{interval}} down from {{root}}.",
+    "chord-build": "Build a {{chord}} on {{root}}.",
+    "interval-ear": "Which interval do you hear?",
+    "chord-ear": "Which chord do you hear?",
+    "scale-ear": "Which scale do you hear?",
+    "melodic-dictation": "Listen to the melody and write down its notes.",
+    "rhythm-tap": "Tap this rhythm along with the metronome.",
+    "rhythm-dictation": "Listen to the rhythm and write it down."
+  },
+  "actions": {
+    "check": "Check",
+    "answer": "Save answer",
+    "change": "Change answer",
+    "sending": "Sending…"
+  },
+  "feedback": {
+    "correct": "Correct!",
+    "incorrect": "Not quite",
+    "accuracy": "Accuracy: {{percent}}%.",
+    "partial": "Partly right: {{percent}}%.",
+    "saved": "Your answer is saved. You can change it until you finish the test.",
+    "waiting": "No connection. The answer will be sent automatically when it returns.",
+    "solution": "Correct answer"
+  },
+  "staff": {
+    "yourAnswer": "Your answer"
+  },
+  "keyboard": {
+    "hint_one": "Press the key. Pressing it again removes it.",
+    "hint_other": "Press up to {{count}} keys. Pressing a key again removes it."
+  },
+  "rhythm": {
+    "palette": "Note values",
+    "undo": "Undo",
+    "clear": "Clear",
+    "filled": "Filled: {{filled}} of {{total}} beats",
+    "dotted": "dotted {{duration}}",
+    "rest": "rest: {{duration}}"
+  },
+  "tap": {
+    "start": "Start",
+    "again": "Record again",
+    "stop": "Stop",
+    "pad": "Tap here or press Space",
+    "go": "Tap!",
+    "countIn_one": "Get ready: {{count}}",
+    "countIn_other": "Get ready: {{count}}",
+    "hint_one": "You will hear {{count}} click first, then tap.",
+    "hint_other": "You will hear {{count}} clicks first, then tap.",
+    "recorded_one": "{{count}} tap recorded.",
+    "recorded_other": "{{count}} taps recorded.",
+    "nothing": "No taps were recorded. Try again.",
+    "audioFailed": "Sound could not be started. Check that the browser may play audio and try again.",
+    "timeline": "Timeline of the beats and of your taps",
+    "legendBeat": "where a tap was expected",
+    "legendTap": "your tap",
+    "hits": "On time: {{hits}} of {{total}}.",
+    "late": "On average {{ms}} ms late.",
+    "early": "On average {{ms}} ms early."
+  }
+}

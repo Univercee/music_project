@@ -1,0 +1,98 @@
+import { Suspense, useEffect, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Provider, useSelector } from 'react-redux';
+import { RouterProvider } from 'react-router';
+
+import { flushRequested, outboxCleared } from '@/features/outbox/outboxSlice';
+import { selectSettings } from '@/features/settings/settingsSlice';
+import { AudioProvider } from '@/music/audio/AudioProvider';
+import { MusicI18nProvider } from '@/music/i18n/MusicI18n';
+import { restoreSession, useGetGlossaryQuery } from '@/shared/api/endpoints';
+import { selectSessionStatus, selectUser } from '@/shared/api/sessionSlice';
+import { useAppDispatch } from '@/shared/lib/hooks';
+import { hasRememberedLocale, isLocale, useContentLocale } from '@/shared/lib/locale';
+import { Spinner } from '@/shared/ui/primitives';
+
+import { router } from './router';
+import { connectStore, type AppStore } from './store';
+
+const SESSION_RETRY_MS = 3_000;
+
+/**
+ * Feeds the music layer what it needs from above it: the glossary of the current
+ * language, and the learner's naming, volume and latency preferences. The music
+ * layer itself knows nothing about the API or the store.
+ */
+function MusicProviders({ children }: { children: ReactNode }) {
+  const lang = useContentLocale();
+  const settings = useSelector(selectSettings);
+  const { data: glossary } = useGetGlossaryQuery(lang);
+  return (
+    <MusicI18nProvider glossary={glossary} naming={settings.noteNaming}>
+      <AudioProvider volume={settings.volume} latencyOffsetMs={settings.latencyOffsetMs}>
+        {children}
+      </AudioProvider>
+    </MusicI18nProvider>
+  );
+}
+
+/** Restores the session on startup and keeps session-dependent state in step with it. */
+function SessionEffects() {
+  const dispatch = useAppDispatch();
+  const { i18n } = useTranslation();
+  const status = useSelector(selectSessionStatus);
+  const user = useSelector(selectUser);
+
+  useEffect(() => {
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const restore = async () => {
+      const outcome = await dispatch(restoreSession())
+        .unwrap()
+        .catch(() => 'unreachable' as const);
+      // The server could not be reached, so we still do not know: keep asking.
+      if (!cancelled && outcome === 'unreachable') {
+        timer = setTimeout(() => void restore(), SESSION_RETRY_MS);
+      }
+    };
+    void restore();
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (status === 'authenticated') dispatch(flushRequested());
+    // Unsent work belongs to the account that produced it.
+    if (status === 'anonymous') dispatch(outboxCleared());
+  }, [dispatch, status]);
+
+  // A device with no language choice of its own follows the account.
+  const accountLocale = user?.locale;
+  useEffect(() => {
+    if (isLocale(accountLocale) && !hasRememberedLocale()) void i18n.changeLanguage(accountLocale);
+  }, [accountLocale, i18n]);
+
+  return null;
+}
+
+function StoreConnection({ store }: { store: AppStore }) {
+  useEffect(() => connectStore(store), [store]);
+  return null;
+}
+
+export function App({ store }: { store: AppStore }) {
+  return (
+    <Provider store={store}>
+      <StoreConnection store={store} />
+      {/* Translations load asynchronously; nothing below renders without them. */}
+      <Suspense fallback={<Spinner label="…" />}>
+        <SessionEffects />
+        <MusicProviders>
+          <RouterProvider router={router} />
+        </MusicProviders>
+      </Suspense>
+    </Provider>
+  );
+}

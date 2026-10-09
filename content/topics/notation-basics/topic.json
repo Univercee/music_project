@@ -1,0 +1,71 @@
+{
+  "$schema": "../../schemas/topic.schema.json",
+  "id": "notation-basics",
+  "title": "title",
+  "description": "description",
+  "lessons": ["notes-on-the-staff", "rhythm-and-intervals"],
+  "check": {
+    "passScore": 0.7,
+    "feedback": "immediate",
+    "shuffle": true,
+    "items": [
+      {
+        "generator": {
+          "type": "note-identify",
+          "count": 3,
+          "params": { "clef": "treble", "range": ["C4", "C5"] }
+        }
+      },
+      {
+        "generator": {
+          "type": "note-place",
+          "count": 2,
+          "params": { "clef": "treble", "range": ["C4", "C5"] }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.longest.prompt",
+          "data": {
+            "options": [
+              { "id": "q", "music": "duration:q" },
+              { "id": "w", "music": "duration:w" },
+              { "id": "e", "music": "duration:8" },
+              { "id": "h", "music": "duration:h" }
+            ]
+          },
+          "solution": { "correct": ["w"] }
+        }
+      },
+      {
+        "generator": {
+          "type": "rhythm-tap",
+          "count": 1,
+          "params": { "tempo": 72, "measures": 1, "cells": ["q", "8-8", "h"] }
+        }
+      },
+      {
+        "generator": {
+          "type": "interval-build",
+          "count": 1,
+          "params": { "intervals": ["M2", "M3", "P5"], "rootRange": ["C4", "G4"] }
+        }
+      },
+      {
+        "generator": {
+          "type": "interval-ear",
+          "count": 2,
+          "params": { "intervals": ["M2", "M3", "P5"], "rootRange": ["C4", "C5"] }
+        }
+      },
+      {
+        "generator": {
+          "type": "melodic-dictation",
+          "count": 1,
+          "params": { "key": "C", "measures": 1, "range": ["C4", "G4"], "maxLeap": 1 }
+        }
+      }
+    ]
+  }
+}

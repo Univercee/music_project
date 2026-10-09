@@ -1,0 +1,9 @@
+{
+  "$schema": "./schemas/course.schema.json",
+  "id": "solfeggio-basics",
+  "title": "title",
+  "locales": ["en", "ru", "zh"],
+  "defaultLocale": "en",
+  "unlock": "sequential",
+  "topics": ["notation-basics"]
+}

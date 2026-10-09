@@ -1,0 +1,62 @@
+{
+  "$schema": "../schemas/glossary.schema.json",
+  "defaultNaming": "letters",
+  "notes": {
+    "letters": {
+      "names": { "C": "C", "D": "D", "E": "E", "F": "F", "G": "G", "A": "A", "B": "B" },
+      "accidentals": { "#": "♯", "b": "♭", "##": "♯♯", "bb": "♭♭" },
+      "pattern": "{note}{acc}"
+    },
+    "solfege": {
+      "names": { "C": "do", "D": "re", "E": "mi", "F": "fa", "G": "sol", "A": "la", "B": "ti" },
+      "accidentals": { "#": "♯", "b": "♭", "##": "♯♯", "bb": "♭♭" },
+      "pattern": "{note}{acc}"
+    }
+  },
+  "octavePattern": "{note}{number}",
+  "octaves": {},
+  "intervals": {
+    "P1": { "name": "perfect unison", "short": "P1" },
+    "m2": { "name": "minor second", "short": "m2" },
+    "M2": { "name": "major second", "short": "M2" },
+    "m3": { "name": "minor third", "short": "m3" },
+    "M3": { "name": "major third", "short": "M3" },
+    "P4": { "name": "perfect fourth", "short": "P4" },
+    "A4": { "name": "augmented fourth", "short": "A4" },
+    "d5": { "name": "diminished fifth", "short": "d5" },
+    "P5": { "name": "perfect fifth", "short": "P5" },
+    "m6": { "name": "minor sixth", "short": "m6" },
+    "M6": { "name": "major sixth", "short": "M6" },
+    "m7": { "name": "minor seventh", "short": "m7" },
+    "M7": { "name": "major seventh", "short": "M7" },
+    "P8": { "name": "perfect octave", "short": "P8" }
+  },
+  "chords": {
+    "maj": { "name": "major triad", "short": "maj" },
+    "min": { "name": "minor triad", "short": "min" },
+    "dim": { "name": "diminished triad", "short": "dim" },
+    "aug": { "name": "augmented triad", "short": "aug" },
+    "dom7": { "name": "dominant seventh chord", "short": "7" },
+    "maj7": { "name": "major seventh chord", "short": "maj7" },
+    "min7": { "name": "minor seventh chord", "short": "m7" },
+    "hdim7": { "name": "half-diminished seventh chord", "short": "m7♭5" },
+    "dim7": { "name": "diminished seventh chord", "short": "dim7" }
+  },
+  "scales": {
+    "major": { "name": "major scale" },
+    "natural-minor": { "name": "natural minor scale" },
+    "harmonic-minor": { "name": "harmonic minor scale" },
+    "melodic-minor": { "name": "melodic minor scale" },
+    "dorian": { "name": "Dorian mode" },
+    "phrygian": { "name": "Phrygian mode" },
+    "lydian": { "name": "Lydian mode" },
+    "mixolydian": { "name": "Mixolydian mode" }
+  },
+  "durations": {
+    "w": { "name": "whole note" },
+    "h": { "name": "half note" },
+    "q": { "name": "quarter note" },
+    "8": { "name": "eighth note" },
+    "16": { "name": "sixteenth note" }
+  }
+}
