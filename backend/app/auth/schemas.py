@@ -13,8 +13,10 @@ Permission = Literal["moderation.users.decide", "moderation.content.decide", "he
 
 
 class RegisterIn(CamelModel):
+    """No password here: it is chosen after opening the link mailed to the address,
+    so only whoever reads that mailbox can set it."""
+
     email: EmailStr
-    password: str = Field(min_length=8, max_length=128)
     display_name: str = Field(min_length=1, max_length=80)
     locale: str = Field(default="en", max_length=16)
     role: Literal["student", "teacher"] = Field(
@@ -23,7 +25,8 @@ class RegisterIn(CamelModel):
 
 
 class RegisteredOut(CamelModel):
-    """The account exists but cannot sign in until its e-mail is confirmed."""
+    """A link was mailed if the address can take one. The answer is the same whether
+    or not the address already has an account."""
 
     email: str
     verification_required: bool = True
@@ -34,8 +37,27 @@ class LoginIn(CamelModel):
     password: str = Field(max_length=128)
 
 
+class VerificationIn(CamelModel):
+    token: str = Field(min_length=16, max_length=200)
+
+
+class VerificationOut(CamelModel):
+    """What a link from a confirmation mail is for."""
+
+    email: str
+    password_required: bool = Field(
+        description="The account has no password yet: one must be sent with the confirmation"
+    )
+
+
 class VerifyEmailIn(CamelModel):
     token: str = Field(min_length=16, max_length=200)
+    password: str | None = Field(
+        default=None,
+        min_length=8,
+        max_length=128,
+        description="Required when the account has no password yet, refused otherwise",
+    )
 
 
 class ResendVerificationIn(CamelModel):
@@ -71,6 +93,14 @@ class SessionOut(CamelModel):
     access_token: str
     expires_in: int = Field(description="Access token lifetime in seconds")
     user: UserOut
+
+
+class VerifiedOut(CamelModel):
+    """The address is confirmed. Whoever set the password with it is signed in at once."""
+
+    session: SessionOut | None = Field(
+        description="Present when the password was set by this request; otherwise sign in"
+    )
 
 
 # --------------------------------------------------------------- access management

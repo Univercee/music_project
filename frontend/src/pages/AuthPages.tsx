@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 
 import { AuthForm } from '@/features/auth/AuthForm';
-import { useVerifyEmailMutation } from '@/shared/api/endpoints';
+import { SetPasswordForm } from '@/features/auth/SetPasswordForm';
+import { useVerificationQuery, useVerifyEmailMutation } from '@/shared/api/endpoints';
 import { Alert, Card, Spinner } from '@/shared/ui/primitives';
 
 export function LoginPage() {
@@ -14,28 +15,46 @@ export function RegisterPage() {
   return <AuthForm mode="register" />;
 }
 
-/** Where the link in the confirmation mail leads: it confirms the address and says so. */
+/**
+ * Where the link in the mail leads. For a new account it is the last step of
+ * registering: the password is chosen here. For an account that has a password
+ * (the ones the installation starts with) it confirms the address and says so.
+ */
 export function VerifyEmailPage() {
   const { t } = useTranslation();
   const [params] = useSearchParams();
   const token = params.get('token');
+  // Asked once: the answer stops being true the moment the link is used.
+  const link = useVerificationQuery(token ?? '', {
+    skip: !token,
+    refetchOnFocus: false,
+    refetchOnReconnect: false,
+  });
   const [verify, state] = useVerifyEmailMutation();
+  const confirmOnly = link.data?.passwordRequired === false;
   // A link works once: it must not be sent twice, even when effects run twice in development.
   const sent = useRef(false);
 
   useEffect(() => {
-    if (!token || sent.current) return;
+    if (!token || !confirmOnly || sent.current) return;
     sent.current = true;
-    void verify(token);
-  }, [token, verify]);
+    void verify({ token });
+  }, [token, confirmOnly, verify]);
 
+  const failed = !token || link.isError || state.isError;
+  const choosing =
+    !failed && token && link.data?.passwordRequired ? { token, email: link.data.email } : null;
   return (
     <Card className="mx-auto max-w-md space-y-4">
-      <h1 className="text-2xl font-bold">{t('auth.verify.title')}</h1>
-      {!token || state.isError ? (
+      <h1 className="text-2xl font-bold">
+        {t(choosing ? 'auth.verify.password.title' : 'auth.verify.title')}
+      </h1>
+      {failed ? (
         <Alert tone="bad" live>
           {t('auth.verify.failed')}
         </Alert>
+      ) : choosing ? (
+        <SetPasswordForm token={choosing.token} email={choosing.email} />
       ) : state.isSuccess ? (
         <Alert tone="ok" live>
           {t('auth.verify.done')}
@@ -43,11 +62,18 @@ export function VerifyEmailPage() {
       ) : (
         <Spinner label={t('loading')} />
       )}
-      <p className="text-center">
-        <Link to="/login" className="font-medium text-brand hover:underline">
-          {t('auth.login.submit')}
-        </Link>
-      </p>
+      {choosing ? null : (
+        <p className="flex justify-center gap-6">
+          <Link to="/login" className="font-medium text-brand hover:underline">
+            {t('auth.login.submit')}
+          </Link>
+          {failed ? (
+            <Link to="/register" className="font-medium text-brand hover:underline">
+              {t('auth.verify.registerAgain')}
+            </Link>
+          ) : null}
+        </p>
+      )}
     </Card>
   );
 }

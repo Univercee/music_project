@@ -13,7 +13,6 @@ import { homeFor } from '@/shared/lib/roles';
 import { Button } from '@/shared/ui/Button';
 import { Alert, Card, TextField } from '@/shared/ui/primitives';
 
-const MIN_PASSWORD = 8;
 const ROLES = ['student', 'teacher'] as const;
 type ChosenRole = (typeof ROLES)[number];
 
@@ -38,7 +37,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
     if (mode === 'register') {
-      await register({ email, password, displayName: displayName.trim(), locale, role });
+      await register({ email, displayName: displayName.trim(), locale, role });
       return;
     }
     const signedIn = await login({ email, password });
@@ -46,7 +45,8 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
     if (signedIn.data) await navigate(returnTo ?? homeFor(signedIn.data.user.role), { replace: true });
   };
 
-  // Registered: nothing more to fill in here until the link in the mail is opened.
+  // Asked for: the rest (the password) happens on the page the mailed link leads to. The
+  // server answers the same for an address that already has an account, and so does this.
   if (mode === 'register' && registerState.data) {
     return (
       <Card className="mx-auto max-w-md space-y-4">
@@ -85,16 +85,18 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           autoComplete="email"
           required
         />
-        <TextField
-          label={t('auth.password')}
-          type="password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-          minLength={mode === 'register' ? MIN_PASSWORD : undefined}
-          hint={mode === 'register' ? t('auth.passwordHint', { count: MIN_PASSWORD }) : undefined}
-          required
-        />
+        {mode === 'login' ? (
+          <TextField
+            label={t('auth.password')}
+            type="password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            autoComplete="current-password"
+            required
+          />
+        ) : (
+          <p className="text-sm text-muted">{t('auth.register.passwordLater')}</p>
+        )}
         {mode === 'register' ? (
           <fieldset className="space-y-2">
             <legend className="mb-1 text-sm font-medium">{t('auth.role.title')}</legend>

@@ -43,6 +43,14 @@ scrape_configs:
         type: A
         port: 9100
 
+  # The copies of the database (docker-compose.backup.yml). Absent, like the two jobs
+  # above, when that file is not part of the stack.
+  - job_name: backup
+    dns_sd_configs:
+      - names: ["backup"]
+        type: A
+        port: 9000
+
   # Monitoring watches itself: a silent Loki or Alertmanager is found out here.
   - job_name: prometheus
     static_configs:

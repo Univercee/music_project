@@ -18,6 +18,7 @@ from app.core.config import Settings
 from app.core.db import Database, utcnow
 from app.core.errors import NotFoundError, UnauthorizedError
 from app.core.mail import MemoryMailer
+from app.core.security import hash_password
 from scripts.roles import set_role
 from scripts.root import control_root
 from tests.conftest import (
@@ -42,7 +43,7 @@ Headers = dict[str, str]
 async def sign_up(client: httpx.AsyncClient, email: str, **extra: Any) -> httpx.Response:
     return await client.post(
         f"{API}/auth/register",
-        json={"email": email, "password": PASSWORD, "displayName": "Anna", **extra},
+        json={"email": email, "displayName": "Anna", **extra},
     )
 
 
@@ -60,7 +61,7 @@ async def account(client: httpx.AsyncClient, root: Headers, email: str) -> dict[
 # ------------------------------------------------------- registration and confirmation
 
 
-async def test_a_new_account_must_confirm_its_email_before_signing_in(
+async def test_the_password_is_chosen_after_opening_the_mailed_link(
     client: httpx.AsyncClient, app: FastAPI, mailer: MemoryMailer
 ) -> None:
     created = await sign_up(client, "Anna@Example.com")
@@ -69,42 +70,225 @@ async def test_a_new_account_must_confirm_its_email_before_signing_in(
     # Registering gives no session: neither a token nor a cookie.
     assert "set-cookie" not in created.headers
 
-    credentials = {"email": "anna@example.com", "password": PASSWORD}
-    refused = await client.post(f"{API}/auth/login", json=credentials)
-    assert refused.status_code == 403
-    assert refused.json()["error"]["code"] == "email_not_verified"
+    # There is no password to sign in with yet, whatever is tried.
+    for guess in (PASSWORD, "!", ""):
+        refused = await client.post(
+            f"{API}/auth/login", json={"email": "anna@example.com", "password": guess}
+        )
+        assert refused.status_code == 401
+        assert refused.json()["error"]["code"] == "invalid_credentials"
 
     mail = mailer.last_to("anna@example.com")
     assert "http://testserver/verify-email?token=" in mail.text
-    await confirm(client, app, "anna@example.com")
-    assert (await client.post(f"{API}/auth/login", json=credentials)).status_code == 200
+    assert "choose a password" in mail.text
+    token = token_mailed_to(app, "anna@example.com")
+
+    # The page behind the link asks what the link is for; asking does not use it up.
+    for _ in range(2):
+        asked = await client.post(f"{API}/auth/verification", json={"token": token})
+        assert asked.json() == {"email": "anna@example.com", "passwordRequired": True}
+
+    confirmed = await client.post(
+        f"{API}/auth/verify-email", json={"token": token, "password": PASSWORD}
+    )
+    assert confirmed.status_code == 200
+    # Whoever chose the password is signed in: an access token and the session cookie.
+    session = confirmed.json()["session"]
+    assert session["user"]["email"] == "anna@example.com"
+    cookie = confirmed.headers["set-cookie"].lower()
+    assert "fml_refresh=" in cookie and "httponly" in cookie and "samesite=strict" in cookie
+    headers = {"Authorization": f"Bearer {session['accessToken']}"}
+    assert (await me(client, headers))["role"] == "student"
+    assert (await client.post(f"{API}/auth/refresh")).status_code == 200
+
+    # And the password works from another browser.
+    async with new_client(app) as browser:
+        await sign_in(browser, "anna@example.com")
 
 
-async def test_the_state_of_an_account_is_told_only_to_who_knows_its_password(
-    client: httpx.AsyncClient,
+async def test_registering_never_asks_for_a_password(client: httpx.AsyncClient) -> None:
+    # A page of the previous release, still open in somebody's tab.
+    old = await client.post(
+        f"{API}/auth/register",
+        json={"email": LEARNER_EMAIL, "password": PASSWORD, "displayName": "Anna"},
+    )
+    assert old.status_code == 422
+
+
+async def test_a_password_is_required_to_finish_registering(
+    client: httpx.AsyncClient, app: FastAPI
 ) -> None:
     await sign_up(client, LEARNER_EMAIL)
-    guess = await client.post(
-        f"{API}/auth/login", json={"email": LEARNER_EMAIL, "password": "not the password"}
+    token = token_mailed_to(app, LEARNER_EMAIL)
+
+    without = await client.post(f"{API}/auth/verify-email", json={"token": token})
+    assert without.status_code == 422
+    assert without.json()["error"]["code"] == "password_required"
+    short = await client.post(f"{API}/auth/verify-email", json={"token": token, "password": "1234"})
+    assert short.status_code == 422
+
+    # Neither attempt confirmed the address or spent the link.
+    database: Database = app.state.db
+    async with database.session_factory() as session:
+        user = await session.scalar(select(User).where(User.email == LEARNER_EMAIL))
+        assert user is not None and user.email_verified_at is None
+        assert user.password_hash == "!"
+    await confirm(client, app, LEARNER_EMAIL, PASSWORD)
+
+
+async def test_whoever_typed_the_address_cannot_set_its_password(
+    client: httpx.AsyncClient, app: FastAPI, mailer: MemoryMailer
+) -> None:
+    """The reason the password is not asked for at registration: an account made for
+    somebody else's address used to carry the password of whoever made it."""
+    async with new_client(app) as stranger:
+        assert (await sign_up(stranger, LEARNER_EMAIL)).status_code == 201
+        # The stranger holds nothing: no session, no password, and the link went elsewhere.
+        assert (await stranger.post(f"{API}/auth/refresh")).status_code == 401
+        guess = await stranger.post(
+            f"{API}/auth/verify-email", json={"token": "x" * 43, "password": "stranger's own"}
+        )
+        assert guess.json()["error"]["code"] == "invalid_verification_token"
+
+    # The owner of the mailbox opens the link and the account is theirs alone.
+    await confirm(client, app, LEARNER_EMAIL, PASSWORD)
+    async with new_client(app) as stranger:
+        refused = await stranger.post(
+            f"{API}/auth/login", json={"email": LEARNER_EMAIL, "password": "stranger's own"}
+        )
+        assert refused.status_code == 401
+        # Asking again for the same address changes nothing and mails nothing.
+        sent = len(mailer.outbox)
+        assert (await sign_up(stranger, LEARNER_EMAIL, role="teacher")).status_code == 201
+        assert len(mailer.outbox) == sent
+    assert (await me(client, await sign_in(client, LEARNER_EMAIL)))["role"] == "student"
+
+
+async def test_the_answer_does_not_tell_whether_an_address_is_registered(
+    client: httpx.AsyncClient, app: FastAPI
+) -> None:
+    await register(client, "taken@example.com")
+    await sign_up(client, "waiting@example.com")
+    answers = []
+    for email in ("new@example.com", "waiting@example.com", "taken@example.com", ROOT_EMAIL):
+        response = await sign_up(client, email)
+        body = response.json()
+        assert body.pop("email") == email
+        answers.append((response.status_code, body, "set-cookie" in response.headers))
+    assert len(set(map(repr, answers))) == 1
+    assert answers[0][0] == 201
+
+
+async def test_asking_again_before_the_link_is_opened_replaces_the_request(
+    client: httpx.AsyncClient, app: FastAPI, mailer: MemoryMailer
+) -> None:
+    await sign_up(client, LEARNER_EMAIL, role="student")
+    first = token_mailed_to(app, LEARNER_EMAIL)
+    again = await client.post(
+        f"{API}/auth/register",
+        json={"email": LEARNER_EMAIL, "displayName": "Anya", "locale": "ru", "role": "teacher"},
     )
-    assert guess.status_code == 401
-    assert guess.json()["error"]["code"] == "invalid_credentials"
+    assert again.status_code == 201
+    mail = mailer.last_to(LEARNER_EMAIL)
+    assert mail.subject == "Завершите регистрацию в ProjectMusic" and "Anya" in mail.text
+    assert token_mailed_to(app, LEARNER_EMAIL) != first
+
+    session = (await confirm(client, app, LEARNER_EMAIL, PASSWORD))["session"]
+    assert (session["user"]["displayName"], session["user"]["role"]) == ("Anya", "teacher")
+    database: Database = app.state.db
+    async with database.session_factory() as session_:
+        accounts = list(await session_.scalars(select(User).where(User.email == LEARNER_EMAIL)))
+        assert len(accounts) == 1
+
+
+async def test_a_link_does_not_change_a_password_that_exists(
+    client: httpx.AsyncClient, app: FastAPI
+) -> None:
+    # The root has its password from the installation's settings.
+    token = token_mailed_to(app, ROOT_EMAIL)
+    asked = await client.post(f"{API}/auth/verification", json={"token": token})
+    assert asked.json() == {"email": ROOT_EMAIL, "passwordRequired": False}
+
+    refused = await client.post(
+        f"{API}/auth/verify-email", json={"token": token, "password": "a password of mine"}
+    )
+    assert refused.status_code == 422
+    assert refused.json()["error"]["code"] == "password_not_expected"
+
+    confirmed = await client.post(f"{API}/auth/verify-email", json={"token": token})
+    # Confirmed, and not signed in: this request proved nothing but access to the mailbox.
+    assert confirmed.status_code == 200 and confirmed.json() == {"session": None}
+    assert "set-cookie" not in confirmed.headers
+    wrong = await client.post(
+        f"{API}/auth/login", json={"email": ROOT_EMAIL, "password": "a password of mine"}
+    )
+    assert wrong.status_code == 401
+    await sign_in(client, ROOT_EMAIL, ROOT_PASSWORD)
+
+
+async def test_two_links_of_one_account_set_the_password_once(
+    client: httpx.AsyncClient, app: FastAPI
+) -> None:
+    await sign_up(client, LEARNER_EMAIL)
+    first = token_mailed_to(app, LEARNER_EMAIL)
+    await client.post(f"{API}/auth/resend-verification", json={"email": LEARNER_EMAIL})
+    second = token_mailed_to(app, LEARNER_EMAIL)
+
+    await client.post(f"{API}/auth/verify-email", json={"token": second, "password": PASSWORD})
+    late = await client.post(
+        f"{API}/auth/verify-email", json={"token": first, "password": "another password"}
+    )
+    assert late.json()["error"]["code"] == "invalid_verification_token"
+    async with new_client(app) as browser:
+        await sign_in(browser, LEARNER_EMAIL, PASSWORD)
+
+
+async def test_an_account_from_before_keeps_its_password_and_only_confirms(
+    client: httpx.AsyncClient, app: FastAPI, settings: Settings, mailer: MemoryMailer
+) -> None:
+    """Registered by the previous release, with a password, and not confirmed yet."""
+    database: Database = app.state.db
+    await sign_up(client, LEARNER_EMAIL)
+    async with database.session_factory() as session:
+        user = await session.scalar(select(User).where(User.email == LEARNER_EMAIL))
+        assert user is not None
+        user.password_hash = hash_password(PASSWORD)
+        await session.commit()
+
+    refused = await client.post(
+        f"{API}/auth/login", json={"email": LEARNER_EMAIL, "password": PASSWORD}
+    )
+    assert refused.status_code == 403 and refused.json()["error"]["code"] == "email_not_verified"
+    # Registering the address again does not take the account over...
+    sent = len(mailer.outbox)
+    await sign_up(client, LEARNER_EMAIL, role="teacher")
+    assert len(mailer.outbox) == sent
+    # ...and its owner can still ask for the link, which now only confirms.
+    await client.post(f"{API}/auth/resend-verification", json={"email": LEARNER_EMAIL})
+    assert "choose a password" not in mailer.last_to(LEARNER_EMAIL).text
+    assert (await confirm(client, app, LEARNER_EMAIL)) == {"session": None}
+    assert (await me(client, await sign_in(client, LEARNER_EMAIL)))["role"] == "student"
 
 
 async def test_the_confirmation_mail_speaks_the_language_of_the_account(
     client: httpx.AsyncClient, mailer: MemoryMailer
 ) -> None:
     await sign_up(client, "ivan@example.com", locale="ru")
-    assert mailer.last_to("ivan@example.com").subject == "Подтвердите e-mail для ProjectMusic"
+    assert mailer.last_to("ivan@example.com").subject == "Завершите регистрацию в ProjectMusic"
+    # An account that has a password is asked only to confirm.
+    assert mailer.last_to(ROOT_EMAIL).subject == "Confirm your e-mail for ProjectMusic"
 
 
 async def test_a_confirmation_link_works_once(client: httpx.AsyncClient, app: FastAPI) -> None:
     await sign_up(client, LEARNER_EMAIL)
-    token = token_mailed_to(app, LEARNER_EMAIL)
-    assert (await client.post(f"{API}/auth/verify-email", json={"token": token})).status_code == 204
-    again = await client.post(f"{API}/auth/verify-email", json={"token": token})
-    assert again.status_code == 400
-    assert again.json()["error"]["code"] == "invalid_verification_token"
+    body = {"token": token_mailed_to(app, LEARNER_EMAIL), "password": PASSWORD}
+    assert (await client.post(f"{API}/auth/verify-email", json=body)).status_code == 200
+    for path in ("verify-email", "verification"):
+        again = await client.post(
+            f"{API}/auth/{path}", json=body if path != "verification" else {"token": body["token"]}
+        )
+        assert again.status_code == 400
+        assert again.json()["error"]["code"] == "invalid_verification_token"
 
 
 async def test_a_confirmation_link_expires(client: httpx.AsyncClient, app: FastAPI) -> None:
@@ -115,10 +299,13 @@ async def test_a_confirmation_link_expires(client: httpx.AsyncClient, app: FastA
             update(EmailVerification).values(expires_at=utcnow() - timedelta(minutes=1))
         )
         await session.commit()
+    token = token_mailed_to(app, LEARNER_EMAIL)
     expired = await client.post(
-        f"{API}/auth/verify-email", json={"token": token_mailed_to(app, LEARNER_EMAIL)}
+        f"{API}/auth/verify-email", json={"token": token, "password": PASSWORD}
     )
     assert expired.json()["error"]["code"] == "invalid_verification_token"
+    asked = await client.post(f"{API}/auth/verification", json={"token": token})
+    assert asked.json()["error"]["code"] == "invalid_verification_token"
 
 
 async def test_the_link_can_be_sent_again_and_the_old_one_stops_working(
@@ -131,9 +318,10 @@ async def test_the_link_can_be_sent_again_and_the_old_one_stops_working(
     second = token_mailed_to(app, LEARNER_EMAIL)
     assert second != first
 
-    assert (
-        await client.post(f"{API}/auth/verify-email", json={"token": second})
-    ).status_code == 204
+    fresh = await client.post(
+        f"{API}/auth/verify-email", json={"token": second, "password": PASSWORD}
+    )
+    assert fresh.status_code == 200
     stale = await client.post(f"{API}/auth/verify-email", json={"token": first})
     assert stale.status_code == 400
 
@@ -155,6 +343,8 @@ async def test_confirmation_mails_are_not_sent_in_a_burst(
     app.state.settings = patient
     try:
         await client.post(f"{API}/auth/resend-verification", json={"email": LEARNER_EMAIL})
+        # Registering the address again is no way around the pause.
+        await sign_up(client, LEARNER_EMAIL)
     finally:
         app.state.settings = settings
     assert len(mailer.outbox) == sent

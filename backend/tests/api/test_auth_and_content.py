@@ -3,8 +3,11 @@ from __future__ import annotations
 import httpx
 import pytest
 from fastapi import FastAPI
+from sqlalchemy import select
 
-from app.auth.models import OFFICIAL_USER_ID
+from app.auth.models import OFFICIAL_USER_ID, User
+from app.core.db import Database
+from app.core.mail import MemoryMailer
 from tests.conftest import PASSWORD, register
 
 pytestmark = pytest.mark.db
@@ -167,14 +170,21 @@ async def test_register_then_read_and_update_profile(client: httpx.AsyncClient) 
     assert patched.json()["settings"] == {"noteNaming": "solfege"}
 
 
-async def test_email_is_unique_regardless_of_case(client: httpx.AsyncClient) -> None:
+async def test_email_is_unique_regardless_of_case(
+    client: httpx.AsyncClient, app: FastAPI, mailer: MemoryMailer
+) -> None:
     await register(client, "anna@example.com")
+    sent = len(mailer.outbox)
     again = await client.post(
-        f"{API}/auth/register",
-        json={"email": "ANNA@example.com", "password": PASSWORD, "displayName": "A"},
+        f"{API}/auth/register", json={"email": "ANNA@example.com", "displayName": "A"}
     )
-    assert again.status_code == 409
-    assert again.json()["error"]["code"] == "email_taken"
+    # The same answer as for a new address, and no second account behind it.
+    assert again.status_code == 201
+    assert len(mailer.outbox) == sent
+    database: Database = app.state.db
+    async with database.session_factory() as session:
+        accounts = await session.scalars(select(User).where(User.email.ilike("anna@example.com")))
+        assert [account.display_name for account in accounts] == ["Anna"]
 
 
 async def test_login_rejects_bad_credentials_uniformly(client: httpx.AsyncClient) -> None:

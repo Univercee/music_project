@@ -2,52 +2,86 @@ import { expect, test } from '@playwright/test';
 
 import {
   API,
+  choosePassword,
   confirmationToken,
+  MAIL,
   openSettings,
   PASSWORD,
   register,
   registerViaApi,
+  requestAccount,
   ROOT,
   signIn,
   signInViaApi,
+  signOut,
   uniqueEmail,
 } from './helpers';
 
-test('a new account signs in only after opening the link from its mail', async ({ page }) => {
+test('a new account chooses its password behind the link from its mail', async ({ page }) => {
   const email = uniqueEmail();
+  // The form asks for an address, a name and a role, and for no password.
   await page.goto('/register');
-  await page.getByLabel('Your name').fill('Test Teacher');
-  await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Password').fill(PASSWORD);
-  await page.getByRole('radio', { name: /Teacher/ }).check();
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByText(`We sent a confirmation link to ${email}.`)).toBeVisible();
+  await expect(page.getByLabel('Password')).toHaveCount(0);
+  await requestAccount(page, email, 'Teacher', 'Test Teacher');
+  await expect(page.getByText(`If ${email} has no account yet, we have mailed it a link.`)).toBeVisible();
 
-  // Too early: the account exists, but its address is not confirmed.
+  // Too early: there is no password to sign in with, whatever is typed.
   await page.goto('/login');
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByText(/Confirm your e-mail first/)).toBeVisible();
+  await expect(page.getByText('Wrong e-mail or password.')).toBeVisible();
 
-  // The mail can be asked for again; the link from the latest one is the one that works.
-  await page.getByRole('button', { name: 'Send the mail again' }).click();
-  await expect(page.getByText(/a new mail is on its way/)).toBeVisible();
-
-  // Open the link the way a person would: in the browser.
-  await page.goto(`/verify-email?token=${await confirmationToken(page.request, email)}`);
-  await expect(page.getByText('Your e-mail is confirmed. You can sign in now.')).toBeVisible();
-
-  await page.getByRole('link', { name: 'Sign in' }).click();
-  await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Password').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  // A teacher's interface opens with the studio.
+  // Open the link the way a person would: in the browser. Choosing the password there
+  // signs in, and a teacher's interface opens with the studio.
+  const token = await confirmationToken(page.request, email);
+  await choosePassword(page, email);
   await expect(page.getByRole('heading', { level: 1, name: 'Studio' })).toBeVisible();
 
   // The role chosen at registration is the one the account has.
   await openSettings(page);
   await expect(page.getByText('Your role: Teacher')).toBeVisible();
+
+  // The session survives a reload, and the password works on its own afterwards.
+  await page.reload();
+  await expect(page.getByText('Your role: Teacher')).toBeVisible();
+  await signOut(page);
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  // Back on the page the sign-out happened on.
+  await expect(page.getByText('Your role: Teacher')).toBeVisible();
+
+  // The link worked once.
+  await page.goto(`/verify-email?token=${token}`);
+  await expect(page.getByText(/invalid, already used or expired/)).toBeVisible();
+});
+
+test('registering an address again neither tells that it is taken nor changes its account', async ({
+  page,
+  request,
+}) => {
+  const email = uniqueEmail();
+  await registerViaApi(request, email);
+  const mails = async () => {
+    const query = encodeURIComponent(`to:"${email}"`);
+    const found = await request.get(`${MAIL}/api/v1/search?query=${query}`);
+    return ((await found.json()) as { messages: unknown[] }).messages.length;
+  };
+  const before = await mails();
+
+  // The same screen as for a new address...
+  await requestAccount(page, email, 'Teacher', 'Somebody Else');
+  await expect(page.getByText(`If ${email} has no account yet, we have mailed it a link.`)).toBeVisible();
+  // ...no mail, and the account is what it was, with the password its owner chose.
+  expect(await mails()).toBe(before);
+  const owner = await signInViaApi(request, email);
+  const me = (await (await request.get(`${API}/users/me`, { headers: owner })).json()) as {
+    role: string;
+    displayName: string;
+  };
+  expect([me.role, me.displayName]).toEqual(['student', 'Test Learner']);
 });
 
 test('a student can become a teacher later', async ({ page }) => {

@@ -19,7 +19,7 @@ from app.auth.service import AuthService
 from app.core.authz import ROLE_ROOT, ROLE_TEACHER
 from app.core.config import Settings
 from app.core.mail import Mailer
-from app.core.security import hash_password
+from app.core.security import hash_password_async
 
 logger = logging.getLogger(__name__)
 
@@ -72,7 +72,7 @@ async def _ensure_root(session: AsyncSession, service: AuthService, settings: Se
     else:
         # Someone already uses this address: that account becomes the root.
         await service.delete_sessions(user.id)
-    user.password_hash = hash_password(settings.root_password)
+    user.password_hash = await hash_password_async(settings.root_password)
     user.email_verified_at = None
     service.assign_role(user, ROLE_ROOT)
     await session.flush()
@@ -110,7 +110,7 @@ async def _ensure_official(session: AsyncSession, service: AuthService, settings
         user = _placeholder(settings.app_name)
         session.add(user)
     user.email = email
-    user.password_hash = hash_password(settings.official_password)
+    user.password_hash = await hash_password_async(settings.official_password)
     user.email_verified_at = None
     service.assign_role(user, ROLE_TEACHER)
     await session.flush()

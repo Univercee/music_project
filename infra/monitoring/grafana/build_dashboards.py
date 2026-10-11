@@ -244,6 +244,12 @@ infra.series("Rows", [
 ], unit="ops")
 infra.series("Database size", [('pg_database_size_bytes{datname!~"template.*|postgres"}', "{{datname}}")], unit="bytes")
 
+infra.row("Copies of the database (docker-compose.backup.yml)")
+infra.stat("Newest copy", "time() - max(fml_backup_last_success_timestamp_seconds)", unit="s", width=6, thresholds=[(None, "green"), (129600, "yellow"), (172800, "red")], description="How long ago the newest copy in the bucket was made.")
+infra.stat("Latest attempt", "min(fml_backup_last_status)", width=6, thresholds=[(None, "red"), (1, "green")], description="1: the latest attempt to copy every database succeeded.")
+infra.series("Size of a copy", [("fml_backup_last_size_bytes", "{{database}}")], unit="bytes", width=6)
+infra.series("Time a copy takes", [("fml_backup_last_duration_seconds", "{{database}}")], unit="s", width=6)
+
 infra.row("Gateway")
 infra.series("Connections", [("nginx_connections_active", "active"), ("nginx_connections_waiting", "idle keep-alive")])
 infra.series("Requests", [(f"rate(nginx_http_requests_total[{RATE}])", "requests")], unit="reqps", description="Everything the gateway serves: the API and the static application.")

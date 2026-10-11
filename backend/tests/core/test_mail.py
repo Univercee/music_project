@@ -172,6 +172,31 @@ def test_the_confirmation_mail_is_written_in_the_language_of_the_account(
     assert "https://learn.example.com/verify-email?token=a%20b%2Bc" in mail.text
 
 
+@pytest.mark.parametrize(
+    ("locale", "subject", "phrase"),
+    [
+        ("en", "Finish creating your ProjectMusic account", "choose a password"),
+        ("ru", "Завершите регистрацию в ProjectMusic", "задайте пароль"),
+        ("zh", "完成 ProjectMusic 账号的注册", "设置密码"),
+    ],
+)
+def test_an_account_without_a_password_is_told_to_choose_one(
+    locale: str, subject: str, phrase: str
+) -> None:
+    mail = verification_mail(
+        to="anna@example.com",
+        name="Anna",
+        locale=locale,
+        public_url="https://learn.example.com",
+        token="t",
+        ttl_hours=48,
+        app_name="ProjectMusic",
+        password_required=True,
+    )
+    assert mail.subject == subject and phrase in mail.text
+    assert "https://learn.example.com/verify-email?token=t" in mail.text
+
+
 def test_the_link_does_not_depend_on_a_trailing_slash() -> None:
     assert verification_link("http://h", "t") == verification_link("http://h/", "t")
 

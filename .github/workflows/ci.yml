@@ -134,6 +134,19 @@ jobs:
         run: |
           docker compose -f docker-compose.yml -f docker-compose.monitoring.yml config --quiet
           docker compose --env-file .env.e2e -f docker-compose.prod.yml -f docker-compose.monitoring.yml config --quiet
+      - name: Both stacks accept the backup overlay
+        run: |
+          docker compose -f docker-compose.yml -f docker-compose.backup.yml config --quiet
+          docker compose --env-file .env.e2e -f docker-compose.prod.yml -f docker-compose.backup.yml -f docker-compose.monitoring.yml config --quiet
+
+  # The backup, end to end: a copy of a database goes to S3-compatible storage in a
+  # container and comes back equal; old copies are removed; failures are failures.
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy, restore, prune
+        run: sh infra/backup/test.sh
 
   e2e:
     needs: [backend, frontend]

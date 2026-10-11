@@ -133,12 +133,17 @@ def token_mailed_to(app: FastAPI, email: str) -> str:
     return found.group(1)
 
 
-async def confirm(client: httpx.AsyncClient, app: FastAPI, email: str) -> None:
-    """Open the link that was mailed to this address."""
-    response = await client.post(
-        "/api/v1/auth/verify-email", json={"token": token_mailed_to(app, email)}
-    )
-    assert response.status_code == 204, response.text
+async def confirm(
+    client: httpx.AsyncClient, app: FastAPI, email: str, password: str | None = None
+) -> dict[str, Any]:
+    """Open the link that was mailed to this address, choosing a password if given one."""
+    body = {"token": token_mailed_to(app, email)}
+    if password is not None:
+        body["password"] = password
+    response = await client.post("/api/v1/auth/verify-email", json=body)
+    assert response.status_code == 200, response.text
+    confirmed: dict[str, Any] = response.json()
+    return confirmed
 
 
 async def sign_in(
@@ -153,21 +158,16 @@ async def sign_in(
 async def register(
     client: httpx.AsyncClient, email: str = LEARNER_EMAIL, role: str = "student"
 ) -> dict[str, str]:
-    """Create an account, confirm its e-mail, sign in; returns authenticating headers."""
+    """Ask for an account, open the mailed link and choose a password there, which
+    signs the client in (it keeps the session cookie); returns authenticating headers."""
     response = await client.post(
         "/api/v1/auth/register",
-        json={
-            "email": email,
-            "password": PASSWORD,
-            "displayName": "Anna",
-            "locale": "en",
-            "role": role,
-        },
+        json={"email": email, "displayName": "Anna", "locale": "en", "role": role},
     )
     assert response.status_code == 201, response.text
     app: FastAPI = client._transport.app  # type: ignore[attr-defined]
-    await confirm(client, app, email.lower())
-    return await sign_in(client, email)
+    session = (await confirm(client, app, email.lower(), PASSWORD))["session"]
+    return {"Authorization": f"Bearer {session['accessToken']}"}
 
 
 @pytest.fixture

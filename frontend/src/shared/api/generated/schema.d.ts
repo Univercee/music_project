@@ -15,9 +15,32 @@ export interface paths {
         put?: never;
         /**
          * Register
-         * @description Create an account. It can sign in once the link mailed to it has been opened.
+         * @description Ask for an account: a link is mailed, and the password is chosen after opening it.
+         *
+         *     The answer is the same whether the address is new, waiting for its link to be
+         *     opened, or already has an account (which is then left as it is).
          */
         post: operations["register"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verification
+         * @description What a link from a confirmation mail is for. Does not use the link up.
+         */
+        post: operations["verification"];
         delete?: never;
         options?: never;
         head?: never;
@@ -35,7 +58,11 @@ export interface paths {
         put?: never;
         /**
          * Verify Email
-         * @description Confirm the address a link was mailed to. The account may then sign in.
+         * @description Confirm the address a link was mailed to.
+         *
+         *     An account without a password gets the one sent here and is signed in at once:
+         *     the request proves the mailbox is theirs and carries the password they chose.
+         *     An account that has a password is only confirmed, and signs in as usual.
          */
         post: operations["verify_email"];
         delete?: never;
@@ -2474,15 +2501,17 @@ export interface components {
              */
             moderationNote?: string | null;
         };
-        /** RegisterIn */
+        /**
+         * RegisterIn
+         * @description No password here: it is chosen after opening the link mailed to the address,
+         *     so only whoever reads that mailbox can set it.
+         */
         RegisterIn: {
             /**
              * Email
              * Format: email
              */
             email: string;
-            /** Password */
-            password: string;
             /** Displayname */
             displayName: string;
             /**
@@ -2500,7 +2529,8 @@ export interface components {
         };
         /**
          * RegisteredOut
-         * @description The account exists but cannot sign in until its e-mail is confirmed.
+         * @description A link was mailed if the address can take one. The answer is the same whether
+         *     or not the address already has an account.
          */
         RegisteredOut: {
             /** Email */
@@ -3088,10 +3118,41 @@ export interface components {
                 [key: string]: unknown;
             } | null;
         };
+        /** VerificationIn */
+        VerificationIn: {
+            /** Token */
+            token: string;
+        };
+        /**
+         * VerificationOut
+         * @description What a link from a confirmation mail is for.
+         */
+        VerificationOut: {
+            /** Email */
+            email: string;
+            /**
+             * Passwordrequired
+             * @description The account has no password yet: one must be sent with the confirmation
+             */
+            passwordRequired: boolean;
+        };
+        /**
+         * VerifiedOut
+         * @description The address is confirmed. Whoever set the password with it is signed in at once.
+         */
+        VerifiedOut: {
+            /** @description Present when the password was set by this request; otherwise sign in */
+            session: components["schemas"]["SessionOut"] | null;
+        };
         /** VerifyEmailIn */
         VerifyEmailIn: {
             /** Token */
             token: string;
+            /**
+             * Password
+             * @description Required when the account has no password yet, refused otherwise
+             */
+            password?: string | null;
         };
         /**
          * LocalizedText
@@ -4057,6 +4118,75 @@ export interface operations {
             };
         };
     };
+    verification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerificationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerificationOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     verify_email: {
         parameters: {
             query?: never;
@@ -4071,11 +4201,13 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
-            204: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["VerifiedOut"];
+                };
             };
             /** @description Unauthorized */
             401: {

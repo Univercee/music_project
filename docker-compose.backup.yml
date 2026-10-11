@@ -1,0 +1,50 @@
+# Copies of the database in S3, laid over the application's stack (docs/operations.md,
+# "Резервные копии"):
+#
+#   docker compose -f docker-compose.prod.yml -f docker-compose.backup.yml up -d
+#   docker compose -f docker-compose.yml      -f docker-compose.backup.yml up -d   # development
+#
+# A copy is made every BACKUP_INTERVAL_HOURS and kept for BACKUP_RETENTION_DAYS. By hand:
+#
+#   docker compose -f ... -f docker-compose.backup.yml run --rm backup once
+#   docker compose -f ... -f docker-compose.backup.yml run --rm backup list
+#   docker compose -f ... -f docker-compose.backup.yml run --rm backup restore latest
+#
+# The application runs without this, and this needs nothing of the application but
+# its database.
+
+services:
+  backup:
+    build:
+      context: ./infra/backup
+    environment:
+      # The database to copy: the application's own.
+      PGHOST: db
+      PGPORT: "5432"
+      PGUSER: ${POSTGRES_USER:-fml}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-fml}
+      PGDATABASE: ${POSTGRES_DB:-fml}
+      # Where the copies go. S3_URL is the address of the storage when it is not
+      # Amazon's; the bucket must exist. (S3_BACKET is read too: an early spelling.)
+      S3_URL: ${S3_URL:-}
+      S3_BUCKET: ${S3_BUCKET:-${S3_BACKET:-}}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_ADDRESSING_STYLE: ${S3_ADDRESSING_STYLE:-}
+      # Keys start with this: several installations can share one bucket.
+      BACKUP_PREFIX: ${BACKUP_PREFIX:-projectmusic}
+      BACKUP_INTERVAL_HOURS: ${BACKUP_INTERVAL_HOURS:-24}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
+      BACKUP_RETRY_MINUTES: ${BACKUP_RETRY_MINUTES:-15}
+      BACKUP_EXTRA_DATABASES: ${BACKUP_EXTRA_DATABASES:-}
+      BACKUP_RESTORE_OVERWRITE: ${BACKUP_RESTORE_OVERWRITE:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

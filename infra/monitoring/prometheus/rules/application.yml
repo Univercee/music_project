@@ -131,6 +131,33 @@ groups:
           description: "{{ $value | humanize }} wrong passwords in ten minutes: somebody may be guessing."
           runbook: login-failures
 
+  - name: backups
+    rules:
+      # Over seven days, not "now": a backup container that has stopped reports nothing,
+      # and its last report must go on counting against it. An installation that never
+      # had backups has no series at all, and no alert.
+      - alert: BackupTooOld
+        expr: >
+          time() - max_over_time(fml_backup_last_success_timestamp_seconds[7d])
+          > 2 * max_over_time(fml_backup_interval_seconds[7d])
+        for: 15m
+        labels:
+          severity: critical
+        annotations:
+          summary: The database has no recent copy
+          description: "The newest copy of {{ $labels.database }} is {{ $value | humanizeDuration }} old: two scheduled copies were missed."
+          runbook: backup-failing
+
+      - alert: BackupFailed
+        expr: fml_backup_last_status == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: A copy of the database could not be made
+          description: "The latest attempt to copy {{ $labels.database }} failed. It is tried again; the earlier copies are intact."
+          runbook: backup-failing
+
   - name: monitoring
     rules:
       - alert: MonitoringTargetDown

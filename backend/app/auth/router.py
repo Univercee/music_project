@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 from fastapi import APIRouter, Request, Response, status
 
 from app.auth.deps import AuthServiceDep, CurrentUser, SettingsDep
-from app.auth.models import User
+from app.auth.models import UNUSABLE_PASSWORD, User
 from app.auth.schemas import (
     LoginIn,
     RegisteredOut,
@@ -21,10 +21,14 @@ from app.auth.schemas import (
     SessionOut,
     UserOut,
     UserPatch,
+    VerificationIn,
+    VerificationOut,
+    VerifiedOut,
     VerifyEmailIn,
 )
+from app.auth.service import require_active
 from app.core.config import Settings
-from app.core.errors import ForbiddenError, UnauthorizedError
+from app.core.errors import AppError, ForbiddenError, UnauthorizedError
 from app.core.security import create_access_token
 
 REFRESH_COOKIE = "fml_refresh"
@@ -74,15 +78,44 @@ def _session(user: User, settings: Settings) -> SessionOut:
 
 @router.post("/auth/register", response_model=RegisteredOut, status_code=status.HTTP_201_CREATED)
 async def register(data: RegisterIn, service: AuthServiceDep) -> RegisteredOut:
-    """Create an account. It can sign in once the link mailed to it has been opened."""
-    user = await service.register(data)
-    return RegisteredOut(email=user.email)
+    """Ask for an account: a link is mailed, and the password is chosen after opening it.
+
+    The answer is the same whether the address is new, waiting for its link to be
+    opened, or already has an account (which is then left as it is).
+    """
+    await service.register(data)
+    return RegisteredOut(email=data.email.lower())
 
 
-@router.post("/auth/verify-email", status_code=status.HTTP_204_NO_CONTENT)
-async def verify_email(data: VerifyEmailIn, service: AuthServiceDep) -> None:
-    """Confirm the address a link was mailed to. The account may then sign in."""
-    await service.verify_email(data.token)
+@router.post("/auth/verification", response_model=VerificationOut)
+async def verification(data: VerificationIn, service: AuthServiceDep) -> VerificationOut:
+    """What a link from a confirmation mail is for. Does not use the link up."""
+    user = await service.verification(data.token)
+    return VerificationOut(
+        email=user.email, password_required=user.password_hash == UNUSABLE_PASSWORD
+    )
+
+
+@router.post("/auth/verify-email", response_model=VerifiedOut)
+async def verify_email(
+    data: VerifyEmailIn, response: Response, service: AuthServiceDep, settings: SettingsDep
+) -> VerifiedOut:
+    """Confirm the address a link was mailed to.
+
+    An account without a password gets the one sent here and is signed in at once:
+    the request proves the mailbox is theirs and carries the password they chose.
+    An account that has a password is only confirmed, and signs in as usual.
+    """
+    user, password_set = await service.verify_email(data.token, data.password)
+    if not password_set:
+        return VerifiedOut(session=None)
+    try:
+        require_active(user)
+    except AppError:
+        # Switched off or blocked meanwhile: confirmed, and told why at sign-in.
+        return VerifiedOut(session=None)
+    _set_refresh_cookie(response, await service.issue_refresh_token(user.id), settings)
+    return VerifiedOut(session=_session(user, settings))
 
 
 @router.post("/auth/resend-verification", status_code=status.HTTP_204_NO_CONTENT)

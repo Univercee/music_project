@@ -310,10 +310,11 @@ describe('creating an account', () => {
     return { calls, store, user: userEvent.setup() };
   }
 
-  async function fill(user: ReturnType<typeof userEvent.setup>, withName: boolean) {
-    if (withName) await user.type(screen.getByLabelText('Your name'), 'Anna');
+  /** Registering asks for a name and no password; signing in, the other way round. */
+  async function fill(user: ReturnType<typeof userEvent.setup>, registering: boolean) {
+    if (registering) await user.type(screen.getByLabelText('Your name'), 'Anna');
     await user.type(screen.getByLabelText('E-mail'), 'anna@example.com');
-    await user.type(screen.getByLabelText('Password'), 'long enough');
+    if (!registering) await user.type(screen.getByLabelText('Password'), 'long enough');
   }
 
   it('asks for a role, student unless chosen otherwise', async () => {
@@ -332,7 +333,24 @@ describe('creating an account', () => {
     });
   });
 
-  it('does not sign in: the e-mail has to be confirmed first', async () => {
+  it('asks for no password: that is chosen behind the mailed link', async () => {
+    const { calls, user } = open('register', {
+      'POST /auth/register': { email: 'anna@example.com', verificationRequired: true },
+    });
+    expect(screen.queryByLabelText('Password')).not.toBeInTheDocument();
+    expect(screen.getByText(/choose a password after opening the link/)).toBeVisible();
+    await fill(user, true);
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    await screen.findByRole('heading', { name: 'Check your mail' });
+    expect(calls[0]!.body).toEqual({
+      email: 'anna@example.com',
+      displayName: 'Anna',
+      locale: 'en',
+      role: 'student',
+    });
+  });
+
+  it('does not sign in: the link has to be opened first', async () => {
     const { calls, store, user } = open('register', {
       'POST /auth/register': { email: 'anna@example.com', verificationRequired: true },
       'POST /auth/resend-verification': null,
@@ -340,7 +358,11 @@ describe('creating an account', () => {
     await fill(user, true);
     await user.click(screen.getByRole('button', { name: 'Create account' }));
 
-    expect(await screen.findByText(/confirmation link to anna@example.com/)).toBeVisible();
+    // Worded so that it is true for an address that already has an account, too.
+    expect(
+      await screen.findByText('If anna@example.com has no account yet, we have mailed it a link.'),
+    ).toBeVisible();
+    expect(screen.getByText(/If you already have an account with this address, just sign in/)).toBeVisible();
     expect(store.getState().session.status).not.toBe('authenticated');
 
     await user.click(screen.getByRole('button', { name: 'Send the mail again' }));
@@ -376,33 +398,117 @@ describe('creating an account', () => {
 describe('the link in the confirmation mail', () => {
   function open(path: string, routes: Record<string, unknown>) {
     const calls = serve(routes);
-    const router = createMemoryRouter([{ path: '/verify-email', element: <VerifyEmailPage /> }], {
-      initialEntries: [path],
-    });
+    const store = createStore(undefined);
+    const router = createMemoryRouter(
+      [
+        { path: '/verify-email', element: <VerifyEmailPage /> },
+        { path: '/', element: <p>The course</p> },
+        { path: '/studio', element: <p>The studio</p> },
+      ],
+      { initialEntries: [path] },
+    );
     render(
-      <Provider store={createStore(undefined)}>
+      <Provider store={store}>
         <RouterProvider router={router} />
       </Provider>,
     );
-    return calls;
+    return { calls, store, user: userEvent.setup() };
   }
 
-  it('confirms the address, once', async () => {
-    const calls = open('/verify-email?token=abc-123', { 'POST /auth/verify-email': null });
-    expect(await screen.findByText(/Your e-mail is confirmed/)).toBeVisible();
-    expect(calls).toEqual([{ key: 'POST /auth/verify-email', body: { token: 'abc-123' } }]);
-    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
+  const NEW = { email: 'anna@example.com', passwordRequired: true };
+  const session = (role: Role) => ({
+    session: { accessToken: 't', expiresIn: 900, user: account(role, { email: NEW.email }) },
   });
 
-  it('says so when the link no longer works', async () => {
-    open('/verify-email?token=old', {
+  async function choose(user: ReturnType<typeof userEvent.setup>, password: string, again = password) {
+    await user.type(await screen.findByLabelText('Password'), password);
+    await user.type(screen.getByLabelText('Repeat the password'), again);
+    await user.click(screen.getByRole('button', { name: 'Save and sign in' }));
+  }
+
+  it('is where a new account chooses its password, which signs it in', async () => {
+    const { calls, store, user } = open('/verify-email?token=abc-123', {
+      'POST /auth/verification': NEW,
+      'POST /auth/verify-email': session('teacher'),
+    });
+    expect(await screen.findByRole('heading', { name: 'Choose a password' })).toBeVisible();
+    // Whose password it is, in a field a password manager reads the name from.
+    expect(screen.getByLabelText('E-mail')).toHaveValue('anna@example.com');
+    expect(screen.getByLabelText('E-mail')).toHaveAttribute('readonly');
+    // Nothing has been confirmed by merely opening the page.
+    expect(calls).toEqual([{ key: 'POST /auth/verification', body: { token: 'abc-123' } }]);
+
+    await choose(user, 'long enough');
+    // Signed in, and taken to where the interface of the role starts.
+    expect(await screen.findByText('The studio')).toBeVisible();
+    expect(calls.at(-1)).toEqual({
+      key: 'POST /auth/verify-email',
+      body: { token: 'abc-123', password: 'long enough' },
+    });
+    expect(store.getState().session.status).toBe('authenticated');
+    expect(selectRole(store.getState())).toBe('teacher');
+  });
+
+  it('has the password typed twice, and sends nothing while the two differ', async () => {
+    const { calls, user } = open('/verify-email?token=abc-123', {
+      'POST /auth/verification': NEW,
+      'POST /auth/verify-email': session('student'),
+    });
+    await choose(user, 'long enough', 'long enoguh');
+    expect(await screen.findByText('The passwords do not match.')).toBeVisible();
+    expect(calls).toHaveLength(1);
+
+    await user.clear(screen.getByLabelText('Repeat the password'));
+    await user.type(screen.getByLabelText('Repeat the password'), 'long enough');
+    await user.click(screen.getByRole('button', { name: 'Save and sign in' }));
+    expect(await screen.findByText('The course')).toBeVisible();
+  });
+
+  it('does not accept a password shorter than the server would', async () => {
+    const { calls, user } = open('/verify-email?token=abc-123', { 'POST /auth/verification': NEW });
+    await choose(user, 'short');
+    // Said twice now: under the field as before, and as the reason nothing was sent.
+    expect(await screen.findAllByText('At least 8 characters.')).toHaveLength(2);
+    expect(calls).toHaveLength(1);
+  });
+
+  it('says so when the link stopped working while the password was being typed', async () => {
+    const { store, user } = open('/verify-email?token=abc-123', {
+      'POST /auth/verification': NEW,
       'POST /auth/verify-email': refuse(400, 'invalid_verification_token'),
     });
+    await choose(user, 'long enough');
     expect(await screen.findByText(/invalid, already used or expired/)).toBeVisible();
+    expect(store.getState().session.status).not.toBe('authenticated');
+  });
+
+  it('only confirms an account that has a password, once, and does not sign it in', async () => {
+    const { calls, store } = open('/verify-email?token=abc-123', {
+      'POST /auth/verification': { email: 'root@example.com', passwordRequired: false },
+      'POST /auth/verify-email': { session: null },
+    });
+    expect(await screen.findByText(/Your e-mail is confirmed/)).toBeVisible();
+    expect(calls).toEqual([
+      { key: 'POST /auth/verification', body: { token: 'abc-123' } },
+      { key: 'POST /auth/verify-email', body: { token: 'abc-123' } },
+    ]);
+    expect(screen.queryByLabelText('Password')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
+    expect(store.getState().session.status).not.toBe('authenticated');
+  });
+
+  it('says so when the link no longer works, and where to get another', async () => {
+    const { calls } = open('/verify-email?token=old', {
+      'POST /auth/verification': refuse(400, 'invalid_verification_token'),
+    });
+    expect(await screen.findByText(/invalid, already used or expired/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Register again' })).toHaveAttribute('href', '/register');
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
+    expect(calls).toHaveLength(1);
   });
 
   it('does not call the server without a token', () => {
-    const calls = open('/verify-email', {});
+    const { calls } = open('/verify-email', {});
     expect(screen.getByText(/invalid, already used or expired/)).toBeVisible();
     expect(calls).toHaveLength(0);
   });

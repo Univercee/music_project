@@ -92,7 +92,8 @@
       "title": "Create an account",
       "submit": "Create account",
       "switchPrompt": "Already have an account?",
-      "switchLink": "Sign in"
+      "switchLink": "Sign in",
+      "passwordLater": "You will choose a password after opening the link we mail you."
     },
     "displayName": "Your name",
     "email": "E-mail",
@@ -106,15 +107,23 @@
     },
     "confirm": {
       "title": "Check your mail",
-      "sent": "We sent a confirmation link to {{email}}.",
-      "help": "Open the link to finish creating your account. Until then you cannot sign in. The link works for 48 hours.",
+      "sent": "If {{email}} has no account yet, we have mailed it a link.",
+      "help": "Open the link and choose a password to finish creating your account. The link works for 48 hours. If you already have an account with this address, just sign in.",
       "resend": "Send the mail again",
-      "resent": "If this address is waiting for confirmation, a new mail is on its way."
+      "resent": "If this address is waiting for its link to be opened, a new mail is on its way."
     },
     "verify": {
       "title": "Confirming your e-mail",
       "done": "Your e-mail is confirmed. You can sign in now.",
-      "failed": "This link is invalid, already used or expired. Sign in to have a new one sent."
+      "failed": "This link is invalid, already used or expired. Register with the same address again to get a new one, or sign in if you already have a password.",
+      "registerAgain": "Register again",
+      "password": {
+        "title": "Choose a password",
+        "intro": "This finishes creating your account.",
+        "repeat": "Repeat the password",
+        "mismatch": "The passwords do not match.",
+        "submit": "Save and sign in"
+      }
     }
   },
   "errors": {
@@ -123,7 +132,6 @@
     "finishFailed": "Could not finish the test. Please try again.",
     "lesson_not_found": "There is no such lesson.",
     "invalid_credentials": "Wrong e-mail or password.",
-    "email_taken": "An account with this e-mail already exists.",
     "validation_error": "Please check the fields and try again.",
     "locked": "This is still locked.",
     "attempt_closed": "This attempt is already finished.",

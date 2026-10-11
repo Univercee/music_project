@@ -7,6 +7,7 @@ import secrets
 import uuid
 from collections.abc import Iterable
 from datetime import timedelta
+from typing import Any
 
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
@@ -14,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.mail import verification_mail
 from app.auth.models import (
+    OFFICIAL_USER_ID,
     UNUSABLE_PASSWORD,
     AdminPermission,
     EmailVerification,
@@ -32,13 +34,15 @@ from app.core.errors import (
     ForbiddenError,
     NotFoundError,
     UnauthorizedError,
+    UnprocessableError,
 )
 from app.core.mail import Mailer, MailError
 from app.core.security import (
     hash_password,
+    hash_password_async,
     hash_refresh_token,
     new_refresh_token,
-    verify_password,
+    verify_password_async,
 )
 
 logger = logging.getLogger(__name__)
@@ -60,35 +64,58 @@ class AuthService:
 
     # ------------------------------------------------------------------- accounts
 
-    async def register(self, data: RegisterIn) -> User:
-        """Create an account that cannot sign in yet, and mail it a confirmation link."""
-        user = User(
-            email=data.email.lower(),
-            password_hash=hash_password(data.password),
-            display_name=data.display_name.strip(),
-            locale=data.locale,
-            # Written explicitly: the column keeps a database default for the previous
-            # release, whose accounts never had to be confirmed.
-            email_verified_at=None,
-        )
-        self.assign_role(user, ROLE_TEACHER if data.role == ROLE_TEACHER else ROLE_STUDENT)
-        self._session.add(user)
-        try:
-            await self._session.flush()
-        except IntegrityError:
-            await self._session.rollback()
-            raise ConflictError("this e-mail is already registered", code="email_taken") from None
-        metrics.REGISTRATIONS.labels(user.role).inc()
-        await self.send_verification(user)
-        return user
+    async def register(self, data: RegisterIn) -> None:
+        """Mail the address a link through which its account gets a password.
+
+        The account is created without one, so nobody can sign in as it until the
+        link is opened: whoever reads the mailbox chooses the password, not whoever
+        typed the address. Nothing is returned and nothing is raised for an address
+        that is already known, so the answer does not tell which addresses are.
+        """
+        email = data.email.lower()
+        name = data.display_name.strip()
+        role = ROLE_TEACHER if data.role == ROLE_TEACHER else ROLE_STUDENT
+        user = await self.find_by_email(email)
+        if user is None:
+            user = User(
+                email=email,
+                password_hash=UNUSABLE_PASSWORD,
+                display_name=name,
+                locale=data.locale,
+                # Written explicitly: the column keeps a database default for the previous
+                # release, whose accounts never had to be confirmed.
+                email_verified_at=None,
+            )
+            self.assign_role(user, role)
+            self._session.add(user)
+            try:
+                await self._session.flush()
+            except IntegrityError:
+                # A request racing this one registered the address and mails the link.
+                await self._session.rollback()
+                return
+            metrics.REGISTRATIONS.labels(user.role).inc()
+            await self.send_verification(user)
+            return
+        if not _awaits_password(user):
+            # The address has an account that somebody can sign in to (or could, before
+            # this release): it is neither changed nor written to.
+            return
+        # Nobody has opened a link yet. The newest request is the one to believe: the
+        # earlier one may have been a typo, or somebody else's.
+        user.display_name = name
+        user.locale = data.locale
+        self.assign_role(user, role)
+        await self._session.commit()
+        await self._send_again(user)
 
     async def authenticate(self, email: str, password: str) -> User:
         user = await self.find_by_email(email)
         if user is None or user.password_hash == UNUSABLE_PASSWORD:
-            verify_password(password, _DUMMY_HASH)
+            await verify_password_async(password, _DUMMY_HASH)
             metrics.LOGINS.labels("invalid_credentials").inc()
             raise UnauthorizedError("wrong e-mail or password", code="invalid_credentials")
-        if not verify_password(password, user.password_hash):
+        if not await verify_password_async(password, user.password_hash):
             metrics.LOGINS.labels("invalid_credentials").inc()
             raise UnauthorizedError("wrong e-mail or password", code="invalid_credentials")
         # Only after the password: what state an account is in is told to its owner alone.
@@ -159,11 +186,13 @@ class AuthService:
             token=token,
             ttl_hours=ttl,
             app_name=self._settings.app_name,
+            password_required=user.password_hash == UNUSABLE_PASSWORD,
         )
         try:
             await self._mailer.send(mail)
         except MailError:
-            logger.exception("confirmation mail to %s was not sent", user.email)
+            # The id, not the address: logs are kept longer and read by more people.
+            logger.exception("confirmation mail to account %s was not sent", user.id)
 
     async def resend_verification(self, email: str) -> None:
         """Mail the link again. Says nothing about whether the address is registered,
@@ -171,8 +200,12 @@ class AuthService:
         user = await self.find_by_email(email)
         if user is None or user.email_verified_at is not None:
             return
-        if user.password_hash == UNUSABLE_PASSWORD:
+        if user.id == OFFICIAL_USER_ID and user.password_hash == UNUSABLE_PASSWORD:
+            # The stand-in owner of the official course: nobody is behind its address.
             return
+        await self._send_again(user)
+
+    async def _send_again(self, user: User) -> None:
         latest = await self._session.scalar(
             select(func.max(EmailVerification.created_at)).where(
                 EmailVerification.user_id == user.id
@@ -183,8 +216,38 @@ class AuthService:
             return
         await self.send_verification(user)
 
-    async def verify_email(self, token: str) -> User:
-        """Confirm the address the token was mailed to. A token works once."""
+    async def verification(self, token: str) -> User:
+        """The account a link was mailed to, while the link still works. Changes nothing."""
+        user: User | None = await self._session.scalar(
+            select(User)
+            .join(EmailVerification, EmailVerification.user_id == User.id)
+            .where(
+                EmailVerification.token_hash == hash_refresh_token(token),
+                EmailVerification.used_at.is_(None),
+                EmailVerification.expires_at > utcnow(),
+            )
+        )
+        if user is None:
+            raise _invalid_link()
+        return user
+
+    async def verify_email(self, token: str, password: str | None = None) -> tuple[User, bool]:
+        """Confirm the address the token was mailed to. A token works once.
+
+        An account registered without a password gets it here, and only here; one
+        that has a password keeps it, whatever is sent. Returns the account and
+        whether its password was set by this call.
+        """
+        user = await self.verification(token)
+        needs_password = user.password_hash == UNUSABLE_PASSWORD
+        if needs_password and password is None:
+            raise UnprocessableError("choose a password", code="password_required")
+        if not needs_password and password is not None:
+            raise UnprocessableError(
+                "this account already has a password", code="password_not_expected"
+            )
+        # Before the token is spent: hashing is slow, and nothing is held meanwhile.
+        password_hash = await hash_password_async(password) if password is not None else None
         now = utcnow()
         user_id = await self._session.scalar(
             update(EmailVerification)
@@ -198,13 +261,19 @@ class AuthService:
         )
         if user_id is None:
             await self._session.rollback()
-            raise AppError(
-                "this confirmation link is invalid, already used or expired",
-                code="invalid_verification_token",
-            )
-        user = await self._session.get(User, user_id)
-        assert user is not None  # the token row references it
-        user.email_verified_at = now
+            raise _invalid_link()
+        values: dict[str, Any] = {"email_verified_at": now}
+        owner = [User.id == user_id]
+        if password_hash is not None:
+            values["password_hash"] = password_hash
+            # Two links of one account opened at once: the password is set by one of them.
+            owner.append(User.password_hash == UNUSABLE_PASSWORD)
+        changed = await self._session.scalar(
+            update(User).where(*owner).values(**values).returning(User.id)
+        )
+        if changed is None:
+            await self._session.rollback()
+            raise _invalid_link()
         # Links from earlier messages stop working too.
         await self._session.execute(
             update(EmailVerification)
@@ -212,7 +281,8 @@ class AuthService:
             .values(used_at=now)
         )
         await self._session.commit()
-        return user
+        await self._session.refresh(user)
+        return user, password_hash is not None
 
     async def require_confirmation_again(self, user: User) -> None:
         """Close the account until its address is confirmed anew, and mail the link."""
@@ -394,6 +464,22 @@ class AuthService:
             .where(RefreshToken.user_id == user_id, RefreshToken.revoked_at.is_(None))
             .values(revoked_at=utcnow())
         )
+
+
+def _awaits_password(user: User) -> bool:
+    """Registered, and the link that sets the password has not been opened yet."""
+    return (
+        user.password_hash == UNUSABLE_PASSWORD
+        and user.email_verified_at is None
+        and user.id != OFFICIAL_USER_ID
+    )
+
+
+def _invalid_link() -> AppError:
+    return AppError(
+        "this confirmation link is invalid, already used or expired",
+        code="invalid_verification_token",
+    )
 
 
 def require_active(user: User) -> None:

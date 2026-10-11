@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import secrets
 import uuid
@@ -23,6 +24,16 @@ def hash_password(password: str) -> str:
 
 def verify_password(password: str, hashed: str) -> bool:
     return _password_hash.verify(password, hashed)
+
+
+async def hash_password_async(password: str) -> str:
+    """`hash_password` in a worker thread: Argon2 takes tens of milliseconds of CPU
+    by design, and on the event loop every other request would wait for it."""
+    return await asyncio.to_thread(hash_password, password)
+
+
+async def verify_password_async(password: str, hashed: str) -> bool:
+    return await asyncio.to_thread(verify_password, password, hashed)
 
 
 def create_access_token(user_id: uuid.UUID, settings: Settings) -> str:

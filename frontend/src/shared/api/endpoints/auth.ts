@@ -10,16 +10,35 @@ import type {
   SessionOut,
   UserOut,
   UserPatch,
+  VerificationOut,
+  VerifiedOut,
+  VerifyEmailIn,
 } from '../types';
 
 export const authApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
-    // Registering does not sign in: the account first confirms its e-mail.
+    // Registering asks for no password and does not sign in: a link is mailed, and the
+    // password is chosen on the page it leads to.
     register: build.mutation<RegisteredOut, RegisterIn>({
       query: (body) => ({ url: '/auth/register', method: 'POST', body }),
     }),
-    verifyEmail: build.mutation<void, string>({
-      query: (token) => ({ url: '/auth/verify-email', method: 'POST', body: { token } }),
+    // What a mailed link is for. Asking does not use the link up, so it is a query;
+    // the token goes in the body to stay out of the server's access log.
+    verification: build.query<VerificationOut, string>({
+      query: (token) => ({ url: '/auth/verification', method: 'POST', body: { token } }),
+      keepUnusedDataFor: 0,
+    }),
+    // Confirms the address. With a password (an account that has none yet) it also signs in.
+    verifyEmail: build.mutation<VerifiedOut, VerifyEmailIn>({
+      query: (body) => ({ url: '/auth/verify-email', method: 'POST', body }),
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+        try {
+          const { session } = (await queryFulfilled).data;
+          if (session) dispatch(sessionStarted(session));
+        } catch {
+          // Shown by the page.
+        }
+      },
     }),
     resendVerification: build.mutation<void, string>({
       query: (email) => ({ url: '/auth/resend-verification', method: 'POST', body: { email } }),
@@ -73,6 +92,7 @@ export const authApi = baseApi.injectEndpoints({
 
 export const {
   useRegisterMutation,
+  useVerificationQuery,
   useVerifyEmailMutation,
   useResendVerificationMutation,
   useBecomeTeacherMutation,

@@ -104,6 +104,9 @@ export function solve(exercise: Exercise, tempo = 72): Answer {
   }
 }
 
+/** Where the interface of each role starts: the page an account lands on after signing in. */
+const HOME_HEADING = /^(Hub|Studio|Moderation|Access)$/;
+
 // -------------------------------------------------------------------------- mail
 
 /** The token of the confirmation link most recently mailed to this address. */
@@ -126,32 +129,59 @@ export async function confirmationToken(request: APIRequestContext, email: strin
   return token!;
 }
 
-/** Open the confirmation link that was mailed to this address. */
-export async function confirmEmail(request: APIRequestContext, email: string): Promise<void> {
+/**
+ * Open the link that was mailed to this address, over the API. An account that was
+ * registered (and so has no password yet) is given one, which also signs it in:
+ * the session is returned. An account the stack started with is only confirmed.
+ */
+export async function confirmEmail(
+  request: APIRequestContext,
+  email: string,
+  password?: string,
+): Promise<{ accessToken: string } | null> {
   const response = await request.post(`${API}/auth/verify-email`, {
-    data: { token: await confirmationToken(request, email) },
+    data: { token: await confirmationToken(request, email), password },
   });
-  expect(response.status()).toBe(204);
+  expect(response.status()).toBe(200);
+  return ((await response.json()) as { session: { accessToken: string } | null }).session;
 }
 
 // ------------------------------------------------------------------- through the UI
 
-/** Create an account through the form, confirm its e-mail and sign in. */
+/** Ask for an account through the form; ends on "Check your mail". */
+export async function requestAccount(
+  page: Page,
+  email: string,
+  role: 'Student' | 'Teacher' = 'Student',
+  name = 'Test Learner',
+): Promise<void> {
+  await page.goto('/register');
+  await page.getByLabel('Your name').fill(name);
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByRole('radio', { name: new RegExp(role) }).check();
+  await page.getByRole('button', { name: 'Create account' }).click();
+  // Registering does not sign in, and asks for no password: that comes with the link.
+  await expect(page.getByRole('heading', { level: 1, name: 'Check your mail' })).toBeVisible();
+}
+
+/** Open the mailed link in the browser and choose the password there, which signs in. */
+export async function choosePassword(page: Page, email: string, password = PASSWORD): Promise<void> {
+  await page.goto(`/verify-email?token=${await confirmationToken(page.request, email)}`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Choose a password' })).toBeVisible();
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByLabel('Repeat the password').fill(password);
+  await page.getByRole('button', { name: 'Save and sign in' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: HOME_HEADING })).toBeVisible();
+}
+
+/** Create an account the way a person does: the form, the mail, the password. Ends signed in. */
 export async function register(
   page: Page,
   email = uniqueEmail(),
   role: 'Student' | 'Teacher' = 'Student',
 ): Promise<string> {
-  await page.goto('/register');
-  await page.getByLabel('Your name').fill('Test Learner');
-  await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Password').fill(PASSWORD);
-  await page.getByRole('radio', { name: new RegExp(role) }).check();
-  await page.getByRole('button', { name: 'Create account' }).click();
-  // Registering does not sign in: the address has to be confirmed first.
-  await expect(page.getByRole('heading', { level: 1, name: 'Check your mail' })).toBeVisible();
-  await confirmEmail(page.request, email);
-  await signIn(page, email);
+  await requestAccount(page, email, role);
+  await choosePassword(page, email);
   return email;
 }
 
@@ -215,18 +245,18 @@ export async function completePractice(page: Page, attempt: Attempt): Promise<vo
 
 // ------------------------------------------------------------------ through the API
 
-/** Create an account over the API, confirm its e-mail, and return headers that authenticate as it. */
+/** Create an account over the API (its password is PASSWORD) and return headers that authenticate as it. */
 export async function registerViaApi(
   request: APIRequestContext,
   email: string,
   role: 'student' | 'teacher' = 'student',
 ) {
   const response = await request.post(`${API}/auth/register`, {
-    data: { email, password: PASSWORD, displayName: 'Test Learner', locale: 'en', role },
+    data: { email, displayName: 'Test Learner', locale: 'en', role },
   });
   expect(response.status()).toBe(201);
-  await confirmEmail(request, email);
-  return signInViaApi(request, email);
+  const session = await confirmEmail(request, email, PASSWORD);
+  return { Authorization: `Bearer ${session!.accessToken}` };
 }
 
 /** Headers that authenticate as an existing, confirmed account. */
@@ -258,8 +288,6 @@ export async function passFirstLessonViaApi(
   expect(((await finished.json()) as { passed: boolean }).passed).toBe(true);
 }
 
-/** Where the interface of each role starts: the page an account lands on after signing in. */
-const HOME_HEADING = /^(Hub|Studio|Moderation|Access)$/;
 
 /**
  * Sign in through the form. Works for any confirmed account. Ends where the

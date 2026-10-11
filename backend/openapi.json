@@ -11,7 +11,7 @@
           "auth"
         ],
         "summary": "Register",
-        "description": "Create an account. It can sign in once the link mailed to it has been opened.",
+        "description": "Ask for an account: a link is mailed, and the password is chosen after opening it.\n\nThe answer is the same whether the address is new, waiting for its link to be\nopened, or already has an account (which is then left as it is).",
         "operationId": "register",
         "requestBody": {
           "content": {
@@ -87,13 +87,95 @@
         }
       }
     },
+    "/api/v1/auth/verification": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Verification",
+        "description": "What a link from a confirmation mail is for. Does not use the link up.",
+        "operationId": "verification",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerificationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificationOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/verify-email": {
       "post": {
         "tags": [
           "auth"
         ],
         "summary": "Verify Email",
-        "description": "Confirm the address a link was mailed to. The account may then sign in.",
+        "description": "Confirm the address a link was mailed to.\n\nAn account without a password gets the one sent here and is signed in at once:\nthe request proves the mailbox is theirs and carries the password they chose.\nAn account that has a password is only confirmed, and signs in as usual.",
         "operationId": "verify_email",
         "requestBody": {
           "content": {
@@ -106,8 +188,15 @@
           "required": true
         },
         "responses": {
-          "204": {
-            "description": "Successful Response"
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifiedOut"
+                }
+              }
+            }
           },
           "401": {
             "description": "Unauthorized",
@@ -10233,12 +10322,6 @@
             "format": "email",
             "title": "Email"
           },
-          "password": {
-            "type": "string",
-            "maxLength": 128,
-            "minLength": 8,
-            "title": "Password"
-          },
           "displayName": {
             "type": "string",
             "maxLength": 80,
@@ -10266,10 +10349,10 @@
         "type": "object",
         "required": [
           "email",
-          "password",
           "displayName"
         ],
-        "title": "RegisterIn"
+        "title": "RegisterIn",
+        "description": "No password here: it is chosen after opening the link mailed to the address,\nso only whoever reads that mailbox can set it."
       },
       "RegisteredOut": {
         "properties": {
@@ -10289,7 +10372,7 @@
           "email"
         ],
         "title": "RegisteredOut",
-        "description": "The account exists but cannot sign in until its e-mail is confirmed."
+        "description": "A link was mailed if the address can take one. The answer is the same whether\nor not the address already has an account."
       },
       "ResendVerificationIn": {
         "properties": {
@@ -11673,6 +11756,65 @@
         "type": "object",
         "title": "UserPatch"
       },
+      "VerificationIn": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 16,
+            "title": "Token"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "title": "VerificationIn"
+      },
+      "VerificationOut": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "passwordRequired": {
+            "type": "boolean",
+            "title": "Passwordrequired",
+            "description": "The account has no password yet: one must be sent with the confirmation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email",
+          "passwordRequired"
+        ],
+        "title": "VerificationOut",
+        "description": "What a link from a confirmation mail is for."
+      },
+      "VerifiedOut": {
+        "properties": {
+          "session": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SessionOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Present when the password was set by this request; otherwise sign in"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "session"
+        ],
+        "title": "VerifiedOut",
+        "description": "The address is confirmed. Whoever set the password with it is signed in at once."
+      },
       "VerifyEmailIn": {
         "properties": {
           "token": {
@@ -11680,6 +11822,20 @@
             "maxLength": 200,
             "minLength": 16,
             "title": "Token"
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password",
+            "description": "Required when the account has no password yet, refused otherwise"
           }
         },
         "additionalProperties": false,

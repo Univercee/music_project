@@ -25,12 +25,14 @@ DASHBOARDS = sorted((MONITORING / "grafana" / "dashboards").glob("*.json"))
 RULES = sorted((MONITORING / "prometheus" / "rules").glob("*.yml"))
 
 # Metrics of the exporters and of the monitoring tools themselves, by prefix.
-EXPORTED = ("pg_", "nginx_", "node_", "container_", "loki_", "up")
+# `fml_backup_` comes from the backup container (infra/backup/common.sh), not the backend.
+EXPORTED = ("pg_", "nginx_", "node_", "container_", "loki_", "fml_backup_", "up")
 # Words of PromQL and LogQL that look like metric names to the pattern below.
 WORDS = {
     "sum", "rate", "increase", "by", "le", "max", "min", "count", "topk", "or", "and", "on",
     "histogram_quantile", "absent", "vector", "changes", "count_over_time", "json", "ge", "if",
     "end", "else", "without", "avg", "group_left", "ignoring", "unless", "bool", "offset",
+    "time", "max_over_time",
 }  # fmt: skip
 
 
@@ -122,7 +124,7 @@ def alerts() -> list[tuple[str, str]]:
 def test_every_alert_says_how_bad_it_is_what_is_wrong_and_what_to_do() -> None:
     documented = (ROOT / "docs" / "monitoring.md").read_text("utf-8")
     names = [name for name, _ in alerts()]
-    assert len(names) >= 15 and len(set(names)) == len(names)
+    assert len(names) >= 17 and len(set(names)) == len(names)
     for name, block in alerts():
         assert re.search(r"severity: (warning|critical)\b", block), name
         assert "summary: " in block and "description: " in block, name
