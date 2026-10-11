@@ -10,8 +10,11 @@ import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import { createStore } from './app/store';
 import { APP_NAME } from './shared/lib/brand';
+import { errorReporter } from './shared/lib/errorReporting';
 
 document.title = APP_NAME;
+// Loaded apart from the application, and only if the build names a tracker.
+errorReporter.start();
 
 const store = createStore();
 

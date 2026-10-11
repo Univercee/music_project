@@ -6,6 +6,7 @@ import { LoginPage, NotFoundPage, RegisterPage, VerifyEmailPage } from '@/pages/
 import { CourseMapPage } from '@/pages/CourseMapPage';
 import { HubPage } from '@/pages/HubPage';
 
+import { RouteCrash } from './CrashPage';
 import { AppShell } from './AppShell';
 
 // The lesson and settings pages pull in the exercise engine and the Markdown
@@ -24,7 +25,13 @@ const helpPages = () => import('@/pages/HelpPages');
 export const router = createBrowserRouter([
   {
     element: <AppShell />,
+    // If the frame itself fails there is nothing to keep around the message.
+    errorElement: <RouteCrash />,
     children: [
+      {
+        // A page that fails is replaced by a message; the frame around it stays.
+        errorElement: <RouteCrash />,
+        children: [
       {
         element: <RequireAuth />,
         children: [
@@ -180,6 +187,8 @@ export const router = createBrowserRouter([
       // Opened from a mail, signed in or not.
       { path: '/verify-email', element: <VerifyEmailPage /> },
       { path: '*', element: <NotFoundPage /> },
+        ],
+      },
     ],
   },
 ]);

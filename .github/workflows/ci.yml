@@ -95,6 +95,46 @@ jobs:
           pnpm -C ui build
           pnpm -C ui build-storybook
 
+  # The monitoring configuration, checked by the tools that will read it, at the
+  # versions docker-compose.monitoring.yml runs. What the tools cannot know (that a
+  # dashboard asks only for metrics somebody exports) is in backend/tests/test_monitoring.py.
+  monitoring:
+    runs-on: ubuntu-latest
+    env:
+      P: ${{ github.workspace }}/infra/monitoring
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prometheus configuration and alert rules
+        run: |
+          docker run --rm -v "$P/prometheus:/etc/prometheus:ro" --entrypoint promtool prom/prometheus:v3.5.0 \
+            check config /etc/prometheus/prometheus.yml
+          docker run --rm -v "$P/prometheus:/etc/prometheus:ro" --entrypoint promtool prom/prometheus:v3.5.0 \
+            test rules /etc/prometheus/tests/application_test.yml
+      - name: Alertmanager configuration
+        run: |
+          sed "s/__CHAT_ID__/1/" "$P/alertmanager/telegram.yml" > /tmp/telegram.yml
+          for file in "$P/alertmanager/silent.yml" /tmp/telegram.yml; do
+            docker run --rm -v "$file:/etc/alertmanager/check.yml:ro" \
+              -v "$P/alertmanager/telegram.tmpl:/etc/alertmanager/telegram.tmpl:ro" \
+              --entrypoint amtool prom/alertmanager:v0.28.1 check-config /etc/alertmanager/check.yml
+          done
+      - name: Alloy configuration
+        run: docker run --rm -v "$P/alloy:/etc/alloy:ro" grafana/alloy:v1.10.2 fmt /etc/alloy/config.alloy > /dev/null
+      - name: Loki configuration
+        run: |
+          docker run --rm -v "$P/loki/config.yml:/etc/loki/config.yml:ro" grafana/loki:3.5.5 \
+            -config.file=/etc/loki/config.yml -config.expand-env=true -verify-config
+      - name: Gateway configuration
+        run: |
+          sed "s|\${AUTH_RATE_LIMIT}|20r/m|" infra/gateway/prod.conf > /tmp/prod.conf
+          for file in /tmp/prod.conf "$PWD/infra/gateway/dev.conf"; do
+            docker run --rm -v "$file:/etc/nginx/conf.d/default.conf:ro" nginx:1.29-alpine nginx -t
+          done
+      - name: Both stacks accept the monitoring overlay
+        run: |
+          docker compose -f docker-compose.yml -f docker-compose.monitoring.yml config --quiet
+          docker compose --env-file .env.e2e -f docker-compose.prod.yml -f docker-compose.monitoring.yml config --quiet
+
   e2e:
     needs: [backend, frontend]
     runs-on: ubuntu-latest

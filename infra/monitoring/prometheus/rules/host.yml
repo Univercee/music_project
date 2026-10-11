@@ -1,0 +1,37 @@
+# Alerts about the server itself. They need cAdvisor and node-exporter
+# (`--profile host`); without those the metrics are absent and nothing fires.
+
+groups:
+  - name: host
+    rules:
+      - alert: DiskSpaceLow
+        expr: >
+          node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs",mountpoint="/"}
+          / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs",mountpoint="/"} < 0.15
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: The disk is almost full
+          description: "{{ $value | humanizePercentage }} of the disk is free. The database stops when it runs out."
+          runbook: disk-space
+
+      - alert: MemoryLow
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: The server is short of memory
+          description: "{{ $value | humanizePercentage }} of memory is available."
+          runbook: memory
+
+      - alert: ContainerRestarting
+        expr: increase(container_start_time_seconds{container_label_com_docker_compose_service!=""}[15m]) > 0 and changes(container_start_time_seconds{container_label_com_docker_compose_service!=""}[15m]) > 2
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: A container keeps restarting
+          description: "{{ $labels.container_label_com_docker_compose_service }} has restarted more than twice in 15 minutes."
+          runbook: container-restarting

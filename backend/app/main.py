@@ -22,8 +22,10 @@ from app.authoring.openapi import install_draft_schemas
 from app.content.provider import ContentCache, GlossaryProvider
 from app.content.repository import FsDocuments, load_bundle
 from app.content.seed import seed_content
+from app.core import metrics
 from app.core.config import Settings, get_settings
 from app.core.db import Database
+from app.core.error_reporting import configure_error_reporting
 from app.core.errors import ErrorResponse, install_error_handlers
 from app.core.mail import Mailer, build_mailer
 from app.core.observability import configure_logging, install_observability
@@ -34,9 +36,14 @@ def _operation_id(route: APIRoute) -> str:
     return route.name
 
 
+# The release, as the API, the metrics and the reports of failures name it.
+RELEASE = "0.2.0"
+
+
 def create_app(settings: Settings | None = None, mailer: Mailer | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level)
+    configure_error_reporting(settings, release=RELEASE)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -44,6 +51,7 @@ def create_app(settings: Settings | None = None, mailer: Mailer | None = None) -
         app.state.settings = settings
         app.state.db = database
         app.state.mailer = mailer or build_mailer(settings)
+        metrics.BUILD_INFO.labels(app.version).set(1)
         try:
             # The root account and the author of the official course, on first start.
             await ensure_accounts(database.session_factory, settings, app.state.mailer)
@@ -66,7 +74,7 @@ def create_app(settings: Settings | None = None, mailer: Mailer | None = None) -
 
     app = FastAPI(
         title=f"{settings.app_name} API",
-        version="0.2.0",
+        version=RELEASE,
         lifespan=lifespan,
         docs_url="/api/docs",
         redoc_url=None,

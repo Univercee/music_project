@@ -1,0 +1,263 @@
+# Monitoring, laid over the application's stack (docs/monitoring.md):
+#
+#   docker compose -f docker-compose.prod.yml -f docker-compose.monitoring.yml up -d
+#   docker compose -f docker-compose.yml      -f docker-compose.monitoring.yml up -d   # development
+#
+# Metrics: Prometheus and its exporters. Logs: Alloy reads the containers' output
+# and sends it to Loki. Dashboards: Grafana. Alerts: Prometheus and Loki evaluate
+# the rules, Alertmanager sends them to Telegram. Errors of the application
+# (exceptions in the backend, errors in the browser): GlitchTip.
+#
+# The application runs without any of this. Every web interface here is published
+# on the host's loopback only: reach it through an SSH tunnel or a reverse proxy
+# of your own, never directly from the internet.
+
+x-logging: &logging
+  # These logs are kept in Loki; the containers' own copies stay small.
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  # ---------------------------------------------------------------- the application
+  backend:
+    environment:
+      # Where exceptions are reported. Empty: nowhere.
+      FML_ERROR_REPORTING_DSN: ${FML_ERROR_REPORTING_DSN:-}
+    logging: *logging
+
+  gateway:
+    logging: *logging
+
+  # -------------------------------------------------------------------------- metrics
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=${PROMETHEUS_RETENTION:-15d}
+      - --web.enable-lifecycle
+    volumes:
+      - ./infra/monitoring/prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    restart: unless-stopped
+    logging: *logging
+
+  postgres-exporter:
+    image: quay.io/prometheuscommunity/postgres-exporter:v0.17.1
+    environment:
+      DATA_SOURCE_URI: db:5432/${POSTGRES_DB:-fml}?sslmode=disable
+      DATA_SOURCE_USER: ${POSTGRES_USER:-fml}
+      DATA_SOURCE_PASS: ${POSTGRES_PASSWORD:-fml}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *logging
+
+  nginx-exporter:
+    image: nginx/nginx-prometheus-exporter:1.4.2
+    command:
+      # The gateway's status page, on a port that is not published (infra/gateway/*.conf).
+      - --nginx.scrape-uri=http://gateway:8081/stub_status
+    depends_on:
+      - gateway
+    restart: unless-stopped
+    logging: *logging
+
+  # Containers and the host itself. For a Linux server: on Docker Desktop they see
+  # the virtual machine, not the computer, so they are left out unless asked for
+  # (`--profile host`).
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.52.1
+    profiles: [host]
+    command:
+      - --docker_only=true
+      - --housekeeping_interval=30s
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+    privileged: true
+    devices:
+      - /dev/kmsg
+    restart: unless-stopped
+    logging: *logging
+
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    profiles: [host]
+    command:
+      - --path.rootfs=/host
+    volumes:
+      - /:/host:ro,rslave
+    pid: host
+    restart: unless-stopped
+    logging: *logging
+
+  # ----------------------------------------------------------------------------- logs
+  loki:
+    image: grafana/loki:3.5.5
+    command:
+      - -config.file=/etc/loki/config.yml
+      - -config.expand-env=true
+    environment:
+      LOKI_RETENTION: ${LOKI_RETENTION:-336h}
+    volumes:
+      - ./infra/monitoring/loki/config.yml:/etc/loki/config.yml:ro
+      - ./infra/monitoring/loki/rules:/etc/loki/rules:ro
+      - loki-data:/loki
+    restart: unless-stopped
+    logging: *logging
+
+  alloy:
+    image: grafana/alloy:v1.10.2
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    environment:
+      # Only the containers of this stack are read, whatever else runs on the host.
+      COMPOSE_PROJECT: ${COMPOSE_PROJECT_NAME}
+    volumes:
+      - ./infra/monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      # Read-only: to list the containers and read what they print.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloy-data:/var/lib/alloy/data
+    depends_on:
+      - loki
+    restart: unless-stopped
+    logging: *logging
+
+  # --------------------------------------------------------------------------- alerts
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    entrypoint: ["/bin/sh", "/etc/alertmanager/start.sh"]
+    environment:
+      # A bot (from @BotFather) and the chat it writes to. Without them alerts are
+      # still raised and shown in Grafana and here; nobody is notified.
+      TG_BOT_TOKEN: ${TG_BOT_TOKEN:-}
+      TG_BOT_ADMIN_ID: ${TG_BOT_ADMIN_ID:-}
+      FML_PUBLIC_URL: ${FML_PUBLIC_URL:-http://localhost:8080}
+      FML_APP_NAME: ${FML_APP_NAME:-ProjectMusic}
+    volumes:
+      - ./infra/monitoring/alertmanager:/etc/alertmanager:ro
+      - alertmanager-data:/alertmanager
+    ports:
+      - "127.0.0.1:${ALERTMANAGER_PORT:-9093}:9093"
+    restart: unless-stopped
+    logging: *logging
+
+  # ----------------------------------------------------------------------- dashboards
+  grafana:
+    image: grafana/grafana:12.1.1
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      # Set a password of your own before anyone else can reach the port.
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/application.json
+    volumes:
+      - ./infra/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    depends_on:
+      - prometheus
+      - loki
+    restart: unless-stopped
+    logging: *logging
+
+  # ------------------------------------------------------- errors of the application
+  # GlitchTip speaks the protocol of Sentry's SDKs. It has a database of its own: a
+  # fault in monitoring must not touch the application's data.
+  glitchtip-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: glitchtip
+      POSTGRES_PASSWORD: ${GLITCHTIP_DB_PASSWORD:-glitchtip}
+      POSTGRES_DB: glitchtip
+    volumes:
+      - glitchtip-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U glitchtip -d glitchtip"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    logging: *logging
+
+  glitchtip-cache:
+    image: valkey/valkey:8-alpine
+    restart: unless-stopped
+    logging: *logging
+
+  # Applies GlitchTip's own migrations, once per start, before its other two services.
+  glitchtip-migrate:
+    image: glitchtip/glitchtip:v5.1
+    command: ["./bin/run-migrate.sh"]
+    environment: &glitchtip-env
+      REDIS_URL: redis://glitchtip-cache:6379/0
+      DATABASE_URL: postgres://glitchtip:${GLITCHTIP_DB_PASSWORD:-glitchtip}@glitchtip-db:5432/glitchtip
+      SECRET_KEY: ${GLITCHTIP_SECRET_KEY:-dev-only-change-me-glitchtip}
+      PORT: "8000"
+      # The address its own pages are opened at (links in its notifications).
+      GLITCHTIP_DOMAIN: ${GLITCHTIP_DOMAIN:-http://localhost:8002}
+      DEFAULT_FROM_EMAIL: ${FML_MAIL_FROM:-noreply@projectmusic.localhost}
+      EMAIL_URL: consolemail://
+      # The first account is made by the bootstrap script; nobody registers by themselves.
+      ENABLE_USER_REGISTRATION: "false"
+      ENABLE_ORGANIZATION_CREATION: "false"
+      GLITCHTIP_MAX_EVENT_LIFE_DAYS: ${GLITCHTIP_RETENTION_DAYS:-30}
+      # Events are received through the application's gateway as well as directly.
+      CSRF_TRUSTED_ORIGINS: ${GLITCHTIP_DOMAIN:-http://localhost:8002},${FML_PUBLIC_URL:-http://localhost:8080}
+    depends_on:
+      glitchtip-db:
+        condition: service_healthy
+    restart: "no"
+    logging: *logging
+
+  # The pages, the API and the address reports are sent to.
+  glitchtip:
+    image: glitchtip/glitchtip:v5.1
+    environment:
+      <<: *glitchtip-env
+      USE_ASYNC_SERVER: "true"
+      UVICORN_PORT: "8000"
+    depends_on: &glitchtip-needs
+      glitchtip-migrate:
+        condition: service_completed_successfully
+      glitchtip-cache:
+        condition: service_started
+    ports:
+      - "127.0.0.1:${GLITCHTIP_PORT:-8002}:8000"
+    restart: unless-stopped
+    logging: *logging
+
+  # Processes what was received: groups reports into issues, sends notifications,
+  # removes what is older than the retention period.
+  glitchtip-worker:
+    image: glitchtip/glitchtip:v5.1
+    command: ["./bin/run-celery-with-beat.sh"]
+    environment:
+      <<: *glitchtip-env
+      CELERY_WORKER_CONCURRENCY: "2"
+    depends_on: *glitchtip-needs
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  prometheus-data:
+  loki-data:
+  alloy-data:
+  alertmanager-data:
+  grafana-data:
+  glitchtip-db-data:

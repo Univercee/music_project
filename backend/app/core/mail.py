@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from email.message import EmailMessage
 from typing import Protocol
 
+from app.core import metrics
 from app.core.config import Settings
 
 logger = logging.getLogger(__name__)
@@ -67,7 +68,9 @@ class SmtpMailer:
             # smtplib blocks; the event loop must not wait for a mail server.
             await asyncio.to_thread(self._deliver, mail)
         except (OSError, smtplib.SMTPException) as exc:
+            metrics.MAIL_SENT.labels("failed").inc()
             raise MailError(f"could not send mail through {self._host}: {exc}") from exc
+        metrics.MAIL_SENT.labels("ok").inc()
         logger.info("mail sent", extra={"to": mail.to, "subject": mail.subject})
 
 

@@ -30,6 +30,9 @@ ENV VITE_BUILD_ID=$BUILD_ID
 # The name of the product, as the interface shows it (FML_APP_NAME of the installation).
 ARG APP_NAME=ProjectMusic
 ENV VITE_APP_NAME=$APP_NAME
+# Where errors of the browser are reported; empty: nowhere (docs/monitoring.md).
+ARG ERROR_REPORTING_DSN=
+ENV VITE_ERROR_REPORTING_DSN=$ERROR_REPORTING_DSN
 COPY . .
 RUN pnpm build
 

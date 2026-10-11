@@ -1,0 +1,100 @@
+// Logs of this stack's containers, sent to Loki.
+//
+// Labels are few and bounded (the service, the level, the logger): Loki indexes by
+// them. What identifies one request (request_id, the account) is kept as fields of
+// the line, searchable but not indexed.
+
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+
+  // Only this stack, whatever else runs on the host.
+  filter {
+    name   = "label"
+    values = ["com.docker.compose.project=" + sys.env("COMPOSE_PROJECT")]
+  }
+}
+
+discovery.relabel "containers" {
+  targets = discovery.docker.containers.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+    target_label  = "project"
+  }
+  // /fml-prod-backend-2 -> fml-prod-backend-2: which replica wrote the line.
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+}
+
+loki.source.docker "containers" {
+  host          = "unix:///var/run/docker.sock"
+  targets       = discovery.relabel.containers.output
+  forward_to    = [loki.process.lines.receiver]
+  relabel_rules = discovery.relabel.containers.rules
+}
+
+loki.process "lines" {
+  forward_to = [loki.write.loki.receiver]
+
+  // The backend writes one JSON object per line (app/core/observability.py).
+  stage.match {
+    selector = "{service=~\"backend|migrate\"}"
+
+    stage.json {
+      expressions = {
+        level      = "level",
+        logger     = "logger",
+        request_id = "request_id",
+        user_id    = "user_id",
+        route      = "route",
+        ts         = "ts",
+      }
+    }
+    stage.labels {
+      values = { level = "", logger = "" }
+    }
+    stage.structured_metadata {
+      values = { request_id = "", user_id = "", route = "" }
+    }
+    stage.timestamp {
+      source = "ts"
+      format = "2006-01-02T15:04:05-0700"
+    }
+  }
+
+  // So does the gateway, for requests (infra/gateway/*.conf). Its own notices are plain.
+  stage.match {
+    selector = "{service=\"gateway\"} |~ \"^\\\\{\""
+
+    stage.json {
+      expressions = {
+        request_id = "request_id",
+        status     = "status",
+      }
+    }
+    stage.structured_metadata {
+      values = { request_id = "" }
+    }
+    // 5xx is an error, whatever nginx calls it.
+    stage.template {
+      source   = "level"
+      template = "{{ if ge .status \"500\" }}ERROR{{ else }}INFO{{ end }}"
+    }
+    stage.labels {
+      values = { level = "" }
+    }
+  }
+}
+
+loki.write "loki" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

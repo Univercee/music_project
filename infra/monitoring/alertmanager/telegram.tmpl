@@ -1,0 +1,11 @@
+{{/* One Telegram message for a group of alerts. HTML, as the receiver's parse_mode says. */}}
+{{ define "telegram.message" -}}
+{{ if eq .Status "firing" }}🔴{{ else }}🟢{{ end }} <b>{{ if eq .Status "firing" }}{{ .CommonLabels.severity | toUpper }}{{ else }}RESOLVED{{ end }}: {{ .CommonAnnotations.summary }}</b>
+{{ range .Alerts }}
+{{ .Annotations.description }}
+{{- if .Labels.instance }}
+<i>{{ .Labels.instance }}</i>{{ end }}
+{{- if .Annotations.runbook }}
+What to do: docs/monitoring.md#{{ .Annotations.runbook }}{{ end }}
+{{ end -}}
+{{- end }}

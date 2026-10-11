@@ -25,6 +25,10 @@ x-backend: &backend
     FML_DB_POOL_SIZE: ${FML_DB_POOL_SIZE:-5}
     FML_DB_MAX_OVERFLOW: ${FML_DB_MAX_OVERFLOW:-5}
     WEB_CONCURRENCY: ${WEB_CONCURRENCY:-1}
+    # Where the workers of one container add up their metrics (app/core/metrics.py).
+    PROMETHEUS_MULTIPROC_DIR: /tmp/prometheus
+    # Where failures of the backend are reported; empty: nowhere (docs/monitoring.md).
+    FML_ERROR_REPORTING_DSN: ${FML_ERROR_REPORTING_DSN:-}
     # How often a replica looks for content saved through another one, in seconds.
     FML_CONTENT_REFRESH_SECONDS: ${FML_CONTENT_REFRESH_SECONDS:-2}
     # The root account is created from these on first start and must confirm its
@@ -44,6 +48,9 @@ x-backend: &backend
     FML_MAIL_FROM: ${FML_MAIL_FROM:-}
     # The address people open the application at: the base of the links sent by mail.
     FML_PUBLIC_URL: "${FML_PUBLIC_URL:?set FML_PUBLIC_URL to the address people open, like https://learn.example.com}"
+  # Empty at every start, as the metrics of several workers require.
+  tmpfs:
+    - /tmp/prometheus:mode=1777
 
 services:
   db:
@@ -90,6 +97,7 @@ services:
       args:
         BUILD_ID: ${BUILD_ID:-local}
         APP_NAME: ${FML_APP_NAME:-ProjectMusic}
+        ERROR_REPORTING_DSN: ${FML_FRONTEND_ERROR_REPORTING_DSN:-}
     restart: unless-stopped
 
   gateway:

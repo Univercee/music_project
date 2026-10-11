@@ -24,6 +24,7 @@ from pydantic import ValidationError
 from app.content.models import Glossary
 from app.content.repository import ContentError, Documents
 from app.content.store import GLOSSARY_PREFIX, current_revision, read_glossaries
+from app.core import metrics
 from app.core.db import Database
 
 
@@ -95,7 +96,9 @@ class ContentCache:
         """The copy loaded from exactly this version, if there is one."""
         entry = self._entries.get((kind, key))
         if entry is None or entry[0] != version:
+            metrics.CONTENT_CACHE.labels("miss").inc()
             return None
+        metrics.CONTENT_CACHE.labels("hit").inc()
         self._entries.move_to_end((kind, key))
         return entry[1]
 

@@ -1,0 +1,58 @@
+# What Prometheus reads, and how often. Alerts are in rules/, their tests in tests/.
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 30s
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  # Every replica of the backend. Docker's DNS answers the service's name with one
+  # address per replica, so `--scale backend=N` is followed without touching this file.
+  - job_name: backend
+    dns_sd_configs:
+      - names: ["backend"]
+        type: A
+        port: 8000
+        refresh_interval: 15s
+
+  - job_name: postgres
+    static_configs:
+      - targets: ["postgres-exporter:9187"]
+
+  - job_name: gateway
+    static_configs:
+      - targets: ["nginx-exporter:9113"]
+
+  # Present on a Linux server only (`--profile host`). A target that does not exist
+  # fails to resolve and is simply absent: no alert watches these two jobs' `up`.
+  - job_name: containers
+    dns_sd_configs:
+      - names: ["cadvisor"]
+        type: A
+        port: 8080
+  - job_name: host
+    dns_sd_configs:
+      - names: ["node-exporter"]
+        type: A
+        port: 9100
+
+  # Monitoring watches itself: a silent Loki or Alertmanager is found out here.
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+  - job_name: alertmanager
+    static_configs:
+      - targets: ["alertmanager:9093"]
+  - job_name: loki
+    static_configs:
+      - targets: ["loki:3100"]
+  - job_name: alloy
+    static_configs:
+      - targets: ["alloy:12345"]

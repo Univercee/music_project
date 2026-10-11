@@ -170,7 +170,8 @@ backend/     API: теория музыки, движок заданий, поп
 frontend/    Веб-приложение (корень pnpm-workspace)
 frontend/ui/ UI kit: токены, компоненты, Storybook (пакет @fml/ui, см. frontend/ui/README.md)
 infra/       Конфигурация gateway (nginx) для разработки и для production
-docs/        Руководства: архитектура, контент, роли и права, редактор заданий, справка, эксплуатация
+infra/monitoring/  Prometheus, Loki, Alloy, Alertmanager, Grafana, GlitchTip (см. docs/monitoring.md)
+docs/        Руководства: архитектура, контент, роли и права, редактор заданий, справка, эксплуатация, мониторинг
 ```
 
 ### Бэкенд (`backend/app`)
@@ -346,6 +347,17 @@ $STACK down -v                  # убрать стек вместе с базо
 - Один раз установите браузер: `pnpm exec playwright install chromium`. Если скачать
   его не удаётся, используйте установленный: `E2E_CHANNEL=msedge pnpm e2e`.
 - Другой адрес стека: `E2E_BASE_URL=http://localhost:9090 pnpm e2e`.
+
+## Логирование и мониторинг
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up -d
+```
+
+Grafana — <http://localhost:3000> (метрики и логи), Alertmanager — <http://localhost:9093>
+(алерты, доставка в Telegram), GlitchTip — <http://localhost:8002> (ошибки бэкенда и
+браузера). Что измеряется, какие есть алерты и что делать по каждому:
+[docs/monitoring.md](docs/monitoring.md).
 
 ## Масштабирование
 

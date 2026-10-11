@@ -9,7 +9,10 @@ together queue up instead of starving everything else.
 from __future__ import annotations
 
 import asyncio
+import time
 from collections.abc import Callable
+
+from app.core import metrics
 
 _limit: asyncio.Semaphore | None = None
 _size = 2
@@ -27,5 +30,14 @@ async def checked[**P, T](check: Callable[P, T], *args: P.args, **kwargs: P.kwar
     global _limit
     if _limit is None:
         _limit = asyncio.Semaphore(_size)
-    async with _limit:
+    started = time.perf_counter()
+    metrics.VALIDATIONS_WAITING.inc()
+    try:
+        await _limit.acquire()
+    finally:
+        metrics.VALIDATIONS_WAITING.dec()
+    try:
         return await asyncio.to_thread(check, *args, **kwargs)
+    finally:
+        _limit.release()
+        metrics.VALIDATION_SECONDS.observe(time.perf_counter() - started)

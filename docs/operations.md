@@ -90,6 +90,15 @@ docker compose exec backend python -m scripts.root enable
 
 `confirm` требует рабочей почты: ссылка уходит на адрес root.
 
+## Логирование и мониторинг
+
+Метрики, логи, алерты в Telegram и трекер ошибок — отдельный compose-файл
+`docker-compose.monitoring.yml`, который накладывается на стек приложения. Запуск,
+переменные, список алертов и что делать по каждому — в [monitoring.md](monitoring.md).
+
+В production бэкенду задан `PROMETHEUS_MULTIPROC_DIR` (каталог на tmpfs): так `/metrics`
+отдаёт сумму по всем процессам реплики при `WEB_CONCURRENCY > 1`.
+
 ## Название продукта
 
 Название задаётся одной переменной — `FML_APP_NAME` (по умолчанию `ProjectMusic`). Её читают:

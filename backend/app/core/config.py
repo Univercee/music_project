@@ -36,6 +36,10 @@ class Settings(BaseSettings):
     # that authors the official course. The interface gets the same value at build time.
     app_name: str = "ProjectMusic"
 
+    # Where failures of the application are reported (a DSN of GlitchTip or Sentry).
+    # Empty: nowhere. See core/error_reporting.py for what a report carries.
+    error_reporting_dsn: str = ""
+
     root_email: str = ""
     root_password: str = ""
     # The account that authors the official course. Optional: without it the course

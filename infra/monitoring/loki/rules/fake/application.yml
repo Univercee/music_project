@@ -1,0 +1,25 @@
+# Alerts read from the logs. The directory is named after Loki's tenant; with
+# authentication off there is one, and Loki calls it "fake".
+
+groups:
+  - name: logs
+    rules:
+      - alert: ErrorLogBurst
+        expr: sum by (service) (count_over_time({service=~"backend|migrate", level="ERROR"}[5m])) > 10
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: The backend is logging errors
+          description: "{{ $value }} error lines from {{ $labels.service }} in five minutes."
+          runbook: error-logs
+
+      - alert: MigrationFailed
+        expr: sum(count_over_time({service="migrate"} |~ "(?i)traceback|error" [10m])) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: A database migration failed
+          description: The migrate container logged an error. The new release did not start.
+          runbook: migration-failed

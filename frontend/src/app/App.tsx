@@ -10,10 +10,12 @@ import { MusicI18nProvider } from '@/music/i18n/MusicI18n';
 import { GlossaryLink } from '@/pages/GlossaryLink';
 import { restoreSession, useGetGlossaryQuery } from '@/shared/api/endpoints';
 import { selectSessionStatus, selectUser } from '@/shared/api/sessionSlice';
+import { errorReporter } from '@/shared/lib/errorReporting';
 import { useAppDispatch } from '@/shared/lib/hooks';
 import { hasRememberedLocale, isLocale, useContentLocale } from '@/shared/lib/locale';
 import { Spinner } from '@/shared/ui/primitives';
 
+import { ErrorBoundary } from './CrashPage';
 import { router } from './router';
 import { connectStore, type AppStore } from './store';
 
@@ -72,6 +74,13 @@ function SessionEffects() {
     if (status === 'anonymous') dispatch(outboxCleared());
   }, [dispatch, status]);
 
+  // A report of an error says whose session it was in: by id and role, nothing else.
+  const userId = user?.id;
+  const role = user?.role;
+  useEffect(() => {
+    errorReporter.noteUser(userId && role ? { id: userId, role } : null);
+  }, [userId, role]);
+
   // A device with no language choice of its own follows the account.
   const accountLocale = user?.locale;
   useEffect(() => {
@@ -88,6 +97,7 @@ function StoreConnection({ store }: { store: AppStore }) {
 
 export function App({ store }: { store: AppStore }) {
   return (
+    <ErrorBoundary>
     <Provider store={store}>
       <StoreConnection store={store} />
       {/* Translations load asynchronously; nothing below renders without them. */}
@@ -98,5 +108,6 @@ export function App({ store }: { store: AppStore }) {
         </MusicProviders>
       </Suspense>
     </Provider>
+    </ErrorBoundary>
   );
 }

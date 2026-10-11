@@ -13,3 +13,8 @@ interface ImportMetaEnv {
   /** The name of the product; see shared/lib/brand.ts. */
   readonly VITE_APP_NAME?: string;
 }
+
+interface ImportMetaEnv {
+  /** Where errors of the browser are reported; see shared/lib/errorReporting.ts. */
+  readonly VITE_ERROR_REPORTING_DSN?: string;
+}

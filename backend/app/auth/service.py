@@ -22,6 +22,7 @@ from app.auth.models import (
 )
 from app.auth.permissions import PERMISSIONS
 from app.auth.schemas import RegisterIn, UserPatch
+from app.core import metrics
 from app.core.authz import ROLE_ADMIN, ROLE_ROOT, ROLE_STUDENT, ROLE_TEACHER, ROLES
 from app.core.config import Settings
 from app.core.db import utcnow
@@ -77,6 +78,7 @@ class AuthService:
         except IntegrityError:
             await self._session.rollback()
             raise ConflictError("this e-mail is already registered", code="email_taken") from None
+        metrics.REGISTRATIONS.labels(user.role).inc()
         await self.send_verification(user)
         return user
 
@@ -84,11 +86,18 @@ class AuthService:
         user = await self.find_by_email(email)
         if user is None or user.password_hash == UNUSABLE_PASSWORD:
             verify_password(password, _DUMMY_HASH)
+            metrics.LOGINS.labels("invalid_credentials").inc()
             raise UnauthorizedError("wrong e-mail or password", code="invalid_credentials")
         if not verify_password(password, user.password_hash):
+            metrics.LOGINS.labels("invalid_credentials").inc()
             raise UnauthorizedError("wrong e-mail or password", code="invalid_credentials")
         # Only after the password: what state an account is in is told to its owner alone.
-        require_active(user)
+        try:
+            require_active(user)
+        except AppError as refused:
+            metrics.LOGINS.labels(refused.code).inc()
+            raise
+        metrics.LOGINS.labels("ok").inc()
         return user
 
     async def get_user(self, user_id: uuid.UUID) -> User:

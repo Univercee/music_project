@@ -247,5 +247,10 @@
       "scale": "Scales and modes",
       "duration": "Note values"
     }
+  },
+  "crash": {
+    "title": "Something went wrong",
+    "text": "This page could not be shown. We have been told about it. Reload the page; if it happens again, try another section or come back later.",
+    "reload": "Reload the page"
   }
 }

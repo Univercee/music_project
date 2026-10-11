@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import (
 )
 from sqlalchemy.orm import DeclarativeBase
 
+from app.core import metrics
 from app.core.config import Settings
 
 # JSONB on PostgreSQL; plain JSON elsewhere keeps the models portable.
@@ -57,8 +58,20 @@ class Database:
             pool_pre_ping=True,
         )
         self.session_factory = async_sessionmaker(self.engine, expire_on_commit=False)
+        self._stop_sampling = metrics.register_sampler(self._sample_pool)
+
+    def _sample_pool(self) -> None:
+        """How busy this process's pool is: what `fml_db_pool_connections` shows."""
+        pool = self.engine.pool
+        checked_out = getattr(pool, "checkedout", None)
+        if checked_out is None:  # a pool without a size (tests may use one)
+            return
+        metrics.DB_POOL.labels("checked_out").set(pool.checkedout())  # type: ignore[attr-defined]
+        metrics.DB_POOL.labels("idle").set(pool.checkedin())  # type: ignore[attr-defined]
+        metrics.DB_POOL.labels("overflow").set(max(pool.overflow(), 0))  # type: ignore[attr-defined]
 
     async def dispose(self) -> None:
+        self._stop_sampling()
         await self.engine.dispose()
 
 

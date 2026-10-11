@@ -27,6 +27,7 @@ from app.attempts.schemas import (
 from app.content.access import Root, require_view
 from app.content.reader import ContentReader, ReaderDep
 from app.content.service import Scope
+from app.core import metrics
 from app.core.authz import Subject
 from app.core.db import SessionDep, utcnow
 from app.core.errors import ConflictError, NotFoundError, UnprocessableError
@@ -186,6 +187,7 @@ class AttemptService:
             for hook in finish_hooks():
                 await hook(self._session, attempt)
             await self._session.commit()
+            metrics.ATTEMPTS_FINISHED.labels(attempt.kind, str(attempt.passed).lower()).inc()
         return await self._out(attempt, lang)
 
     async def view_for_reviewer(self, attempt_id: uuid.UUID, lang: str | None) -> AttemptOut:

@@ -16,6 +16,7 @@ from app.core.config import Settings
 from app.core.db import SessionDep
 from app.core.errors import ForbiddenError, UnauthorizedError
 from app.core.mail import Mailer
+from app.core.observability import note_user
 from app.core.security import decode_access_token
 
 _bearer = HTTPBearer(auto_error=False)
@@ -45,6 +46,7 @@ AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
 
 
 async def get_current_user(
+    request: Request,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
     service: AuthServiceDep,
     settings: SettingsDep,
@@ -53,7 +55,9 @@ async def get_current_user(
     roles, permissions or state takes effect at once, without a new sign-in."""
     if credentials is None:
         raise UnauthorizedError("authentication required", code="not_authenticated")
-    return await service.get_user(decode_access_token(credentials.credentials, settings))
+    user = await service.get_user(decode_access_token(credentials.credentials, settings))
+    note_user(request, user.id, user.role)
+    return user
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]

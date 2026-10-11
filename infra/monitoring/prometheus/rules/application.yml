@@ -1,0 +1,144 @@
+# Alerts about the application. Each one says what is wrong, and `runbook` names the
+# section of docs/monitoring.md that says what to do. Tests: ../tests/application_test.yml.
+
+groups:
+  - name: availability
+    rules:
+      - alert: AllBackendsDown
+        expr: absent(up{job="backend"} == 1)
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: No backend replica answers
+          description: Prometheus reaches no replica of the backend. The application does not work.
+          runbook: backend-down
+
+      - alert: BackendDown
+        expr: up{job="backend"} == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: A backend replica is down
+          description: "Replica {{ $labels.instance }} has not answered for two minutes."
+          runbook: backend-down
+
+      - alert: GatewayDown
+        expr: nginx_up == 0 or up{job="gateway"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: The gateway does not answer
+          description: Nothing reaches the application while the gateway is down.
+          runbook: gateway-down
+
+      - alert: PostgresDown
+        expr: pg_up == 0 or up{job="postgres"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: PostgreSQL does not answer
+          description: The database is unreachable, or its exporter is.
+          runbook: postgres-down
+
+  - name: requests
+    rules:
+      # Shares of requests over five minutes, per route pattern; recorded once and
+      # used by the alerts below and by the dashboards.
+      - record: fml:http_requests:rate5m
+        expr: sum(rate(http_requests_total{job="backend"}[5m]))
+      - record: fml:http_errors:ratio5m
+        # "or vector(0)": with no failed request at all the share is 0, not unknown.
+        expr: >
+          (sum(rate(http_requests_total{job="backend",status=~"5.."}[5m])) or vector(0))
+          /
+          sum(rate(http_requests_total{job="backend"}[5m]))
+      - record: fml:http_latency:p95_5m
+        expr: >
+          histogram_quantile(0.95,
+            sum by (le) (rate(http_request_duration_seconds_bucket{job="backend",route!="/metrics"}[5m])))
+
+      - alert: HighErrorRate
+        # Enough traffic to mean something: one failure among three requests is not a rate.
+        expr: fml:http_errors:ratio5m > 0.05 and fml:http_requests:rate5m > 0.2
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: More than 5% of requests fail
+          description: "{{ $value | humanizePercentage }} of requests ended with a server error over five minutes."
+          runbook: high-error-rate
+
+      - alert: HighLatency
+        expr: fml:http_latency:p95_5m > 1 and fml:http_requests:rate5m > 0.2
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: Requests are slow
+          description: "95% of requests take up to {{ $value | humanizeDuration }}; it should be well under a second."
+          runbook: high-latency
+
+  - name: database
+    rules:
+      - alert: DbPoolExhausted
+        # Every connection of a replica's pool, overflow included, is in use.
+        expr: >
+          sum by (instance) (fml_db_pool_connections{state="checked_out"})
+          >= on (instance) (sum by (instance) (fml_db_pool_connections{state=~"checked_out|idle"}))
+          and on (instance) sum by (instance) (fml_db_pool_connections{state="overflow"}) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: A backend replica has no free database connection
+          description: "Replica {{ $labels.instance }} has used its whole pool for five minutes: requests wait for a connection."
+          runbook: db-connections
+
+      - alert: DbConnectionsNearLimit
+        expr: sum(pg_stat_activity_count) / max(pg_settings_max_connections) > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: PostgreSQL is close to its connection limit
+          description: "{{ $value | humanizePercentage }} of max_connections are in use."
+          runbook: db-connections
+
+  - name: accounts
+    rules:
+      - alert: MailFailing
+        # Nobody signs in without the confirmation mail, so this is not a detail.
+        expr: increase(fml_mail_sent_total{result="failed"}[15m]) > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: Mails are not being sent
+          description: "{{ $value | humanize }} mails failed in 15 minutes. New accounts cannot confirm their address."
+          runbook: mail-failing
+
+      - alert: LoginFailureSpike
+        expr: sum(increase(fml_auth_logins_total{result="invalid_credentials"}[10m])) > 50
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Many failed sign-ins
+          description: "{{ $value | humanize }} wrong passwords in ten minutes: somebody may be guessing."
+          runbook: login-failures
+
+  - name: monitoring
+    rules:
+      - alert: MonitoringTargetDown
+        expr: up{job=~"prometheus|alertmanager|loki|alloy"} == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: A part of monitoring is down
+          description: "{{ $labels.job }} does not answer: something is not being watched or logged."
+          runbook: monitoring-down

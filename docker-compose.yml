@@ -29,6 +29,7 @@ x-backend: &backend
     FML_APP_NAME: ${FML_APP_NAME:-ProjectMusic}
     FML_MAIL_FROM: ${FML_MAIL_FROM:-noreply@projectmusic.localhost}
     FML_PUBLIC_URL: ${FML_PUBLIC_URL:-http://localhost:8080}
+    FML_ERROR_REPORTING_DSN: ${FML_ERROR_REPORTING_DSN:-}
   volumes:
     - ./backend:/app/backend
     - ./content:/app/content
@@ -96,6 +97,7 @@ services:
       VITE_USE_POLLING: ${VITE_USE_POLLING:-true}
       # The name of the product, as the interface shows it.
       VITE_APP_NAME: ${FML_APP_NAME:-ProjectMusic}
+      VITE_ERROR_REPORTING_DSN: ${FML_FRONTEND_ERROR_REPORTING_DSN:-}
 
   gateway:
     image: nginx:1.29-alpine

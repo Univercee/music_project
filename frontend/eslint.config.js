@@ -56,6 +56,8 @@ export default tseslint.config(
             { group: ['tone'], message: 'Use the audio port (music/audio/engine).' },
             // One folder binds the application to the UI kit; replacing the kit is a change there.
             { group: ['@fml/ui', '@fml/ui/*'], message: 'Use the application\'s components (shared/ui).' },
+            // One file speaks to the error tracker; replacing the tracker is a change there.
+            { group: ['@sentry/*'], message: 'Use the error reporter (shared/lib/errorReporting).' },
           ],
         },
       ],
@@ -71,7 +73,7 @@ export default tseslint.config(
   },
   {
     // The seam with the UI kit, and the entry point that loads its styles.
-    files: ['src/shared/ui/**/*.{ts,tsx}', 'src/main.tsx'],
+    files: ['src/shared/ui/**/*.{ts,tsx}', 'src/main.tsx', 'src/shared/lib/errorReporting.ts'],
     rules: { 'no-restricted-imports': 'off' },
   },
   {
