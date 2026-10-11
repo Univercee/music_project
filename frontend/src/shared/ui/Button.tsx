@@ -1,8 +1,14 @@
+import { Button as KitButton, type ButtonVariant as KitVariant } from '@fml/ui';
 import type { ButtonHTMLAttributes } from 'react';
 
-import { cn } from '@/shared/lib/cn';
-
-type Variant = 'primary' | 'secondary' | 'ghost';
+/**
+ * The application's button, drawn by the UI kit.
+ *
+ * The names are the application's own (what the action is to the page), the look is
+ * the kit's: primary: the main action; secondary: any other action; ghost: an action
+ * inside a line or a list; sound: playing and recording.
+ */
+type Variant = 'primary' | 'secondary' | 'ghost' | 'sound';
 type Size = 'sm' | 'md' | 'lg';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -10,36 +16,32 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: Size;
 }
 
-const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-brand text-on-brand hover:bg-brand-strong disabled:hover:bg-brand',
-  secondary: 'border border-line bg-surface text-ink hover:bg-sunken disabled:hover:bg-surface',
-  ghost: 'text-brand hover:bg-brand-soft disabled:hover:bg-transparent',
+const VARIANTS: Record<Variant, KitVariant> = {
+  primary: 'primary',
+  secondary: 'ghost',
+  ghost: 'text',
+  sound: 'secondary',
 };
 
-const SIZES: Record<Size, string> = {
-  sm: 'h-8 px-3 text-sm',
-  md: 'h-10 px-4 text-sm',
-  lg: 'h-12 px-6 text-base',
-};
-
-export function Button({
-  variant = 'primary',
-  size = 'md',
-  type = 'button',
-  className,
-  ...props
-}: ButtonProps) {
+export function Button({ variant = 'primary', size = 'md', children, ...props }: ButtonProps) {
   return (
-    <button
-      type={type}
-      className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-lg font-medium whitespace-nowrap',
-        'transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-        VARIANTS[variant],
-        SIZES[size],
-        className,
-      )}
-      {...props}
-    />
+    // The kit sizes a button by the device; `lg` is its usual size.
+    <KitButton variant={VARIANTS[variant]} size={size === 'sm' ? 'sm' : 'md'} {...props}>
+      {children}
+    </KitButton>
   );
 }
+
+const LINK_BASE =
+  'inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold whitespace-nowrap transition-colors';
+
+const LINK_VARIANTS = {
+  primary: 'bg-brand text-on-brand shadow-xs hover:bg-[var(--hs-color-primary-hover)]',
+  secondary: 'bg-sunken text-ink hover:bg-line',
+} as const;
+
+/**
+ * The classes of a link that reads as a button: an action that is a navigation
+ * ("Take the test", "New lesson"). It stays a link, so it opens in a new tab.
+ */
+export const linkButton = (variant: keyof typeof LINK_VARIANTS = 'primary') => `${LINK_BASE} ${LINK_VARIANTS[variant]}`;

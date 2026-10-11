@@ -275,3 +275,30 @@ export async function openCourse(page: Page): Promise<void> {
   await page.getByRole('link', { name: new RegExp(COURSE.title) }).click();
   await expect(page.getByRole('heading', { level: 1, name: COURSE.title })).toBeVisible();
 }
+
+/** The account's menu, behind the avatar: settings, language, signing out. In any interface language. */
+export async function openAccountMenu(page: Page) {
+  const name = /^(Account|Аккаунт|账户)$/;
+  const menu = page.getByRole('dialog', { name });
+  if (!(await menu.isVisible())) await page.getByRole('button', { name }).click();
+  return menu;
+}
+
+/** Switch the interface language from the account's menu; `name` is the language's own name. */
+export async function switchLanguage(page: Page, name: 'English' | 'Русский' | '中文'): Promise<void> {
+  const menu = await openAccountMenu(page);
+  await menu.getByRole('combobox').click();
+  await page.getByRole('option', { name }).click();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+}
+
+export async function openSettings(page: Page): Promise<void> {
+  const menu = await openAccountMenu(page);
+  await menu.getByRole('link').first().click();
+}
+
+export async function signOut(page: Page): Promise<void> {
+  const menu = await openAccountMenu(page);
+  await menu.getByRole('button', { name: 'Sign out' }).click();
+}

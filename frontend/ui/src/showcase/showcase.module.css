@@ -308,3 +308,14 @@
   flex: 1;
   background: color-mix(in srgb, var(--hs-color-primary-container) 70%, transparent);
 }
+
+.scrollSample {
+  max-height: 160px;
+  overflow-y: auto;
+  padding: var(--hs-spacing-3) var(--hs-spacing-4);
+  border-radius: var(--hs-radius-md);
+  background: var(--hs-color-bg-sunken);
+}
+.scrollSample p {
+  margin: 0 0 var(--hs-spacing-2);
+}

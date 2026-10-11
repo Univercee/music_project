@@ -1,6 +1,14 @@
 import { expect, test } from '@playwright/test';
 
-import { API, registerViaApi, ROOT, signIn, signInViaApi, uniqueEmail } from './helpers';
+import {
+  API,
+  registerViaApi,
+  ROOT,
+  signIn,
+  signInViaApi,
+  switchLanguage,
+  uniqueEmail,
+} from './helpers';
 
 test('a student reads the help written for students, in their language', async ({
   page,
@@ -22,7 +30,7 @@ test('a student reads the help written for students, in their language', async (
   await expect(page.getByRole('heading', { level: 1, name: 'Getting started' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Edit the article' })).toHaveCount(0);
 
-  await page.getByLabel('Language').selectOption('ru');
+  await switchLanguage(page, 'Русский');
   await expect(page.getByRole('heading', { level: 1, name: 'С чего начать' })).toBeVisible();
 
   await page.goto('/help/studio');

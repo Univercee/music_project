@@ -8,7 +8,7 @@ import { RichText } from '@/music/text/RichText';
 import { contentApi } from '@/shared/api/endpoints';
 import type { LessonOut, LessonProgress } from '@/shared/api/types';
 import { useAppDispatch } from '@/shared/lib/hooks';
-import { Button } from '@/shared/ui/Button';
+import { Button, linkButton } from '@/shared/ui/Button';
 import { Card, ProgressBar } from '@/shared/ui/primitives';
 
 import { PracticeStepView } from './PracticeStepView';
@@ -106,7 +106,7 @@ export function LessonPlayer({ lesson, initialStep, unrestricted = false }: Less
           ) : (
             <Link
               to={`/lessons/${lesson.id}/test`}
-              className="inline-flex h-10 items-center rounded-lg bg-brand px-4 text-sm font-medium text-on-brand hover:bg-brand-strong"
+              className={linkButton('primary')}
             >
               {t('lesson.toTest')}
             </Link>

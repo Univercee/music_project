@@ -1,6 +1,11 @@
 import { expect, test } from '@playwright/test';
 
-import { registerViaApi, signIn, uniqueEmail } from './helpers';
+import {
+  registerViaApi,
+  signIn,
+  switchLanguage,
+  uniqueEmail,
+} from './helpers';
 
 test('a term in a lesson explains itself and leads to the glossary', async ({ page, request }) => {
   const email = uniqueEmail();
@@ -39,7 +44,7 @@ test('a term in a lesson explains itself and leads to the glossary', async ({ pa
 
   // In another language it is that language's glossary.
   await page.getByRole('searchbox').fill('');
-  await page.getByLabel('Language').selectOption('ru');
+  await switchLanguage(page, 'Русский');
   await expect(page.locator('#term-sharp')).toContainText('диез');
   await expect(page.locator('#term-sharp')).toContainText('Знак ♯ повышает ноту на полутон');
 });

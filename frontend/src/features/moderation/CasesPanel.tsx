@@ -7,7 +7,7 @@ import { errorCode } from '@/shared/api/errors';
 import type { ModerationCase } from '@/shared/api/types';
 import { cn } from '@/shared/lib/cn';
 import { Button } from '@/shared/ui/Button';
-import { Alert, Card, Spinner } from '@/shared/ui/primitives';
+import { Alert, Badge, Card, Spinner } from '@/shared/ui/primitives';
 
 const STATUSES = ['open', 'resolved'] as const;
 type Status = (typeof STATUSES)[number];
@@ -34,14 +34,14 @@ function CaseCard({ item }: { item: ModerationCase }) {
     <Card className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h3 className="font-semibold">
-          <span className="mr-2 rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand">
+          <Badge tone="info" className="mr-2 align-middle">
             {t(`kind.${target.kind}`)}
-          </span>
+          </Badge>
           {target.exists ? target.label : `${target.id} (${t('case.gone')})`}
           {target.blocked ? (
-            <span className="ml-2 rounded-full bg-bad-soft px-2 py-0.5 text-xs text-bad">
+            <Badge tone="bad" icon="blocked" className="ml-2 align-middle">
               {t('case.blockedNow')}
-            </span>
+            </Badge>
           ) : null}
         </h3>
         <span className="text-sm text-muted">
@@ -130,7 +130,7 @@ export function CasesPanel() {
     <section aria-label={t('cases.title')} className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-bold">{t('cases.title')}</h2>
-        <div role="tablist" className="flex gap-1">
+        <div role="tablist" className="flex gap-1 rounded-full bg-sunken p-1">
           {STATUSES.map((option) => (
             <button
               key={option}
@@ -142,8 +142,8 @@ export function CasesPanel() {
                 setCursors([]);
               }}
               className={cn(
-                'rounded-lg px-3 py-2 text-sm font-medium',
-                status === option ? 'bg-brand-soft text-brand' : 'text-muted hover:text-ink',
+                'rounded-full px-4 py-1.5 text-sm font-semibold',
+                status === option ? 'bg-brand text-on-brand shadow-sm' : 'text-muted hover:text-ink',
               )}
             >
               {t(`cases.${option}`)}

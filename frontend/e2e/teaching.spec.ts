@@ -1,6 +1,12 @@
 import { expect, test } from '@playwright/test';
 
-import { API, registerViaApi, signIn, uniqueEmail } from './helpers';
+import {
+  API,
+  openSettings,
+  registerViaApi,
+  signIn,
+  uniqueEmail,
+} from './helpers';
 
 /** Fill every empty text of a template, as an author would. */
 function write(node: unknown, title: string): unknown {
@@ -73,7 +79,7 @@ test('a teacher invites a student and shares a private lesson with them', async 
 
   // --- the student leaves the teacher: the access ends with the link
   student.on('dialog', (dialog) => void dialog.accept());
-  await student.getByRole('link', { name: 'Settings' }).click();
+  await openSettings(student);
   const teachers = student.getByRole('region', { name: 'My teachers' });
   await expect(teachers.getByText('Test Learner')).toBeVisible();
   await teachers.getByRole('button', { name: 'Leave' }).click();

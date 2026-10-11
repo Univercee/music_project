@@ -11,8 +11,10 @@ import {
   register,
   registerViaApi,
   signIn,
-  uniqueEmail,
+  signOut,
+  switchLanguage,
   type Attempt,
+  uniqueEmail,
 } from './helpers';
 
 test('a new learner completes the first lesson and unlocks the second', async ({ page }) => {
@@ -121,7 +123,7 @@ test('language and progress survive a reload', async ({ page, request }) => {
   await signIn(page, email);
   await openCourse(page);
 
-  await page.getByLabel('Language').selectOption('ru');
+  await switchLanguage(page, 'Русский');
   await expect(page.getByRole('heading', { level: 1, name: 'Сольфеджио: основы' })).toBeVisible();
   await expect(page.getByRole('link', { name: /Ноты на нотном стане/ })).toContainText('Пройден');
 
@@ -144,13 +146,13 @@ test('language and progress survive a reload', async ({ page, request }) => {
   await expect(page.getByText('нота на этой линейке — соль первой октавы')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
 
-  await page.getByLabel('Язык').selectOption('zh');
+  await switchLanguage(page, '中文');
   await expect(page.getByText('记在这条线上的音就是 小字一组G')).toBeVisible();
 });
 
 test('signing out ends the session', async ({ page }) => {
   const email = await register(page);
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signOut(page);
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
 
   await page.goto('/settings');

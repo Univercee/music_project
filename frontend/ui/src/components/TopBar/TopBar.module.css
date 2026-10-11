@@ -69,6 +69,13 @@
 
 .nav {
   display: var(--hs-topbar-nav-display);
+  /* More sections than there is room for: the row scrolls, the bar does not break. */
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav::-webkit-scrollbar {
+  display: none;
   gap: var(--hs-spacing-1);
   padding: var(--hs-spacing-1);
   border-radius: var(--hs-radius-full);
@@ -119,6 +126,12 @@
   font: var(--hs-type-caption);
   letter-spacing: var(--hs-caption-ls);
   white-space: nowrap;
+}
+/* Shown where the pitch is: on desktop. */
+.extra {
+  display: var(--hs-topbar-pitch-display);
+  align-items: center;
+  gap: var(--hs-spacing-2);
 }
 .dot {
   width: 8px;

@@ -1,106 +1,155 @@
-import { Suspense } from 'react';
+import { Suspense, useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
-import { NavLink, Outlet, useMatches } from 'react-router';
+import { Outlet, useLocation, useMatches, useNavigate } from 'react-router';
 
 import { LanguageSwitcher } from '@/features/settings/LanguageSwitcher';
 import { useLogoutMutation } from '@/shared/api/endpoints';
-import { selectHasRole, selectSessionStatus } from '@/shared/api/sessionSlice';
+import { selectHasRole, selectSessionStatus, selectUser } from '@/shared/api/sessionSlice';
 import { cn } from '@/shared/lib/cn';
 import { useOnline } from '@/shared/lib/hooks';
-import { Button } from '@/shared/ui/Button';
 import { Spinner } from '@/shared/ui/primitives';
+import { BottomTabBar, TopBar, useDevice } from '@/shared/ui/shell';
 
-const navLink = ({ isActive }: { isActive: boolean }) =>
-  cn(
-    'rounded-lg px-3 py-2 text-sm font-medium',
-    isActive ? 'bg-brand-soft text-brand' : 'text-muted hover:text-ink',
-  );
+import { HeaderMenu, MenuAction, MenuLink } from './HeaderMenu';
+import { activeSection, sectionsFor, splitSections } from './navigation';
 
-/** The frame around every page: header with navigation, language and session controls. */
+type Menu = 'more' | 'account';
+
+/**
+ * The frame around every page.
+ *
+ * Each thing has one place. The sections are in the bar (on a phone, in the tabs at
+ * the bottom); those a device has no room for are in the "more" menu, and only they.
+ * What concerns the account (its settings, the language, signing out) is in the
+ * account's menu, behind the avatar.
+ */
 export function AppShell() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
   const signedIn = useSelector(selectSessionStatus) === 'authenticated';
-  const isTeacher = useSelector(selectHasRole('teacher'));
-  const isAdmin = useSelector(selectHasRole('admin'));
-  const isRoot = useSelector(selectHasRole('root'));
+  const user = useSelector(selectUser);
+  const teacher = useSelector(selectHasRole('teacher'));
+  const admin = useSelector(selectHasRole('admin'));
+  const root = useSelector(selectHasRole('root'));
   const online = useOnline();
+  const device = useDevice();
   // A route may ask for a wider page (the course editor does).
   const wide = useMatches().some((match) => (match.handle as { wide?: boolean } | null)?.wide);
-  const width = wide ? 'max-w-7xl' : 'max-w-4xl';
   const [logout] = useLogoutMutation();
+  const header = useRef<HTMLDivElement>(null);
+  // A menu belongs to the page it was opened on: going anywhere closes it.
+  const [opened, setOpened] = useState<{ menu: Menu; at: string } | null>(null);
+  const open = opened?.at === pathname ? opened.menu : null;
+  const close = useCallback(() => setOpened(null), []);
+  const toggle = (menu: Menu) => setOpened(open === menu ? null : { menu, at: pathname });
+
+  const sections = signedIn ? sectionsFor({ teacher, admin, root }) : [];
+  const { shown, more } = splitSections(sections, device);
+  const active = activeSection(sections, pathname);
+  const go = (id: string) => {
+    const section = sections.find((candidate) => candidate.id === id);
+    if (section) void navigate(section.path);
+  };
 
   return (
     <div className="flex min-h-dvh flex-col">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-40 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2"
       >
         {t('nav.skip')}
       </a>
-      <header className="border-b border-line bg-surface">
-        <div className={cn('mx-auto flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3', width)}>
-          <NavLink to="/" className="mr-auto flex items-center gap-2 font-bold">
-            <img src="/favicon.svg" alt="" className="size-7" />
-            FiftyMinutesLearn
-          </NavLink>
-          {signedIn ? (
-            <nav aria-label={t('nav.main')} className="flex items-center gap-1">
-              <NavLink to="/" end className={navLink}>
-                {t('nav.hub')}
-              </NavLink>
-              <NavLink to="/history" className={navLink}>
-                {t('nav.history')}
-              </NavLink>
-              {isTeacher ? (
-                <NavLink to="/studio" className={navLink}>
-                  {t('nav.studio')}
-                </NavLink>
-              ) : null}
-              {isTeacher ? (
-                <NavLink to="/teaching" className={navLink}>
-                  {t('nav.students')}
-                </NavLink>
-              ) : null}
-              {isAdmin ? (
-                <NavLink to="/moderation" className={navLink}>
-                  {t('nav.moderation')}
-                </NavLink>
-              ) : null}
-              {isRoot ? (
-                <NavLink to="/access" className={navLink}>
-                  {t('nav.access')}
-                </NavLink>
-              ) : null}
-              <NavLink to="/glossary" className={navLink}>
-                {t('nav.glossary')}
-              </NavLink>
-              <NavLink to="/help" className={navLink}>
-                {t('nav.help')}
-              </NavLink>
-              <NavLink to="/settings" className={navLink}>
-                {t('nav.settings')}
-              </NavLink>
+      <div ref={header} className="sticky top-0 z-20">
+        <TopBar
+          brand="FiftyMinutesLearn"
+          links={sections.map((section) => ({ id: section.id, label: t(section.label), href: section.path }))}
+          activeId={active}
+          onNavigate={go}
+          navLabel={t('nav.main')}
+          // Only when the device leaves sections out: an empty menu is not offered.
+          onMenu={more.length > 0 ? () => toggle('more') : undefined}
+          menuLabel={t('nav.more')}
+          menuIcon="menu"
+          menuOpen={open === 'more'}
+          onAccount={() => toggle('account')}
+          accountLabel={t('nav.account')}
+          accountOpen={open === 'account'}
+        />
+        {open === 'more' && more.length > 0 ? (
+          <HeaderMenu label={t('nav.more')} header={header} onClose={close}>
+            <nav aria-label={t('nav.more')} className="flex flex-col gap-1">
+              {more.map((section) => (
+                <MenuLink key={section.id} to={section.path} icon={section.icon} onClick={close}>
+                  {t(section.label)}
+                </MenuLink>
+              ))}
             </nav>
-          ) : null}
-          <LanguageSwitcher />
-          {signedIn ? (
-            <Button variant="ghost" size="sm" onClick={() => void logout()}>
-              {t('nav.logout')}
-            </Button>
-          ) : null}
-        </div>
+          </HeaderMenu>
+        ) : null}
+        {open === 'account' ? (
+          <HeaderMenu label={t('nav.account')} header={header} onClose={close}>
+            {user ? (
+              <p className="px-4 pt-1 pb-2">
+                <span className="block truncate text-sm font-bold">{user.displayName}</span>
+                <span className="block truncate text-xs text-muted">{user.email}</span>
+              </p>
+            ) : null}
+            {signedIn ? (
+              <MenuLink to="/settings" icon="tune" onClick={close}>
+                {t('nav.settings')}
+              </MenuLink>
+            ) : (
+              <MenuLink to="/login" icon="user" onClick={close}>
+                {t('auth.login.submit')}
+              </MenuLink>
+            )}
+            <div className="px-1 py-1">
+              <LanguageSwitcher fullWidth />
+            </div>
+            {signedIn ? (
+              <MenuAction
+                icon="logout"
+                onClick={() => {
+                  close();
+                  void logout();
+                }}
+              >
+                {t('nav.logout')}
+              </MenuAction>
+            ) : null}
+          </HeaderMenu>
+        ) : null}
         {online ? null : (
-          <p role="status" className="bg-warn-soft px-4 py-2 text-center text-sm">
+          <p role="status" className="bg-warn-soft px-4 py-2 text-center text-sm text-warn">
             {t('offline')}
           </p>
         )}
-      </header>
-      <main id="main" className={cn('mx-auto w-full flex-1 px-4 py-6 sm:py-8', width)}>
+      </div>
+      <main
+        id="main"
+        className={cn(
+          'mx-auto w-full flex-1 px-4 py-6 sm:px-6 sm:py-8',
+          wide ? 'max-w-7xl' : 'max-w-4xl',
+          // Room for the tab bar, which lies over the page.
+          device === 'mobile' && signedIn && 'pb-24',
+        )}
+      >
         <Suspense fallback={<Spinner label="…" />}>
           <Outlet />
         </Suspense>
       </main>
+      {device === 'mobile' && signedIn ? (
+        <div className="fixed inset-x-0 bottom-0 z-20">
+          <BottomTabBar
+            label={t('nav.main')}
+            items={shown.map((section) => ({ id: section.id, label: t(section.label), icon: section.icon, href: section.path }))}
+            activeId={active}
+            onSelect={go}
+          />
+        </div>
+      ) : null}
     </div>
   );
 }

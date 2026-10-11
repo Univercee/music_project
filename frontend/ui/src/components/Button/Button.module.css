@@ -26,8 +26,17 @@
 .icon {
   flex: none;
 }
+/* A label made of several pieces (a glyph and words) keeps them apart. */
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hs-spacing-2);
+}
 .fullWidth {
   width: 100%;
+}
+.sm {
+  padding: 7px 14px;
 }
 
 .primary {
@@ -88,4 +97,21 @@
 .ghost:disabled {
   background: var(--hs-color-bg-surface);
   color: color-mix(in srgb, var(--hs-color-text-secondary) 30%, transparent);
+}
+
+.text {
+  background: transparent;
+  color: var(--hs-color-primary-default);
+}
+.text:hover:not(:disabled) {
+  background: var(--hs-color-primary-container);
+  color: var(--hs-color-primary-on-container);
+}
+.text[aria-pressed='true'],
+.text:active:not(:disabled) {
+  background: var(--hs-color-primary-container);
+  color: var(--hs-color-primary-deep);
+}
+.text:disabled {
+  color: color-mix(in srgb, var(--hs-color-text-secondary) 40%, transparent);
 }

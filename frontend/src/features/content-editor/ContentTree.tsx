@@ -4,6 +4,7 @@ import { Link, NavLink } from 'react-router';
 import type { ContentTree as Tree } from '@/shared/api/types';
 import { cn } from '@/shared/lib/cn';
 import { useContentLocale } from '@/shared/lib/locale';
+import { Badge } from '@/shared/ui/primitives';
 
 import { textIn } from './draft';
 
@@ -18,11 +19,7 @@ const add = 'block rounded-lg px-3 py-2 text-sm font-medium text-brand hover:bg-
 function HiddenMark({ hidden }: { hidden: boolean }) {
   const { t } = useTranslation('admin');
   if (!hidden) return null;
-  return (
-    <span className="shrink-0 rounded-full bg-sunken px-2 py-0.5 text-xs text-muted">
-      {t('tree.hidden')}
-    </span>
-  );
+  return <Badge className="shrink-0">{t('tree.hidden')}</Badge>;
 }
 
 /**

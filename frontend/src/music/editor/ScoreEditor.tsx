@@ -299,7 +299,7 @@ export function ScoreEditor({ value, onChange, label, tempo = 80 }: ScoreEditorP
             ))}
           </select>
         </label>
-        <PlayButton audio={audioOf(notes, tempo)} size="sm" variant="secondary" />
+        <PlayButton audio={audioOf(notes, tempo)} size="sm" />
       </div>
 
       <div className="flex flex-wrap items-center gap-2">

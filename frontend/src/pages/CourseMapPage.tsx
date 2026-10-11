@@ -8,7 +8,7 @@ import { errorStatus } from '@/shared/api/errors';
 import type { LessonProgress, LessonSummary, TopicOut, TopicProgress } from '@/shared/api/types';
 import { cn } from '@/shared/lib/cn';
 import { useContentLocale } from '@/shared/lib/locale';
-import { Alert, Card, PageTitle, Spinner } from '@/shared/ui/primitives';
+import { Alert, Badge, Card, PageTitle, Spinner } from '@/shared/ui/primitives';
 
 const percent = (score: number) => `${Math.round(score * 100)}%`;
 
@@ -16,18 +16,13 @@ function StatusBadge({ status, unlocked }: { status: LessonProgress['status']; u
   const { t } = useTranslation();
   const key = unlocked ? status : 'locked';
   return (
-    <span
-      className={cn(
-        'shrink-0 rounded-full px-2.5 py-1 text-xs font-medium',
-        key === 'completed' && 'bg-ok-soft text-ok',
-        key === 'in_progress' && 'bg-brand-soft text-brand',
-        key === 'not_started' && 'bg-sunken text-muted',
-        key === 'locked' && 'bg-sunken text-muted',
-      )}
+    <Badge
+      tone={key === 'completed' ? 'ok' : key === 'in_progress' ? 'info' : 'neutral'}
+      icon={key === 'locked' ? 'lock' : key === 'completed' ? 'check-circle' : undefined}
+      className="shrink-0"
     >
-      {key === 'locked' ? '🔒 ' : key === 'completed' ? '✓ ' : ''}
       {t(`status.${key}`)}
-    </span>
+    </Badge>
   );
 }
 

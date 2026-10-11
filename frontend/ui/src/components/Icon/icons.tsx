@@ -117,6 +117,15 @@ export const ICONS = {
     </>
   ),
   download: <path d="M12 4v11M7 11l5 5 5-5M5 20h14" />,
+  'chevron-down': <path d="M6 9l6 6 6-6" />,
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.500 5.600 12 3z" />
+    </>
+  ),
+  logout: <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10" />,
   replay: <path d="M4 4v5h5M4.5 9a8 8 0 1 1-.5 5" />,
   speed: (
     <>
@@ -162,6 +171,13 @@ export const ICONS = {
       <circle cx="7.5" cy="12" r="1" {...solid} />
       <circle cx="10" cy="8" r="1" {...solid} />
       <circle cx="15" cy="8" r="1" {...solid} />
+    </>
+  ),
+  help: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8" />
+      <circle cx="12" cy="16.6" r="0.9" {...solid} />
     </>
   ),
   tune: (

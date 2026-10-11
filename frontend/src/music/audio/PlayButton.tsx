@@ -21,7 +21,7 @@ interface PlayButtonProps {
   /** Called each time playback starts. */
   onPlayed?: (() => void) | undefined;
   size?: 'sm' | 'md' | 'lg';
-  variant?: 'primary' | 'secondary';
+  variant?: 'primary' | 'secondary' | 'sound';
 }
 
 /** Plays a fragment. Starting audio from this click is what unlocks sound in the browser. */
@@ -31,7 +31,7 @@ export function PlayButton({
   plays,
   onPlayed,
   size = 'md',
-  variant = 'secondary',
+  variant = 'sound',
 }: PlayButtonProps) {
   const { t } = useTranslation('music');
   const { getEngine } = useAudio();

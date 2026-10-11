@@ -15,7 +15,9 @@
     "students": "学生",
     "history": "历史",
     "glossary": "术语表",
-    "help": "帮助"
+    "help": "帮助",
+    "account": "账户",
+    "more": "更多"
   },
   "status": {
     "completed": "已完成",

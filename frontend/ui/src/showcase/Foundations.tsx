@@ -117,6 +117,16 @@ export function Foundations() {
         </ul>
       </Block>
 
+      <Block title="Полосы прокрутки" note="Тонкий бегунок без дорожки — у страницы и у всего, что прокручивается внутри неё. Класс hs-scroll-hidden убирает полосу совсем." usage="scrollbar-color: var(--hs-scrollbar-thumb) var(--hs-scrollbar-track);">
+        <div className={styles.scrollSample} tabIndex={0} role="region" aria-label="Пример прокрутки">
+          {Array.from({ length: 12 }, (_, index) => (
+            <p key={index} className="hs-body-s">
+              Строка {index + 1}: прокрутите, чтобы увидеть бегунок.
+            </p>
+          ))}
+        </div>
+      </Block>
+
       <Block wide title="Брейкпоинты и сетка" note="Три опорные ширины. Размеры компонентов переключаются вместе с ними — или принудительно, атрибутом data-device." usage='<div data-device="mobile">…</div>'>
         <ul className={styles.breakpoints}>
           {DEVICES.map((device) => {

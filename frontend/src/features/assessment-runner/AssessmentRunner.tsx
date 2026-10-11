@@ -11,7 +11,7 @@ import { errorCode } from '@/shared/api/errors';
 import type { Answer, AttemptOut } from '@/shared/api/types';
 import { cn } from '@/shared/lib/cn';
 import { useContentLocale } from '@/shared/lib/locale';
-import { Button } from '@/shared/ui/Button';
+import { Button, linkButton } from '@/shared/ui/Button';
 import { Alert, Card, Spinner } from '@/shared/ui/primitives';
 
 interface AssessmentRunnerProps {
@@ -173,7 +173,7 @@ function Results({ attempt, onRetry, onPassed, back }: ResultsProps) {
         </Button>
         <Link
           to={back.to}
-          className="inline-flex h-10 items-center rounded-lg border border-line bg-surface px-4 text-sm font-medium hover:bg-sunken"
+          className={linkButton('secondary')}
         >
           {back.label}
         </Link>

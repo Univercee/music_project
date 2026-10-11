@@ -10,7 +10,8 @@ const meta = {
   component: Button,
   args: { children: 'Начать диктант', variant: 'primary', icon: 'play-circle', onClick: fn() },
   argTypes: {
-    variant: { control: 'inline-radio', options: ['primary', 'secondary', 'ghost'] },
+    variant: { control: 'inline-radio', options: ['primary', 'secondary', 'ghost', 'text'] },
+    size: { control: 'inline-radio', options: ['sm', 'md'] },
     icon: { control: 'select', options: [undefined, ...ICON_NAMES] },
   },
 } satisfies Meta<typeof Button>;
@@ -26,6 +27,12 @@ export const Secondary: Story = { args: { variant: 'secondary', icon: 'mic', chi
 
 /** Everything else. */
 export const Ghost: Story = { args: { variant: 'ghost', icon: 'score', children: 'Партитура нот' } };
+
+/** No surface of its own: for an action inside a line or a dense list. */
+export const Text: Story = { args: { variant: 'text', icon: undefined, children: 'Отправить ещё раз' } };
+
+/** For toolbars and rows of a table: the same on every device. */
+export const Small: Story = { args: { size: 'sm', variant: 'ghost', icon: undefined, children: 'Изменить' } };
 
 /** A toggle that is on: announced with aria-pressed. */
 export const Pressed: Story = { args: { variant: 'secondary', icon: 'mic', pressed: true, children: 'Слушаю тон…' } };

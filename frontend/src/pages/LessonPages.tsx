@@ -16,9 +16,9 @@ import {
 import { errorStatus } from '@/shared/api/errors';
 import { useContentLocale } from '@/shared/lib/locale';
 import { Alert, PageTitle, Spinner } from '@/shared/ui/primitives';
+import { linkButton } from '@/shared/ui/Button';
 
-const linkButton =
-  'inline-flex h-10 items-center rounded-lg bg-brand px-4 text-sm font-medium text-on-brand hover:bg-brand-strong';
+const actionLink = linkButton('primary');
 
 /** Where "back" leads: the course a lesson or topic belongs to, or the hub without one. */
 function useBack(courseId: string | null | undefined): BackLink {
@@ -112,11 +112,11 @@ export function LessonTestPage() {
         back={back}
         onPassed={
           nextInTopic ? (
-            <Link to={`/lessons/${nextInTopic.id}`} className={linkButton}>
+            <Link to={`/lessons/${nextInTopic.id}`} className={actionLink}>
               {t('assessment.nextLesson')}
             </Link>
           ) : topic && courseId ? (
-            <Link to={`/courses/${courseId}/topics/${topic.id}/check`} className={linkButton}>
+            <Link to={`/courses/${courseId}/topics/${topic.id}/check`} className={actionLink}>
               {t('assessment.toCheck')}
             </Link>
           ) : null

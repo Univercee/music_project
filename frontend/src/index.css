@@ -2,45 +2,28 @@
 /* The UI kit styles itself (CSS Modules): its sources hold no utility classes. */
 @source not '../ui';
 
-/* Semantic colours. Components use these names, so a theme is one block of variables. */
+/*
+ * Semantic colours. Components use these names; each one is a token of the UI kit
+ * (@fml/ui, tokens.css), so the application and the kit's components are one palette.
+ * The kit is light only: there is no dark block here until it has one.
+ */
 :root {
-  --canvas: #f5f6fa;
-  --surface: #ffffff;
-  --sunken: #eef0f6;
-  --ink: #1b1f2e;
-  --muted: #5d6580;
-  --line: #dde1ec;
-  --brand: #4f46e5;
-  --brand-strong: #4338ca;
-  --brand-soft: #eef0ff;
-  --on-brand: #ffffff;
-  --ok: #15803d;
-  --ok-soft: #e7f6ec;
-  --bad: #b91c1c;
-  --bad-soft: #fdecec;
-  --warn: #a16207;
-  --warn-soft: #fdf5dc;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --canvas: #0f1118;
-    --surface: #181b26;
-    --sunken: #11131b;
-    --ink: #e7e9f3;
-    --muted: #9aa2bb;
-    --line: #2b3044;
-    --brand: #818cf8;
-    --brand-strong: #a5b4fc;
-    --brand-soft: #23274a;
-    --on-brand: #11131b;
-    --ok: #4ade80;
-    --ok-soft: #12301f;
-    --bad: #f87171;
-    --bad-soft: #3a1717;
-    --warn: #facc15;
-    --warn-soft: #33290b;
-  }
+  --canvas: var(--hs-color-bg-canvas);
+  --surface: var(--hs-color-bg-surface);
+  --sunken: var(--hs-color-bg-sunken);
+  --ink: var(--hs-color-text-primary);
+  --muted: var(--hs-color-text-secondary);
+  --line: var(--hs-color-border-default);
+  --brand: var(--hs-color-primary-default);
+  --brand-strong: var(--hs-color-primary-on-container);
+  --brand-soft: var(--hs-color-primary-container);
+  --on-brand: var(--hs-color-text-on-primary);
+  --ok: var(--hs-color-secondary-default);
+  --ok-soft: var(--hs-color-secondary-container-soft);
+  --bad: var(--hs-color-danger-default);
+  --bad-soft: var(--hs-color-danger-container);
+  --warn: var(--hs-color-warning-default);
+  --warn-soft: var(--hs-color-warning-container);
 }
 
 @theme inline {
@@ -61,10 +44,13 @@
   --color-warn: var(--warn);
   --color-warn-soft: var(--warn-soft);
 
-  /* System fonts only: a CJK web font would cost megabytes. */
-  --font-sans:
-    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei',
-    'Noto Sans SC', 'Noto Sans', sans-serif;
+  /*
+   * The kit's families. They carry Latin and Cyrillic; Chinese falls through to the
+   * system fonts listed after them (a CJK web font would cost megabytes).
+   */
+  --font-sans: var(--hs-font-sans), 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans', sans-serif;
+  --font-serif: var(--hs-font-serif), 'Songti SC', 'SimSun', 'Noto Serif SC', serif;
+  --font-mono: var(--hs-font-mono);
 }
 
 @layer base {
@@ -77,6 +63,14 @@
     color: var(--ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+
+  /* Headings of pages and sections are set in the kit's serif. */
+  h1,
+  h2 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    letter-spacing: -0.01em;
   }
 
   :focus-visible {

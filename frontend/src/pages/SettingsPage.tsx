@@ -65,7 +65,7 @@ export function SettingsPage() {
 
         <Card className="space-y-3">
           <h2 className="text-lg font-semibold">{t('settings.language')}</h2>
-          <LanguageSwitcher />
+          <LanguageSwitcher size="md" />
         </Card>
 
         <Card className="space-y-3">

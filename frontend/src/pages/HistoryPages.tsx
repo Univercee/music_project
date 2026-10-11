@@ -7,9 +7,9 @@ import { SubmissionPanel } from '@/features/submissions/SubmissionPanel';
 import { useGetAttemptQuery } from '@/shared/api/endpoints';
 import { useContentLocale } from '@/shared/lib/locale';
 import { Alert, PageTitle, Spinner } from '@/shared/ui/primitives';
+import { linkButton } from '@/shared/ui/Button';
 
-const linkButton =
-  'inline-flex h-10 items-center rounded-lg border border-line bg-surface px-4 text-sm font-medium hover:bg-sunken';
+const actionLink = linkButton('secondary');
 
 /** `/history`: every test and check the learner has finished. */
 export function HistoryPage() {
@@ -52,7 +52,7 @@ export function HistoryAttemptPage() {
       <PageTitle>{t(`kind.${kind as 'lesson_test' | 'topic_check'}`)}</PageTitle>
       <ScoreCard attempt={attempt.data}>
         {kind === 'lesson_test' ? (
-          <Link to={`/lessons/${targetId}`} className={linkButton}>
+          <Link to={`/lessons/${targetId}`} className={actionLink}>
             {t('toLesson')}
           </Link>
         ) : null}

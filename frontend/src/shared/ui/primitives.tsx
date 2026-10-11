@@ -1,37 +1,37 @@
-import type { HTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
-import { useId } from 'react';
-
-import { cn } from '@/shared/lib/cn';
+/**
+ * The application's basic blocks, drawn by the UI kit (@fml/ui).
+ *
+ * Pages import them from here, not from the kit: this file is the one place that
+ * says which kit component stands behind each of them.
+ */
+import {
+  Alert as KitAlert,
+  Card as KitCard,
+  Chip,
+  Progress,
+  SearchField as KitSearchField,
+  Select as KitSelect,
+  Spinner as KitSpinner,
+  TextField as KitTextField,
+  type AlertTone,
+  type ChipTone,
+  type IconName,
+  type SelectProps,
+} from '@fml/ui';
+import type { ComponentProps, HTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      className={cn('rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6', className)}
-      {...props}
-    />
-  );
+  // plain: the pages space the content of their cards themselves.
+  return <KitCard layout="plain" radius="md" className={className} {...props} />;
 }
 
 export function Spinner({ label }: { label: string }) {
-  return (
-    <div role="status" className="flex items-center justify-center gap-3 py-10 text-muted">
-      <span
-        aria-hidden
-        className="size-5 animate-spin rounded-full border-2 border-line border-t-brand"
-      />
-      <span>{label}</span>
-    </div>
-  );
+  return <KitSpinner label={label} />;
 }
 
 type Tone = 'info' | 'ok' | 'bad' | 'warn';
 
-const TONES: Record<Tone, string> = {
-  info: 'border-brand/30 bg-brand-soft text-ink',
-  ok: 'border-ok/30 bg-ok-soft text-ink',
-  bad: 'border-bad/30 bg-bad-soft text-ink',
-  warn: 'border-warn/30 bg-warn-soft text-ink',
-};
+const ALERT_TONES: Record<Tone, AlertTone> = { info: 'info', ok: 'success', bad: 'danger', warn: 'warning' };
 
 interface AlertProps {
   tone?: Tone;
@@ -42,32 +42,26 @@ interface AlertProps {
   live?: boolean;
 }
 
-export function Alert({ tone = 'info', title, children, className, live }: AlertProps) {
+export function Alert({ tone = 'info', ...props }: AlertProps) {
+  return <KitAlert tone={ALERT_TONES[tone]} {...props} />;
+}
+
+type BadgeTone = Tone | 'neutral';
+
+const BADGE_TONES: Record<BadgeTone, ChipTone> = { info: 'focus', ok: 'success', bad: 'danger', warn: 'warning', neutral: 'locked' };
+
+/** A short label of a state or a kind: "Official", "Blocked", "In progress". */
+export function Badge({ tone = 'neutral', icon, className, children }: { tone?: BadgeTone; icon?: IconName; className?: string; children: ReactNode }) {
   return (
-    <div
-      role={live ? 'status' : undefined}
-      className={cn('rounded-xl border px-4 py-3 text-sm', TONES[tone], className)}
-    >
-      {title ? <p className="font-semibold">{title}</p> : null}
-      {children ? <div className={cn(title ? 'mt-1' : undefined)}>{children}</div> : null}
-    </div>
+    <Chip tone={BADGE_TONES[tone]} icon={icon} className={className}>
+      {children}
+    </Chip>
   );
 }
 
+/** `value` is a share: 0 … 1. */
 export function ProgressBar({ value, label }: { value: number; label: string }) {
-  const percent = Math.round(Math.min(1, Math.max(0, value)) * 100);
-  return (
-    <div
-      role="progressbar"
-      aria-label={label}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={percent}
-      className="h-2 w-full overflow-hidden rounded-full bg-sunken"
-    >
-      <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${percent}%` }} />
-    </div>
-  );
+  return <Progress value={Math.min(1, Math.max(0, value)) * 100} label={label} tone="lavender" />;
 }
 
 interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -75,33 +69,25 @@ interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   hint?: string;
 }
 
-export function TextField({ label, hint, className, ...props }: TextFieldProps) {
-  const id = useId();
-  return (
-    <div className={className}>
-      <label htmlFor={id} className="mb-1 block text-sm font-medium">
-        {label}
-      </label>
-      <input
-        id={id}
-        aria-describedby={hint ? `${id}-hint` : undefined}
-        className="h-10 w-full rounded-lg border border-line bg-surface px-3 text-ink placeholder:text-muted"
-        {...props}
-      />
-      {hint ? (
-        <p id={`${id}-hint`} className="mt-1 text-xs text-muted">
-          {hint}
-        </p>
-      ) : null}
-    </div>
-  );
+export function TextField(props: TextFieldProps) {
+  return <KitTextField {...props} />;
+}
+
+/** A search box. Its label is its accessible name; it is not shown. */
+export function SearchField(props: Omit<ComponentProps<typeof KitSearchField>, 'onVoice' | 'voiceLabel'>) {
+  return <KitSearchField {...props} />;
+}
+
+/** One choice from a short list, in a list drawn by the kit (not the system's). */
+export function Select<Value extends string>(props: SelectProps<Value>) {
+  return <KitSelect {...props} />;
 }
 
 export function PageTitle({ children, subtitle }: { children: ReactNode; subtitle?: ReactNode }) {
   return (
     <header className="mb-6">
-      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{children}</h1>
-      {subtitle ? <p className="mt-2 text-muted">{subtitle}</p> : null}
+      <h1 className="hs-display">{children}</h1>
+      {subtitle ? <p className="hs-body-l mt-2 text-muted">{subtitle}</p> : null}
     </header>
   );
 }

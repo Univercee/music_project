@@ -34,7 +34,7 @@ function TeachingTabs() {
         {t('tabs.inbox')}
         {waiting > 0 ? (
           <span
-            className="ml-2 rounded-full bg-brand px-2 py-0.5 text-xs text-white"
+            className="ml-2 rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-on-brand"
             aria-label={t('inbox.waiting', { count: waiting })}
           >
             {waiting}

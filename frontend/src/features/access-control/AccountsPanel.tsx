@@ -9,7 +9,7 @@ import {
 import { errorCode } from '@/shared/api/errors';
 import type { AccountOut, Permission, Role } from '@/shared/api/types';
 import { Button } from '@/shared/ui/Button';
-import { Alert, Card, Spinner, TextField } from '@/shared/ui/primitives';
+import { Alert, Badge as Chip, Card, SearchField, Spinner } from '@/shared/ui/primitives';
 
 /** Roles root can give and take. The root role itself belongs to one account for good. */
 export const ASSIGNABLE_ROLES: Exclude<Role, 'root'>[] = ['student', 'teacher', 'admin'];
@@ -48,9 +48,9 @@ export function AccountsPanel() {
   return (
     <div className="space-y-4">
       <Card className="flex flex-wrap items-end gap-4">
-        <TextField
+        <SearchField
           label={t('search')}
-          type="search"
+          placeholder={t('search')}
           value={search}
           onChange={(event) => {
             setSearch(event.target.value);
@@ -199,5 +199,5 @@ function AccountRow({ account }: { account: AccountOut }) {
 }
 
 function Badge({ children }: { children: string }) {
-  return <span className="rounded-full bg-warn-soft px-2 py-0.5">{children}</span>;
+  return <Chip tone="warn">{children}</Chip>;
 }

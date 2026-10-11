@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { cx } from '../../lib/cx';
-import { Icon } from '../Icon';
+import { Icon, type IconName } from '../Icon';
 import { IconButton } from '../IconButton';
 
 import styles from './TopBar.module.css';
@@ -25,9 +25,16 @@ export interface TopBarProps {
   badge?: ReactNode;
   /** The reference pitch, shown on desktop: "A4 = 440 Hz". */
   pitch?: string;
-  /** Called by the settings button, which tablets and phones show. */
+  /** Controls of the application's own, before the avatar. Desktop only: there is no room elsewhere. */
+  actions?: ReactNode;
+  /** Called by the menu button, which tablets and phones show: for what the bar has no room for. */
   onMenu?: () => void;
   menuLabel?: string;
+  menuIcon?: IconName;
+  /** Whether what the menu button opens is open, for assistive technology. */
+  menuOpen?: boolean;
+  /** Whether what the avatar opens is open; leave undefined if it opens nothing. */
+  accountOpen?: boolean;
   /** Called by the avatar. */
   onAccount?: () => void;
   accountLabel?: string;
@@ -47,8 +54,12 @@ export function TopBar({
   navLabel = 'Main',
   badge,
   pitch,
+  actions,
   onMenu,
   menuLabel = 'Settings',
+  menuIcon = 'tune',
+  menuOpen,
+  accountOpen,
   onAccount,
   accountLabel = 'Account',
   className,
@@ -71,6 +82,7 @@ export function TopBar({
         </span>
       </div>
 
+      {links.length > 0 ? (
       <nav aria-label={navLabel} className={styles.nav}>
         {links.map((link, index) => (
           <a
@@ -88,6 +100,7 @@ export function TopBar({
           </a>
         ))}
       </nav>
+      ) : null}
 
       <div className={styles.actions}>
         {pitch ? (
@@ -96,10 +109,11 @@ export function TopBar({
             {pitch}
           </span>
         ) : null}
+        {actions ? <div className={styles.extra}>{actions}</div> : null}
         {onMenu ? (
-          <IconButton icon="tune" variant="ghost" label={menuLabel} className={styles.menu} onClick={onMenu} />
+          <IconButton icon={menuIcon} variant="ghost" label={menuLabel} className={styles.menu} aria-expanded={menuOpen} onClick={onMenu} />
         ) : null}
-        <button type="button" className={styles.avatar} aria-label={accountLabel} title={accountLabel} onClick={onAccount}>
+        <button type="button" className={styles.avatar} aria-label={accountLabel} title={accountLabel} aria-expanded={accountOpen} onClick={onAccount}>
           <Icon name="user" size={16} />
         </button>
       </div>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { Alert } from '../components/Alert';
 import { BottomTabBar } from '../components/BottomTabBar';
 import { Button, type ButtonVariant } from '../components/Button';
 import { Card } from '../components/Card';
@@ -12,6 +13,9 @@ import { ResonatorCard } from '../components/ResonatorCard';
 import { ScaleDegree } from '../components/ScaleDegree';
 import { SearchField } from '../components/SearchField';
 import { SegmentedControl } from '../components/SegmentedControl';
+import { Select } from '../components/Select';
+import { Spinner } from '../components/Spinner';
+import { TextField } from '../components/TextField';
 import { ToolTile } from '../components/ToolTile';
 import { TopBar } from '../components/TopBar';
 import { Toggle } from '../components/Toggle';
@@ -25,6 +29,11 @@ const BUTTONS: { variant: ButtonVariant; icon: IconName; label: string; pressed:
   { variant: 'primary', icon: 'play-circle', label: 'Начать диктант', pressed: 'Играет' },
   { variant: 'secondary', icon: 'mic', label: 'Спеть в ладу', pressed: 'Слушаю тон…' },
   { variant: 'ghost', icon: 'score', label: 'Партитура нот', pressed: 'Выбрано' },
+];
+const LANGUAGES = [
+  { value: 'en', label: 'English', lang: 'en' },
+  { value: 'ru', label: 'Русский', lang: 'ru' },
+  { value: 'zh', label: '中文', lang: 'zh' },
 ];
 const ICON_BUTTONS: { variant: IconButtonVariant; icon: IconName; label: string }[] = [
   { variant: 'primary', icon: 'play', label: 'Воспроизвести' },
@@ -45,6 +54,7 @@ export function Components() {
   const [pitch, setPitch] = useState('440 Hz');
   const [section, setSection] = useState('overview');
   const [voice, setVoice] = useState(0);
+  const [language, setLanguage] = useState('ru');
 
   return (
     <Section id="components" number="03" title="Компоненты" note="Все живые: наведите, нажмите, пройдите клавишей Tab">
@@ -63,6 +73,13 @@ export function Components() {
             <Button variant={button.variant}>Без иконки</Button>
           </Sample>
         ))}
+        <Sample label="text · sm">
+          <Button variant="text">Отправить ещё раз</Button>
+          <Button variant="ghost" size="sm">
+            Изменить
+          </Button>
+          <Button size="sm">Сохранить</Button>
+        </Sample>
       </Block>
 
       <Block title="IconButton" note="Круглая кнопка с одной иконкой. label обязателен: это её единственное имя." usage={'<IconButton icon="play" label="Воспроизвести" variant="primary" />'}>
@@ -90,6 +107,10 @@ export function Components() {
           </Chip>
           <Chip tone="accent">528 Hz Sol</Chip>
           <Chip tone="neutral">Дорийский лад</Chip>
+          <Chip tone="danger" icon="blocked">
+            Заблокирован
+          </Chip>
+          <Chip tone="warning">На проверке</Chip>
         </Sample>
       </Block>
 
@@ -104,6 +125,39 @@ export function Components() {
         <p className={`hs-body-s ${styles.muted}`} role="status">
           Запрос: «{query}» · микрофон нажат {voice} раз
         </p>
+      </Block>
+
+      <Block title="TextField" note="Одна строка текста с подписью. Подсказка под полем привязана к нему для диктора." usage={'<TextField label="Пароль" type="password" hint="Не короче 10 знаков." />'}>
+        <div className={styles.stack}>
+          <TextField label="Электронная почта" type="email" placeholder="name@example.com" />
+          <TextField label="Пароль" type="password" hint="Не короче 10 знаков." />
+          <TextField label="Код приглашения" defaultValue="K7Q2-MX" disabled />
+        </div>
+      </Block>
+
+      <Block title="Alert" note="Сообщение о состоянии: что произошло, что не удалось, о чём помнить. С live читается диктором сразу." usage={'<Alert tone="danger">Не удалось загрузить данные.</Alert>'}>
+        <div className={styles.stack}>
+          <Alert title="Проверьте почту">Мы отправили письмо со ссылкой для подтверждения.</Alert>
+          <Alert tone="success">Урок пройден. Лучший результат: 100%.</Alert>
+          <Alert tone="danger">Не удалось загрузить данные.</Alert>
+          <Alert tone="warning" title="Нет соединения">
+            Ответы будут отправлены, когда сеть вернётся.
+          </Alert>
+        </div>
+      </Block>
+
+      <Block title="Spinner" note="Ожидание. Слова говорят, чего ждём; кольцо лишь показывает, что страница жива." usage={'<Spinner label="Загрузка…" />'}>
+        <Spinner label="Загрузка…" />
+      </Block>
+
+      <Block title="Select" note="Один выбор из короткого списка. Список — свой, не системный; стрелки, Enter и Escape работают как в обычном select." usage={'<Select label="Язык" options={languages} value={language} onChange={setLanguage} />'}>
+        <Sample label="md · sm с иконкой">
+          <Select label="Язык" value={language} onChange={setLanguage} options={LANGUAGES} />
+          <Select label="Язык интерфейса" size="sm" icon="globe" value={language} onChange={setLanguage} options={LANGUAGES} />
+        </Sample>
+        <Sample label="недоступен">
+          <Select label="Язык недоступен" value="en" onChange={() => undefined} options={LANGUAGES} disabled />
+        </Sample>
       </Block>
 
       <Block title="Toggle" note="Настройка, которая применяется сразу. Подпись — часть компонента и его доступное имя." usage={'<Toggle label="Гармонический дубль" checked={on} onChange={setOn} />'}>

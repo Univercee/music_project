@@ -15,7 +15,7 @@ import { cn } from '@/shared/lib/cn';
 import { useContentLocale } from '@/shared/lib/locale';
 import { Button } from '@/shared/ui/Button';
 import { Pager } from '@/shared/ui/Pager';
-import { Alert, Card, Spinner } from '@/shared/ui/primitives';
+import { Alert, Badge, Card, Spinner } from '@/shared/ui/primitives';
 
 function useDate() {
   const { i18n } = useTranslation();
@@ -44,14 +44,9 @@ function InboxLine({ item }: { item: InboxItem }) {
         </span>
       </span>
       <span className="font-semibold tabular-nums">{Math.round(item.attempt.score * 100)}%</span>
-      <span
-        className={cn(
-          'rounded-full px-2.5 py-1 text-xs font-medium',
-          item.attempt.passed ? 'bg-ok-soft text-ok' : 'bg-warn-soft text-ink',
-        )}
-      >
+      <Badge tone={item.attempt.passed ? 'ok' : 'warn'}>
         {t(item.attempt.passed ? 'history:passed' : 'history:failed')}
-      </span>
+      </Badge>
       <span className="text-xs text-muted">
         {t(item.reviewedAt ? 'inbox.reviewed' : 'inbox.new')}
       </span>

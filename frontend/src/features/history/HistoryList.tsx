@@ -5,10 +5,9 @@ import { Link } from 'react-router';
 import { RichText } from '@/music/text/RichText';
 import { useListHistoryQuery } from '@/shared/api/endpoints';
 import type { AttemptSummary } from '@/shared/api/types';
-import { cn } from '@/shared/lib/cn';
 import { useContentLocale } from '@/shared/lib/locale';
 import { Pager } from '@/shared/ui/Pager';
-import { Alert, Spinner } from '@/shared/ui/primitives';
+import { Alert, Badge, Spinner } from '@/shared/ui/primitives';
 
 /** One finished test as a line: what it was, when, and how it went. */
 export function AttemptLine({ attempt, to }: { attempt: AttemptSummary; to: string }) {
@@ -28,14 +27,7 @@ export function AttemptLine({ attempt, to }: { attempt: AttemptSummary; to: stri
         </span>
       </span>
       <span className="font-semibold tabular-nums">{Math.round(attempt.score * 100)}%</span>
-      <span
-        className={cn(
-          'rounded-full px-2.5 py-1 text-xs font-medium',
-          attempt.passed ? 'bg-ok-soft text-ok' : 'bg-warn-soft text-ink',
-        )}
-      >
-        {t(attempt.passed ? 'passed' : 'failed')}
-      </span>
+      <Badge tone={attempt.passed ? 'ok' : 'warn'}>{t(attempt.passed ? 'passed' : 'failed')}</Badge>
     </Link>
   );
 }

@@ -44,5 +44,8 @@ export const Tablet: Story = { globals: { device: 'tablet' } };
 
 export const Mobile: Story = { globals: { device: 'mobile' } };
 
+/** The application's own controls go before the avatar, on desktop. */
+export const WithActions: Story = { args: { pitch: undefined, actions: <Chip tone="neutral">RU</Chip> } };
+
 /** No badge, no pitch, no settings: only what is always there. */
 export const Minimal: Story = { args: { badge: undefined, pitch: undefined, onMenu: undefined } };

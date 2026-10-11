@@ -5,7 +5,7 @@ import { Icon, type IconName } from '../Icon';
 
 import styles from './Chip.module.css';
 
-export type ChipTone = 'success' | 'focus' | 'locked' | 'accent' | 'neutral';
+export type ChipTone = 'success' | 'focus' | 'locked' | 'accent' | 'neutral' | 'danger' | 'warning';
 
 export interface ChipProps extends HTMLAttributes<HTMLSpanElement> {
   /** success: mastered; focus: current; locked: not open yet; accent, neutral: labels. */

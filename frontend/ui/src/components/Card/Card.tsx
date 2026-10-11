@@ -9,9 +9,11 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   tone?: 'surface' | 'sunken' | 'inverse';
   /** md: forms and small blocks; lg: content cards. */
   radius?: 'md' | 'lg';
+  /** stack: children in a column with even gaps; plain: a block whose content spaces itself. */
+  layout?: 'stack' | 'plain';
 }
 
 /** The surface other things sit on. Padding follows the device. */
-export function Card({ tone = 'surface', radius = 'lg', className, ...rest }: CardProps) {
-  return <div className={cx(styles.card, styles[tone], styles[radius], className)} data-tone={tone} {...rest} />;
+export function Card({ tone = 'surface', radius = 'lg', layout = 'stack', className, ...rest }: CardProps) {
+  return <div className={cx(styles.card, layout === 'stack' && styles.stack, styles[tone], styles[radius], className)} data-tone={tone} {...rest} />;
 }

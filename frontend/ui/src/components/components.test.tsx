@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import * as kit from '../index';
 
+import { Alert } from './Alert';
 import { BottomTabBar } from './BottomTabBar';
 import { Button } from './Button';
 import { Card } from './Card';
@@ -18,6 +19,9 @@ import { ResonatorCard } from './ResonatorCard';
 import { ScaleDegree } from './ScaleDegree';
 import { SearchField } from './SearchField';
 import { SegmentedControl } from './SegmentedControl';
+import { Select } from './Select';
+import { Spinner } from './Spinner';
+import { TextField } from './TextField';
 import { ToolTile } from './ToolTile';
 import { TopBar } from './TopBar';
 import { Toggle } from './Toggle';
@@ -25,7 +29,7 @@ import { needlePosition, Tuner } from './Tuner';
 
 describe('the public surface', () => {
   it('exports every component of the kit', () => {
-    const names = ['BottomTabBar', 'Button', 'Card', 'Chip', 'Icon', 'IconButton', 'LessonCard', 'Meter', 'Progress', 'ResonatorCard', 'ScaleDegree', 'SearchField', 'SegmentedControl', 'ToolTile', 'TopBar', 'Toggle', 'Tuner'];
+    const names = ['Select', 'Alert', 'Spinner', 'TextField', 'BottomTabBar', 'Button', 'Card', 'Chip', 'Icon', 'IconButton', 'LessonCard', 'Meter', 'Progress', 'ResonatorCard', 'ScaleDegree', 'SearchField', 'SegmentedControl', 'ToolTile', 'TopBar', 'Toggle', 'Tuner'];
     for (const name of names) expect(kit, name).toHaveProperty(name);
     expect(kit.DEVICES).toEqual(['desktop', 'tablet', 'mobile']);
   });
@@ -91,6 +95,59 @@ describe('Button', () => {
     );
     await userEvent.click(screen.getByRole('button', { name: 'Off' }));
     expect(onClick).not.toHaveBeenCalled();
+  });
+});
+
+describe('Button sizes and the text variant', () => {
+  it('marks the variant, whatever the size', () => {
+    render(
+      <Button variant="text" size="sm">
+        Resend
+      </Button>,
+    );
+    expect(screen.getByRole('button', { name: 'Resend' })).toHaveAttribute('data-variant', 'text');
+  });
+});
+
+describe('Alert', () => {
+  it('says its title and its text, and keeps quiet unless it is live', () => {
+    const { rerender } = render(
+      <Alert tone="danger" title="Failed">
+        Try again.
+      </Alert>,
+    );
+    expect(screen.getByText('Failed')).toBeVisible();
+    expect(screen.getByText('Try again.').closest('[data-tone]')).toHaveAttribute('data-tone', 'danger');
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    rerender(<Alert live>Saved.</Alert>);
+    expect(screen.getByRole('status')).toHaveTextContent('Saved.');
+    expect(screen.getByRole('status')).toHaveAttribute('data-tone', 'info');
+  });
+});
+
+describe('Spinner', () => {
+  it('is a status that says what is being waited for', () => {
+    render(<Spinner label="Loading the lesson" />);
+    expect(screen.getByRole('status')).toHaveTextContent('Loading the lesson');
+  });
+});
+
+describe('TextField', () => {
+  it('is named by its label and described by its hint', async () => {
+    const onChange = vi.fn();
+    render(<TextField label="Password" type="password" hint="At least 10 characters." onChange={onChange} />);
+    const field = screen.getByLabelText('Password');
+    expect(field).toHaveAttribute('type', 'password');
+    expect(field).toHaveAccessibleDescription('At least 10 characters.');
+    await userEvent.type(field, 'x');
+    expect(onChange).toHaveBeenCalled();
+  });
+
+  it('keeps an id it is given, and has no description without a hint', () => {
+    render(<TextField label="E-mail" id="mail" />);
+    const field = screen.getByLabelText('E-mail');
+    expect(field).toHaveAttribute('id', 'mail');
+    expect(field).not.toHaveAttribute('aria-describedby');
   });
 });
 
@@ -205,6 +262,116 @@ describe('SegmentedControl', () => {
   });
 });
 
+describe('Select', () => {
+  const languages = [
+    { value: 'en', label: 'English', lang: 'en' },
+    { value: 'ru', label: 'Русский', lang: 'ru' },
+    { value: 'zh', label: '中文', lang: 'zh' },
+  ] as const;
+  type Language = (typeof languages)[number]['value'];
+  const onChange = vi.fn<(value: Language) => void>();
+  function Languages({ initial = 'en' as Language }) {
+    const [value, setValue] = useState<Language>(initial);
+    return (
+      <Select
+        label="Language"
+        options={languages}
+        value={value}
+        onChange={(next) => {
+          onChange(next);
+          setValue(next);
+        }}
+      />
+    );
+  }
+
+  it('is a closed combobox that shows the choice', () => {
+    render(<Languages initial="ru" />);
+    const box = screen.getByRole('combobox', { name: 'Language' });
+    expect(box).toHaveTextContent('Русский');
+    expect(box).toHaveAttribute('aria-expanded', 'false');
+    expect(box).toHaveAttribute('aria-haspopup', 'listbox');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
+
+  it('opens a list of its own and takes a click on an option', async () => {
+    onChange.mockClear();
+    render(<Languages />);
+    const box = screen.getByRole('combobox', { name: 'Language' });
+    await userEvent.click(box);
+    expect(box).toHaveAttribute('aria-expanded', 'true');
+    const list = within(screen.getByRole('listbox', { name: 'Language' }));
+    expect(list.getAllByRole('option').map((option) => option.textContent)).toEqual(['English', 'Русский', '中文']);
+    expect(list.getByRole('option', { name: 'English' })).toHaveAttribute('aria-selected', 'true');
+    expect(list.getByRole('option', { name: '中文' })).toHaveAttribute('lang', 'zh');
+
+    await userEvent.click(list.getByRole('option', { name: 'Русский' }));
+    expect(onChange).toHaveBeenCalledExactlyOnceWith('ru');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(box).toHaveTextContent('Русский');
+  });
+
+  it('is worked from the keyboard: arrows move, Enter chooses, Escape gives up', async () => {
+    onChange.mockClear();
+    render(<Languages />);
+    const box = screen.getByRole('combobox', { name: 'Language' });
+    await userEvent.tab();
+    expect(box).toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}');
+    const active = () => document.getElementById(box.getAttribute('aria-activedescendant') ?? '');
+    expect(active()).toHaveTextContent('English');
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
+    expect(active()).toHaveTextContent('中文');
+    await userEvent.keyboard('{Home}{ArrowDown}');
+    expect(active()).toHaveTextContent('Русский');
+
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(onChange).not.toHaveBeenCalled();
+
+    await userEvent.keyboard('{Enter}{End}{Enter}');
+    expect(onChange).toHaveBeenCalledExactlyOnceWith('zh');
+    expect(box).toHaveFocus();
+  });
+
+  it('keeps Escape to itself, so that what it sits in stays open', async () => {
+    const onOuterEscape = vi.fn();
+    render(
+      <div onKeyDown={(event) => event.key === 'Escape' && onOuterEscape()}>
+        <Languages />
+      </div>,
+    );
+    await userEvent.click(screen.getByRole('combobox', { name: 'Language' }));
+    await userEvent.keyboard('{Escape}');
+    expect(onOuterEscape).not.toHaveBeenCalled();
+    await userEvent.keyboard('{Escape}');
+    expect(onOuterEscape).toHaveBeenCalledOnce();
+  });
+
+  it('closes on a press outside, and does not report the choice it already has', async () => {
+    onChange.mockClear();
+    render(
+      <>
+        <Languages />
+        <p>Elsewhere</p>
+      </>,
+    );
+    await userEvent.click(screen.getByRole('combobox', { name: 'Language' }));
+    await userEvent.click(screen.getByText('Elsewhere'));
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('combobox', { name: 'Language' }));
+    await userEvent.click(screen.getByRole('option', { name: 'English' }));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('does not open while disabled', async () => {
+    render(<Select label="Language" options={languages} value="en" onChange={() => undefined} disabled />);
+    await userEvent.click(screen.getByRole('combobox', { name: 'Language' }));
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
+});
+
 describe('ScaleDegree', () => {
   it('shows the degree and its syllable, and says which one is chosen', async () => {
     const onClick = vi.fn();
@@ -254,6 +421,17 @@ describe('Card', () => {
     expect(screen.getByTestId('card')).toHaveAttribute('data-tone', 'inverse');
     expect(screen.getByTestId('card')).toHaveTextContent('Inside');
   });
+
+  it('stacks its children unless told that they space themselves', () => {
+    const { rerender } = render(<Card data-testid="card">Inside</Card>);
+    const stacked = screen.getByTestId('card').className;
+    rerender(
+      <Card data-testid="card" layout="plain">
+        Inside
+      </Card>,
+    );
+    expect(screen.getByTestId('card').className).not.toBe(stacked);
+  });
 });
 
 describe('TopBar', () => {
@@ -286,6 +464,24 @@ describe('TopBar', () => {
     rerender(<TopBar brand="Kit" links={links} activeId="overview" onMenu={onMenu} menuLabel="Tune" />);
     await userEvent.click(screen.getByRole('button', { name: 'Tune' }));
     expect(onMenu).toHaveBeenCalledOnce();
+  });
+
+  it('has a place for the application\'s own controls', () => {
+    render(<TopBar brand="Kit" links={links} activeId="overview" actions={<button type="button">Sign out</button>} />);
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+  });
+
+  it('says whether its menus are open, and shows the menu icon it is given', () => {
+    const { container } = render(<TopBar brand="Kit" links={links} activeId="overview" onMenu={() => undefined} menuLabel="More" menuIcon="menu" menuOpen accountOpen={false} />);
+    expect(screen.getByRole('button', { name: 'More' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: 'Account' })).toHaveAttribute('aria-expanded', 'false');
+    expect(container.querySelector('[data-icon="menu"]')).toBeInTheDocument();
+  });
+
+  it('has no navigation at all when there are no sections to go to', () => {
+    render(<TopBar brand="Kit" links={[]} activeId="" />);
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+    expect(screen.getAllByText('Kit').length).toBeGreaterThan(0);
   });
 
   it('leaves links alone when nobody handles navigation', () => {

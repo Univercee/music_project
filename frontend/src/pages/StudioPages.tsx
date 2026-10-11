@@ -51,15 +51,12 @@ import type {
   SaveOut,
   StudioItem,
 } from '@/shared/api/types';
-import { cn } from '@/shared/lib/cn';
 import { LOCALE_NAMES, useContentLocale, type Locale } from '@/shared/lib/locale';
-import { Button } from '@/shared/ui/Button';
-import { Alert, Card, PageTitle, Spinner, TextField } from '@/shared/ui/primitives';
+import { Button, linkButton } from '@/shared/ui/Button';
+import { Alert, Badge, Card, PageTitle, Spinner, TextField } from '@/shared/ui/primitives';
 
-const previewLink =
-  'inline-flex h-10 items-center rounded-lg border border-line bg-surface px-4 text-sm font-medium hover:bg-sunken';
-const primaryLink =
-  'inline-flex h-10 items-center rounded-lg bg-brand px-4 text-sm font-medium text-on-brand hover:bg-brand-strong';
+const previewLink = linkButton('secondary');
+const primaryLink = linkButton('primary');
 
 function Loading({ failed }: { failed: boolean }) {
   const { t } = useTranslation('common');
@@ -85,22 +82,16 @@ const idProblem = (id: string, message: string) => (SLUG.test(id) ? null : messa
 
 function PublicationBadges({ publication }: { publication: Publication }) {
   const { t } = useTranslation('admin');
-  const badge = 'shrink-0 rounded-full px-2.5 py-1 text-xs font-medium';
   return (
     <span className="flex flex-wrap gap-2">
-      <span
-        className={cn(
-          badge,
-          publication.visibility === 'public' ? 'bg-ok-soft text-ok' : 'bg-sunken text-muted',
-        )}
-      >
+      <Badge tone={publication.visibility === 'public' ? 'ok' : 'neutral'}>
         {t(`publication.${publication.visibility}`)}
-      </span>
-      {publication.archived ? (
-        <span className={cn(badge, 'bg-warn-soft')}>{t('publication.archived')}</span>
-      ) : null}
+      </Badge>
+      {publication.archived ? <Badge tone="warn">{t('publication.archived')}</Badge> : null}
       {publication.moderationState === 'blocked' ? (
-        <span className={cn(badge, 'bg-bad-soft text-bad')}>{t('publication.blocked')}</span>
+        <Badge tone="bad" icon="blocked">
+          {t('publication.blocked')}
+        </Badge>
       ) : null}
     </span>
   );

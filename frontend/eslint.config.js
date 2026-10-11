@@ -54,6 +54,8 @@ export default tseslint.config(
           patterns: [
             { group: ['vexflow', 'vexflow/*'], message: 'Use the notation port (music/notation/renderer).' },
             { group: ['tone'], message: 'Use the audio port (music/audio/engine).' },
+            // One folder binds the application to the UI kit; replacing the kit is a change there.
+            { group: ['@fml/ui', '@fml/ui/*'], message: 'Use the application\'s components (shared/ui).' },
           ],
         },
       ],
@@ -65,6 +67,11 @@ export default tseslint.config(
   },
   {
     files: ['src/music/notation/vexflowRenderer.ts', 'src/music/audio/toneEngine.ts'],
+    rules: { 'no-restricted-imports': 'off' },
+  },
+  {
+    // The seam with the UI kit, and the entry point that loads its styles.
+    files: ['src/shared/ui/**/*.{ts,tsx}', 'src/main.tsx'],
     rules: { 'no-restricted-imports': 'off' },
   },
   {

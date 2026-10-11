@@ -6,7 +6,7 @@ import { useLiftBlockMutation, useListReportableUsersQuery } from '@/shared/api/
 import { selectCan } from '@/shared/api/sessionSlice';
 import type { ModeratedUser } from '@/shared/api/types';
 import { Button } from '@/shared/ui/Button';
-import { Alert, Card, Spinner, TextField } from '@/shared/ui/primitives';
+import { Alert, Card, SearchField, Spinner } from '@/shared/ui/primitives';
 
 import { ReportButton } from './ReportButton';
 
@@ -64,9 +64,9 @@ export function UsersPanel() {
   return (
     <section aria-label={t('users.title')} className="space-y-4">
       <h2 className="text-xl font-bold">{t('users.title')}</h2>
-      <TextField
+      <SearchField
         label={t('users.search')}
-        type="search"
+        placeholder={t('users.search')}
         value={search}
         onChange={(event) => setSearch(event.target.value)}
         className="max-w-md"

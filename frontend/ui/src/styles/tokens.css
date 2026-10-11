@@ -40,6 +40,12 @@
   --hs-palette-olive-700: #4c6638;
   --hs-palette-olive-800: #4f623c;
   --hs-palette-olive-900: #102003;
+  --hs-palette-red-100: #fbe4e2;
+  --hs-palette-red-600: #a8322d;
+  --hs-palette-red-800: #7a1f1c;
+  --hs-palette-amber-100: #f8ecc9;
+  --hs-palette-amber-700: #7d5a0b;
+  --hs-palette-amber-900: #4f3906;
 
   /* ---- colour: 60 % neutral base, 30 % olive laurel, 10 % lavender accent */
   --hs-color-bg-canvas: var(--hs-palette-neutral-50);
@@ -70,6 +76,13 @@
   --hs-color-secondary-on-container: var(--hs-palette-olive-600);
   --hs-color-secondary-deep: var(--hs-palette-olive-900);
   --hs-color-secondary-tint: var(--hs-palette-olive-50);
+  /* States the two brand colours cannot say: something failed, something needs care. */
+  --hs-color-danger-default: var(--hs-palette-red-600);
+  --hs-color-danger-container: var(--hs-palette-red-100);
+  --hs-color-danger-on-container: var(--hs-palette-red-800);
+  --hs-color-warning-default: var(--hs-palette-amber-700);
+  --hs-color-warning-container: var(--hs-palette-amber-100);
+  --hs-color-warning-on-container: var(--hs-palette-amber-900);
 
   /* ---- spacing: a 4 px step */
   --hs-spacing-1: 4px;
@@ -100,6 +113,12 @@
   --hs-focus-lavender: 0 0 0 2px #ffffff, 0 0 0 4px var(--hs-color-primary-default);
   --hs-focus-olive: 0 0 0 2px #ffffff, 0 0 0 4px var(--hs-color-secondary-default);
   --hs-glow-olive: 0 0 12px rgb(122 150 99 / 0.8);
+
+  /* ---- scrollbars: a thin thumb on no track */
+  --hs-scrollbar-size: 10px;
+  --hs-scrollbar-thumb: var(--hs-color-border-strong);
+  --hs-scrollbar-thumb-hover: var(--hs-color-text-tertiary);
+  --hs-scrollbar-track: transparent;
 
   /* ---- type families */
   --hs-font-serif: 'EB Garamond Variable', 'EB Garamond', Georgia, 'Times New Roman', serif;

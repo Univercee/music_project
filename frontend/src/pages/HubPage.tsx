@@ -6,8 +6,8 @@ import { RichText } from '@/music/text/RichText';
 import { useGetCatalogQuery, useGetSharedQuery } from '@/shared/api/endpoints';
 import type { CatalogItem } from '@/shared/api/types';
 import { useContentLocale } from '@/shared/lib/locale';
-import { Button } from '@/shared/ui/Button';
-import { Alert, PageTitle, Spinner, TextField } from '@/shared/ui/primitives';
+import { Alert, Badge, PageTitle, SearchField, Spinner } from '@/shared/ui/primitives';
+import { Pager } from '@/shared/ui/Pager';
 
 /** Where an entry of the hub leads: a course to its map, a lesson straight to itself. */
 const hrefOf = (item: CatalogItem) =>
@@ -25,17 +25,17 @@ function CatalogCard({ item }: { item: CatalogItem }) {
   return (
     <Link
       to={hrefOf(item)}
-      className="flex h-full flex-col rounded-2xl border border-line bg-surface p-5 shadow-sm transition-colors hover:border-brand"
+      className="flex h-full flex-col rounded-3xl bg-surface p-6 shadow-xs transition-shadow hover:shadow-md"
     >
-      <p className="mb-2 flex flex-wrap items-center gap-2 text-xs font-medium">
-        <span className="rounded-full bg-brand-soft px-2.5 py-1 text-brand">
-          {t(`hub.kind.${item.kind}`)}
-        </span>
+      <p className="mb-3 flex flex-wrap items-center gap-2">
+        <Badge tone="info">{t(`hub.kind.${item.kind}`)}</Badge>
         {item.author.official ? (
-          <span className="rounded-full bg-ok-soft px-2.5 py-1 text-ok">{t('hub.official')}</span>
+          <Badge tone="ok" icon="verified">
+            {t('hub.official')}
+          </Badge>
         ) : null}
       </p>
-      <h2 className="text-lg font-bold">
+      <h2 className="hs-h3">
         <RichText text={item.title} />
       </h2>
       {item.description ? (
@@ -84,9 +84,9 @@ export function HubPage() {
         </section>
       ) : null}
 
-      <TextField
+      <SearchField
         label={t('hub.search')}
-        type="search"
+        placeholder={t('hub.search')}
         value={search}
         onChange={(event) => {
           setSearch(event.target.value);
@@ -109,24 +109,7 @@ export function HubPage() {
         ))}
       </ul>
 
-      {cursors.length > 0 || next ? (
-        <div className="mt-6 flex justify-between">
-          <Button
-            variant="secondary"
-            disabled={cursors.length === 0}
-            onClick={() => setCursors(cursors.slice(0, -1))}
-          >
-            {t('hub.previous')}
-          </Button>
-          <Button
-            variant="secondary"
-            disabled={!next}
-            onClick={() => next && setCursors([...cursors, next])}
-          >
-            {t('hub.next')}
-          </Button>
-        </div>
-      ) : null}
+      <Pager cursors={cursors} next={next} onChange={setCursors} labels={{ previous: t('hub.previous'), next: t('hub.next') }} />
     </>
   );
 }

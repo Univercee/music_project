@@ -7,10 +7,10 @@ import { useGetHelpArticleQuery, useGetHelpIndexQuery } from '@/shared/api/endpo
 import type { HelpAudience } from '@/shared/api/types';
 import { isLocale, LOCALE_NAMES, useContentLocale, type Locale } from '@/shared/lib/locale';
 import { Alert, Card, PageTitle, Spinner } from '@/shared/ui/primitives';
+import { linkButton } from '@/shared/ui/Button';
 
 const AUDIENCES: HelpAudience[] = ['student', 'teacher'];
-const linkButton =
-  'inline-flex h-10 items-center rounded-lg border border-line bg-surface px-4 text-sm font-medium hover:bg-sunken';
+const actionLink = linkButton('secondary');
 
 function Back() {
   const { t } = useTranslation('help');
@@ -36,7 +36,7 @@ export function HelpIndexPage() {
       {!index.data && !index.isError ? <Spinner label={t('common:loading')} /> : null}
       {index.data?.canEdit ? (
         <p className="mb-6">
-          <Link to="/help/new" className={linkButton}>
+          <Link to="/help/new" className={actionLink}>
             {t('editor.new')}
           </Link>
         </p>
@@ -105,7 +105,7 @@ export function HelpArticlePage() {
       </Card>
       {data.canEdit ? (
         <p className="mt-4">
-          <Link to={`/help/${data.slug}/edit?lang=${lang}`} className={linkButton}>
+          <Link to={`/help/${data.slug}/edit?lang=${lang}`} className={actionLink}>
             {t('editor.edit')}
           </Link>
         </p>

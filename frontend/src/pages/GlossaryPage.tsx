@@ -5,7 +5,7 @@ import { useLocation } from 'react-router';
 import { useMusicFormatter } from '@/music/i18n/MusicI18n';
 import { termAnchor, type TermRef } from '@/music/text/segments';
 import { cn } from '@/shared/lib/cn';
-import { Alert, PageTitle, TextField } from '@/shared/ui/primitives';
+import { Alert, PageTitle, SearchField } from '@/shared/ui/primitives';
 
 /** The order of the page: the words of notation first, the families of terms after. */
 const SECTIONS = [
@@ -47,9 +47,9 @@ export function GlossaryPage() {
   return (
     <>
       <PageTitle subtitle={t('glossary.subtitle')}>{t('glossary.title')}</PageTitle>
-      <TextField
+      <SearchField
         label={t('glossary.search')}
-        type="search"
+        placeholder={t('glossary.search')}
         value={search}
         onChange={(event) => setSearch(event.target.value)}
         className="mb-6 max-w-md"

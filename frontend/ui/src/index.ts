@@ -5,6 +5,7 @@
  *   import '@fml/ui/styles.css';
  *   import { Button } from '@fml/ui';
  */
+export * from './components/Alert';
 export * from './components/BottomTabBar';
 export * from './components/Button';
 export * from './components/Card';
@@ -17,6 +18,9 @@ export * from './components/ResonatorCard';
 export * from './components/ScaleDegree';
 export * from './components/SearchField';
 export * from './components/SegmentedControl';
+export * from './components/Select';
+export * from './components/Spinner';
+export * from './components/TextField';
 export * from './components/ToolTile';
 export * from './components/TopBar';
 export * from './components/Toggle';

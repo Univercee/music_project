@@ -15,7 +15,9 @@
     "students": "Ученики",
     "history": "История",
     "glossary": "Справочник",
-    "help": "Справка"
+    "help": "Справка",
+    "account": "Аккаунт",
+    "more": "Ещё"
   },
   "status": {
     "completed": "Пройден",

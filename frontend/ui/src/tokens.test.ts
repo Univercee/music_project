@@ -60,6 +60,16 @@ describe('the base stylesheet', () => {
     expect(read('styles/index.css')).toContain("@import './base.css';");
   });
 
+  it('styles every scrollbar from tokens, with a fallback for browsers without the standard properties', () => {
+    const base = read('styles/base.css');
+    expect(base).toMatch(/\* \{\s*scrollbar-width: thin;\s*scrollbar-color: var\(--hs-scrollbar-thumb\) var\(--hs-scrollbar-track\);/);
+    expect(base).toContain('@supports not (scrollbar-color: auto)');
+    expect(base).toContain('::-webkit-scrollbar-thumb');
+    for (const name of ['size', 'thumb', 'thumb-hover', 'track']) expect(css).toContain(`--hs-scrollbar-${name}:`);
+    // The thumb is a colour of the kit, not one of its own.
+    expect(css).toMatch(/--hs-scrollbar-thumb: var\(--hs-color-[\w-]+\);/);
+  });
+
   it('does not leave that to the page that shows the kit', () => {
     // Storybook and the application do not load the showcase's stylesheets.
     for (const sheet of ['showcase/page.css', 'showcase/showcase.module.css', 'showcase/screen.module.css']) {
@@ -85,6 +95,12 @@ describe('the lists the showcase prints', () => {
     const shown = new Set(COLOR_GROUPS.flatMap((group) => group.tokens));
     // text-on-primary is the same white as text-on-inverse: shown once.
     expect(declared.filter((name) => !shown.has(name))).toEqual(['text-on-primary']);
+  });
+
+  it('has a colour for failure and one for caution, each with a container to sit on', () => {
+    for (const state of ['danger', 'warning']) {
+      for (const part of ['default', 'container', 'on-container']) expect(css).toContain(`--hs-color-${state}-${part}:`);
+    }
   });
 
   it('every semantic colour refers to the palette, never to a raw value', () => {

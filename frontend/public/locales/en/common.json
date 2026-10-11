@@ -15,7 +15,9 @@
     "students": "Students",
     "history": "History",
     "glossary": "Glossary",
-    "help": "Help"
+    "help": "Help",
+    "account": "Account",
+    "more": "More"
   },
   "status": {
     "completed": "Completed",

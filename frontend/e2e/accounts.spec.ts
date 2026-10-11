@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import {
   API,
   confirmationToken,
+  openSettings,
   PASSWORD,
   register,
   registerViaApi,
@@ -44,13 +45,13 @@ test('a new account signs in only after opening the link from its mail', async (
   await expect(page.getByRole('heading', { level: 1, name: 'Hub' })).toBeVisible();
 
   // The role chosen at registration is the one the account has.
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await openSettings(page);
   await expect(page.getByText('Your roles: Student, Teacher')).toBeVisible();
 });
 
 test('a student can become a teacher later', async ({ page }) => {
   await register(page);
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await openSettings(page);
   await expect(page.getByText('Your roles: Student', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Become a teacher' }).click();
   await expect(page.getByText('Your roles: Student, Teacher')).toBeVisible();

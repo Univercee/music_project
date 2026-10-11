@@ -28,3 +28,11 @@
   background: var(--hs-color-bg-muted);
   color: var(--hs-color-text-primary);
 }
+.danger {
+  background: var(--hs-color-danger-container);
+  color: var(--hs-color-danger-on-container);
+}
+.warning {
+  background: var(--hs-color-warning-container);
+  color: var(--hs-color-warning-on-container);
+}

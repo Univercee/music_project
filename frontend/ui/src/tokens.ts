@@ -27,6 +27,10 @@ export const COLOR_GROUPS: { title: string; tokens: string[] }[] = [
     title: 'Secondary · олива',
     tokens: ['secondary-default', 'secondary-hover', 'secondary-soft', 'secondary-camo', 'secondary-container', 'secondary-container-soft', 'secondary-on-container', 'secondary-deep', 'secondary-tint'],
   },
+  {
+    title: 'Состояния · ошибка и предупреждение',
+    tokens: ['danger-default', 'danger-container', 'danger-on-container', 'warning-default', 'warning-container', 'warning-on-container'],
+  },
 ];
 
 export const SPACING = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24] as const;
