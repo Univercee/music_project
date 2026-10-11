@@ -1,0 +1,12 @@
+/* The page the showcase lives on. Nothing here is part of the kit. */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+}
+body {
+  margin: 0;
+  background: var(--hs-color-bg-canvas);
+  color: var(--hs-color-text-primary);
+  font: var(--hs-type-body);
+  -webkit-font-smoothing: antialiased;
+}

@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* The UI kit styles itself (CSS Modules): its sources hold no utility classes. */
+@source not '../ui';
 
 /* Semantic colours. Components use these names, so a theme is one block of variables. */
 :root {

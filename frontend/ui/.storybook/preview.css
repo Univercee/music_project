@@ -1,0 +1,7 @@
+/* The canvas a story is drawn on: the kit's page colours and text, as in an application. */
+body {
+  background: var(--hs-color-bg-canvas);
+  color: var(--hs-color-text-primary);
+  font: var(--hs-type-body);
+  -webkit-font-smoothing: antialiased;
+}

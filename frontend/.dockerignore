@@ -1,5 +1,6 @@
-node_modules
-dist
+**/node_modules
+**/dist
 playwright-report
 test-results
 .vite
+ui/storybook-static

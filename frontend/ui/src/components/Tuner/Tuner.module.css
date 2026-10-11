@@ -1,0 +1,153 @@
+.tuner {
+  gap: var(--hs-spacing-6);
+}
+.header,
+.footer {
+  display: flex;
+  flex-direction: var(--hs-tuner-direction);
+  align-items: var(--hs-tuner-align);
+  justify-content: space-between;
+  gap: var(--hs-spacing-3);
+}
+.titleRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hs-spacing-3);
+}
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--hs-radius-full);
+  background: var(--hs-color-secondary-camo);
+}
+.title {
+  margin: 0;
+  font: var(--hs-type-h3);
+}
+.note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hs-spacing-2);
+  padding: 4px var(--hs-spacing-3);
+  border-radius: var(--hs-radius-full);
+  background: rgb(255 255 255 / 0.1);
+  color: rgb(255 255 255 / 0.9);
+  font: var(--hs-type-label);
+  white-space: nowrap;
+}
+
+.scale {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-spacing-3);
+}
+.labels {
+  display: flex;
+  justify-content: space-between;
+  /* The labels stand over the ends of the ticks, which are inset by the track's padding. */
+  padding: 0 12px;
+  font: var(--hs-type-mono);
+  color: rgb(255 255 255 / 0.6);
+}
+.minor {
+  display: var(--hs-tuner-minor-display);
+}
+.zero {
+  color: var(--hs-color-secondary-container);
+}
+.track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 32px;
+  padding: 0 24px;
+  border-radius: var(--hs-radius-full);
+  background: rgb(255 255 255 / 0.05);
+}
+.tick {
+  width: 2px;
+  height: 12px;
+  border-radius: 1px;
+  background: rgb(255 255 255 / 0.5);
+}
+.short {
+  height: 8px;
+}
+.centre {
+  height: 20px;
+  background: var(--hs-color-secondary-camo);
+}
+.needle {
+  position: absolute;
+  top: 4px;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  border-radius: var(--hs-radius-full);
+  background: var(--hs-color-secondary-camo);
+  box-shadow: var(--hs-glow-olive);
+  transition: left 120ms ease-out;
+}
+.readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hs-spacing-3);
+}
+.deviation {
+  font: var(--hs-type-caption);
+  letter-spacing: var(--hs-caption-ls);
+  color: rgb(255 255 255 / 0.7);
+}
+.value {
+  font: var(--hs-type-mono);
+  letter-spacing: 0;
+  color: var(--hs-color-secondary-container);
+}
+.status {
+  padding: 3px 10px;
+  border-radius: var(--hs-radius-full);
+  background: color-mix(in srgb, var(--hs-color-secondary-camo) 25%, transparent);
+  color: var(--hs-color-secondary-container);
+  font: var(--hs-type-overline);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.references {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hs-spacing-2);
+}
+.reference {
+  padding: 6px var(--hs-spacing-3);
+  border: 0;
+  border-radius: var(--hs-radius-full);
+  background: rgb(255 255 255 / 0.1);
+  color: var(--hs-color-text-on-inverse);
+  font: var(--hs-type-label);
+  cursor: pointer;
+}
+.reference:hover {
+  background: rgb(255 255 255 / 0.18);
+}
+.reference[aria-pressed='true'] {
+  background: var(--hs-color-primary-default);
+}
+.reference:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--hs-color-bg-inverse), 0 0 0 4px var(--hs-color-primary-container);
+}
+.calibration {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hs-spacing-2);
+  font: var(--hs-type-caption);
+  letter-spacing: var(--hs-caption-ls);
+  color: rgb(255 255 255 / 0.8);
+}
+.calibration svg {
+  color: var(--hs-color-secondary-container);
+}

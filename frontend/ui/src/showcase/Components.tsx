@@ -1,0 +1,204 @@
+import { useState } from 'react';
+
+import { BottomTabBar } from '../components/BottomTabBar';
+import { Button, type ButtonVariant } from '../components/Button';
+import { Card } from '../components/Card';
+import { Chip } from '../components/Chip';
+import type { IconName } from '../components/Icon';
+import { IconButton, type IconButtonVariant } from '../components/IconButton';
+import { LessonCard } from '../components/LessonCard';
+import { Meter, Progress } from '../components/Progress';
+import { ResonatorCard } from '../components/ResonatorCard';
+import { ScaleDegree } from '../components/ScaleDegree';
+import { SearchField } from '../components/SearchField';
+import { SegmentedControl } from '../components/SegmentedControl';
+import { ToolTile } from '../components/ToolTile';
+import { TopBar } from '../components/TopBar';
+import { Toggle } from '../components/Toggle';
+import { Tuner } from '../components/Tuner';
+
+import { DEGREES, LINKS, MODES, TABS, type Mode } from './data';
+import { Block, Sample, Section } from './Layout';
+import styles from './showcase.module.css';
+
+const BUTTONS: { variant: ButtonVariant; icon: IconName; label: string; pressed: string }[] = [
+  { variant: 'primary', icon: 'play-circle', label: 'Начать диктант', pressed: 'Играет' },
+  { variant: 'secondary', icon: 'mic', label: 'Спеть в ладу', pressed: 'Слушаю тон…' },
+  { variant: 'ghost', icon: 'score', label: 'Партитура нот', pressed: 'Выбрано' },
+];
+const ICON_BUTTONS: { variant: IconButtonVariant; icon: IconName; label: string }[] = [
+  { variant: 'primary', icon: 'play', label: 'Воспроизвести' },
+  { variant: 'secondary', icon: 'note', label: 'Камертон' },
+  { variant: 'tonal', icon: 'volume', label: 'Громкость' },
+  { variant: 'neutral', icon: 'repeat', label: 'Повтор' },
+  { variant: 'ghost', icon: 'share', label: 'Поделиться' },
+];
+
+/** Every component, in every state a learner can meet it in. All of it is live. */
+export function Components() {
+  const [query, setQuery] = useState('G-dur соль мажор');
+  const [reference, setReference] = useState(true);
+  const [double, setDouble] = useState(false);
+  const [mode, setMode] = useState<Mode>('melody');
+  const [tonic, setTonic] = useState('I');
+  const [cents, setCents] = useState(1.8);
+  const [pitch, setPitch] = useState('440 Hz');
+  const [section, setSection] = useState('overview');
+  const [voice, setVoice] = useState(0);
+
+  return (
+    <Section id="components" number="03" title="Компоненты" note="Все живые: наведите, нажмите, пройдите клавишей Tab">
+      <Block wide title="Button" note="primary — одно главное действие на экране, secondary — пение и звук, ghost — всё остальное. Высота 36 / 40 / 44 px по устройству." usage={'<Button variant="primary" icon="play-circle">Начать диктант</Button>'}>
+        {BUTTONS.map((button) => (
+          <Sample key={button.variant} label={button.variant}>
+            <Button variant={button.variant} icon={button.icon}>
+              {button.label}
+            </Button>
+            <Button variant={button.variant} icon={button.icon} pressed>
+              {button.pressed}
+            </Button>
+            <Button variant={button.variant} icon={button.icon} disabled>
+              Недоступно
+            </Button>
+            <Button variant={button.variant}>Без иконки</Button>
+          </Sample>
+        ))}
+      </Block>
+
+      <Block title="IconButton" note="Круглая кнопка с одной иконкой. label обязателен: это её единственное имя." usage={'<IconButton icon="play" label="Воспроизвести" variant="primary" />'}>
+        <Sample label="варианты">
+          {ICON_BUTTONS.map((button) => (
+            <IconButton key={button.variant} {...button} />
+          ))}
+        </Sample>
+        <Sample label="нажата · недоступна">
+          <IconButton icon="repeat" label="Повтор включён" pressed />
+          <IconButton icon="mic-off" label="Микрофон выключен" disabled />
+        </Sample>
+      </Block>
+
+      <Block title="Chip" note="Статус или метка. Смысл несёт текст, цвет его только поддерживает." usage={'<Chip tone="success" icon="check-circle">Освоено 100%</Chip>'}>
+        <Sample label="тона">
+          <Chip tone="success" icon="check-circle">
+            Освоено 100%
+          </Chip>
+          <Chip tone="focus" icon="focus">
+            Текущий фокус
+          </Chip>
+          <Chip tone="locked" icon="lock">
+            Заблокировано
+          </Chip>
+          <Chip tone="accent">528 Hz Sol</Chip>
+          <Chip tone="neutral">Дорийский лад</Chip>
+        </Sample>
+      </Block>
+
+      <Block title="SearchField" note="Поле поиска; с onVoice появляется микрофон. Кольцо фокуса — на всём поле." usage={'<SearchField label="Поиск по гаммам" onVoice={listen} />'}>
+        <Sample label="с голосовым вводом">
+          <SearchField label="Поиск по гаммам" placeholder="Поиск гаммы или лада" value={query} onChange={(event) => setQuery(event.target.value)} onVoice={() => setVoice(voice + 1)} voiceLabel="Голосовой ввод" className={styles.field} />
+        </Sample>
+        <Sample label="пустое · недоступное">
+          <SearchField label="Поиск интервала" placeholder="Поиск гаммы или лада" className={styles.field} />
+          <SearchField label="Поиск недоступен" placeholder="Поиск недоступен" disabled className={styles.field} />
+        </Sample>
+        <p className={`hs-body-s ${styles.muted}`} role="status">
+          Запрос: «{query}» · микрофон нажат {voice} раз
+        </p>
+      </Block>
+
+      <Block title="Toggle" note="Настройка, которая применяется сразу. Подпись — часть компонента и его доступное имя." usage={'<Toggle label="Гармонический дубль" checked={on} onChange={setOn} />'}>
+        <div className={styles.stack}>
+          <Toggle label="Аудио-ориентир камертона" description="Непрерывный тон A4" checked={reference} onChange={setReference} />
+          <Toggle label="Гармонический дубль" description="Добавлять терцию" checked={double} onChange={setDouble} />
+          <Toggle label="Запись сессии" description="Недоступно без микрофона" checked={false} onChange={() => undefined} disabled />
+        </div>
+      </Block>
+
+      <Block title="SegmentedControl" note="Один выбор из нескольких. Для диктора это группа радиокнопок; стрелки меняют выбор." usage={'<SegmentedControl label="Режим" options={modes} value={mode} onChange={setMode} />'}>
+        <SegmentedControl label="Режим упражнения" options={MODES} value={mode} onChange={setMode} />
+        <p className={`hs-body-s ${styles.muted}`} role="status">
+          Выбрано: {MODES.find((option) => option.value === mode)?.label}
+        </p>
+      </Block>
+
+      <Block title="ScaleDegree" note="Ступень лада: обычная, выбранная (tonic) и пропетая чисто (sung)." usage={'<ScaleDegree degree="V" syllable="Sol" state="sung" />'}>
+        <div className={styles.degrees}>
+          {DEGREES.map(([degree, syllable]) => (
+            <ScaleDegree key={degree} degree={degree} syllable={syllable} state={degree === tonic ? 'tonic' : degree === 'V' ? 'sung' : 'default'} onClick={() => setTonic(degree)} />
+          ))}
+        </div>
+      </Block>
+
+      <Block title="Progress · Meter" note="Progress — одна полоса; Meter — полоса с названием и числом. Число написано всегда." usage={'<Meter label="Интервалы вверх" value={94} />'}>
+        <div className={styles.stack}>
+          <Meter label="Интервалы вверх" value={94} />
+          <Meter label="Трезвучия в ладу" value={88} tone="lavender" />
+          <Meter label="Септаккорды на слух" value={76} tone="soft" />
+          <Progress label="Загрузка урока" value={35} />
+        </div>
+      </Block>
+
+      <Block wide title="TopBar" note="Шапка приложения. На Desktop — вся навигация и эталон строя, на Tablet — первые четыре раздела, на Mobile — заголовок текущего раздела." usage={'<TopBar brand="Harmonic Solfeggio" links={links} activeId={id} onNavigate={go} />'}>
+        <div className={styles.frame}>
+          <TopBar brand="Harmonic Solfeggio" links={LINKS} activeId={section} onNavigate={setSection} navLabel="Основная" badge={<Chip tone="success">v3.0 Laurel</Chip>} pitch="A4 = 440 Hz" onMenu={() => undefined} menuLabel="Настройки" accountLabel="Профиль" />
+        </div>
+      </Block>
+
+      <Block title="BottomTabBar" note="Навигация телефона: 3–5 разделов, цель касания 48 px." usage={'<BottomTabBar items={tabs} activeId={id} onSelect={go} />'}>
+        <div className={`${styles.frame} ${styles.phone}`}>
+          <BottomTabBar label="Разделы" items={TABS} activeId={section} onSelect={setSection} />
+        </div>
+      </Block>
+
+      <Block title="Card" note="Поверхность: белая, утопленная и тёмная акцентная." usage={'<Card tone="sunken">…</Card>'}>
+        <div className={styles.stack}>
+          <Card radius="md">
+            <span className="hs-label">surface</span>
+          </Card>
+          <Card tone="sunken" radius="md">
+            <span className="hs-label">sunken</span>
+          </Card>
+          <Card tone="inverse" radius="md">
+            <span className="hs-label">inverse</span>
+          </Card>
+        </div>
+      </Block>
+
+      <Block title="LessonCard" note="Урок в списке: метка, заголовок, прогресс и вход." usage={'<LessonCard tag="Урок 14" title="…" progress={82} actionLabel="Продолжить" />'}>
+        <LessonCard tag="Урок 14" duration="12 мин" title="Квинтовый круг и разрешение неустойчивых ступеней" description="Интонационная работа над вводными тонами VII и II в мажорных трезвучиях." progress={82} progressLabel="Прогресс ступени" actionLabel="Продолжить" />
+      </Block>
+
+      <Block title="ResonatorCard" note="Тёмная акцентная карточка. Не больше одной на экран." usage={'<ResonatorCard tag="Резонатор" title="…" actionLabel="Подать резонанс" />'}>
+        <ResonatorCard tag="Резонатор" title="Чистый тон Solfeggio 528 Hz" description="Частота трансформации и гармонизации слухового нерва в покое." parameter={{ label: 'Синусоида 1.0', value: '-12 dB' }} actionLabel="Подать резонанс" />
+      </Block>
+
+      <Block wide title="ToolTile" note="Быстрый инструмент. С onOpen вся плитка — кнопка." usage={'<ToolTile icon="metronome" title="Метроном" value="120 BPM" meta="4/4" />'}>
+        <div className={styles.tiles}>
+          <ToolTile icon="metronome" title="Метроном" value="120 BPM" meta="4/4" tone="lavender" onOpen={() => undefined} />
+          <ToolTile icon="tuning-fork" title="Камертон" value="440.00 Hz" meta="A4" tone="olive" onOpen={() => undefined} />
+          <ToolTile icon="shuffle" title="Генератор" value="Ч.4 • М.6" meta="Случайный" tone="neutral" />
+          <ToolTile icon="dictation" title="Диктант" value="8 тактов" meta="Экзамен" tone="solid" />
+        </div>
+      </Block>
+
+      <Block wide title="Tuner" note="Отклонение пропетой ноты от эталона в центах. Передвиньте ползунок — стрелка и число следуют за ним." usage={'<Tuner title="Тюнер" note="G4 Sol • 392.2 Hz" cents={1.8} deviationLabel="Отклонение:" />'}>
+        <Tuner
+          title="Интонационный тюнер"
+          note="G4 Sol • 392.2 Hz"
+          cents={cents}
+          deviationLabel="Отклонение:"
+          status={Math.abs(cents) <= 5 ? 'Чистый унисон' : cents > 0 ? 'Завышено' : 'Занижено'}
+          references={['432 Hz', '440 Hz', '444 Hz']}
+          activeReference={pitch}
+          onReferenceChange={setPitch}
+          referencesLabel="Эталон строя"
+          calibration="Калибровка активна"
+        />
+        <label className={`hs-label ${styles.slider}`}>
+          Отклонение для примера, центы
+          <input type="range" min={-60} max={60} step={0.1} value={cents} onChange={(event) => setCents(Number(event.target.value))} />
+        </label>
+      </Block>
+    </Section>
+  );
+}

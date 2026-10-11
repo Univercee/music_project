@@ -1,0 +1,49 @@
+.degree {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* In a row that is narrower than seven keys, the keys share what there is. */
+  flex: 0 1 var(--hs-degree-width);
+  min-width: 0;
+  width: var(--hs-degree-width);
+  height: var(--hs-degree-height);
+  padding: 0;
+  border: 0;
+  border-radius: var(--hs-radius-2xl);
+  background: var(--hs-color-bg-muted);
+  color: var(--hs-color-text-primary);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+.degree:hover {
+  background: var(--hs-color-border-default);
+}
+.degree:focus-visible {
+  outline: none;
+  box-shadow: var(--hs-focus-lavender);
+}
+.numeral {
+  font: var(--hs-type-label);
+}
+.syllable {
+  font: var(--hs-type-caption);
+  color: var(--hs-color-text-secondary);
+}
+.tonic,
+.tonic:hover {
+  background: var(--hs-color-primary-default);
+  color: var(--hs-color-text-on-primary);
+  box-shadow: var(--hs-shadow-xs);
+}
+.sung,
+.sung:hover {
+  background: var(--hs-color-secondary-container);
+  color: var(--hs-color-secondary-on-container);
+}
+.tonic .syllable,
+.sung .syllable {
+  color: inherit;
+}

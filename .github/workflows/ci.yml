@@ -84,6 +84,17 @@ jobs:
       - name: Build
         run: pnpm build
 
+      # The UI kit is a package of the same workspace, checked on its own.
+      - name: UI kit — lint, types, tests
+        run: |
+          pnpm -C ui lint
+          pnpm -C ui typecheck
+          pnpm -C ui test
+      - name: UI kit — showcase and Storybook build
+        run: |
+          pnpm -C ui build
+          pnpm -C ui build-storybook
+
   e2e:
     needs: [backend, frontend]
     runs-on: ubuntu-latest

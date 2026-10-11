@@ -1,0 +1,62 @@
+/*
+ * The one global rule of the kit. Its components are sized with their padding
+ * and border included (a card that is `height: 100%` of a grid row, a field of a
+ * fixed height); without this they outgrow the place they are given.
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/*
+ * Type classes for text that is not inside a component: headings and paragraphs of
+ * a page. Components carry their own type through the same tokens.
+ */
+.hs-display {
+  font: var(--hs-type-display);
+  letter-spacing: -0.01em;
+}
+.hs-h2 {
+  font: var(--hs-type-h2);
+}
+.hs-h3 {
+  font: var(--hs-type-h3);
+}
+.hs-numeric {
+  font: var(--hs-type-numeric);
+}
+.hs-body-l {
+  font: var(--hs-type-body-l);
+}
+.hs-body {
+  font: var(--hs-type-body);
+}
+.hs-body-s {
+  font: var(--hs-type-body-s);
+}
+.hs-label {
+  font: var(--hs-type-label);
+  letter-spacing: var(--hs-label-ls);
+}
+.hs-caption {
+  font: var(--hs-type-caption);
+  letter-spacing: var(--hs-caption-ls);
+}
+.hs-overline {
+  font: var(--hs-type-overline);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hs-mono {
+  font: var(--hs-type-mono);
+}
+
+/* Whoever asked the system for less motion gets none from the kit. */
+@media (prefers-reduced-motion: reduce) {
+  [class*='hs-'],
+  [data-hs] {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

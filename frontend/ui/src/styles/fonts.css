@@ -1,0 +1,7 @@
+/*
+ * The three families of the kit, served from the bundle (no request to a font CDN).
+ * Optional: an application that already loads them can skip this file.
+ */
+@import '@fontsource-variable/eb-garamond';
+@import '@fontsource-variable/manrope';
+@import '@fontsource-variable/jetbrains-mono';

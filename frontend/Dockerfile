@@ -12,6 +12,8 @@ WORKDIR /app
 # ---- dependencies only: cached until the manifest or the lockfile change ----
 FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+# The workspace's packages: their manifests are part of what the lockfile describes.
+COPY ui/package.json ui/
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store pnpm install --frozen-lockfile
 
 # ---- dev: Vite with hot reload; source is bind-mounted by docker compose ----

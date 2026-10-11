@@ -1,0 +1,57 @@
+.card {
+  height: 100%;
+}
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.tag {
+  padding: 3px 10px;
+  border-radius: var(--hs-radius-full);
+  background: rgb(255 255 255 / 0.1);
+  /* Light olive, not the dark one: the dark one cannot be read on this background. */
+  color: var(--hs-color-secondary-container);
+  font: var(--hs-type-overline);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.wave {
+  color: var(--hs-color-primary-container);
+}
+.title {
+  margin: 0;
+  font: var(--hs-type-h3);
+}
+.description {
+  margin: 0;
+  font: var(--hs-type-body-s);
+  color: rgb(255 255 255 / 0.7);
+}
+.parameter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hs-spacing-3);
+  padding: var(--hs-spacing-3);
+  border-radius: var(--hs-radius-md);
+  background: rgb(255 255 255 / 0.05);
+}
+.parameterName {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hs-spacing-2);
+  font: var(--hs-type-mono);
+  color: rgb(255 255 255 / 0.9);
+}
+.parameterIcon {
+  color: var(--hs-color-secondary-container);
+}
+.parameterValue {
+  font: var(--hs-type-caption);
+  letter-spacing: var(--hs-caption-ls);
+  color: rgb(255 255 255 / 0.6);
+}
+.action {
+  margin-top: auto;
+}

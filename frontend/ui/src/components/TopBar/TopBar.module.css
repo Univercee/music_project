@@ -1,0 +1,149 @@
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hs-spacing-4);
+  height: 64px;
+  padding: 0 var(--hs-page-margin);
+  background: color-mix(in srgb, var(--hs-color-bg-canvas) 88%, transparent);
+  backdrop-filter: blur(24px);
+  box-shadow: var(--hs-shadow-md);
+}
+
+.brand {
+  display: var(--hs-topbar-brand-display);
+  align-items: center;
+  gap: var(--hs-spacing-2);
+  min-width: 0;
+  /* One line tall, and wrapping: a badge there is no room for goes to a second
+     line, out of sight, instead of being cut in half. */
+  flex-wrap: wrap;
+  font: var(--hs-type-h3);
+  height: 1lh;
+  overflow: hidden;
+}
+.logo {
+  flex: none;
+  color: var(--hs-color-primary-default);
+}
+.name {
+  font: var(--hs-type-h3);
+  color: var(--hs-color-text-primary);
+  white-space: nowrap;
+  margin-right: var(--hs-spacing-2);
+}
+
+/* The phone's version of the brand: the current section, and whose app it is. */
+.section {
+  display: var(--hs-topbar-section-display);
+  align-items: center;
+  gap: var(--hs-spacing-3);
+  min-width: 0;
+}
+.tile {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--hs-radius-full);
+  background: var(--hs-color-primary-container);
+  color: var(--hs-color-primary-deep);
+}
+.sectionText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sectionTitle {
+  font: var(--hs-type-h3);
+  color: var(--hs-color-text-primary);
+}
+.sectionBrand {
+  font: var(--hs-type-overline);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hs-color-text-secondary);
+}
+
+.nav {
+  display: var(--hs-topbar-nav-display);
+  gap: var(--hs-spacing-1);
+  padding: var(--hs-spacing-1);
+  border-radius: var(--hs-radius-full);
+  background: var(--hs-color-bg-sunken);
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--hs-segment-pad-y) var(--hs-segment-pad-x);
+  border-radius: var(--hs-radius-full);
+  color: var(--hs-color-text-secondary);
+  font: var(--hs-type-label);
+  letter-spacing: var(--hs-label-ls);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.link:hover {
+  color: var(--hs-color-text-primary);
+}
+.link[aria-current='page'] {
+  background: var(--hs-color-primary-hover);
+  color: var(--hs-color-text-on-primary);
+}
+.link:focus-visible {
+  outline: none;
+  box-shadow: var(--hs-focus-lavender);
+}
+/* Sections after the fourth: desktop only. */
+.more {
+  display: var(--hs-topbar-more-display);
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--hs-spacing-2);
+}
+.pitch {
+  display: var(--hs-topbar-pitch-display);
+  align-items: center;
+  gap: var(--hs-spacing-2);
+  padding: 10px var(--hs-spacing-3);
+  margin-right: var(--hs-spacing-1);
+  border-radius: var(--hs-radius-full);
+  background: var(--hs-color-bg-sunken);
+  color: var(--hs-color-text-secondary);
+  font: var(--hs-type-caption);
+  letter-spacing: var(--hs-caption-ls);
+  white-space: nowrap;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--hs-radius-full);
+  background: var(--hs-color-secondary-default);
+}
+.menu {
+  display: var(--hs-topbar-menu-display);
+}
+.avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--hs-radius-full);
+  background: var(--hs-color-primary-default);
+  color: var(--hs-color-text-on-primary);
+  cursor: pointer;
+}
+.avatar:focus-visible {
+  outline: none;
+  box-shadow: var(--hs-focus-lavender);
+}

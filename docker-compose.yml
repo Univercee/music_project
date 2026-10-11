@@ -89,6 +89,7 @@ services:
     volumes:
       - ./frontend:/app
       - /app/node_modules
+      - /app/ui/node_modules
     environment:
       # File watching through a Windows bind mount needs polling.
       VITE_USE_POLLING: ${VITE_USE_POLLING:-true}

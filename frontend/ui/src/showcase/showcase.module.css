@@ -1,0 +1,310 @@
+.page {
+  min-height: 100vh;
+}
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--hs-spacing-3) var(--hs-spacing-6);
+  padding: var(--hs-spacing-3) var(--hs-page-margin);
+  background: color-mix(in srgb, var(--hs-color-bg-canvas) 90%, transparent);
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--hs-color-border-default);
+}
+.home {
+  color: var(--hs-color-text-primary);
+  text-decoration: none;
+  margin-right: auto;
+}
+.parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hs-spacing-4);
+}
+.parts a {
+  color: var(--hs-color-text-secondary);
+  text-decoration: none;
+}
+.parts a:hover {
+  color: var(--hs-color-primary-default);
+}
+.devices {
+  flex: 1 1 360px;
+  max-width: 420px;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-spacing-16);
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: var(--hs-spacing-12) var(--hs-page-margin) var(--hs-spacing-24);
+}
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-spacing-3);
+  max-width: 820px;
+}
+.intro h1,
+.intro p {
+  margin: 0;
+}
+.accent {
+  color: var(--hs-color-secondary-default);
+}
+.muted {
+  color: var(--hs-color-text-secondary);
+}
+.pinned {
+  display: contents;
+}
+
+.section {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: var(--hs-spacing-6);
+}
+.sectionHeader {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--hs-spacing-3);
+}
+.sectionTitle {
+  margin: 0;
+  color: var(--hs-color-secondary-default);
+}
+.rule {
+  width: 64px;
+  height: 1px;
+  background: var(--hs-color-border-default);
+}
+.sectionNote {
+  margin: 0;
+  color: var(--hs-color-text-secondary);
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-spacing-5);
+  min-width: 0;
+  padding: var(--hs-spacing-6);
+  border-radius: var(--hs-radius-lg);
+  background: var(--hs-color-bg-surface);
+  box-shadow: var(--hs-shadow-xs);
+}
+.wide {
+  grid-column: 1 / -1;
+}
+.blockHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-spacing-1);
+}
+.blockHeader h3,
+.blockHeader p {
+  margin: 0;
+}
+.usage {
+  align-self: flex-start;
+  max-width: 100%;
+  margin-top: var(--hs-spacing-2);
+  padding: 6px 10px;
+  overflow-x: auto;
+  border-radius: var(--hs-radius-sm);
+  background: var(--hs-color-bg-sunken);
+  color: var(--hs-color-primary-on-container);
+  white-space: nowrap;
+}
+.sample {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-spacing-2);
+}
+.sampleBody {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--hs-spacing-3);
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-spacing-4);
+}
+.field {
+  flex: 1 1 260px;
+}
+.degrees {
+  display: flex;
+  gap: 6px;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--hs-spacing-4);
+}
+.frame {
+  overflow: hidden;
+  border: 1px solid var(--hs-color-border-default);
+  border-radius: var(--hs-radius-md);
+}
+.phone {
+  max-width: 390px;
+}
+.slider {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-spacing-2);
+  color: var(--hs-color-text-secondary);
+}
+.slider input {
+  accent-color: var(--hs-color-primary-default);
+}
+
+/* ---- foundations */
+.ratio {
+  display: flex;
+  overflow: hidden;
+  border-radius: var(--hs-radius-md);
+  font: var(--hs-type-caption);
+}
+.ratio span {
+  padding: var(--hs-spacing-4);
+  white-space: nowrap;
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-spacing-3);
+}
+.group h4 {
+  margin: 0;
+}
+.swatches,
+.scale,
+.icons,
+.breakpoints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hs-spacing-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.swatch {
+  display: flex;
+  flex-direction: column;
+  width: 200px;
+  overflow: hidden;
+  border: 1px solid var(--hs-color-border-default);
+  border-radius: var(--hs-radius-md);
+}
+.swatchColor {
+  height: 64px;
+  border-bottom: 1px solid var(--hs-color-border-default);
+}
+.swatchInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--hs-spacing-3) var(--hs-spacing-4);
+}
+.scale {
+  align-items: flex-end;
+  gap: var(--hs-spacing-6);
+}
+.scale li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--hs-spacing-2);
+}
+.spacingBox {
+  border: 1px solid var(--hs-color-primary-default);
+  background: var(--hs-color-primary-container);
+}
+.radiusBox {
+  width: 88px;
+  height: 64px;
+  background: var(--hs-color-secondary-container);
+}
+.shadowBox {
+  width: 160px;
+  height: 80px;
+  margin: var(--hs-spacing-2) var(--hs-spacing-2) var(--hs-spacing-4);
+  border-radius: var(--hs-radius-md);
+  background: var(--hs-color-bg-surface);
+}
+.tableScroll {
+  overflow-x: auto;
+}
+.typeTable {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  text-align: left;
+}
+.typeTable th,
+.typeTable td {
+  padding: var(--hs-spacing-4) var(--hs-spacing-6) var(--hs-spacing-4) 0;
+  border-top: 1px solid var(--hs-color-border-default);
+  vertical-align: middle;
+}
+.typeTable thead th {
+  border-top: 0;
+  padding-top: 0;
+}
+.typeTable tbody th {
+  width: 220px;
+  font-weight: inherit;
+}
+.typeTable tbody th span {
+  display: block;
+}
+.icons li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--hs-spacing-2);
+  width: 112px;
+  padding: var(--hs-spacing-4) var(--hs-spacing-2);
+  border-radius: var(--hs-radius-md);
+  background: var(--hs-color-bg-sunken);
+  text-align: center;
+}
+.breakpoints {
+  align-items: flex-end;
+  gap: var(--hs-spacing-8);
+}
+.breakpoints li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-spacing-2);
+}
+.breakpoints li:nth-child(1) .grid {
+  width: 320px;
+}
+.breakpoints li:nth-child(2) .grid {
+  width: 192px;
+}
+.breakpoints li:nth-child(3) .grid {
+  width: 98px;
+}
+.grid {
+  display: flex;
+  border-radius: var(--hs-radius-sm);
+  background: var(--hs-color-bg-sunken);
+  overflow: hidden;
+}
+.grid span {
+  flex: 1;
+  background: color-mix(in srgb, var(--hs-color-primary-container) 70%, transparent);
+}

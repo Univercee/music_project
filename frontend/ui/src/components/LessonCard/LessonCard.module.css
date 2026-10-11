@@ -1,0 +1,44 @@
+.card {
+  height: 100%;
+}
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hs-spacing-3);
+}
+.duration {
+  font: var(--hs-type-caption);
+  letter-spacing: var(--hs-caption-ls);
+  color: var(--hs-color-text-secondary);
+}
+.title {
+  margin: 0;
+  font: var(--hs-type-h3);
+  color: var(--hs-color-text-primary);
+}
+.description {
+  margin: 0;
+  font: var(--hs-type-body-s);
+  color: var(--hs-color-text-secondary);
+}
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-spacing-2);
+}
+.progressRow {
+  display: flex;
+  justify-content: space-between;
+  font: var(--hs-type-caption);
+  letter-spacing: var(--hs-caption-ls);
+  color: var(--hs-color-text-secondary);
+}
+.percent {
+  color: var(--hs-color-secondary-default);
+  font-variant-numeric: tabular-nums;
+}
+/* The action sits at the bottom, however much text there is above. */
+.action {
+  margin-top: auto;
+}

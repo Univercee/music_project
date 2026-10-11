@@ -1,0 +1,458 @@
+/*
+ * Design tokens of the Harmonic Solfeggio kit.
+ *
+ * Three layers:
+ *   1. the palette (--hs-palette-*): raw colours, never used by components;
+ *   2. semantic colours, spacing, radii, shadows: what components refer to;
+ *   3. device values: sizes that differ between Desktop, Tablet and Mobile.
+ *
+ * Device values follow the viewport (>= 1280 desktop, 768-1279 tablet, <= 767
+ * mobile). An element with data-device="desktop|tablet|mobile" pins them for its
+ * subtree, whatever the viewport: that is how the showcase previews all three.
+ * The pinned blocks repeat the viewport ones; tokens.test.ts keeps them equal.
+ */
+
+:root {
+  /* ---- palette */
+  --hs-palette-neutral-0: #ffffff;
+  --hs-palette-neutral-50: #f8f9ff;
+  --hs-palette-neutral-100: #f1f3fb;
+  --hs-palette-neutral-150: #ebeef5;
+  --hs-palette-neutral-200: #e5e8ef;
+  --hs-palette-neutral-300: #e0e2ea;
+  --hs-palette-neutral-400: #c9c4d0;
+  --hs-palette-neutral-500: #797580;
+  --hs-palette-neutral-700: #48454f;
+  --hs-palette-neutral-800: #2d3136;
+  --hs-palette-neutral-900: #181c21;
+  --hs-palette-neutral-950: #15191e;
+  --hs-palette-lavender-100: #e6deff;
+  --hs-palette-lavender-400: #766da7;
+  --hs-palette-lavender-500: #5d548d;
+  --hs-palette-lavender-700: #483f76;
+  --hs-palette-lavender-900: #1c1248;
+  --hs-palette-olive-50: #faffee;
+  --hs-palette-olive-100: #d4eaba;
+  --hs-palette-olive-200: #cbe9af;
+  --hs-palette-olive-400: #7a9663;
+  --hs-palette-olive-500: #677b53;
+  --hs-palette-olive-600: #506a3c;
+  --hs-palette-olive-700: #4c6638;
+  --hs-palette-olive-800: #4f623c;
+  --hs-palette-olive-900: #102003;
+
+  /* ---- colour: 60 % neutral base, 30 % olive laurel, 10 % lavender accent */
+  --hs-color-bg-canvas: var(--hs-palette-neutral-50);
+  --hs-color-bg-surface: var(--hs-palette-neutral-0);
+  --hs-color-bg-sunken: var(--hs-palette-neutral-100);
+  --hs-color-bg-muted: var(--hs-palette-neutral-150);
+  --hs-color-bg-subtle: var(--hs-palette-neutral-200);
+  --hs-color-bg-inverse: var(--hs-palette-neutral-950);
+  --hs-color-bg-inverse-soft: var(--hs-palette-neutral-800);
+  --hs-color-border-default: var(--hs-palette-neutral-300);
+  --hs-color-border-strong: var(--hs-palette-neutral-400);
+  --hs-color-text-primary: var(--hs-palette-neutral-900);
+  --hs-color-text-secondary: var(--hs-palette-neutral-700);
+  --hs-color-text-tertiary: var(--hs-palette-neutral-500);
+  --hs-color-text-on-inverse: var(--hs-palette-neutral-0);
+  --hs-color-text-on-primary: var(--hs-palette-neutral-0);
+  --hs-color-primary-default: var(--hs-palette-lavender-500);
+  --hs-color-primary-hover: var(--hs-palette-lavender-400);
+  --hs-color-primary-container: var(--hs-palette-lavender-100);
+  --hs-color-primary-on-container: var(--hs-palette-lavender-700);
+  --hs-color-primary-deep: var(--hs-palette-lavender-900);
+  --hs-color-secondary-default: var(--hs-palette-olive-700);
+  --hs-color-secondary-hover: var(--hs-palette-olive-800);
+  --hs-color-secondary-soft: var(--hs-palette-olive-500);
+  --hs-color-secondary-camo: var(--hs-palette-olive-400);
+  --hs-color-secondary-container: var(--hs-palette-olive-200);
+  --hs-color-secondary-container-soft: var(--hs-palette-olive-100);
+  --hs-color-secondary-on-container: var(--hs-palette-olive-600);
+  --hs-color-secondary-deep: var(--hs-palette-olive-900);
+  --hs-color-secondary-tint: var(--hs-palette-olive-50);
+
+  /* ---- spacing: a 4 px step */
+  --hs-spacing-1: 4px;
+  --hs-spacing-2: 8px;
+  --hs-spacing-3: 12px;
+  --hs-spacing-4: 16px;
+  --hs-spacing-5: 20px;
+  --hs-spacing-6: 24px;
+  --hs-spacing-8: 32px;
+  --hs-spacing-10: 40px;
+  --hs-spacing-12: 48px;
+  --hs-spacing-16: 64px;
+  --hs-spacing-24: 96px;
+
+  /* ---- radii */
+  --hs-radius-sm: 8px;
+  --hs-radius-md: 16px;
+  --hs-radius-lg: 24px;
+  --hs-radius-xl: 32px;
+  --hs-radius-2xl: 48px;
+  --hs-radius-full: 9999px;
+
+  /* ---- shadows and focus rings */
+  --hs-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.05);
+  --hs-shadow-sm: 0 2px 4px -2px rgb(0 0 0 / 0.1), 0 4px 6px -1px rgb(0 0 0 / 0.1);
+  --hs-shadow-md: 0 4px 16px rgb(21 25 30 / 0.06);
+  --hs-shadow-xl: 0 8px 10px -6px rgb(0 0 0 / 0.1), 0 20px 25px -5px rgb(0 0 0 / 0.1);
+  --hs-focus-lavender: 0 0 0 2px #ffffff, 0 0 0 4px var(--hs-color-primary-default);
+  --hs-focus-olive: 0 0 0 2px #ffffff, 0 0 0 4px var(--hs-color-secondary-default);
+  --hs-glow-olive: 0 0 12px rgb(122 150 99 / 0.8);
+
+  /* ---- type families */
+  --hs-font-serif: 'EB Garamond Variable', 'EB Garamond', Georgia, 'Times New Roman', serif;
+  --hs-font-sans: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --hs-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace;
+
+  /* ---- breakpoints, for reference: custom properties cannot be used in @media */
+  --hs-breakpoint-tablet: 768px;
+  --hs-breakpoint-desktop: 1280px;
+  --hs-content-max: 1184px;
+}
+
+/* ---- device values: by viewport */
+:root {
+  --hs-display-size: 36px;
+  --hs-display-lh: 44px;
+  --hs-h2-size: 24px;
+  --hs-h2-lh: 32px;
+  --hs-h3-size: 20px;
+  --hs-h3-lh: 28px;
+  --hs-numeric-size: 32px;
+  --hs-numeric-lh: 36px;
+  --hs-body-l-size: 18px;
+  --hs-body-l-lh: 28px;
+  --hs-body-size: 15px;
+  --hs-body-lh: 24px;
+  --hs-label-size: 12px;
+  --hs-label-lh: 16px;
+  --hs-label-ls: 0.04em;
+  --hs-caption-size: 11px;
+  --hs-caption-lh: 14px;
+  --hs-caption-ls: 0.05em;
+  --hs-mono-size: 12px;
+  --hs-mono-lh: 16px;
+  --hs-button-pad-y: 10px;
+  --hs-button-pad-x: 16px;
+  --hs-button-icon: 16px;
+  --hs-icon-button-size: 36px;
+  --hs-icon-button-icon: 16px;
+  --hs-chip-pad-y: 4px;
+  --hs-chip-pad-x: 12px;
+  --hs-chip-icon: 12px;
+  --hs-field-height: 44px;
+  --hs-field-icon: 18px;
+  --hs-toggle-width: 44px;
+  --hs-toggle-height: 24px;
+  --hs-segment-pad-y: 6px;
+  --hs-segment-pad-x: 14px;
+  --hs-degree-width: 56px;
+  --hs-degree-height: 52px;
+  --hs-card-pad: 24px;
+  --hs-tile-pad: 20px;
+  --hs-tile-gap: 32px;
+  --hs-page-margin: 48px;
+  --hs-page-gutter: 24px;
+  --hs-topbar-nav-display: flex;
+  --hs-topbar-more-display: inline-flex;
+  --hs-topbar-brand-display: flex;
+  --hs-topbar-section-display: none;
+  --hs-topbar-pitch-display: inline-flex;
+  --hs-topbar-menu-display: none;
+  --hs-tuner-direction: row;
+  --hs-tuner-align: center;
+  --hs-tuner-minor-display: inline;
+}
+
+@media (max-width: 1279px) {
+  :root {
+    --hs-display-size: 32px;
+    --hs-display-lh: 40px;
+    --hs-h2-size: 22px;
+    --hs-h2-lh: 30px;
+    --hs-h3-size: 20px;
+    --hs-h3-lh: 28px;
+    --hs-numeric-size: 30px;
+    --hs-numeric-lh: 34px;
+    --hs-body-l-size: 17px;
+    --hs-body-l-lh: 26px;
+    --hs-body-size: 15px;
+    --hs-body-lh: 24px;
+    --hs-label-size: 13px;
+    --hs-label-lh: 18px;
+    --hs-label-ls: 0.03em;
+    --hs-caption-size: 11px;
+    --hs-caption-lh: 14px;
+    --hs-caption-ls: 0.05em;
+    --hs-mono-size: 12px;
+    --hs-mono-lh: 16px;
+    --hs-button-pad-y: 11px;
+    --hs-button-pad-x: 20px;
+    --hs-button-icon: 18px;
+    --hs-icon-button-size: 40px;
+    --hs-icon-button-icon: 18px;
+    --hs-chip-pad-y: 5px;
+    --hs-chip-pad-x: 12px;
+    --hs-chip-icon: 12px;
+    --hs-field-height: 48px;
+    --hs-field-icon: 20px;
+    --hs-toggle-width: 48px;
+    --hs-toggle-height: 28px;
+    --hs-segment-pad-y: 8px;
+    --hs-segment-pad-x: 16px;
+    --hs-degree-width: 60px;
+    --hs-degree-height: 56px;
+    --hs-card-pad: 24px;
+    --hs-tile-pad: 20px;
+    --hs-tile-gap: 32px;
+    --hs-page-margin: 32px;
+    --hs-page-gutter: 20px;
+    --hs-topbar-nav-display: flex;
+    --hs-topbar-more-display: none;
+    --hs-topbar-brand-display: flex;
+    --hs-topbar-section-display: none;
+    --hs-topbar-pitch-display: none;
+    --hs-topbar-menu-display: inline-flex;
+    --hs-tuner-direction: row;
+    --hs-tuner-align: center;
+    --hs-tuner-minor-display: inline;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --hs-display-size: 28px;
+    --hs-display-lh: 36px;
+    --hs-h2-size: 20px;
+    --hs-h2-lh: 28px;
+    --hs-h3-size: 18px;
+    --hs-h3-lh: 26px;
+    --hs-numeric-size: 28px;
+    --hs-numeric-lh: 32px;
+    --hs-body-l-size: 16px;
+    --hs-body-l-lh: 24px;
+    --hs-body-size: 15px;
+    --hs-body-lh: 22px;
+    --hs-label-size: 14px;
+    --hs-label-lh: 20px;
+    --hs-label-ls: 0.02em;
+    --hs-caption-size: 12px;
+    --hs-caption-lh: 16px;
+    --hs-caption-ls: 0.04em;
+    --hs-mono-size: 13px;
+    --hs-mono-lh: 18px;
+    --hs-button-pad-y: 12px;
+    --hs-button-pad-x: 24px;
+    --hs-button-icon: 18px;
+    --hs-icon-button-size: 44px;
+    --hs-icon-button-icon: 20px;
+    --hs-chip-pad-y: 6px;
+    --hs-chip-pad-x: 14px;
+    --hs-chip-icon: 14px;
+    --hs-field-height: 52px;
+    --hs-field-icon: 20px;
+    --hs-toggle-width: 52px;
+    --hs-toggle-height: 32px;
+    --hs-segment-pad-y: 10px;
+    --hs-segment-pad-x: 16px;
+    --hs-degree-width: 44px;
+    --hs-degree-height: 52px;
+    --hs-card-pad: 20px;
+    --hs-tile-pad: 16px;
+    --hs-tile-gap: 20px;
+    --hs-page-margin: 20px;
+    --hs-page-gutter: 12px;
+    --hs-topbar-nav-display: none;
+    --hs-topbar-more-display: none;
+    --hs-topbar-brand-display: none;
+    --hs-topbar-section-display: flex;
+    --hs-topbar-pitch-display: none;
+    --hs-topbar-menu-display: inline-flex;
+    --hs-tuner-direction: column;
+    --hs-tuner-align: flex-start;
+    --hs-tuner-minor-display: none;
+  }
+}
+
+/* ---- device values: pinned for a subtree */
+[data-device='desktop'] {
+  --hs-display-size: 36px;
+  --hs-display-lh: 44px;
+  --hs-h2-size: 24px;
+  --hs-h2-lh: 32px;
+  --hs-h3-size: 20px;
+  --hs-h3-lh: 28px;
+  --hs-numeric-size: 32px;
+  --hs-numeric-lh: 36px;
+  --hs-body-l-size: 18px;
+  --hs-body-l-lh: 28px;
+  --hs-body-size: 15px;
+  --hs-body-lh: 24px;
+  --hs-label-size: 12px;
+  --hs-label-lh: 16px;
+  --hs-label-ls: 0.04em;
+  --hs-caption-size: 11px;
+  --hs-caption-lh: 14px;
+  --hs-caption-ls: 0.05em;
+  --hs-mono-size: 12px;
+  --hs-mono-lh: 16px;
+  --hs-button-pad-y: 10px;
+  --hs-button-pad-x: 16px;
+  --hs-button-icon: 16px;
+  --hs-icon-button-size: 36px;
+  --hs-icon-button-icon: 16px;
+  --hs-chip-pad-y: 4px;
+  --hs-chip-pad-x: 12px;
+  --hs-chip-icon: 12px;
+  --hs-field-height: 44px;
+  --hs-field-icon: 18px;
+  --hs-toggle-width: 44px;
+  --hs-toggle-height: 24px;
+  --hs-segment-pad-y: 6px;
+  --hs-segment-pad-x: 14px;
+  --hs-degree-width: 56px;
+  --hs-degree-height: 52px;
+  --hs-card-pad: 24px;
+  --hs-tile-pad: 20px;
+  --hs-tile-gap: 32px;
+  --hs-page-margin: 48px;
+  --hs-page-gutter: 24px;
+  --hs-topbar-nav-display: flex;
+  --hs-topbar-more-display: inline-flex;
+  --hs-topbar-brand-display: flex;
+  --hs-topbar-section-display: none;
+  --hs-topbar-pitch-display: inline-flex;
+  --hs-topbar-menu-display: none;
+  --hs-tuner-direction: row;
+  --hs-tuner-align: center;
+  --hs-tuner-minor-display: inline;
+}
+
+[data-device='tablet'] {
+  --hs-display-size: 32px;
+  --hs-display-lh: 40px;
+  --hs-h2-size: 22px;
+  --hs-h2-lh: 30px;
+  --hs-h3-size: 20px;
+  --hs-h3-lh: 28px;
+  --hs-numeric-size: 30px;
+  --hs-numeric-lh: 34px;
+  --hs-body-l-size: 17px;
+  --hs-body-l-lh: 26px;
+  --hs-body-size: 15px;
+  --hs-body-lh: 24px;
+  --hs-label-size: 13px;
+  --hs-label-lh: 18px;
+  --hs-label-ls: 0.03em;
+  --hs-caption-size: 11px;
+  --hs-caption-lh: 14px;
+  --hs-caption-ls: 0.05em;
+  --hs-mono-size: 12px;
+  --hs-mono-lh: 16px;
+  --hs-button-pad-y: 11px;
+  --hs-button-pad-x: 20px;
+  --hs-button-icon: 18px;
+  --hs-icon-button-size: 40px;
+  --hs-icon-button-icon: 18px;
+  --hs-chip-pad-y: 5px;
+  --hs-chip-pad-x: 12px;
+  --hs-chip-icon: 12px;
+  --hs-field-height: 48px;
+  --hs-field-icon: 20px;
+  --hs-toggle-width: 48px;
+  --hs-toggle-height: 28px;
+  --hs-segment-pad-y: 8px;
+  --hs-segment-pad-x: 16px;
+  --hs-degree-width: 60px;
+  --hs-degree-height: 56px;
+  --hs-card-pad: 24px;
+  --hs-tile-pad: 20px;
+  --hs-tile-gap: 32px;
+  --hs-page-margin: 32px;
+  --hs-page-gutter: 20px;
+  --hs-topbar-nav-display: flex;
+  --hs-topbar-more-display: none;
+  --hs-topbar-brand-display: flex;
+  --hs-topbar-section-display: none;
+  --hs-topbar-pitch-display: none;
+  --hs-topbar-menu-display: inline-flex;
+  --hs-tuner-direction: row;
+  --hs-tuner-align: center;
+  --hs-tuner-minor-display: inline;
+}
+
+[data-device='mobile'] {
+  --hs-display-size: 28px;
+  --hs-display-lh: 36px;
+  --hs-h2-size: 20px;
+  --hs-h2-lh: 28px;
+  --hs-h3-size: 18px;
+  --hs-h3-lh: 26px;
+  --hs-numeric-size: 28px;
+  --hs-numeric-lh: 32px;
+  --hs-body-l-size: 16px;
+  --hs-body-l-lh: 24px;
+  --hs-body-size: 15px;
+  --hs-body-lh: 22px;
+  --hs-label-size: 14px;
+  --hs-label-lh: 20px;
+  --hs-label-ls: 0.02em;
+  --hs-caption-size: 12px;
+  --hs-caption-lh: 16px;
+  --hs-caption-ls: 0.04em;
+  --hs-mono-size: 13px;
+  --hs-mono-lh: 18px;
+  --hs-button-pad-y: 12px;
+  --hs-button-pad-x: 24px;
+  --hs-button-icon: 18px;
+  --hs-icon-button-size: 44px;
+  --hs-icon-button-icon: 20px;
+  --hs-chip-pad-y: 6px;
+  --hs-chip-pad-x: 14px;
+  --hs-chip-icon: 14px;
+  --hs-field-height: 52px;
+  --hs-field-icon: 20px;
+  --hs-toggle-width: 52px;
+  --hs-toggle-height: 32px;
+  --hs-segment-pad-y: 10px;
+  --hs-segment-pad-x: 16px;
+  --hs-degree-width: 44px;
+  --hs-degree-height: 52px;
+  --hs-card-pad: 20px;
+  --hs-tile-pad: 16px;
+  --hs-tile-gap: 20px;
+  --hs-page-margin: 20px;
+  --hs-page-gutter: 12px;
+  --hs-topbar-nav-display: none;
+  --hs-topbar-more-display: none;
+  --hs-topbar-brand-display: none;
+  --hs-topbar-section-display: flex;
+  --hs-topbar-pitch-display: none;
+  --hs-topbar-menu-display: inline-flex;
+  --hs-tuner-direction: column;
+  --hs-tuner-align: flex-start;
+  --hs-tuner-minor-display: none;
+}
+
+/*
+ * Type styles as `font` shorthands. They are declared on every element that sets
+ * device values, not only on :root: a custom property is resolved where it is
+ * declared, so a shorthand declared once at the root would keep the root's sizes
+ * inside a pinned subtree.
+ */
+:root,
+[data-device] {
+  --hs-type-display: 500 var(--hs-display-size) / var(--hs-display-lh) var(--hs-font-serif);
+  --hs-type-h2: 600 var(--hs-h2-size) / var(--hs-h2-lh) var(--hs-font-serif);
+  --hs-type-h3: 600 var(--hs-h3-size) / var(--hs-h3-lh) var(--hs-font-serif);
+  --hs-type-numeric: 500 var(--hs-numeric-size) / var(--hs-numeric-lh) var(--hs-font-serif);
+  --hs-type-body-l: 400 var(--hs-body-l-size) / var(--hs-body-l-lh) var(--hs-font-sans);
+  --hs-type-body: 400 var(--hs-body-size) / var(--hs-body-lh) var(--hs-font-sans);
+  --hs-type-body-s: 400 13px / 20px var(--hs-font-sans);
+  --hs-type-label: 600 var(--hs-label-size) / var(--hs-label-lh) var(--hs-font-sans);
+  --hs-type-caption: 700 var(--hs-caption-size) / var(--hs-caption-lh) var(--hs-font-sans);
+  --hs-type-overline: 700 11px / 14px var(--hs-font-sans);
+  --hs-type-mono: 500 var(--hs-mono-size) / var(--hs-mono-lh) var(--hs-font-mono);
+}

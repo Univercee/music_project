@@ -1,0 +1,31 @@
+.bar {
+  display: flex;
+  align-items: center;
+  height: 64px;
+  padding: 0 var(--hs-spacing-2);
+  background: color-mix(in srgb, var(--hs-color-bg-canvas) 92%, transparent);
+  backdrop-filter: blur(24px);
+  box-shadow: 0 -2px 12px rgb(21 25 30 / 0.05);
+}
+.tab {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  height: 48px;
+  border-radius: var(--hs-radius-md);
+  color: var(--hs-color-text-secondary);
+  font: var(--hs-type-caption);
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+.tab[aria-current='page'] {
+  color: var(--hs-color-primary-default);
+}
+.tab:focus-visible {
+  outline: none;
+  box-shadow: var(--hs-focus-lavender);
+}

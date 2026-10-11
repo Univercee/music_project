@@ -161,7 +161,8 @@ docker compose exec backend python -m scripts.content_sync import --force
 ```
 content/     Курс: темы, уроки, переводы, глоссарии терминов, JSON Schema
 backend/     API: теория музыки, движок заданий, попытки, прогресс, авторизация
-frontend/    Веб-приложение
+frontend/    Веб-приложение (корень pnpm-workspace)
+frontend/ui/ UI kit: токены, компоненты, Storybook (пакет @fml/ui, см. frontend/ui/README.md)
 infra/       Конфигурация gateway (nginx) для разработки и для production
 docs/        Руководства: архитектура, контент, роли и права, редактор заданий, справка, эксплуатация
 ```
@@ -295,6 +296,8 @@ pnpm lint          # ESLint, включая границы слоёв
 pnpm typecheck
 pnpm gen:api       # типы API из backend/openapi.json
 pnpm e2e           # сквозные тесты, см. ниже
+pnpm -C ui storybook   # Storybook UI kit: http://localhost:6006
+pnpm -C ui test        # любой скрипт пакета frontend/ui: lint, typecheck, test, build, build-storybook
 ```
 
 После изменения моделей API или контента:

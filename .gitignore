@@ -15,6 +15,7 @@ __pycache__/
 # Node
 node_modules/
 dist/
+storybook-static/
 .vite/
 *.tsbuildinfo
 playwright-report/

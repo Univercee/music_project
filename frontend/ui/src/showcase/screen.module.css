@@ -1,0 +1,125 @@
+/*
+ * The layout of the demo screen. It is keyed on the pinned device, because the
+ * frame has a fixed width that the viewport's media queries know nothing about.
+ */
+.viewport {
+  grid-column: 1 / -1;
+  overflow-x: auto;
+  padding: var(--hs-spacing-2) var(--hs-spacing-2) var(--hs-spacing-8);
+}
+.screen {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--hs-color-border-default);
+  border-radius: var(--hs-radius-lg);
+  background: var(--hs-color-bg-canvas);
+  box-shadow: var(--hs-shadow-xl);
+}
+.screen[data-device='mobile'] {
+  border-radius: var(--hs-radius-xl);
+}
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-spacing-8);
+  padding: var(--hs-spacing-10) var(--hs-page-margin) var(--hs-spacing-16);
+}
+.main h3,
+.main h4,
+.main p {
+  margin: 0;
+}
+.muted {
+  color: var(--hs-color-text-secondary);
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-spacing-6);
+}
+.lead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-spacing-3);
+  max-width: 700px;
+}
+.meta,
+.actions,
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--hs-spacing-3);
+}
+.chips {
+  gap: var(--hs-spacing-2);
+}
+.practice,
+.library,
+.settings,
+.tools {
+  display: grid;
+  gap: var(--hs-page-gutter);
+}
+/* The tuner keeps its own height beside a taller card. */
+.practice {
+  align-items: start;
+}
+.degrees {
+  display: flex;
+  gap: 6px;
+}
+.accuracy {
+  gap: var(--hs-spacing-3);
+}
+.tools {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--hs-spacing-4);
+}
+.tabs {
+  position: sticky;
+  bottom: 0;
+}
+
+/* ---- desktop: 12 columns */
+[data-device='desktop'] .hero {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+[data-device='desktop'] .practice {
+  grid-template-columns: 7fr 5fr;
+}
+[data-device='desktop'] .library {
+  grid-template-columns: 3fr 3fr 6fr;
+}
+[data-device='desktop'] .settings {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* ---- tablet: 8 columns */
+[data-device='tablet'] .library {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+[data-device='tablet'] .tools {
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* ---- mobile: one column, actions stacked */
+[data-device='mobile'] .main {
+  gap: var(--hs-spacing-5);
+  padding-top: var(--hs-spacing-6);
+  padding-bottom: var(--hs-spacing-8);
+}
+[data-device='mobile'] .actions {
+  flex-direction: column;
+  align-items: stretch;
+}
+[data-device='mobile'] .degrees {
+  gap: 4px;
+}

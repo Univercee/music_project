@@ -20,7 +20,8 @@ const LAYERS = {
 };
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'src/shared/api/generated', 'playwright-report', 'test-results'] },
+  // ui: a package of its own, with its own configuration (ui/eslint.config.js).
+  { ignores: ['dist', 'node_modules', 'src/shared/api/generated', 'playwright-report', 'test-results', 'ui'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

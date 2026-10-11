@@ -1,0 +1,405 @@
+/** Every component: what it renders, what it tells assistive technology, what it does. */
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+
+import * as kit from '../index';
+
+import { BottomTabBar } from './BottomTabBar';
+import { Button } from './Button';
+import { Card } from './Card';
+import { Chip } from './Chip';
+import { Icon, ICON_NAMES } from './Icon';
+import { IconButton } from './IconButton';
+import { LessonCard } from './LessonCard';
+import { Meter, Progress } from './Progress';
+import { ResonatorCard } from './ResonatorCard';
+import { ScaleDegree } from './ScaleDegree';
+import { SearchField } from './SearchField';
+import { SegmentedControl } from './SegmentedControl';
+import { ToolTile } from './ToolTile';
+import { TopBar } from './TopBar';
+import { Toggle } from './Toggle';
+import { needlePosition, Tuner } from './Tuner';
+
+describe('the public surface', () => {
+  it('exports every component of the kit', () => {
+    const names = ['BottomTabBar', 'Button', 'Card', 'Chip', 'Icon', 'IconButton', 'LessonCard', 'Meter', 'Progress', 'ResonatorCard', 'ScaleDegree', 'SearchField', 'SegmentedControl', 'ToolTile', 'TopBar', 'Toggle', 'Tuner'];
+    for (const name of names) expect(kit, name).toHaveProperty(name);
+    expect(kit.DEVICES).toEqual(['desktop', 'tablet', 'mobile']);
+  });
+});
+
+describe('Icon', () => {
+  it('draws every glyph', () => {
+    expect(ICON_NAMES.length).toBeGreaterThanOrEqual(40);
+    for (const name of ICON_NAMES) {
+      const { container, unmount } = render(<Icon name={name} />);
+      const svg = container.querySelector('svg')!;
+      expect(svg.getAttribute('data-icon')).toBe(name);
+      expect(svg.childElementCount, name).toBeGreaterThan(0);
+      unmount();
+    }
+  });
+
+  it('is decoration unless it is given a name', () => {
+    const { container } = render(<Icon name="mic" />);
+    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    render(<Icon name="mic" label="Microphone" size={32} />);
+    const named = screen.getByRole('img', { name: 'Microphone' });
+    expect(named).toHaveAttribute('width', '32');
+    expect(named).not.toHaveAttribute('aria-hidden');
+  });
+});
+
+describe('Button', () => {
+  it('is a button that does not submit forms, with its label and icon', async () => {
+    const onClick = vi.fn();
+    const { container } = render(
+      <Button icon="play-circle" onClick={onClick}>
+        Start
+      </Button>,
+    );
+    const button = screen.getByRole('button', { name: 'Start' });
+    expect(button).toHaveAttribute('type', 'button');
+    expect(button).toHaveAttribute('data-variant', 'primary');
+    expect(container.querySelector('[data-icon="play-circle"]')).toBeInTheDocument();
+    await userEvent.click(button);
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it('says so when it is a toggle that is on, and only then', () => {
+    render(
+      <>
+        <Button>Plain</Button>
+        <Button variant="secondary" pressed>
+          Listening
+        </Button>
+      </>,
+    );
+    expect(screen.getByRole('button', { name: 'Plain' })).not.toHaveAttribute('aria-pressed');
+    expect(screen.getByRole('button', { name: 'Listening' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('does nothing while disabled', async () => {
+    const onClick = vi.fn();
+    render(
+      <Button variant="ghost" disabled onClick={onClick}>
+        Off
+      </Button>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Off' }));
+    expect(onClick).not.toHaveBeenCalled();
+  });
+});
+
+describe('IconButton', () => {
+  it('is named by its label, since it shows no text', async () => {
+    const onClick = vi.fn();
+    render(<IconButton icon="play" label="Play" variant="primary" onClick={onClick} />);
+    const button = screen.getByRole('button', { name: 'Play' });
+    expect(button).toHaveAttribute('title', 'Play');
+    await userEvent.click(button);
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+});
+
+describe('Chip', () => {
+  it('carries its meaning in text, whatever the tone', () => {
+    render(
+      <Chip tone="locked" icon="lock">
+        Locked
+      </Chip>,
+    );
+    const chip = screen.getByText('Locked');
+    expect(chip).toHaveAttribute('data-tone', 'locked');
+    expect(chip.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  });
+});
+
+describe('SearchField', () => {
+  it('is a named search box that reports what is typed', async () => {
+    const onChange = vi.fn();
+    render(<SearchField label="Scales" placeholder="Find a scale" onChange={onChange} />);
+    const box = screen.getByRole('searchbox', { name: 'Scales' });
+    await userEvent.type(box, 'G');
+    expect(onChange).toHaveBeenCalled();
+    expect(box).toHaveValue('G');
+    // No voice handler: no microphone to press.
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('offers voice input when it can be handled, and nothing when disabled', async () => {
+    const onVoice = vi.fn();
+    const { rerender } = render(<SearchField label="Scales" onVoice={onVoice} voiceLabel="Speak" />);
+    await userEvent.click(screen.getByRole('button', { name: 'Speak' }));
+    expect(onVoice).toHaveBeenCalledOnce();
+    rerender(<SearchField label="Scales" onVoice={onVoice} voiceLabel="Speak" disabled />);
+    expect(screen.getByRole('searchbox', { name: 'Scales' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Speak' })).toBeDisabled();
+  });
+});
+
+describe('Toggle', () => {
+  function Setting() {
+    const [on, setOn] = useState(false);
+    return <Toggle label="Harmonic double" description="Adds a third" checked={on} onChange={setOn} />;
+  }
+
+  it('is a switch named by its label and described by its note', async () => {
+    render(<Setting />);
+    const toggle = screen.getByRole('switch', { name: 'Harmonic double' });
+    expect(toggle).toHaveAccessibleDescription('Adds a third');
+    expect(toggle).toHaveAttribute('aria-checked', 'false');
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-checked', 'true');
+    toggle.focus();
+    await userEvent.keyboard(' ');
+    expect(toggle).toHaveAttribute('aria-checked', 'false');
+  });
+
+  it('does not change while disabled', async () => {
+    const onChange = vi.fn();
+    render(<Toggle label="Recording" checked={false} onChange={onChange} disabled />);
+    await userEvent.click(screen.getByRole('switch', { name: 'Recording' }));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+});
+
+describe('SegmentedControl', () => {
+  const options = [
+    { value: 'melody', label: 'Melody' },
+    { value: 'harmony', label: 'Harmony' },
+    { value: 'dictation', label: 'Dictation' },
+  ] as const;
+  function Modes() {
+    const [mode, setMode] = useState<(typeof options)[number]['value']>('melody');
+    return <SegmentedControl label="Mode" options={options} value={mode} onChange={setMode} />;
+  }
+
+  it('is a radio group with one choice', async () => {
+    render(<Modes />);
+    const group = within(screen.getByRole('radiogroup', { name: 'Mode' }));
+    expect(group.getAllByRole('radio')).toHaveLength(3);
+    expect(group.getByRole('radio', { name: 'Melody' })).toBeChecked();
+    await userEvent.click(group.getByRole('radio', { name: 'Dictation' }));
+    expect(group.getByRole('radio', { name: 'Dictation' })).toBeChecked();
+    expect(group.getByRole('radio', { name: 'Melody' })).not.toBeChecked();
+  });
+
+  it('is one stop for Tab, and the arrows move the choice, round the ends', async () => {
+    render(<Modes />);
+    const radio = (name: string) => screen.getByRole('radio', { name });
+    expect(radio('Melody')).toHaveAttribute('tabindex', '0');
+    expect(radio('Harmony')).toHaveAttribute('tabindex', '-1');
+    await userEvent.tab();
+    expect(radio('Melody')).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(radio('Harmony')).toBeChecked();
+    expect(radio('Harmony')).toHaveFocus();
+    await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
+    expect(radio('Dictation')).toBeChecked();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(radio('Melody')).toBeChecked();
+  });
+});
+
+describe('ScaleDegree', () => {
+  it('shows the degree and its syllable, and says which one is chosen', async () => {
+    const onClick = vi.fn();
+    render(
+      <>
+        <ScaleDegree degree="I" syllable="Do" state="tonic" />
+        <ScaleDegree degree="V" syllable="Sol" state="sung" onClick={onClick} />
+      </>,
+    );
+    expect(screen.getByRole('button', { name: 'I Do' })).toHaveAttribute('aria-pressed', 'true');
+    const fifth = screen.getByRole('button', { name: 'V Sol' });
+    expect(fifth).toHaveAttribute('aria-pressed', 'false');
+    expect(fifth).toHaveAttribute('data-state', 'sung');
+    await userEvent.click(fifth);
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+});
+
+describe('Progress and Meter', () => {
+  it('reports its value, kept between 0 and 100', () => {
+    const { rerender } = render(<Progress label="Lesson" value={35.4} />);
+    const bar = screen.getByRole('progressbar', { name: 'Lesson' });
+    expect(bar).toHaveAttribute('aria-valuenow', '35');
+    expect(bar.firstElementChild).toHaveStyle({ width: '35.4%' });
+    rerender(<Progress label="Lesson" value={140} />);
+    expect(bar).toHaveAttribute('aria-valuenow', '100');
+    rerender(<Progress label="Lesson" value={-5} />);
+    expect(bar).toHaveAttribute('aria-valuenow', '0');
+    rerender(<Progress label="Lesson" value={Number.NaN} />);
+    expect(bar).toHaveAttribute('aria-valuenow', '0');
+  });
+
+  it('writes the number beside the bar, so that colour is never the only carrier', () => {
+    render(<Meter label="Intervals up" value={94} tone="lavender" />);
+    expect(screen.getByText('94%')).toBeVisible();
+    expect(screen.getByRole('progressbar', { name: 'Intervals up' })).toHaveAttribute('aria-valuenow', '94');
+  });
+});
+
+describe('Card', () => {
+  it('is a plain container in one of three tones', () => {
+    render(
+      <Card tone="inverse" data-testid="card">
+        Inside
+      </Card>,
+    );
+    expect(screen.getByTestId('card')).toHaveAttribute('data-tone', 'inverse');
+    expect(screen.getByTestId('card')).toHaveTextContent('Inside');
+  });
+});
+
+describe('TopBar', () => {
+  const links = [
+    { id: 'overview', label: 'Overview' },
+    { id: 'scales', label: 'Scales' },
+    { id: 'dictation', label: 'Dictation', href: '/dictation' },
+  ];
+
+  it('is a header with a named navigation that marks the current section', async () => {
+    const onNavigate = vi.fn();
+    render(<TopBar brand="Harmonic Solfeggio" links={links} activeId="scales" onNavigate={onNavigate} navLabel="Main" pitch="A4 = 440 Hz" />);
+    const nav = within(screen.getByRole('navigation', { name: 'Main' }));
+    expect(nav.getAllByRole('link')).toHaveLength(3);
+    expect(nav.getByRole('link', { name: 'Scales' })).toHaveAttribute('aria-current', 'page');
+    expect(nav.getByRole('link', { name: 'Overview' })).not.toHaveAttribute('aria-current');
+    expect(nav.getByRole('link', { name: 'Dictation' })).toHaveAttribute('href', '/dictation');
+    expect(screen.getByText('A4 = 440 Hz')).toBeInTheDocument();
+    await userEvent.click(nav.getByRole('link', { name: 'Overview' }));
+    expect(onNavigate).toHaveBeenCalledWith('overview');
+  });
+
+  it('shows the settings button only when there is something for it to do', async () => {
+    const onMenu = vi.fn();
+    const onAccount = vi.fn();
+    const { rerender } = render(<TopBar brand="Kit" links={links} activeId="overview" accountLabel="Profile" onAccount={onAccount} />);
+    expect(screen.queryByRole('button', { name: 'Settings' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Profile' }));
+    expect(onAccount).toHaveBeenCalledOnce();
+    rerender(<TopBar brand="Kit" links={links} activeId="overview" onMenu={onMenu} menuLabel="Tune" />);
+    await userEvent.click(screen.getByRole('button', { name: 'Tune' }));
+    expect(onMenu).toHaveBeenCalledOnce();
+  });
+
+  it('leaves links alone when nobody handles navigation', () => {
+    render(<TopBar brand="Kit" links={links} activeId="overview" />);
+    expect(screen.getByRole('link', { name: 'Scales' })).toHaveAttribute('href', '#scales');
+  });
+});
+
+describe('BottomTabBar', () => {
+  it('is a navigation whose current tab is marked', async () => {
+    const onSelect = vi.fn();
+    render(
+      <BottomTabBar
+        label="Sections"
+        activeId="player"
+        onSelect={onSelect}
+        items={[
+          { id: 'overview', label: 'Overview', icon: 'overview' },
+          { id: 'player', label: 'Player', icon: 'player' },
+        ]}
+      />,
+    );
+    const nav = within(screen.getByRole('navigation', { name: 'Sections' }));
+    expect(nav.getByRole('link', { name: 'Player' })).toHaveAttribute('aria-current', 'page');
+    await userEvent.click(nav.getByRole('link', { name: 'Overview' }));
+    expect(onSelect).toHaveBeenCalledWith('overview');
+  });
+});
+
+describe('LessonCard', () => {
+  it('shows the lesson, its progress and the way in', async () => {
+    const onAction = vi.fn();
+    render(<LessonCard tag="Lesson 14" duration="12 min" title="Circle of fifths" description="Leading tones." progress={82.4} progressLabel="Progress" actionLabel="Continue" onAction={onAction} headingLevel={2} />);
+    expect(screen.getByRole('heading', { level: 2, name: 'Circle of fifths' })).toBeVisible();
+    expect(screen.getByText('Lesson 14')).toBeVisible();
+    expect(screen.getByText('12 min')).toBeVisible();
+    expect(screen.getByText('82%')).toBeVisible();
+    expect(screen.getByRole('progressbar', { name: 'Progress' })).toHaveAttribute('aria-valuenow', '82');
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(onAction).toHaveBeenCalledOnce();
+  });
+
+  it('shows no progress for a lesson that has none', () => {
+    render(<LessonCard tag="Lesson 1" title="Staff" actionLabel="Start" />);
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'Staff' })).toBeVisible();
+  });
+});
+
+describe('ToolTile', () => {
+  it('is a button when it opens something, and plain content when it does not', async () => {
+    const onOpen = vi.fn();
+    const { rerender } = render(<ToolTile icon="metronome" title="Metronome" value="120 BPM" meta="4/4" onOpen={onOpen} />);
+    await userEvent.click(screen.getByRole('button', { name: /Metronome/ }));
+    expect(onOpen).toHaveBeenCalledOnce();
+    rerender(<ToolTile icon="metronome" title="Metronome" value="120 BPM" tone="olive" />);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByText('120 BPM')).toBeVisible();
+  });
+});
+
+describe('ResonatorCard', () => {
+  it('shows the sound, its setting and the action', async () => {
+    const onAction = vi.fn();
+    render(<ResonatorCard tag="Resonator" title="Pure tone 528 Hz" description="At rest." parameter={{ label: 'Sine 1.0', value: '-12 dB' }} actionLabel="Play" onAction={onAction} />);
+    expect(screen.getByRole('heading', { name: 'Pure tone 528 Hz' })).toBeVisible();
+    expect(screen.getByText('Sine 1.0')).toBeVisible();
+    expect(screen.getByText('-12 dB')).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Play' }));
+    expect(onAction).toHaveBeenCalledOnce();
+  });
+});
+
+describe('Tuner', () => {
+  it('places the needle by the deviation, and keeps it on the scale', () => {
+    expect(needlePosition(0)).toBe(0.5);
+    expect(needlePosition(-50)).toBe(0);
+    expect(needlePosition(50)).toBe(1);
+    expect(needlePosition(25)).toBe(0.75);
+    expect(needlePosition(400)).toBe(1);
+    expect(needlePosition(-400)).toBe(0);
+    expect(needlePosition(Number.NaN)).toBe(0.5);
+  });
+
+  it('is a meter that says the deviation and the verdict in words', () => {
+    render(<Tuner title="Tuner" note="G4 • 392.2 Hz" cents={1.8} deviationLabel="Deviation:" status="Pure unison" />);
+    const meter = screen.getByRole('meter', { name: 'Tuner' });
+    expect(meter).toHaveAttribute('aria-valuemin', '-50');
+    expect(meter).toHaveAttribute('aria-valuemax', '50');
+    expect(meter).toHaveAttribute('aria-valuenow', '1.8');
+    expect(meter).toHaveAttribute('aria-valuetext', '+1.8 cent, Pure unison');
+    expect(screen.getByText('+1.8 cent')).toBeVisible();
+    expect(screen.getByText('G4 • 392.2 Hz')).toBeVisible();
+    expect(screen.getByRole('heading', { level: 3, name: 'Tuner' })).toBeVisible();
+  });
+
+  it('writes a flat note without a plus, and bounds what it reports', () => {
+    render(<Tuner title="Tuner" note="A4" cents={-72.25} deviationLabel="Deviation:" />);
+    expect(screen.getByText('-72.3 cent')).toBeVisible();
+    expect(screen.getByRole('meter')).toHaveAttribute('aria-valuenow', '-50');
+  });
+
+  it('lets a reference pitch be chosen, and shows the calibration line', async () => {
+    const onReferenceChange = vi.fn();
+    render(<Tuner title="Tuner" note="A4" cents={0} deviationLabel="Deviation:" references={['432 Hz', '440 Hz']} activeReference="440 Hz" onReferenceChange={onReferenceChange} referencesLabel="Reference" calibration="Calibrated" />);
+    const group = within(screen.getByRole('group', { name: 'Reference' }));
+    expect(group.getByRole('button', { name: '440 Hz' })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(group.getByRole('button', { name: '432 Hz' }));
+    expect(onReferenceChange).toHaveBeenCalledWith('432 Hz');
+    expect(screen.getByText('Calibrated')).toBeVisible();
+  });
+
+  it('has no footer when there is nothing to put in it', () => {
+    render(<Tuner title="Tuner" note="A4" cents={0} deviationLabel="Deviation:" />);
+    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+  });
+});
