@@ -27,6 +27,22 @@ x-backend: &backend
     WEB_CONCURRENCY: ${WEB_CONCURRENCY:-1}
     # How often a replica looks for content saved through another one, in seconds.
     FML_CONTENT_REFRESH_SECONDS: ${FML_CONTENT_REFRESH_SECONDS:-2}
+    # The root account is created from these on first start and must confirm its
+    # e-mail before it can sign in. They are not read again once a root exists.
+    FML_ROOT_EMAIL: ${FML_ROOT_EMAIL:?set FML_ROOT_EMAIL to the address of the root account}
+    FML_ROOT_PASSWORD: ${FML_ROOT_PASSWORD:?set FML_ROOT_PASSWORD}
+    # The author of the official course. Optional: without it nobody can edit that course.
+    FML_OFFICIAL_EMAIL: ${FML_OFFICIAL_EMAIL:-}
+    FML_OFFICIAL_PASSWORD: ${FML_OFFICIAL_PASSWORD:-}
+    # Outgoing mail. Nobody can sign in without the confirmation mail, so this must work.
+    FML_SMTP_HOST: "${FML_SMTP_HOST:?set FML_SMTP_HOST, for Google it is smtp.gmail.com}"
+    FML_SMTP_PORT: ${FML_SMTP_PORT:-587}
+    FML_SMTP_USERNAME: ${FML_SMTP_USERNAME:-}
+    FML_SMTP_PASSWORD: ${FML_SMTP_PASSWORD:-}
+    FML_SMTP_STARTTLS: ${FML_SMTP_STARTTLS:-true}
+    FML_MAIL_FROM: ${FML_MAIL_FROM:-}
+    # The address people open the application at: the base of the links sent by mail.
+    FML_PUBLIC_URL: "${FML_PUBLIC_URL:?set FML_PUBLIC_URL to the address people open, like https://learn.example.com}"
 
 services:
   db:
@@ -46,10 +62,12 @@ services:
 
   # Runs once per deploy, before the new backend starts. Migrations must stay
   # compatible with the previous release (expand first, contract later), because
-  # old and new replicas briefly run side by side.
+  # old and new replicas briefly run side by side. FML_MIGRATE_TO stops the upgrade
+  # at a revision: it is how a contracting migration is held back until the
+  # previous release is gone (docs/operations.md).
   migrate:
     <<: *backend
-    command: ["alembic", "upgrade", "head"]
+    command: ["alembic", "upgrade", "${FML_MIGRATE_TO:-head}"]
     depends_on:
       db:
         condition: service_healthy

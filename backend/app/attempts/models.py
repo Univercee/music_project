@@ -27,6 +27,8 @@ class Attempt(Base):
             unique=True,
             postgresql_where=text("status = 'in_progress'"),
         ),
+        # A learner's history, newest first.
+        Index("ix_attempts_user_finished", "user_id", "finished_at"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
@@ -36,6 +38,10 @@ class Attempt(Base):
     kind: Mapped[str] = mapped_column(String(16))
     # A lesson id, a topic id, or "<lesson id>/<step id>" for practice.
     target_id: Mapped[str] = mapped_column(String(160))
+    # The course, or the standalone lesson, the target belongs to. Null on attempts
+    # written by the release before courses had owners.
+    root_kind: Mapped[str | None] = mapped_column(String(16), default=None)
+    root_id: Mapped[str | None] = mapped_column(String(64), default=None)
     content_version: Mapped[str] = mapped_column(String(32))
     seed: Mapped[int] = mapped_column(BigInteger)
     # Exercise specs exactly as generated, solutions included. Never sent to the client.

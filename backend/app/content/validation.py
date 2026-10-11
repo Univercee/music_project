@@ -7,15 +7,16 @@ an exercise whose own solution does not pass, an id that silently disappeared.
 
 from __future__ import annotations
 
-from collections.abc import Collection, Iterator
+from collections.abc import Collection, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from random import Random
 from typing import Any, Literal
 
 from pydantic import BaseModel
 
-from app.content.models import Glossary, ItemSource, Lesson, PracticeStep, Topic
+from app.content.models import Glossary, ItemSource, Lesson, PracticeStep, Term, Topic
 from app.content.repository import ContentBundle
+from app.content.service import LessonContent
 from app.core.schema import is_l10n_field
 from app.exercises import registry
 from app.exercises.types import ExerciseSpecModel
@@ -101,13 +102,20 @@ def _check_items(
                 break
 
 
+def _tokens_in(
+    bundle_id: str, messages: Mapping[str, Mapping[str, str]]
+) -> Iterator[tuple[str, str]]:
+    """(where, token) for every music token in the texts of one document."""
+    for locale, texts in messages.items():
+        for key, text in texts.items():
+            for token in find_tokens(text):
+                yield f"{bundle_id} [{locale}] {key}", token
+
+
 def _used_tokens(bundle: ContentBundle) -> Iterator[tuple[str, str]]:
     """(where, token) for every music token in texts and in choice options."""
-    for bundle_id, locales in bundle.messages.items():
-        for locale, texts in locales.items():
-            for key, text in texts.items():
-                for token in find_tokens(text):
-                    yield f"{bundle_id} [{locale}] {key}", token
+    for bundle_id, messages in bundle.messages.items():
+        yield from _tokens_in(bundle_id, messages)
 
 
 def _check_glossary(locale: str, glossary: Glossary) -> Iterator[str]:
@@ -142,6 +150,69 @@ def _check_token(where: str, token: str, glossaries: dict[str, Glossary]) -> Ite
         for locale, glossary in glossaries.items():
             if value not in glossary.intervals:
                 yield f"{where}: glossary [{locale}] has no interval {value}"
+    if kind == "term":
+        for locale, glossary in glossaries.items():
+            if value not in glossary.terms:
+                yield f"{where}: glossary [{locale}] has no term {value}"
+
+
+def find_token_problems(
+    where: str, texts: Mapping[str, Mapping[str, str]], glossaries: Mapping[str, Glossary]
+) -> list[str]:
+    """Music tokens in the texts of one document that these glossaries cannot show."""
+    return [
+        problem
+        for place, token in _tokens_in(where, texts)
+        for problem in _check_token(place, token, dict(glossaries))
+    ]
+
+
+# The signs every text may show: each needs an entry to explain it.
+REQUIRED_TERMS = ("sharp", "flat", "natural", "double-sharp", "double-flat")
+
+
+def _spellings(term: Term) -> Iterator[str]:
+    """Every way a term is recognised in running text, lower-cased."""
+    yield term.name.casefold()
+    yield from (form.casefold() for form in term.forms)
+
+
+def find_glossary_problems(glossaries: Mapping[str, Glossary]) -> list[str]:
+    """What a glossary of a release must have beyond loading at all.
+
+    A stored glossary from before terms existed fails these and still works: texts
+    are then shown without hints. The files of a release are held to them, so that
+    every term has a definition, in every language, and no word means two things.
+    """
+    problems: list[str] = []
+    ids = {locale: set(glossary.terms) for locale, glossary in glossaries.items()}
+    everywhere = set().union(*ids.values()) if ids else set()
+    for locale, glossary in glossaries.items():
+        where = f"glossary [{locale}]"
+        if missing := sorted(set(REQUIRED_TERMS) - ids[locale]):
+            problems.append(f"{where}: terms lacks {', '.join(missing)}")
+        if missing := sorted(everywhere - ids[locale]):
+            problems.append(f"{where}: terms of other languages are missing: {', '.join(missing)}")
+        sections: dict[str, Mapping[str, Term]] = {
+            "interval": glossary.intervals,
+            "chord": glossary.chords,
+            "scale": glossary.scales,
+            "duration": glossary.durations,
+            "term": glossary.terms,
+        }
+        seen: dict[str, str] = {}
+        for kind, terms in sections.items():
+            for key, term in terms.items():
+                token = f"{kind}:{key}"
+                if not (term.definition or "").strip():
+                    problems.append(f"{where}: {token} has no definition")
+                for spelling in _spellings(term):
+                    other = seen.setdefault(spelling, token)
+                    if other != token:
+                        problems.append(
+                            f"{where}: {spelling!r} is a form of both {other} and {token}"
+                        )
+    return problems
 
 
 def build_manifest(bundle: ContentBundle) -> Manifest:
@@ -183,6 +254,53 @@ def _problem(text: str, severity: Literal["error", "warning"] = "error") -> Prob
     return Problem(where, message, severity)
 
 
+def _translation_problems(
+    bundle_id: str,
+    document: BaseModel,
+    messages: Mapping[str, Mapping[str, str]],
+    locales: Sequence[str],
+    default_locale: str,
+    lenient: bool,
+) -> list[Problem]:
+    """Texts a document refers to but lacks, and texts it has but does not use."""
+    problems: list[Problem] = []
+    referenced = set(iter_l10n_keys(document))
+    for locale in locales:
+        texts = messages.get(locale, {})
+        gap: Literal["error", "warning"] = (
+            "warning" if lenient and locale != default_locale else "error"
+        )
+        where = f"{bundle_id} [{locale}]"
+        for key in sorted(referenced - set(texts)):
+            problems.append(Problem(where, f"missing translation for {key!r}", gap))
+        for key in sorted(set(texts) - referenced):
+            problems.append(Problem(where, f"unused key {key!r}"))
+        for key in sorted(k for k in referenced & set(texts) if not texts[k].strip()):
+            problems.append(Problem(where, f"empty translation for {key!r}", gap))
+    return problems
+
+
+def find_lesson_problems(
+    content: LessonContent, *, lenient_translations: bool = False
+) -> list[Problem]:
+    """Everything wrong with a lesson that stands alone: the checks a lesson of a
+    course gets, without a course around it."""
+    bundle_id = f"lesson:{content.id}"
+    lesson = content.lesson(content.id)
+    problems = _translation_problems(
+        bundle_id,
+        lesson,
+        content.texts,
+        content.locales,
+        content.default_locale,
+        lenient_translations,
+    )
+    for where, token in _tokens_in(bundle_id, content.texts):
+        problems.extend(map(_problem, _check_token(where, token, content.glossaries)))
+    problems.extend(map(_problem, _check_items(bundle_id, lesson, content.glossaries)))
+    return problems
+
+
 def find_problems(
     bundle: ContentBundle,
     *,
@@ -208,18 +326,16 @@ def find_problems(
     checked = {key: doc for key, doc in documents.items() if owners is None or key in owners}
 
     for bundle_id, document in checked.items():
-        referenced = set(iter_l10n_keys(document))
-        for locale in locales:
-            texts = bundle.messages[bundle_id][locale]
-            lenient = lenient_translations and locale != default_locale
-            gap: Literal["error", "warning"] = "warning" if lenient else "error"
-            where = f"{bundle_id} [{locale}]"
-            for key in sorted(referenced - set(texts)):
-                problems.append(Problem(where, f"missing translation for {key!r}", gap))
-            for key in sorted(set(texts) - referenced):
-                problems.append(Problem(where, f"unused key {key!r}"))
-            for key in sorted(k for k in referenced & set(texts) if not texts[k].strip()):
-                problems.append(Problem(where, f"empty translation for {key!r}", gap))
+        problems.extend(
+            _translation_problems(
+                bundle_id,
+                document,
+                bundle.messages[bundle_id],
+                locales,
+                default_locale,
+                lenient_translations,
+            )
+        )
 
     for locale, glossary in bundle.glossaries.items():
         problems.extend(map(_problem, _check_glossary(locale, glossary)))
@@ -241,4 +357,6 @@ def find_problems(
 
 def validate_bundle(bundle: ContentBundle) -> list[str]:
     """All problems found in loaded content. Empty means the content is releasable."""
-    return [str(problem) for problem in find_problems(bundle)]
+    return [str(problem) for problem in find_problems(bundle)] + find_glossary_problems(
+        bundle.glossaries
+    )

@@ -1,0 +1,49 @@
+{
+  "title": "Moderation",
+  "subtitle": "Cases about users and content. Any administrator can open one; deciding takes a permission.",
+  "report": {
+    "button": "Send to moderation",
+    "reason": "Why it should be looked at",
+    "send": "Send",
+    "cancel": "Cancel",
+    "sent": "Sent to moderation."
+  },
+  "cases": {
+    "title": "Cases",
+    "open": "Waiting for a decision",
+    "resolved": "Decided",
+    "none": "No cases here.",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "kind": {
+    "user": "User",
+    "course": "Course",
+    "lesson": "Lesson"
+  },
+  "case": {
+    "by": "by {{name}}",
+    "reported": "Reported by {{name}}",
+    "decided": "Decided by {{name}}",
+    "gone": "no longer exists",
+    "view": "Open it",
+    "note": "Note for the user or author",
+    "block": "Block",
+    "dismiss": "Dismiss",
+    "noPermission": "You can report, but deciding cases of this kind takes a permission from root.",
+    "blockedNow": "blocked"
+  },
+  "decision": {
+    "block": "Blocked",
+    "dismiss": "Dismissed",
+    "lift": "Block lifted"
+  },
+  "users": {
+    "title": "Users",
+    "search": "Name or e-mail",
+    "none": "No users match.",
+    "blocked": "Blocked",
+    "underReview": "Under review",
+    "lift": "Lift the block"
+  }
+}

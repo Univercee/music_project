@@ -8,8 +8,12 @@ import { expect, type APIRequestContext, type Locator, type Page } from '@playwr
 
 export const API = '/api/v1';
 export const PASSWORD = 'correct horse battery staple';
-/** The stack's administrator: its first account, created by global-setup.ts. */
-export const ADMIN = 'admin@example.com';
+/** The accounts the stack starts with (.env.e2e); global-setup.ts confirms their e-mail. */
+export const ROOT = { email: 'root@example.com', password: 'e2e root password' };
+/** The author of the official course: the only account that may edit it. */
+export const AUTHOR = { email: 'official@example.com', password: 'e2e official password' };
+/** Mailpit, which catches the mail of the stack (docker-compose.e2e.yml). */
+export const MAIL = process.env.E2E_MAIL_URL ?? 'http://localhost:8026';
 
 export interface Exercise {
   type: string;
@@ -18,6 +22,7 @@ export interface Exercise {
     kind: string;
     score?: { clef: string; measures: { keys: string[]; dur: string; dots: number; rest: boolean }[][] };
     audio?: { events: { notes: string[] }[] };
+    maxPlays?: number | null;
   }[];
   response: {
     kind: string;
@@ -99,15 +104,54 @@ export function solve(exercise: Exercise, tempo = 72): Answer {
   }
 }
 
+// -------------------------------------------------------------------------- mail
+
+/** The token of the confirmation link most recently mailed to this address. */
+export async function confirmationToken(request: APIRequestContext, email: string): Promise<string> {
+  const query = encodeURIComponent(`to:"${email.toLowerCase()}"`);
+  let token: string | undefined;
+  await expect
+    .poll(
+      async () => {
+        const found = await request.get(`${MAIL}/api/v1/search?query=${query}`);
+        const [latest] = ((await found.json()) as { messages: { ID: string }[] }).messages;
+        if (!latest) return false;
+        const message = await request.get(`${MAIL}/api/v1/message/${latest.ID}`);
+        token = /token=([\w.~%-]+)/.exec(((await message.json()) as { Text: string }).Text)?.[1];
+        return Boolean(token);
+      },
+      { message: `a confirmation mail to ${email}`, timeout: 15_000 },
+    )
+    .toBe(true);
+  return token!;
+}
+
+/** Open the confirmation link that was mailed to this address. */
+export async function confirmEmail(request: APIRequestContext, email: string): Promise<void> {
+  const response = await request.post(`${API}/auth/verify-email`, {
+    data: { token: await confirmationToken(request, email) },
+  });
+  expect(response.status()).toBe(204);
+}
+
 // ------------------------------------------------------------------- through the UI
 
-export async function register(page: Page, email = uniqueEmail()): Promise<string> {
+/** Create an account through the form, confirm its e-mail and sign in. */
+export async function register(
+  page: Page,
+  email = uniqueEmail(),
+  role: 'Student' | 'Teacher' = 'Student',
+): Promise<string> {
   await page.goto('/register');
   await page.getByLabel('Your name').fill('Test Learner');
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByRole('radio', { name: new RegExp(role) }).check();
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Solfeggio: the basics' })).toBeVisible();
+  // Registering does not sign in: the address has to be confirmed first.
+  await expect(page.getByRole('heading', { level: 1, name: 'Check your mail' })).toBeVisible();
+  await confirmEmail(page.request, email);
+  await signIn(page, email);
   return email;
 }
 
@@ -171,12 +215,24 @@ export async function completePractice(page: Page, attempt: Attempt): Promise<vo
 
 // ------------------------------------------------------------------ through the API
 
-/** Create an account over the API and return headers that authenticate as it. */
-export async function registerViaApi(request: APIRequestContext, email: string) {
+/** Create an account over the API, confirm its e-mail, and return headers that authenticate as it. */
+export async function registerViaApi(
+  request: APIRequestContext,
+  email: string,
+  role: 'student' | 'teacher' = 'student',
+) {
   const response = await request.post(`${API}/auth/register`, {
-    data: { email, password: PASSWORD, displayName: 'Test Learner', locale: 'en' },
+    data: { email, password: PASSWORD, displayName: 'Test Learner', locale: 'en', role },
   });
   expect(response.status()).toBe(201);
+  await confirmEmail(request, email);
+  return signInViaApi(request, email);
+}
+
+/** Headers that authenticate as an existing, confirmed account. */
+export async function signInViaApi(request: APIRequestContext, email: string, password = PASSWORD) {
+  const response = await request.post(`${API}/auth/login`, { data: { email, password } });
+  expect(response.status()).toBe(200);
   const session = (await response.json()) as { accessToken: string };
   return { Authorization: `Bearer ${session.accessToken}` };
 }
@@ -202,11 +258,20 @@ export async function passFirstLessonViaApi(
   expect(((await finished.json()) as { passed: boolean }).passed).toBe(true);
 }
 
-/** Sign in through the form. Works for any account, the admin included. */
-export async function signIn(page: Page, email: string): Promise<void> {
+/** Sign in through the form. Works for any confirmed account. Ends on the hub. */
+export async function signIn(page: Page, email: string, password = PASSWORD): Promise<void> {
   await page.goto('/login');
   await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Solfeggio: the basics' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Hub' })).toBeVisible();
+}
+
+/** The id and the title of the official course, as seeded from the repository. */
+export const COURSE = { id: 'solfeggio-basics', title: 'Solfeggio: the basics' };
+
+/** From the hub, open the official course: its card leads to the course map. */
+export async function openCourse(page: Page): Promise<void> {
+  await page.getByRole('link', { name: new RegExp(COURSE.title) }).click();
+  await expect(page.getByRole('heading', { level: 1, name: COURSE.title })).toBeVisible();
 }

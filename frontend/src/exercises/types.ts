@@ -21,6 +21,8 @@ export interface ResponseProps<Spec extends ResponseSpec = ResponseSpec> {
 
 export interface StimulusProps<Spec extends Stimulus = Stimulus> {
   spec: Spec;
+  /** Position among the stimuli of the exercise. */
+  index: number;
   /** No more interaction: the exercise has been answered. */
   disabled: boolean;
 }

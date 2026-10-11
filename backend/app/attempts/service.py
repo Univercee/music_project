@@ -14,6 +14,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.attempts.builder import build_snapshot, bundle_id_for, lesson_id_of, plan_for
+from app.attempts.hooks import finish_hooks
 from app.attempts.models import ABANDONED, FINISHED, IN_PROGRESS, Attempt, AttemptAnswer
 from app.attempts.schemas import (
     AnswerIn,
@@ -23,7 +24,10 @@ from app.attempts.schemas import (
     AttemptStart,
     ItemResult,
 )
-from app.content.service import ContentDep, ContentService
+from app.content.access import Root, require_view
+from app.content.reader import ContentReader, ReaderDep
+from app.content.service import Scope
+from app.core.authz import Subject
 from app.core.db import SessionDep, utcnow
 from app.core.errors import ConflictError, NotFoundError, UnprocessableError
 from app.exercises import registry
@@ -37,31 +41,32 @@ _SCORE_EPSILON = 1e-9
 
 class AttemptService:
     def __init__(
-        self, session: AsyncSession, content: ContentService, progress: ProgressService
+        self, session: AsyncSession, reader: ContentReader, progress: ProgressService
     ) -> None:
         self._session = session
-        self._content = content
+        self._reader = reader
         self._progress = progress
 
     # ------------------------------------------------------------------------ start
 
-    async def start(
-        self, user_id: uuid.UUID, data: AttemptStart, locale: str, *, unrestricted: bool = False
-    ) -> AttemptOut:
+    async def start(self, subject: Subject, data: AttemptStart, lang: str | None) -> AttemptOut:
         """Return the learner's open attempt for this target, creating it if needed.
 
         Being "get or create" makes a page reload or a repeated request resume the
-        same questions instead of dealing new ones. `unrestricted` (admins) skips the
-        check that the target is unlocked.
+        same questions instead of dealing new ones. The target must be something the
+        learner may see and, in a course, something that is already open to them;
+        the author of the content is not held to that order.
         """
-        plan = plan_for(self._content, data.kind, data.target_id)
+        user_id = subject.id
+        root = await self._root_of(data.kind, data.target_id)
+        require_view(subject, root)
+        content = await self._reader.load(root)
+        plan = plan_for(content, data.kind, data.target_id)
         if data.kind == "topic_check":
-            await self._progress.require_check_unlocked(
-                user_id, data.target_id, unrestricted=unrestricted
-            )
+            await self._progress.require_check_open(subject, root, content, data.target_id)
         else:
-            await self._progress.require_lesson_unlocked(
-                user_id, lesson_id_of(data.target_id), unrestricted=unrestricted
+            await self._progress.require_lesson_open(
+                subject, root, content, lesson_id_of(data.target_id)
             )
 
         attempt = await self._open_attempt(user_id, data.kind, data.target_id)
@@ -72,12 +77,14 @@ class AttemptService:
             attempt = None
         if attempt is None:
             seed = secrets.randbits(62)
-            snapshot = build_snapshot(self._content, plan, Random(seed))
+            snapshot = build_snapshot(content, plan, Random(seed))
             attempt = Attempt(
                 user_id=user_id,
                 kind=data.kind,
                 target_id=data.target_id,
-                content_version=self._content.version,
+                root_kind=root.kind,
+                root_id=root.id,
+                content_version=content.version,
                 seed=seed,
                 items=snapshot.items,
                 texts=snapshot.texts,
@@ -93,10 +100,10 @@ class AttemptService:
                 attempt = await self._open_attempt(user_id, data.kind, data.target_id)
                 if attempt is None:
                     raise
-        return await self._out(attempt, locale)
+        return await self._out(attempt, lang, content)
 
-    async def get(self, user_id: uuid.UUID, attempt_id: uuid.UUID, locale: str) -> AttemptOut:
-        return await self._out(await self._load(user_id, attempt_id), locale)
+    async def get(self, user_id: uuid.UUID, attempt_id: uuid.UUID, lang: str | None) -> AttemptOut:
+        return await self._out(await self._load(user_id, attempt_id), lang)
 
     # ----------------------------------------------------------------------- answer
 
@@ -149,7 +156,9 @@ class AttemptService:
 
     # ----------------------------------------------------------------------- finish
 
-    async def finish(self, user_id: uuid.UUID, attempt_id: uuid.UUID, locale: str) -> AttemptOut:
+    async def finish(
+        self, user_id: uuid.UUID, attempt_id: uuid.UUID, lang: str | None
+    ) -> AttemptOut:
         """Close the attempt, score it and merge the result into progress.
 
         Unanswered items count as zero. Finishing twice returns the same result.
@@ -173,10 +182,42 @@ class AttemptService:
                 await self._progress.record_topic_check(
                     user_id, attempt.target_id, score, attempt.passed
                 )
+            # Whatever else follows from finishing is saved with the result or not at all.
+            for hook in finish_hooks():
+                await hook(self._session, attempt)
             await self._session.commit()
-        return await self._out(attempt, locale)
+        return await self._out(attempt, lang)
+
+    async def view_for_reviewer(self, attempt_id: uuid.UUID, lang: str | None) -> AttemptOut:
+        """An attempt as its owner sees it, for someone it was sent to.
+
+        Whether the asker is such a someone is for the caller to have checked: this
+        does not look at who is asking.
+        """
+        attempt = await self._session.get(Attempt, attempt_id)
+        if attempt is None:
+            raise NotFoundError("attempt not found", code="attempt_not_found")
+        return await self._out(attempt, lang)
 
     # ---------------------------------------------------------------------- helpers
+
+    async def _root_of(self, kind: str, target_id: str) -> Root:
+        """What a target belongs to: the course, or the lesson when it stands alone."""
+        if kind == "topic_check":
+            return await self._reader.topic_root(target_id)
+        return await self._reader.lesson_root(lesson_id_of(target_id))
+
+    async def _content_of(self, attempt: Attempt) -> Scope | None:
+        """The content an attempt was dealt from, as it is now, if it still exists.
+
+        An attempt is complete in itself and outlives its content. The content is
+        only looked at to pick a language and for attempts older than the snapshot
+        of texts, so nothing here depends on the learner still having access to it.
+        """
+        try:
+            return await self._reader.load(await self._root_of(attempt.kind, attempt.target_id))
+        except NotFoundError:
+            return None
 
     async def _open_attempt(self, user_id: uuid.UUID, kind: str, target_id: str) -> Attempt | None:
         return await self._session.scalar(
@@ -221,28 +262,40 @@ class AttemptService:
                 "this attempt predates a content update; start again", code="attempt_outdated"
             ) from None
 
-    def _translator(self, attempt: Attempt, locale: str) -> Translate:
+    def _translator(self, attempt: Attempt, locale: str, content: Scope | None) -> Translate:
         """Texts as they read when the attempt began, so an edit cannot reword a question
         or blank an option under the learner. Attempts that predate the text snapshot
         fall back to the current content."""
         own: dict[str, dict[str, str]] = attempt.texts or {}
         preferred = own.get(locale, {})
-        default = own.get(self._content.default_locale, {})
-        current = self._content.translator(
-            bundle_id_for(attempt.kind, attempt.target_id), locale, keep_missing=False
+        default = own.get(content.default_locale, {}) if content else {}
+        current = (
+            content.translator(
+                bundle_id_for(attempt.kind, attempt.target_id), locale, keep_missing=False
+            )
+            if content
+            else None
         )
 
         def translate(key: str | None) -> str | None:
             if key is None:
                 return None
-            return preferred.get(key) or default.get(key) or current(key)
+            found = preferred.get(key) or default.get(key)
+            if found or current is None:
+                # Content gone: any language the attempt kept is better than none.
+                return found or next((texts[key] for texts in own.values() if texts.get(key)), None)
+            return current(key)
 
         return translate
 
-    async def _out(self, attempt: Attempt, locale: str) -> AttemptOut:
+    async def _out(
+        self, attempt: Attempt, lang: str | None, content: Scope | None = None
+    ) -> AttemptOut:
         specs = await self._specs(attempt)
         answers = await self._answers(attempt.id)
-        t = self._translator(attempt, locale)
+        content = content or await self._content_of(attempt)
+        locale = content.resolve_locale(lang) if content else (lang or "en")
+        t = self._translator(attempt, locale, content)
         items = [
             AttemptItemOut(
                 index=index,
@@ -291,9 +344,9 @@ def _result(attempt: Attempt, spec: ExerciseSpecModel, row: AttemptAnswer) -> It
 
 
 def get_attempt_service(
-    session: SessionDep, content: ContentDep, progress: ProgressServiceDep
+    session: SessionDep, reader: ReaderDep, progress: ProgressServiceDep
 ) -> AttemptService:
-    return AttemptService(session, content, progress)
+    return AttemptService(session, reader, progress)
 
 
 AttemptServiceDep = Annotated[AttemptService, Depends(get_attempt_service)]

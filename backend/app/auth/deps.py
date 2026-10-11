@@ -1,17 +1,21 @@
-"""FastAPI dependencies for authentication."""
+"""FastAPI dependencies for authentication and for the commonest access checks."""
 
 from __future__ import annotations
 
+import uuid
+from collections.abc import Awaitable, Callable
 from typing import Annotated
 
 from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from app.auth.models import ROLE_ADMIN, User
+from app.auth.models import User
 from app.auth.service import AuthService
+from app.core.authz import Subject
 from app.core.config import Settings
 from app.core.db import SessionDep
 from app.core.errors import ForbiddenError, UnauthorizedError
+from app.core.mail import Mailer
 from app.core.security import decode_access_token
 
 _bearer = HTTPBearer(auto_error=False)
@@ -25,8 +29,16 @@ def get_app_settings(request: Request) -> Settings:
 SettingsDep = Annotated[Settings, Depends(get_app_settings)]
 
 
-def get_auth_service(session: SessionDep, settings: SettingsDep) -> AuthService:
-    return AuthService(session, settings)
+def get_mailer(request: Request) -> Mailer:
+    mailer: Mailer = request.app.state.mailer
+    return mailer
+
+
+MailerDep = Annotated[Mailer, Depends(get_mailer)]
+
+
+def get_auth_service(session: SessionDep, settings: SettingsDep, mailer: MailerDep) -> AuthService:
+    return AuthService(session, settings, mailer)
 
 
 AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
@@ -37,6 +49,8 @@ async def get_current_user(
     service: AuthServiceDep,
     settings: SettingsDep,
 ) -> User:
+    """The account is read from the database on every request, so a change of its
+    roles, permissions or state takes effect at once, without a new sign-in."""
     if credentials is None:
         raise UnauthorizedError("authentication required", code="not_authenticated")
     return await service.get_user(decode_access_token(credentials.credentials, settings))
@@ -45,15 +59,55 @@ async def get_current_user(
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
-def is_admin(user: User) -> bool:
-    return user.role == ROLE_ADMIN
+def get_viewer_id(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
+    settings: SettingsDep,
+) -> uuid.UUID | None:
+    """Whose request this is, if it says: the account id in a valid access token.
+
+    It authenticates nobody (the account is not read, so it may be blocked or gone)
+    and is only for looking things up on behalf of the asker, such as what was
+    shared with them. Endpoints that need an account depend on `CurrentUser`.
+    """
+    if credentials is None:
+        return None
+    try:
+        return decode_access_token(credentials.credentials, settings)
+    except UnauthorizedError:
+        return None
 
 
-async def require_admin(user: CurrentUser) -> User:
-    """The role is read from the database on every request: withdrawing it takes effect at once."""
-    if not is_admin(user):
-        raise ForbiddenError("administrator rights are required", code="admin_required")
-    return user
+ViewerId = Annotated[uuid.UUID | None, Depends(get_viewer_id)]
 
 
-AdminUser = Annotated[User, Depends(require_admin)]
+def get_subject(user: CurrentUser) -> Subject:
+    return user.subject
+
+
+SubjectDep = Annotated[Subject, Depends(get_subject)]
+
+
+def require_role(role: str) -> Callable[[User], Awaitable[User]]:
+    """A dependency that lets only accounts holding `role` through."""
+
+    async def check(user: CurrentUser) -> User:
+        if role not in user.role_set:
+            raise ForbiddenError(f"the {role} role is required", code=f"{role}_required")
+        return user
+
+    return check
+
+
+def require_permission(permission: str) -> Callable[[User], Awaitable[User]]:
+    """A dependency that lets only admins holding this attribute (and root) through."""
+
+    async def check(user: CurrentUser) -> User:
+        if not user.subject.can(permission):
+            raise ForbiddenError(
+                "this needs a permission you do not have",
+                code="permission_required",
+                details={"permission": permission},
+            )
+        return user
+
+    return check

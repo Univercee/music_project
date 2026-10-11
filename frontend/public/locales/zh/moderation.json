@@ -1,0 +1,49 @@
+{
+  "title": "审核",
+  "subtitle": "关于用户和内容的案件。任何管理员都可以提交；作出决定需要相应权限。",
+  "report": {
+    "button": "提交审核",
+    "reason": "为什么需要审核",
+    "send": "提交",
+    "cancel": "取消",
+    "sent": "已提交审核。"
+  },
+  "cases": {
+    "title": "案件",
+    "open": "等待决定",
+    "resolved": "已决定",
+    "none": "没有案件。",
+    "previous": "上一页",
+    "next": "下一页"
+  },
+  "kind": {
+    "user": "用户",
+    "course": "课程",
+    "lesson": "课时"
+  },
+  "case": {
+    "by": "作者：{{name}}",
+    "reported": "提交人：{{name}}",
+    "decided": "决定人：{{name}}",
+    "gone": "已不存在",
+    "view": "打开",
+    "note": "给用户或作者的说明",
+    "block": "封禁",
+    "dismiss": "驳回",
+    "noPermission": "您可以提交审核，但对这类案件作出决定需要 root 授予的权限。",
+    "blockedNow": "已封禁"
+  },
+  "decision": {
+    "block": "已封禁",
+    "dismiss": "已驳回",
+    "lift": "已解除封禁"
+  },
+  "users": {
+    "title": "用户",
+    "search": "姓名或邮箱",
+    "none": "没有符合条件的用户。",
+    "blocked": "已封禁",
+    "underReview": "审核中",
+    "lift": "解除封禁"
+  }
+}

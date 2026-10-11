@@ -22,6 +22,8 @@
     "stop": "Stop",
     "playsLeft_one": "{{count}} listen left",
     "playsLeft_other": "{{count}} listens left",
+    "countInNotice_one": "The first click is the metronome: it is not part of what you are asked to listen to.",
+    "countInNotice_other": "The first {{count}} clicks are the metronome: they are not part of what you are asked to listen to.",
     "failed": "Sound could not be played."
   },
   "keyboard": {
@@ -42,5 +44,69 @@
     "above_other": "{{count}} steps above the staff",
     "below_one": "{{count}} step below the staff",
     "below_other": "{{count}} steps below the staff"
+  },
+  "editor": {
+    "note": {
+      "name": "Note name",
+      "accidental": "Accidental",
+      "octave": "Octave",
+      "natural": "natural",
+      "sharp": "sharp",
+      "flat": "flat",
+      "doubleSharp": "double sharp",
+      "doubleFlat": "double flat"
+    },
+    "notes": {
+      "item": "Note {{number}}",
+      "add": "Add a note",
+      "remove": "Remove note {{number}}"
+    },
+    "value": {
+      "dotted": "dotted {{duration}}",
+      "rest": "{{duration}} rest"
+    },
+    "rhythm": {
+      "values": "Values of the rhythm, in order",
+      "empty": "Nothing yet: choose a note value below.",
+      "palette": "Add a note value",
+      "add": "Add: {{name}}",
+      "remove": "Remove value {{number}}: {{name}}",
+      "dotted_zero": "No dot",
+      "dotted_one": "Dotted",
+      "dotted_other": "Double dotted",
+      "rests": "Rests",
+      "clear": "Clear",
+      "beats": "Beats: {{beats}}",
+      "measures": "Beats: {{beats}} (measures: {{measures}})"
+    },
+    "score": {
+      "clef": "Clef",
+      "key": "Key",
+      "time": "Time signature",
+      "noTime": "none (free notes)",
+      "length": "Note value",
+      "rest": "Rest",
+      "chord": "Chord",
+      "chordHint": "A click adds a note to the selected one instead of moving it",
+      "staff": "Staff for writing music. Click to place a note of the chosen value; click a note to move it. Arrow keys: up and down change the pitch, left and right move between notes. Keys 1 to 5 choose the note value, the full stop adds a dot, R makes a rest, Delete removes.",
+      "notes": "The notes, in order",
+      "end": "+ at the end",
+      "add": "Add a note",
+      "insert": "Insert before",
+      "delete": "Delete",
+      "long": "Measure {{measure}} is too long: {{beats}} beats instead of {{expected}}.",
+      "short": "Measure {{measure}} is not full: {{beats}} beats of {{expected}}.",
+      "fill": "Fill with rests",
+      "hint": "Beats written: {{beats}}. Click the empty place at the end of the staff to add a note."
+    },
+    "keys": {
+      "label": "Keys to show. Press a key to mark it, press again to unmark.",
+      "none": "No key is marked."
+    },
+    "groups": {
+      "item": "Sound {{number}}",
+      "add": "Add a sound",
+      "remove": "Remove sound {{number}}"
+    }
   }
 }

@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useParams } from 'react-router';
 
-import { MusicText } from '@/music/i18n/MusicI18n';
-import { useGetCourseQuery, useGetProgressQuery } from '@/shared/api/endpoints';
+import { ReportButton } from '@/features/moderation/ReportButton';
+import { RichText } from '@/music/text/RichText';
+import { useGetCourseProgressQuery, useGetCourseQuery } from '@/shared/api/endpoints';
+import { errorStatus } from '@/shared/api/errors';
 import type { LessonProgress, LessonSummary, TopicOut, TopicProgress } from '@/shared/api/types';
 import { cn } from '@/shared/lib/cn';
 import { useContentLocale } from '@/shared/lib/locale';
@@ -44,11 +46,11 @@ function Row({ to, unlocked, status, title, description, meta }: RowProps) {
     <>
       <div className="min-w-0">
         <p className="font-semibold">
-          <MusicText text={title} />
+          <RichText text={title} />
         </p>
         {description ? (
           <p className="mt-0.5 text-sm text-muted">
-            <MusicText text={description} />
+            <RichText text={description} />
           </p>
         ) : null}
         <p className="mt-1 text-xs text-muted">{meta}</p>
@@ -92,10 +94,12 @@ function LessonRow({ lesson, progress }: { lesson: LessonSummary; progress?: Les
 }
 
 function TopicSection({
+  courseId,
   topic,
   progress,
   lessons,
 }: {
+  courseId: string;
   topic: TopicOut;
   progress?: TopicProgress;
   lessons: Record<string, LessonProgress>;
@@ -105,11 +109,11 @@ function TopicSection({
   return (
     <Card>
       <h2 className="text-xl font-bold">
-        <MusicText text={topic.title} />
+        <RichText text={topic.title} />
       </h2>
       {topic.description ? (
         <p className="mt-1 text-muted">
-          <MusicText text={topic.description} />
+          <RichText text={topic.description} />
         </p>
       ) : null}
       <ol className="mt-5 space-y-3">
@@ -120,7 +124,7 @@ function TopicSection({
         ))}
         <li>
           <Row
-            to={`/topics/${topic.id}/check`}
+            to={`/courses/${courseId}/topics/${topic.id}/check`}
             unlocked={progress?.checkUnlocked ?? false}
             status={progress?.status === 'completed' ? 'completed' : 'not_started'}
             title={t('course.check')}
@@ -138,27 +142,48 @@ function TopicSection({
   );
 }
 
-/** The whole course at a glance: topics, lessons, what is done and what is open. */
+function BackToHub() {
+  const { t } = useTranslation();
+  return (
+    <Link to="/" className="mb-4 inline-block text-sm text-brand hover:underline">
+      ← {t('nav.hub')}
+    </Link>
+  );
+}
+
+/** `/courses/:courseId`: a course at a glance: topics, lessons, what is done and what is open. */
 export function CourseMapPage() {
   const { t } = useTranslation();
+  const { courseId = '' } = useParams();
   const lang = useContentLocale();
-  const course = useGetCourseQuery(lang);
-  const progress = useGetProgressQuery();
+  const course = useGetCourseQuery({ id: courseId, lang });
+  const progress = useGetCourseProgressQuery(courseId);
 
   if (course.isError || progress.isError) {
-    return <Alert tone="bad">{t('errors.loadFailed')}</Alert>;
+    // A course one may not see answers exactly like one that does not exist.
+    const missing = errorStatus(course.error ?? progress.error) === 404;
+    return (
+      <>
+        <BackToHub />
+        <Alert tone="bad">{t(missing ? 'errors.course_not_found' : 'errors.loadFailed')}</Alert>
+      </>
+    );
   }
   if (!course.data || !progress.data) return <Spinner label={t('loading')} />;
 
+  const { author } = course.data;
   return (
     <>
-      <PageTitle>
-        <MusicText text={course.data.title} />
+      <BackToHub />
+      <PageTitle subtitle={author ? t('hub.by', { name: author.name }) : null}>
+        <RichText text={course.data.title} />
       </PageTitle>
+      <ReportButton kind="course" id={courseId} className="mb-6" />
       <div className="space-y-6">
         {course.data.topics.map((topic) => (
           <TopicSection
             key={topic.id}
+            courseId={courseId}
             topic={topic}
             progress={progress.data?.topics[topic.id]}
             lessons={progress.data?.lessons ?? {}}

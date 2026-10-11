@@ -1,0 +1,26 @@
+{
+  "title": "History",
+  "subtitle": "Every test and topic check you have finished. Each run is kept, however many times you repeat it.",
+  "empty": "Nothing here yet. Finish a lesson test, and it appears in this list.",
+  "kind": {
+    "lesson_test": "Lesson test",
+    "topic_check": "Topic check"
+  },
+  "passed": "Passed",
+  "failed": "Not passed",
+  "newer": "Newer",
+  "older": "Older",
+  "notFound": "There is no such result.",
+  "toLesson": "Open the lesson",
+  "send": {
+    "title": "Send to a teacher",
+    "automatic": "This is private content: the result went to its author by itself.",
+    "sentTo": "Sent to {{name}}",
+    "waiting": "not looked at yet",
+    "reviewed": "looked at",
+    "comment": "Comment:",
+    "choose": "Choose who should see this result:",
+    "send": "Send",
+    "noTeachers": "You have no teachers yet. A teacher sends you an invitation link; after that you can send them your results."
+  }
+}

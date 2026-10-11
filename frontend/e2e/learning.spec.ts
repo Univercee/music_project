@@ -2,9 +2,11 @@ import { expect, test } from '@playwright/test';
 
 import {
   completePractice,
+  COURSE,
   enterAnswer,
   nextAttempt,
   onsetsOf,
+  openCourse,
   passFirstLessonViaApi,
   register,
   registerViaApi,
@@ -22,6 +24,12 @@ test('a new learner completes the first lesson and unlocks the second', async ({
   });
 
   await register(page);
+
+  // The hub lists the official course as one card; its lessons are inside, not beside it.
+  await expect(page.getByRole('link', { name: new RegExp(COURSE.title) })).toHaveCount(1);
+  await expect(page.getByRole('link', { name: /Notes on the staff/ })).toHaveCount(0);
+  await openCourse(page);
+  await expect(page).toHaveURL(new RegExp(`/courses/${COURSE.id}$`));
 
   // Course map: only the first lesson is open.
   const first = page.getByRole('link', { name: /Notes on the staff/ });
@@ -111,6 +119,7 @@ test('language and progress survive a reload', async ({ page, request }) => {
   const email = uniqueEmail();
   await passFirstLessonViaApi(request, await registerViaApi(request, email));
   await signIn(page, email);
+  await openCourse(page);
 
   await page.getByLabel('Language').selectOption('ru');
   await expect(page.getByRole('heading', { level: 1, name: 'Сольфеджио: основы' })).toBeVisible();
@@ -118,8 +127,12 @@ test('language and progress survive a reload', async ({ page, request }) => {
 
   // Lesson text follows the language, and so do the musical terms in it.
   await page.getByRole('link', { name: /Ноты на нотном стане/ }).click();
+  // The step being left is saved too: wait for the one that is being opened.
   const positionSaved = page.waitForResponse(
-    (response) => response.url().endsWith('/position') && response.ok(),
+    (response) =>
+      response.url().endsWith('/position') &&
+      response.ok() &&
+      (response.request().postDataJSON() as { stepIndex: number }).stepIndex === 1,
   );
   await page.getByRole('button', { name: 'Далее', exact: true }).click();
   await expect(page.getByText('нота на этой линейке — соль первой октавы')).toBeVisible();
@@ -153,6 +166,7 @@ test('a rhythm tapped in time with the metronome is graded as correct', async ({
   const email = uniqueEmail();
   await passFirstLessonViaApi(request, await registerViaApi(request, email));
   await signIn(page, email);
+  await openCourse(page);
 
   // Walk to the fourth step of the second lesson, "Tap the rhythm".
   await page.getByRole('link', { name: /Note values/ }).click();
@@ -202,4 +216,80 @@ test('a rhythm tapped in time with the metronome is graded as correct', async ({
   await page.getByRole('button', { name: 'Check' }).click();
   await expect(page.getByText('Correct!')).toBeVisible();
   await expect(page.getByText(`On time: ${onsets.length} of ${onsets.length}.`)).toBeVisible();
+});
+
+test('the listens left in a dictation survive switching exercises and a reload', async ({
+  page,
+  request,
+}) => {
+  const email = uniqueEmail();
+  await registerViaApi(request, email);
+  await signIn(page, email);
+
+  const opened = nextAttempt(page);
+  await page.goto('/lessons/notes-on-the-staff/test');
+  const attempt: Attempt = await opened;
+  const dictation = attempt.items.find((item) => item.exercise.type === 'melodic-dictation')!;
+  const other = attempt.items.find((item) => item.index !== dictation.index)!;
+  const allowed = dictation.exercise.stimuli.find((s) => s.kind === 'audio')!.maxPlays!;
+  const item = (index: number) => page.getByRole('button', { name: `Exercise ${index + 1}`, exact: true });
+  const left = (count: number) => page.getByText(`${count} listen${count === 1 ? '' : 's'} left`);
+
+  await item(dictation.index).click();
+  await expect(left(allowed)).toBeVisible();
+  await page.getByRole('button', { name: 'Listen' }).click();
+  await expect(left(allowed - 1)).toBeVisible();
+  await page.getByRole('button', { name: 'Stop' }).click();
+
+  // Another exercise and back: the widget is created anew, the count is not.
+  await item(other.index).click();
+  await expect(left(allowed - 1)).toHaveCount(0);
+  await item(dictation.index).click();
+  await expect(left(allowed - 1)).toBeVisible();
+
+  // The same after a reload, which resumes the open attempt.
+  await page.reload();
+  await item(dictation.index).click();
+  await expect(left(allowed - 1)).toBeVisible();
+});
+
+test('a rhythm dictation says which clicks are only the metronome', async ({ page, request }) => {
+  const email = uniqueEmail();
+  await passFirstLessonViaApi(request, await registerViaApi(request, email));
+  await signIn(page, email);
+
+  const opened = nextAttempt(page);
+  await page.goto('/lessons/rhythm-and-intervals/test');
+  const attempt: Attempt = await opened;
+  const dictation = attempt.items.find((item) => item.exercise.type === 'rhythm-dictation')!;
+
+  await page.getByRole('button', { name: `Exercise ${dictation.index + 1}`, exact: true }).click();
+  await expect(page.getByTestId('count-in-notice')).toContainText(/clicks? (is|are) the metronome/);
+});
+
+test('the hub leads to the course and can be searched', async ({ page, request }) => {
+  const email = uniqueEmail();
+  await registerViaApi(request, email);
+  await signIn(page, email);
+
+  const card = page.getByRole('link', { name: new RegExp(COURSE.title) });
+  await expect(card).toContainText('Official');
+  await expect(card).toContainText('1 topic · 2 lessons · by FiftyMinutesLearn');
+
+  // Titles are searched in every language the course has.
+  await page.getByLabel('Search by title').fill('сольфеджио');
+  await expect(card).toBeVisible();
+  await page.getByLabel('Search by title').fill('no such course anywhere');
+  await expect(page.getByText('Nothing matches your search.')).toBeVisible();
+  await expect(card).toHaveCount(0);
+
+  await page.getByLabel('Search by title').fill('');
+  await card.click();
+  await expect(page.getByRole('heading', { level: 1, name: COURSE.title })).toBeVisible();
+  await page.getByRole('link', { name: '← Hub' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Hub' })).toBeVisible();
+
+  // A course that does not exist, or is not for this account, is simply not there.
+  await page.goto('/courses/no-such-course');
+  await expect(page.getByText('There is no such course.')).toBeVisible();
 });

@@ -7,11 +7,22 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, Field, StringConstraints
 
 from app.core.schema import CamelModel
-from app.music.notation import ClefStr, KeyStr, PitchStr, RhythmValue, Score, TimeStr
+from app.music.notation import (
+    ClefStr,
+    KeyStr,
+    PitchStr,
+    RhythmValue,
+    Score,
+    TimeStr,
+    Widget,
+)
 from app.music.tokens import TOKEN_PATTERN, validate_token
 
 MusicToken = Annotated[
-    str, StringConstraints(pattern=TOKEN_PATTERN), AfterValidator(validate_token)
+    str,
+    StringConstraints(pattern=TOKEN_PATTERN),
+    AfterValidator(validate_token),
+    Widget("music-token"),
 ]
 
 # --------------------------------------------------------------------------- answers

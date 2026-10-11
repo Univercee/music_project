@@ -1,7 +1,7 @@
 import { createListenerMiddleware, isAnyOf, type ListenerEffectAPI } from '@reduxjs/toolkit';
 
 import { baseApi } from '@/shared/api/baseApi';
-import { api } from '@/shared/api/endpoints';
+import { attemptsApi, contentApi } from '@/shared/api/endpoints';
 import { errorCode, errorStatus, isTransientError } from '@/shared/api/errors';
 import { selectSessionStatus, sessionStarted, type WithSession } from '@/shared/api/sessionSlice';
 import type { AppDispatch } from '@/shared/lib/hooks';
@@ -34,7 +34,7 @@ let retryTimer: ReturnType<typeof setTimeout> | null = null;
 async function send(item: OutboxItem, dispatch: AppDispatch): Promise<{ error?: unknown }> {
   if (item.kind === 'answer') {
     return dispatch(
-      api.endpoints.submitAnswer.initiate(
+      attemptsApi.endpoints.submitAnswer.initiate(
         {
           attemptId: item.attemptId,
           itemIndex: item.itemIndex,
@@ -47,7 +47,7 @@ async function send(item: OutboxItem, dispatch: AppDispatch): Promise<{ error?: 
     );
   }
   return dispatch(
-    api.endpoints.setPosition.initiate(
+    contentApi.endpoints.setPosition.initiate(
       { lessonId: item.lessonId, stepIndex: item.stepIndex },
       { track: false },
     ),

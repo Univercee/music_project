@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router';
 
 import {
-  useGetSetupQuery,
   useLoginMutation,
   useRegisterMutation,
+  useResendVerificationMutation,
 } from '@/shared/api/endpoints';
 import { errorCode } from '@/shared/api/errors';
 import { useContentLocale } from '@/shared/lib/locale';
@@ -13,6 +13,8 @@ import { Button } from '@/shared/ui/Button';
 import { Alert, Card, TextField } from '@/shared/ui/primitives';
 
 const MIN_PASSWORD = 8;
+const ROLES = ['student', 'teacher'] as const;
+type ChosenRole = (typeof ROLES)[number];
 
 /** Sign-in and registration share one form; `mode` decides the fields and the request. */
 export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
@@ -22,11 +24,10 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const location = useLocation();
   const [login, loginState] = useLoginMutation();
   const [register, registerState] = useRegisterMutation();
-  // The first account of an installation becomes its admin: say so to whoever that is.
-  const setup = useGetSetupQuery(undefined, { skip: mode !== 'register' });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
+  const [role, setRole] = useState<ChosenRole>('student');
 
   const state = mode === 'login' ? loginState : registerState;
   const code = state.error ? (errorCode(state.error) ?? 'unknown') : null;
@@ -34,19 +35,33 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    const request =
-      mode === 'login'
-        ? login({ email, password })
-        : register({ email, password, displayName: displayName.trim(), locale });
-    if ('data' in (await request)) await navigate(returnTo, { replace: true });
+    if (mode === 'register') {
+      await register({ email, password, displayName: displayName.trim(), locale, role });
+      return;
+    }
+    if ('data' in (await login({ email, password }))) await navigate(returnTo, { replace: true });
   };
+
+  // Registered: nothing more to fill in here until the link in the mail is opened.
+  if (mode === 'register' && registerState.data) {
+    return (
+      <Card className="mx-auto max-w-md space-y-4">
+        <h1 className="text-2xl font-bold">{t('auth.confirm.title')}</h1>
+        <p>{t('auth.confirm.sent', { email: registerState.data.email })}</p>
+        <p className="text-sm text-muted">{t('auth.confirm.help')}</p>
+        <ResendVerification email={registerState.data.email} />
+        <p className="text-center text-sm">
+          <Link to="/login" className="font-medium text-brand hover:underline">
+            {t('auth.register.switchLink')}
+          </Link>
+        </p>
+      </Card>
+    );
+  }
 
   return (
     <Card className="mx-auto max-w-md">
       <h1 className="mb-5 text-2xl font-bold">{t(`auth.${mode}.title`)}</h1>
-      {setup.data?.hasAccounts === false ? (
-        <Alert className="mb-4">{t('auth.firstAccount')}</Alert>
-      ) : null}
       <form className="space-y-4" onSubmit={(event) => void onSubmit(event)}>
         {mode === 'register' ? (
           <TextField
@@ -76,10 +91,34 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           hint={mode === 'register' ? t('auth.passwordHint', { count: MIN_PASSWORD }) : undefined}
           required
         />
+        {mode === 'register' ? (
+          <fieldset className="space-y-2">
+            <legend className="mb-1 text-sm font-medium">{t('auth.role.title')}</legend>
+            {ROLES.map((option) => (
+              <label key={option} className="flex items-start gap-3">
+                <input
+                  type="radio"
+                  name="role"
+                  checked={role === option}
+                  onChange={() => setRole(option)}
+                  className="mt-1 size-4 accent-brand"
+                />
+                <span>
+                  <span className="font-medium">{t(`roles.${option}`)}</span>
+                  <span className="block text-sm text-muted">{t(`auth.role.${option}`)}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+        ) : null}
         {code ? (
           <Alert tone="bad" live>
             {t(`errors.${code}`, { defaultValue: t('errors.unknown') })}
           </Alert>
+        ) : null}
+        {/* Signing in before the mail was opened: offer to send it again. */}
+        {mode === 'login' && code === 'email_not_verified' ? (
+          <ResendVerification email={email} />
         ) : null}
         <Button type="submit" size="lg" className="w-full" disabled={state.isLoading}>
           {t(`auth.${mode}.submit`)}
@@ -96,5 +135,33 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         </Link>
       </p>
     </Card>
+  );
+}
+
+/** Asks for the confirmation mail once more. The server never says whether it sent one. */
+function ResendVerification({ email }: { email: string }) {
+  const { t } = useTranslation();
+  const [resend, state] = useResendVerificationMutation();
+  return (
+    <div className="space-y-2">
+      <Button
+        variant="secondary"
+        className="w-full"
+        disabled={state.isLoading}
+        onClick={() => void resend(email)}
+      >
+        {t('auth.confirm.resend')}
+      </Button>
+      {state.isSuccess ? (
+        <Alert tone="ok" live>
+          {t('auth.confirm.resent')}
+        </Alert>
+      ) : null}
+      {state.isError ? (
+        <Alert tone="bad" live>
+          {t('errors.unknown')}
+        </Alert>
+      ) : null}
+    </div>
   );
 }

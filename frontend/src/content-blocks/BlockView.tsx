@@ -4,12 +4,12 @@
  * component and one entry in `BLOCKS`.
  */
 import type { ComponentType } from 'react';
-import Markdown from 'react-markdown';
 
 import { PlayButton } from '@/music/audio/PlayButton';
-import { MusicText, useMusicFormatter } from '@/music/i18n/MusicI18n';
 import { PianoKeyboard } from '@/music/keyboard/PianoKeyboard';
 import { Notation } from '@/music/notation/Notation';
+import { RichMarkdown } from '@/music/text/RichMarkdown';
+import { RichText } from '@/music/text/RichText';
 import type { Block } from '@/shared/api/types';
 import { Alert } from '@/shared/ui/primitives';
 
@@ -20,17 +20,16 @@ function Caption({ text }: { text: string | null }) {
   if (!text) return null;
   return (
     <figcaption className="mt-2 text-center text-sm text-muted">
-      <MusicText text={text} />
+      <RichText text={text} hints />
     </figcaption>
   );
 }
 
-/** Markdown is rendered without raw HTML, so content cannot inject markup. */
+/** Theory text: notes and terms are marked, and a term explains itself on hover. */
 function MarkdownBlock({ block }: { block: BlockOf<'markdown'> }) {
-  const formatter = useMusicFormatter();
   return (
     <div className="prose-lesson">
-      <Markdown>{formatter.text(block.text)}</Markdown>
+      <RichMarkdown text={block.text} />
     </div>
   );
 }
@@ -38,11 +37,10 @@ function MarkdownBlock({ block }: { block: BlockOf<'markdown'> }) {
 const CALLOUT_TONE = { info: 'info', tip: 'ok', warning: 'warn' } as const;
 
 function CalloutBlock({ block }: { block: BlockOf<'callout'> }) {
-  const formatter = useMusicFormatter();
   return (
     <Alert tone={CALLOUT_TONE[block.variant]}>
       <div className="prose-lesson">
-        <Markdown>{formatter.text(block.text)}</Markdown>
+        <RichMarkdown text={block.text} />
       </div>
     </Alert>
   );

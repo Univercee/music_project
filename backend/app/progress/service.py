@@ -16,7 +16,11 @@ from sqlalchemy import case, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.content.service import ContentDep, ContentService, CourseStructure
+from app.content.access import Root, require_view, walks_freely
+from app.content.catalog_store import COURSE
+from app.content.reader import ContentReader, ReaderDep
+from app.content.service import CourseContent, CourseStructure, Scope
+from app.core.authz import Subject
 from app.core.db import SessionDep, utcnow
 from app.core.errors import ForbiddenError
 from app.progress.models import COMPLETED, IN_PROGRESS, LessonProgress, TopicProgress
@@ -25,32 +29,44 @@ from app.progress.schemas import LessonProgressOut, ProgressOut, TopicProgressOu
 
 
 class ProgressService:
-    def __init__(self, session: AsyncSession, content: ContentService) -> None:
+    def __init__(self, session: AsyncSession, reader: ContentReader) -> None:
         self._session = session
-        self._content = content
+        self._reader = reader
 
-    async def get_progress(self, user_id: uuid.UUID, *, unrestricted: bool = False) -> ProgressOut:
-        """Status and unlock state of everything in the course.
+    async def course_progress(self, subject: Subject, course_id: str) -> ProgressOut:
+        """Status and unlock state of everything in a course.
 
-        `unrestricted` is for admins: nothing is locked, and lessons and topics that
-        are hidden from learners are listed too.
+        For its author nothing is locked, and lessons and topics that are hidden
+        from learners are listed too.
         """
+        root = await self._reader.course_root(course_id)
+        require_view(subject, root)
+        content = await self._reader.course(root)
+        freely = walks_freely(subject, root)
+        user_id = subject.id
+
+        structure = content.structure(include_retired=freely)
+        lesson_ids = [lesson for topic in structure.topics for lesson in topic.lessons]
+        topic_ids = [topic.id for topic in structure.topics]
         lesson_rows = {
             row.lesson_id: row
             for row in await self._session.scalars(
-                select(LessonProgress).where(LessonProgress.user_id == user_id)
+                select(LessonProgress).where(
+                    LessonProgress.user_id == user_id, LessonProgress.lesson_id.in_(lesson_ids)
+                )
             )
         }
         topic_rows = {
             row.topic_id: row
             for row in await self._session.scalars(
-                select(TopicProgress).where(TopicProgress.user_id == user_id)
+                select(TopicProgress).where(
+                    TopicProgress.user_id == user_id, TopicProgress.topic_id.in_(topic_ids)
+                )
             )
         }
-        structure = self._content.structure(include_retired=unrestricted)
         unlocks = (
             _everything(structure)
-            if unrestricted
+            if freely
             else compute_unlocks(
                 structure,
                 {key for key, row in lesson_rows.items() if row.status == COMPLETED},
@@ -72,53 +88,72 @@ class ProgressService:
                 best_score=topic_row.best_score if topic_row else None,
             )
             for lesson in topic.lessons:
-                lesson_row = lesson_rows.get(lesson)
-                lessons[lesson] = LessonProgressOut(
-                    status=lesson_row.status if lesson_row else "not_started",
-                    unlocked=lesson in unlocks.lessons,
-                    last_step=lesson_row.last_step if lesson_row else 0,
-                    best_score=lesson_row.best_score if lesson_row else None,
+                lessons[lesson] = _lesson_progress(
+                    lesson_rows.get(lesson), lesson in unlocks.lessons
                 )
         return ProgressOut(lessons=lessons, topics=topics)
 
-    async def unlocks(self, user_id: uuid.UUID) -> Unlocks:
+    async def lesson_progress(self, subject: Subject, lesson_id: str) -> LessonProgressOut:
+        """Progress in one lesson, wherever it lives: in a course or on its own."""
+        root = await self._reader.lesson_root(lesson_id)
+        require_view(subject, root)
+        content = await self._reader.load(root)
+        row = await self._session.get(LessonProgress, (subject.id, lesson_id))
+        return _lesson_progress(row, await self._lesson_open(subject, root, content, lesson_id))
+
+    async def unlocks(self, user_id: uuid.UUID, course: CourseContent) -> Unlocks:
+        structure = course.structure()
+        lesson_ids = [lesson for topic in structure.topics for lesson in topic.lessons]
         completed = await self._session.scalars(
             select(LessonProgress.lesson_id).where(
-                LessonProgress.user_id == user_id, LessonProgress.status == COMPLETED
+                LessonProgress.user_id == user_id,
+                LessonProgress.status == COMPLETED,
+                LessonProgress.lesson_id.in_(lesson_ids),
             )
         )
         passed = await self._session.scalars(
             select(TopicProgress.topic_id).where(
-                TopicProgress.user_id == user_id, TopicProgress.status == COMPLETED
+                TopicProgress.user_id == user_id,
+                TopicProgress.status == COMPLETED,
+                TopicProgress.topic_id.in_([topic.id for topic in structure.topics]),
             )
         )
-        return compute_unlocks(self._content.structure(), set(completed), set(passed))
+        return compute_unlocks(structure, set(completed), set(passed))
 
-    async def require_lesson_unlocked(
-        self, user_id: uuid.UUID, lesson_id: str, *, unrestricted: bool = False
+    async def _lesson_open(
+        self, subject: Subject, root: Root, content: Scope, lesson_id: str
+    ) -> bool:
+        # A lesson that stands alone has no order to wait for: seeing it is enough.
+        if root.kind != COURSE or walks_freely(subject, root):
+            return True
+        assert isinstance(content, CourseContent)
+        return lesson_id in (await self.unlocks(subject.id, content)).lessons
+
+    async def require_lesson_open(
+        self, subject: Subject, root: Root, content: Scope, lesson_id: str
     ) -> None:
-        if unrestricted:
-            return
-        if lesson_id not in (await self.unlocks(user_id)).lessons:
+        if not await self._lesson_open(subject, root, content, lesson_id):
             raise ForbiddenError("this lesson is still locked", code="locked")
 
-    async def require_check_unlocked(
-        self, user_id: uuid.UUID, topic_id: str, *, unrestricted: bool = False
+    async def require_check_open(
+        self, subject: Subject, root: Root, content: Scope, topic_id: str
     ) -> None:
-        if unrestricted:
+        if walks_freely(subject, root):
             return
-        if topic_id not in (await self.unlocks(user_id)).checks:
+        assert isinstance(content, CourseContent)
+        if topic_id not in (await self.unlocks(subject.id, content)).checks:
             raise ForbiddenError("complete all lessons of the topic first", code="locked")
 
-    async def set_position(
-        self, user_id: uuid.UUID, lesson_id: str, step_index: int, *, unrestricted: bool = False
-    ) -> None:
+    async def set_position(self, subject: Subject, lesson_id: str, step_index: int) -> None:
         """Remember the furthest step reached in a lesson."""
-        lesson = self._content.lesson(lesson_id)
-        await self.require_lesson_unlocked(user_id, lesson_id, unrestricted=unrestricted)
+        root = await self._reader.lesson_root(lesson_id)
+        require_view(subject, root)
+        content = await self._reader.load(root)
+        lesson = content.lesson(lesson_id)
+        await self.require_lesson_open(subject, root, content, lesson_id)
         step_index = min(step_index, len(lesson.steps) - 1)
         statement = insert(LessonProgress).values(
-            user_id=user_id, lesson_id=lesson_id, status=IN_PROGRESS, last_step=step_index
+            user_id=subject.id, lesson_id=lesson_id, status=IN_PROGRESS, last_step=step_index
         )
         await self._session.execute(
             statement.on_conflict_do_update(
@@ -188,8 +223,17 @@ def _everything(structure: CourseStructure) -> Unlocks:
     )
 
 
-def get_progress_service(session: SessionDep, content: ContentDep) -> ProgressService:
-    return ProgressService(session, content)
+def _lesson_progress(row: LessonProgress | None, unlocked: bool) -> LessonProgressOut:
+    return LessonProgressOut(
+        status=row.status if row else "not_started",
+        unlocked=unlocked,
+        last_step=row.last_step if row else 0,
+        best_score=row.best_score if row else None,
+    )
+
+
+def get_progress_service(session: SessionDep, reader: ReaderDep) -> ProgressService:
+    return ProgressService(session, reader)
 
 
 ProgressServiceDep = Annotated[ProgressService, Depends(get_progress_service)]

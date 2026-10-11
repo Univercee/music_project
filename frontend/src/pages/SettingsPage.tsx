@@ -8,11 +8,14 @@ import {
   selectSettings,
   volumeChanged,
 } from '@/features/settings/settingsSlice';
+import { MyTeachers } from '@/features/teaching/MyTeachers';
 import type { NoteNaming } from '@/music/i18n/format';
 import { useMusicFormatter } from '@/music/i18n/MusicI18n';
+import { useBecomeTeacherMutation } from '@/shared/api/endpoints';
 import { selectUser } from '@/shared/api/sessionSlice';
 import { useAppDispatch } from '@/shared/lib/hooks';
-import { Card, PageTitle } from '@/shared/ui/primitives';
+import { Button } from '@/shared/ui/Button';
+import { Alert, Card, PageTitle } from '@/shared/ui/primitives';
 
 const NAMING_OPTIONS: (NoteNaming | 'auto')[] = ['auto', 'letters', 'solfege'];
 
@@ -22,6 +25,7 @@ export function SettingsPage() {
   const settings = useSelector(selectSettings);
   const user = useSelector(selectUser);
   const formatter = useMusicFormatter();
+  const [becomeTeacher, teacherState] = useBecomeTeacherMutation();
 
   return (
     <>
@@ -29,6 +33,36 @@ export function SettingsPage() {
         {t('settings.title')}
       </PageTitle>
       <div className="space-y-6">
+        {user ? (
+          <Card className="space-y-3">
+            <h2 className="text-lg font-semibold">{t('settings.account.title')}</h2>
+            <p>
+              {t('settings.account.roles', {
+                roles: user.roles.map((role) => t(`roles.${role}`)).join(', '),
+              })}
+            </p>
+            {user.roles.includes('teacher') ? null : (
+              <>
+                <p className="text-sm text-muted">{t('settings.account.teacherHelp')}</p>
+                <Button
+                  variant="secondary"
+                  disabled={teacherState.isLoading}
+                  onClick={() => void becomeTeacher()}
+                >
+                  {t('settings.account.becomeTeacher')}
+                </Button>
+                {teacherState.isError ? (
+                  <Alert tone="bad" live>
+                    {t('errors.unknown')}
+                  </Alert>
+                ) : null}
+              </>
+            )}
+          </Card>
+        ) : null}
+
+        {user ? <MyTeachers /> : null}
+
         <Card className="space-y-3">
           <h2 className="text-lg font-semibold">{t('settings.language')}</h2>
           <LanguageSwitcher />

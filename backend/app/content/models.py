@@ -165,7 +165,8 @@ class Course(ContentFile):
     default_locale: str
     # sequential: each lesson opens after the previous test is passed; free: all open.
     unlock: Literal["sequential", "free"] = "sequential"
-    topics: list[Slug] = Field(min_length=1)
+    # May be empty while the course is being built.
+    topics: list[Slug] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _default_locale_is_listed(self) -> Self:
@@ -194,9 +195,27 @@ class NoteNaming(CamelModel):
         return self
 
 
+# Another way a term is written in running text: an inflection, a plural, a symbol.
+# A "*" after a word stands for a short ending: "тональност*" covers "тональности",
+# "мал* терци*" covers "малой терции".
+TermForm = Annotated[str, Field(min_length=1, max_length=60, pattern=r"^[^*\s]+\*?( [^*\s]+\*?)*$")]
+TermCategory = Literal["notation", "accidentals", "rhythm", "pitch", "harmony"]
+
+
 class Term(CamelModel):
     name: str
     short: str | None = None
+    # What it is, in a sentence or two: shown in the glossary and in hints over the term.
+    definition: str | None = None
+    forms: list[TermForm] = Field(default_factory=list)
+
+
+class GlossaryEntry(Term):
+    """A word of music theory that is not an interval, chord, scale or note value:
+    the staff, a clef, the sharp sign. Texts refer to it as {{term:<id>}}."""
+
+    definition: str = Field(min_length=1)
+    category: TermCategory
 
 
 class Glossary(ContentFile):
@@ -211,3 +230,5 @@ class Glossary(ContentFile):
     chords: dict[str, Term]
     scales: dict[str, Term]
     durations: dict[str, Term]
+    # Absent from glossaries stored before terms existed: they still load.
+    terms: dict[Slug, GlossaryEntry] = Field(default_factory=dict)

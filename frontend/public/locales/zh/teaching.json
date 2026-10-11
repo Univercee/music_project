@@ -1,0 +1,73 @@
+{
+  "title": "学生",
+  "subtitle": "跟您学习的人。您可以把私有课程和课时分享给他们。",
+  "invites": {
+    "title": "邀请",
+    "help": "把链接发给学生。登录后打开链接的人会成为您的学生。",
+    "create": "新建邀请",
+    "none": "没有有效的邀请。",
+    "copy": "复制链接",
+    "copied": "已复制",
+    "revoke": "撤销",
+    "uses_other": "已有 {{count}} 人使用",
+    "expires": "有效期至 {{date}}",
+    "noExpiry": "长期有效"
+  },
+  "students": {
+    "title": "您的学生",
+    "none": "还没有人加入。",
+    "since": "自 {{date}} 起",
+    "remove": "移除",
+    "confirmRemove": "要把 {{name}} 从学生中移除吗？对方将无法访问您分享的内容。"
+  },
+  "join": {
+    "title": "邀请",
+    "from": "{{name}} 邀请您成为学生。",
+    "what": "老师可以向您开放私有课时，您也可以把成绩发给老师。",
+    "accept": "加入",
+    "joined": "您已是 {{name}} 的学生。",
+    "own": "这是您自己的邀请：请把链接发给学生。",
+    "toHub": "前往课程广场"
+  },
+  "teachers": {
+    "title": "我的老师",
+    "none": "您还没有老师。老师会发给您邀请链接。",
+    "leave": "退出",
+    "confirmLeave": "不再做 {{name}} 的学生吗？您将无法访问对方分享的内容。"
+  },
+  "access": {
+    "title": "有权访问的学生",
+    "help": "这是私有内容：只有您和这里勾选的学生可以打开。",
+    "none": "您还没有学生。请在“学生”页面邀请他们。",
+    "saved": "已保存。"
+  },
+  "tabs": {
+    "label": "教学",
+    "students": "学生",
+    "inbox": "结果"
+  },
+  "inbox": {
+    "title": "结果",
+    "subtitle": "学生发给你的测验，以及你的私有课程和课的每一次测验。",
+    "waiting_other": "{{count}} 个结果等待查看",
+    "waitingOnly": "只看未查看的",
+    "none": "还没有人给你发送结果。",
+    "noneWaiting": "你已全部查看。",
+    "new": "新",
+    "reviewed": "已查看",
+    "mode": {
+      "auto": "自动发送",
+      "manual": "学生发送"
+    },
+    "newer": "较新",
+    "older": "较早",
+    "notFound": "没有这个结果。",
+    "review": "你的回复",
+    "comment": "给学生的评语",
+    "markReviewed": "标记为已查看",
+    "save": "保存",
+    "unmark": "标记为新",
+    "saved": "已保存。",
+    "answers": "学生的答案"
+  }
+}

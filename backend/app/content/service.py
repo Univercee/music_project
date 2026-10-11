@@ -1,12 +1,19 @@
-"""Read access to loaded content, and its localized projection for the API."""
+"""Read access to loaded content, and its localized projection for the API.
+
+Two things can be loaded: a course (`CourseContent`) and a lesson that stands
+alone (`LessonContent`). Both answer the same questions about the lessons they
+hold, so whatever works with a lesson (the player, practice, tests) does not care
+which of the two it came from.
+"""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Annotated, Protocol, assert_never
+from typing import assert_never
 
-from fastapi import Depends, Request
+from pydantic import ValidationError
 
+from app.content.catalog_store import LESSON_DOCUMENT, standalone_i18n_path
 from app.content.models import (
     Assessment,
     AudioBlock,
@@ -21,7 +28,7 @@ from app.content.models import (
     TheoryStep,
     Topic,
 )
-from app.content.repository import ContentBundle
+from app.content.repository import ContentBundle, ContentError, Documents, content_version
 from app.content.schemas import (
     AssessmentInfo,
     AudioBlockOut,
@@ -58,20 +65,19 @@ class CourseStructure:
     topics: tuple[TopicStructure, ...]
 
 
-class ContentService:
-    """Read access to one loaded, immutable version of the course."""
+# locale -> key -> text
+Texts = dict[str, dict[str, str]]
 
-    def __init__(self, bundle: ContentBundle) -> None:
-        self._bundle = bundle
-        self.version = bundle.version
-        self.locales = tuple(bundle.course.locales)
-        self.default_locale = bundle.course.default_locale
 
-    @property
-    def bundle(self) -> ContentBundle:
-        return self._bundle
+class _Localized:
+    """Texts in several languages, with one of them to fall back on."""
 
-    # ------------------------------------------------------------------ localization
+    locales: tuple[str, ...]
+    default_locale: str
+
+    def messages(self, bundle_id: str) -> Texts:
+        """The texts of one document ("course", "topic:<id>", "lesson:<id>"), per language."""
+        raise NotImplementedError
 
     def resolve_locale(self, lang: str | None) -> str:
         """Map a requested language ("ru", "zh-CN", "fr") to a locale the content has."""
@@ -91,7 +97,7 @@ class ContentService:
         may hold a key that an edit has since removed, and the client then shows its
         default wording instead of a bare key.
         """
-        bundle = self._bundle.messages.get(bundle_id, {})
+        bundle = self.messages(bundle_id)
         primary = bundle.get(locale, {})
         fallback = bundle.get(self.default_locale, {})
 
@@ -102,8 +108,27 @@ class ContentService:
 
         return translate
 
-    def glossary(self, locale: str) -> Glossary:
-        return self._bundle.glossaries[locale]
+
+class CourseContent(_Localized):
+    """Read access to one loaded, immutable version of a course."""
+
+    def __init__(self, bundle: ContentBundle) -> None:
+        self._bundle = bundle
+        self.id = bundle.course.id
+        self.version = bundle.version
+        self.locales = tuple(bundle.course.locales)
+        self.default_locale = bundle.course.default_locale
+
+    @property
+    def bundle(self) -> ContentBundle:
+        return self._bundle
+
+    @property
+    def glossaries(self) -> dict[str, Glossary]:
+        return self._bundle.glossaries
+
+    def messages(self, bundle_id: str) -> Texts:
+        return self._bundle.messages.get(bundle_id, {})
 
     # ---------------------------------------------------------------------- raw access
 
@@ -169,32 +194,11 @@ class ContentService:
         )
 
     def lesson_out(self, lesson_id: str, locale: str) -> LessonOut:
-        lesson = self.lesson(lesson_id)
-        t = self.translator(f"lesson:{lesson_id}", locale)
-        steps: list[StepOut] = []
-        for step in lesson.steps:
-            if isinstance(step, TheoryStep):
-                steps.append(
-                    TheoryStepOut(
-                        id=step.id,
-                        title=t(step.title),
-                        blocks=[_block_out(block, t) for block in step.blocks],
-                    )
-                )
-            elif isinstance(step, PracticeStep):
-                steps.append(
-                    PracticeStepOut(id=step.id, title=t(step.title), item_count=step.item_count())
-                )
-            else:
-                assert_never(step)
-        return LessonOut(
-            id=lesson.id,
+        return _lesson_out(
+            self.lesson(lesson_id),
+            self.translator(f"lesson:{lesson_id}", locale),
+            course_id=self.id,
             topic_id=self._bundle.lesson_topic[lesson_id],
-            title=t(lesson.title) or lesson.id,
-            description=t(lesson.description),
-            estimated_minutes=lesson.estimated_minutes,
-            steps=steps,
-            test=_assessment_info(lesson.test),
         )
 
     def _lesson_summary(self, lesson_id: str, locale: str) -> LessonSummary:
@@ -207,6 +211,128 @@ class ContentService:
             estimated_minutes=lesson.estimated_minutes,
             step_count=len(lesson.steps),
         )
+
+
+class LessonContent(_Localized):
+    """Read access to one loaded, immutable version of a lesson that stands alone."""
+
+    def __init__(
+        self,
+        lesson: Lesson,
+        texts: Texts,
+        *,
+        locales: tuple[str, ...],
+        default_locale: str,
+        glossaries: dict[str, Glossary],
+        version: str,
+    ) -> None:
+        self._lesson = lesson
+        self._texts = texts
+        self.id = lesson.id
+        self.version = version
+        self.locales = locales
+        self.default_locale = default_locale
+        self.glossaries = glossaries
+
+    @property
+    def texts(self) -> Texts:
+        return self._texts
+
+    def messages(self, bundle_id: str) -> Texts:
+        return self._texts if bundle_id == f"lesson:{self.id}" else {}
+
+    def lesson(self, lesson_id: str) -> Lesson:
+        if lesson_id != self.id:
+            raise NotFoundError(f"unknown lesson: {lesson_id}", code="lesson_not_found")
+        return self._lesson
+
+    def topic(self, topic_id: str) -> Topic:
+        raise NotFoundError(f"unknown topic: {topic_id}", code="topic_not_found")
+
+    def lesson_out(self, lesson_id: str, locale: str) -> LessonOut:
+        return _lesson_out(
+            self.lesson(lesson_id),
+            self.translator(f"lesson:{lesson_id}", locale),
+            course_id=None,
+            topic_id=None,
+        )
+
+
+# Whatever holds a lesson: its course, or the lesson itself when it stands alone.
+Scope = CourseContent | LessonContent
+
+
+def load_lesson(
+    documents: Documents,
+    *,
+    locales: tuple[str, ...],
+    default_locale: str,
+    glossaries: dict[str, Glossary],
+    glossary_documents: Documents,
+) -> LessonContent:
+    """Build a standalone lesson from its documents ("lesson.json", "i18n/<locale>.json")."""
+    if not locales or default_locale not in locales:
+        raise ContentError("lesson: the default language must be one of its languages")
+    missing = [locale for locale in locales if locale not in glossaries]
+    if missing:
+        raise ContentError(f"lesson: no glossary for {', '.join(missing)}")
+    try:
+        lesson = Lesson.model_validate(documents.get(LESSON_DOCUMENT))
+    except ValidationError as exc:
+        raise ContentError(
+            [
+                f"{LESSON_DOCUMENT}: {'.'.join(str(part) for part in error['loc'])}: {error['msg']}"
+                for error in exc.errors()
+            ]
+        ) from exc
+    texts: Texts = {}
+    for locale in locales:
+        bundle = documents.get(standalone_i18n_path(locale), {})
+        if not isinstance(bundle, dict) or not all(
+            isinstance(key, str) and isinstance(value, str) for key, value in bundle.items()
+        ):
+            raise ContentError(f"{standalone_i18n_path(locale)}: expected a flat object of strings")
+        texts[locale] = bundle
+    used = {locale: glossary_documents.get(f"glossary/{locale}.json") for locale in locales}
+    return LessonContent(
+        lesson,
+        texts,
+        locales=locales,
+        default_locale=default_locale,
+        glossaries={locale: glossaries[locale] for locale in locales},
+        version=content_version({**documents, "glossaries": used}),
+    )
+
+
+def _lesson_out(
+    lesson: Lesson, t: Translate, *, course_id: str | None, topic_id: str | None
+) -> LessonOut:
+    steps: list[StepOut] = []
+    for step in lesson.steps:
+        if isinstance(step, TheoryStep):
+            steps.append(
+                TheoryStepOut(
+                    id=step.id,
+                    title=t(step.title),
+                    blocks=[_block_out(block, t) for block in step.blocks],
+                )
+            )
+        elif isinstance(step, PracticeStep):
+            steps.append(
+                PracticeStepOut(id=step.id, title=t(step.title), item_count=step.item_count())
+            )
+        else:
+            assert_never(step)
+    return LessonOut(
+        id=lesson.id,
+        course_id=course_id,
+        topic_id=topic_id,
+        title=t(lesson.title) or lesson.id,
+        description=t(lesson.description),
+        estimated_minutes=lesson.estimated_minutes,
+        steps=steps,
+        test=_assessment_info(lesson.test),
+    )
 
 
 def _assessment_info(assessment: Assessment) -> AssessmentInfo:
@@ -235,23 +361,3 @@ def _block_out(block: Block, t: Translate) -> BlockOut:
             caption=t(block.caption),
         )
     assert_never(block)
-
-
-class _Provider(Protocol):
-    async def get(self, *, fresh: bool = False) -> ContentService: ...
-
-
-async def get_content(request: Request) -> ContentService:
-    """The current content. The provider reloads it when another replica has changed it.
-
-    It looks for such a change every now and then, not on every request. A request
-    that says `Cache-Control: no-cache` makes it look now: the loaded copy is a cache,
-    and this is how HTTP asks one to check with its origin. The app sends it for
-    admins, who must see what they have just saved whichever replica answers.
-    """
-    provider: _Provider = request.app.state.content
-    fresh = "no-cache" in request.headers.get("cache-control", "").lower()
-    return await provider.get(fresh=fresh)
-
-
-ContentDep = Annotated[ContentService, Depends(get_content)]

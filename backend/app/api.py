@@ -6,19 +6,38 @@ from fastapi import APIRouter, Request
 from pydantic import BaseModel
 from sqlalchemy import text
 
-from app.admin.router import router as admin_router
+from app.attempts.hooks import on_finished
 from app.attempts.router import router as attempts_router
+from app.auth.access_router import router as access_router
 from app.auth.router import router as auth_router
+from app.authoring.router import router as authoring_router
 from app.content.router import router as content_router
 from app.core.db import Database
+from app.help.router import router as help_router
+from app.moderation.router import router as moderation_router
 from app.progress.router import router as progress_router
+from app.submissions.router import inbox_router
+from app.submissions.router import router as submissions_router
+from app.submissions.service import send_to_author
+from app.teaching.router import router as teaching_router
+from app.teaching.router import teacher_router
 
 api_router = APIRouter(prefix="/api/v1")
 api_router.include_router(auth_router)
+api_router.include_router(access_router)
 api_router.include_router(content_router)
 api_router.include_router(attempts_router)
 api_router.include_router(progress_router)
-api_router.include_router(admin_router)
+api_router.include_router(authoring_router)
+api_router.include_router(moderation_router)
+api_router.include_router(teacher_router)
+api_router.include_router(teaching_router)
+api_router.include_router(submissions_router)
+api_router.include_router(inbox_router)
+api_router.include_router(help_router)
+
+# A finished test of private content goes to its author: see submissions.service.
+on_finished(send_to_author)
 
 
 class Health(BaseModel):
@@ -34,9 +53,9 @@ async def healthz() -> Health:
 
 @api_router.get("/readyz", response_model=Health, tags=["health"])
 async def readyz(request: Request) -> Health:
-    """Readiness: content is loaded and the database answers."""
+    """Readiness: the glossaries are loaded and the database answers."""
     database: Database = request.app.state.db
     async with database.engine.connect() as connection:
         await connection.execute(text("SELECT 1"))
-    content = await request.app.state.content.get()
-    return Health(status="ok", content_version=content.version)
+    glossaries = await request.app.state.glossaries.get()
+    return Health(status="ok", content_version=str(glossaries.revision))

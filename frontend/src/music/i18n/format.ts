@@ -5,6 +5,8 @@
  */
 import type { Glossary } from '@/shared/api/types';
 
+import { createSegmenter, listTerms, type Segmenter, type TermRef } from '../text/segments';
+
 /** Letters (C D E) or syllables (do re mi). Independent of the interface language. */
 export type NoteNaming = 'letters' | 'solfege';
 
@@ -17,6 +19,12 @@ export interface MusicFormatter {
   short(token: string): string | undefined;
   /** Replace every {{kind:value}} in a text. */
   text(text: string): string;
+  /** A text split into plain stretches, note names and glossary terms. */
+  segments: Segmenter;
+  /** The glossary entry a token such as "term:sharp" names. */
+  term(token: string): TermRef | undefined;
+  /** Every entry of the glossary. */
+  terms(): TermRef[];
 }
 
 const NOTE_RE = /^([A-G])(##|bb|#|b)?(\d)?$/;
@@ -53,6 +61,7 @@ function findTerm(token: string, glossary: Glossary) {
     chord: glossary.chords,
     scale: glossary.scales,
     duration: glossary.durations,
+    term: glossary.terms,
   } as const;
   return { kind, value, term: sections[kind as keyof typeof sections]?.[value] };
 }
@@ -69,10 +78,15 @@ export function createMusicFormatter(
       token: raw,
       short: () => undefined,
       text: (text) => text.replace(EMBEDDED_RE, (_, token: string) => raw(token)),
+      segments: createSegmenter(undefined, { note: (pitch) => pitch }),
+      term: () => undefined,
+      terms: () => [],
     };
   }
 
   const system = naming ?? glossary.defaultNaming;
+  const terms = listTerms(glossary);
+  const byKey = new Map(terms.map((term) => [term.key, term]));
   const formatToken = (token: string): string => {
     const { kind, value, term } = findTerm(token, glossary);
     if (kind === 'note') return formatNote(value, glossary, system);
@@ -83,5 +97,8 @@ export function createMusicFormatter(
     token: formatToken,
     short: (token) => findTerm(token, glossary).term?.short ?? undefined,
     text: (text) => text.replace(EMBEDDED_RE, (_, token: string) => formatToken(token)),
+    segments: createSegmenter(glossary, { note: (pitch) => formatNote(pitch, glossary, system) }),
+    term: (token) => byKey.get(token),
+    terms: () => terms,
   };
 }

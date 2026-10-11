@@ -6,9 +6,16 @@
     "skip": "跳到正文",
     "main": "主导航",
     "course": "课程",
-    "editor": "编辑器",
     "settings": "设置",
-    "logout": "退出登录"
+    "logout": "退出登录",
+    "access": "权限",
+    "hub": "课程广场",
+    "studio": "工作室",
+    "moderation": "审核",
+    "students": "学生",
+    "history": "历史",
+    "glossary": "术语表",
+    "help": "帮助"
   },
   "status": {
     "completed": "已完成",
@@ -30,7 +37,8 @@
     "next": "下一步",
     "toTest": "参加本课测试",
     "finishPractice": "请先完成所有练习，再继续。",
-    "locked": "这一课还没有解锁。请先通过上一课的测试。"
+    "locked": "这一课还没有解锁。请先通过上一课的测试。",
+    "lockedAlone": "无法打开这个课时。"
   },
   "practice": {
     "counter": "第 {{current}} 题，共 {{total}} 题",
@@ -81,11 +89,27 @@
       "switchPrompt": "已有账号？",
       "switchLink": "登录"
     },
-    "firstAccount": "这是本系统的第一个账号，因此它将成为管理员：可以打开所有课程并编辑课程内容。",
     "displayName": "你的名字",
     "email": "电子邮箱",
     "password": "密码",
-    "passwordHint_other": "至少 {{count}} 个字符。"
+    "passwordHint_other": "至少 {{count}} 个字符。",
+    "role": {
+      "title": "我的身份是",
+      "student": "学习课程并参加测验。",
+      "teacher": "可以做学生能做的一切，还可以创建课程和课时。"
+    },
+    "confirm": {
+      "title": "请查收邮件",
+      "sent": "我们已向 {{email}} 发送了确认链接。",
+      "help": "打开链接即可完成注册。在此之前无法登录。链接 48 小时内有效。",
+      "resend": "重新发送邮件",
+      "resent": "如果该邮箱正在等待确认，新的邮件已经发出。"
+    },
+    "verify": {
+      "title": "确认邮箱",
+      "done": "邮箱已确认，现在可以登录了。",
+      "failed": "链接无效、已被使用或已过期。请登录以获取新的链接。"
+    }
   },
   "errors": {
     "unknown": "出了点问题，请再试一次。",
@@ -101,7 +125,34 @@
     "attempt_outdated": "题目已更新，请重新开始。",
     "invalid_answer": "这个答案与题目不符。",
     "item_not_found": "这次作答中没有这道题。",
-    "attempt_not_found": "找不到这次作答。"
+    "attempt_not_found": "找不到这次作答。",
+    "email_not_verified": "请先确认邮箱：打开我们发给您的链接。",
+    "account_disabled": "该账号已被停用。",
+    "account_blocked": "该账号已被封禁。",
+    "root_required": "只有 root 账号可以执行此操作。",
+    "root_immutable": "root 账号不能被修改。",
+    "not_an_admin": "只有管理员可以拥有权限。",
+    "author_required": "只有作者可以编辑。",
+    "permission_required": "您没有执行此操作所需的权限。",
+    "course_not_found": "没有这门课程。",
+    "limit_reached": "已达到一位作者可拥有的课程或课时数量上限。",
+    "id_taken": "这个 ID 已被占用。",
+    "teacher_required": "仅教师可用。",
+    "admin_required": "仅管理员可用。",
+    "already_blocked": "已经被封禁。",
+    "own_account": "不能举报自己。",
+    "case_closed": "该案件已有决定。",
+    "not_blocked": "当前没有被封禁。",
+    "invite_not_found": "邀请无效，请向老师索取新的邀请。",
+    "own_invite": "这是您自己的邀请。",
+    "too_many_invites": "请先撤销一个邀请，再创建新的。",
+    "not_your_student": "只能授权给自己的学生。",
+    "link_not_found": "你们已不再关联。",
+    "sent_automatically": "私有内容的结果会自动发送给作者。",
+    "not_your_teacher": "结果只能发送给你自己的老师。",
+    "not_finished": "只有已完成的测验才能发送。",
+    "help_conflict": "在你编辑期间，其他人修改了这篇文章。请复制你的文字，刷新页面后重新填写。",
+    "help_not_found": "没有这篇文章。"
   },
   "settings": {
     "title": "设置",
@@ -121,14 +172,65 @@
       "current": "当前修正值：{{ms}} 毫秒。",
       "reset": "重置",
       "start": "测量延迟",
+      "countIn_other": "开头的 {{count}} 下只用来给出速度，从下一拍起才开始测量。",
       "pad": "每听到一下节拍，就点这里或按空格键",
       "done": "完成。修正值现在是 {{ms}} 毫秒。",
       "failed_other": "点击次数太少。请至少跟上 {{count}} 下节拍，然后再试一次。",
       "range": "可接受的修正范围：{{min}} 到 {{max}} 毫秒。"
+    },
+    "account": {
+      "title": "账号",
+      "roles": "您的身份：{{roles}}",
+      "becomeTeacher": "成为教师",
+      "teacherHelp": "教师可以创建自己的课时和课程，学生拥有的一切仍然保留。"
     }
   },
   "notFound": {
     "title": "找不到页面",
     "text": "这个地址没有对应的内容。"
+  },
+  "roles": {
+    "student": "学生",
+    "teacher": "教师",
+    "admin": "管理员",
+    "root": "Root"
+  },
+  "hub": {
+    "title": "课程广场",
+    "subtitle": "向所有人开放的课程和课时。",
+    "search": "按标题搜索",
+    "empty": "这里还没有内容。",
+    "nothingFound": "没有找到符合条件的内容。",
+    "kind": {
+      "course": "课程",
+      "lesson": "课时"
+    },
+    "official": "官方",
+    "by": "作者：{{name}}",
+    "topics_other": "{{count}} 个主题",
+    "lessons_other": "{{count}} 个课时",
+    "previous": "上一页",
+    "next": "下一页",
+    "shared": "与您共享",
+    "sharedHint": "老师授权您访问的私有课程和课时。"
+  },
+  "glossary": {
+    "title": "术语表",
+    "subtitle": "课程中用到的术语。在理论文字中，把指针移到带下划线的词上即可看到它的含义。",
+    "search": "搜索术语",
+    "nothing": "没有匹配的术语。",
+    "empty": "术语表还没有内容。",
+    "open": "在术语表中打开",
+    "sections": {
+      "notation": "记谱",
+      "accidentals": "变音记号",
+      "rhythm": "节奏与节拍",
+      "pitch": "音高与旋律",
+      "harmony": "调式、调性与和弦",
+      "interval": "音程",
+      "chord": "和弦种类",
+      "scale": "音阶与调式",
+      "duration": "音符时值"
+    }
   }
 }

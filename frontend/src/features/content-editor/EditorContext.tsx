@@ -1,6 +1,9 @@
 import { createContext, useContext, type ReactNode } from 'react';
 
-import type { EditorTemplates } from '@/shared/api/types';
+import type { EditorTemplates, ExerciseTypes, PreviewIn, PreviewOut } from '@/shared/api/types';
+
+/** What asking for a preview comes back with: the exercises, or why there are none. */
+export type PreviewResult = { data: PreviewOut } | { problems: string[] };
 
 /** What every form in the editor needs to know about the course it is editing. */
 export interface EditorEnv {
@@ -10,6 +13,13 @@ export interface EditorEnv {
   defaultLocale: string;
   /** Valid starting points for whatever the author adds. They come from the server. */
   templates: EditorTemplates;
+  /**
+   * The schema of every exercise type. With it an exercise is edited in a form;
+   * without it (not loaded, or a type it lacks) as JSON, which always works.
+   */
+  exerciseTypes?: ExerciseTypes | undefined;
+  /** Asks the server how an item would look to a learner. Absent: no preview offered. */
+  preview?: ((request: PreviewIn) => Promise<PreviewResult>) | undefined;
 }
 
 const EnvContext = createContext<EditorEnv | null>(null);

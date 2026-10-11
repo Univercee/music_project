@@ -3,7 +3,7 @@
  * editor API really returns: `fixtures/editor.json` is exported by the backend
  * (python -m scripts.export_schemas) from the repository's own content.
  */
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState, type ReactNode } from 'react';
 import { createMemoryRouter, Link, RouterProvider, useNavigate } from 'react-router';
@@ -18,6 +18,7 @@ import type {
   SaveOut,
 } from '@/shared/api/types';
 import fixture from '@/test/fixtures/editor.json';
+import { renderWithMusic as render } from '@/test/harness';
 
 import { EditorEnvProvider, type EditorEnv } from './EditorContext';
 import { EditorFrame, type SaveResult } from './EditorFrame';
@@ -341,6 +342,8 @@ describe('the steps of a lesson', () => {
     await user.click(first.getByRole('button', { name: 'Remove: Block 4: note' }));
     await user.click(first.getByRole('button', { name: 'sound' })); // add a sound example
     await user.type(first.getByLabelText('Text (ZH)'), '。');
+    // Music data has a picker; the same data can be opened as JSON, block by block.
+    await user.click(first.getAllByRole('button', { name: 'JSON' }).at(-1)!);
     fireEvent.change(first.getByLabelText('Notes (JSON)'), { target: { value: '[["G4"]]' } });
     await user.click(saveButton());
 

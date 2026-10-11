@@ -1,0 +1,34 @@
+{
+  "title": "帮助",
+  "subtitle": "如何使用本平台。",
+  "empty": "还没有文章。",
+  "notFound": "没有这篇文章。",
+  "fallback": "这篇文章还没有翻译成你的语言。当前显示的语言：{{language}}。",
+  "audience": {
+    "student": "给学生",
+    "teacher": "给老师"
+  },
+  "editor": {
+    "new": "新文章",
+    "edit": "编辑文章",
+    "language": "文字的语言",
+    "notWritten": "尚未撰写",
+    "newTranslation": "这篇文章还没有这种语言的文字。保存后将添加译文。",
+    "slug": "文章地址",
+    "slugHint": "小写拉丁字母、数字和连字符，例如：sharing-lessons。以后不能更改。",
+    "audience": "面向谁",
+    "position": "在列表中的位置",
+    "sharedHint": "读者对象和位置对文章的所有语言都相同。",
+    "title": "标题",
+    "body": "正文",
+    "bodyHint": "Markdown。术语表中的术语会自动标出并解释。",
+    "preview": "读者看到的样子",
+    "save": "保存",
+    "create": "创建",
+    "saved": "已保存。",
+    "delete": "删除文章",
+    "deleteTranslation": "删除这个译文",
+    "confirmDelete": "删除这篇文章的所有语言版本？此操作无法撤销。",
+    "confirmDeleteTranslation": "删除这种语言的文字？其他语言会保留。"
+  }
+}

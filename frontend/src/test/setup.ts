@@ -5,18 +5,23 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { afterEach } from 'vitest';
 
+import access from '../../public/locales/en/access.json';
 import admin from '../../public/locales/en/admin.json';
 import common from '../../public/locales/en/common.json';
 import exercises from '../../public/locales/en/exercises.json';
+import help from '../../public/locales/en/help.json';
+import history from '../../public/locales/en/history.json';
+import moderation from '../../public/locales/en/moderation.json';
 import music from '../../public/locales/en/music.json';
+import teaching from '../../public/locales/en/teaching.json';
 
 // The real English translations, loaded synchronously instead of over HTTP.
 void i18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['common', 'exercises', 'music', 'admin'],
+  ns: ['common', 'exercises', 'music', 'admin', 'access', 'moderation', 'teaching', 'history', 'help'],
   defaultNS: 'common',
-  resources: { en: { common, exercises, music, admin } },
+  resources: { en: { common, exercises, music, admin, access, moderation, teaching, history, help } },
   interpolation: { escapeValue: false },
 });
 

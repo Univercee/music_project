@@ -21,6 +21,7 @@
     "play": "播放",
     "stop": "停止",
     "playsLeft_other": "还可以听 {{count}} 次",
+    "countInNotice_other": "开头的 {{count}} 下是节拍器的预备拍，不属于要听的内容。",
     "failed": "无法播放声音。"
   },
   "keyboard": {
@@ -39,5 +40,68 @@
     "space": "第 {{number}} 间",
     "above_other": "五线谱上方第 {{count}} 级",
     "below_other": "五线谱下方第 {{count}} 级"
+  },
+  "editor": {
+    "note": {
+      "name": "音名",
+      "accidental": "变音记号",
+      "octave": "八度",
+      "natural": "无记号",
+      "sharp": "升",
+      "flat": "降",
+      "doubleSharp": "重升",
+      "doubleFlat": "重降"
+    },
+    "notes": {
+      "item": "第 {{number}} 个音",
+      "add": "添加一个音",
+      "remove": "删除第 {{number}} 个音"
+    },
+    "value": {
+      "dotted": "附点{{duration}}",
+      "rest": "休止：{{duration}}"
+    },
+    "rhythm": {
+      "values": "节奏的时值（按顺序）",
+      "empty": "还没有内容：请在下面选择时值。",
+      "palette": "添加时值",
+      "add": "添加：{{name}}",
+      "remove": "删除第 {{number}} 个时值：{{name}}",
+      "dotted_zero": "无附点",
+      "dotted_other": "附点 ×{{count}}",
+      "rests": "休止",
+      "clear": "清空",
+      "beats": "拍数：{{beats}}",
+      "measures": "拍数：{{beats}}（小节数：{{measures}}）"
+    },
+    "score": {
+      "clef": "谱号",
+      "key": "调",
+      "time": "拍号",
+      "noTime": "无（自由音符）",
+      "length": "时值",
+      "rest": "休止",
+      "chord": "和弦",
+      "chordHint": "点击会给所选音符添加一个音，而不是移动它",
+      "staff": "用于记谱的五线谱。点击放置所选时值的音符；点击已有的音符可移动它。上下方向键改变音高，左右方向键在音符之间移动。按 1 到 5 选择时值，句点添加附点，R 变为休止，Delete 删除。",
+      "notes": "音符（按顺序）",
+      "end": "+ 添加到末尾",
+      "add": "添加音符",
+      "insert": "在前面插入",
+      "delete": "删除",
+      "long": "第 {{measure}} 小节过长：{{beats}} 拍，应为 {{expected}} 拍。",
+      "short": "第 {{measure}} 小节未填满：{{beats}} 拍，共需 {{expected}} 拍。",
+      "fill": "用休止符填满",
+      "hint": "已写拍数：{{beats}}。点击五线谱末尾的空位即可添加音符。"
+    },
+    "keys": {
+      "label": "要显示的琴键。按下琴键标记它，再按一次取消标记。",
+      "none": "没有标记任何琴键。"
+    },
+    "groups": {
+      "item": "第 {{number}} 个声音",
+      "add": "添加声音",
+      "remove": "删除第 {{number}} 个声音"
+    }
   }
 }

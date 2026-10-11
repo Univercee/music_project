@@ -131,6 +131,14 @@ export function selectNextItem(state: WithOutbox): OutboxItem | undefined {
   return state.outbox.items.find((item) => item.status !== 'sending');
 }
 
+/** The furthest step of a lesson that is queued but has not reached the server yet. */
+export function selectQueuedStep(state: WithOutbox, lessonId: string): number | undefined {
+  const steps = state.outbox.items
+    .filter((item): item is PositionItem => item.kind === 'position' && item.lessonId === lessonId)
+    .map((item) => item.stepIndex);
+  return steps.length > 0 ? Math.max(...steps) : undefined;
+}
+
 export interface AnswerDelivery {
   sending: boolean;
   waiting: boolean;

@@ -1,8 +1,12 @@
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { DraftBlock } from '@/shared/api/types';
+import { KeyboardPicker, NoteGroupsPicker } from '@/music/editor/NoteGroups';
+import { NotePicker } from '@/music/editor/NotePicker';
+import { ScoreEditor } from '@/music/editor/ScoreEditor';
+import type { DraftBlock, Score } from '@/shared/api/types';
 
-import { Checkbox, JsonField, LocalizedField, NumberInput, Select, TextInput } from './fields';
+import { Checkbox, JsonField, LocalizedField, NumberInput, Select } from './fields';
 
 interface BlockEditorProps {
   block: DraftBlock;
@@ -11,9 +15,40 @@ interface BlockEditorProps {
 
 const VARIANTS = ['info', 'tip', 'warning'] as const;
 
+interface MusicDataProps {
+  /** Names the JSON view of the same data. */
+  label: string;
+  value: unknown;
+  onChange: (value: unknown) => void;
+  /** The picker that edits the data: a staff, a keyboard, a list of notes. */
+  children: ReactNode;
+}
+
 /**
- * The form for one theory block. Texts get a field per language; music data
- * (a score, a sequence of notes) is edited as JSON and validated by the server.
+ * Music data of a block, edited with its picker, or, for what the picker cannot
+ * express and for those who prefer it, as the JSON it is stored as.
+ */
+function MusicData({ label, value, onChange, children }: MusicDataProps) {
+  const { t } = useTranslation('admin');
+  const [asJson, setAsJson] = useState(false);
+  return (
+    <div className="space-y-2">
+      {asJson ? <JsonField label={label} rows={8} value={value} onChange={onChange} /> : children}
+      <button
+        type="button"
+        aria-pressed={asJson}
+        onClick={() => setAsJson(!asJson)}
+        className="h-8 rounded-lg border border-line bg-surface px-3 text-xs hover:bg-sunken aria-pressed:border-brand aria-pressed:bg-brand-soft aria-pressed:text-brand"
+      >
+        {t('schema.json')}
+      </button>
+    </div>
+  );
+}
+
+/**
+ * The form for one theory block. Texts get a field per language; music is written
+ * on a staff, picked on a keyboard or chosen note by note, and can be opened as JSON.
  */
 export function BlockEditor({ block, onChange }: BlockEditorProps) {
   const { t } = useTranslation('admin');
@@ -51,13 +86,18 @@ export function BlockEditor({ block, onChange }: BlockEditorProps) {
     case 'notation':
       return (
         <div className="space-y-3">
-          <JsonField
+          <MusicData
             label={t('fields.score')}
-            hint={t('fields.scoreHint')}
-            rows={8}
             value={block.score}
             onChange={(score) => onChange({ ...block, score: score as typeof block.score })}
-          />
+          >
+            <ScoreEditor
+              label={t('fields.scoreEditor')}
+              value={block.score as Score}
+              tempo={block.tempo ?? 80}
+              onChange={(score) => onChange({ ...block, score: score as typeof block.score })}
+            />
+          </MusicData>
           <div className="flex flex-wrap items-end gap-4">
             <Checkbox
               label={t('fields.playable')}
@@ -83,13 +123,17 @@ export function BlockEditor({ block, onChange }: BlockEditorProps) {
     case 'audio':
       return (
         <div className="space-y-3">
-          <JsonField
+          <MusicData
             label={t('fields.sequence')}
-            hint={t('fields.sequenceHint')}
-            rows={4}
             value={block.sequence}
             onChange={(sequence) => onChange({ ...block, sequence: sequence as string[][] })}
-          />
+          >
+            <NoteGroupsPicker
+              label={t('fields.sounds')}
+              value={block.sequence}
+              onChange={(sequence) => onChange({ ...block, sequence })}
+            />
+          </MusicData>
           <NumberInput
             label={t('fields.tempo')}
             value={block.tempo ?? 80}
@@ -109,25 +153,30 @@ export function BlockEditor({ block, onChange }: BlockEditorProps) {
       return (
         <div className="space-y-3">
           <div className="flex flex-wrap gap-4">
-            <TextInput
+            <NotePicker
               label={t('fields.low')}
               value={block.low ?? 'C4'}
               onChange={(low) => onChange({ ...block, low })}
-              className="w-28"
             />
-            <TextInput
+            <NotePicker
               label={t('fields.high')}
               value={block.high ?? 'B4'}
               onChange={(high) => onChange({ ...block, high })}
-              className="w-28"
             />
           </div>
-          <JsonField
+          <MusicData
             label={t('fields.highlight')}
-            rows={2}
             value={block.highlight ?? []}
             onChange={(highlight) => onChange({ ...block, highlight: highlight as string[] })}
-          />
+          >
+            <KeyboardPicker
+              label={t('fields.keys')}
+              low={block.low ?? 'C4'}
+              high={block.high ?? 'B4'}
+              value={block.highlight ?? []}
+              onChange={(highlight) => onChange({ ...block, highlight })}
+            />
+          </MusicData>
           <Checkbox
             label={t('fields.labels')}
             checked={block.labels ?? true}

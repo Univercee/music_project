@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import { AttemptItem } from '@/features/attempts/AttemptItem';
+import { AnswersReview, ScoreCard } from '@/features/attempts/AttemptReview';
 import { useAttempt, useUndeliveredAnswers } from '@/features/attempts/useAttempt';
+import { SubmissionPanel } from '@/features/submissions/SubmissionPanel';
 import { useFinishAttemptMutation } from '@/shared/api/endpoints';
 import { errorCode } from '@/shared/api/errors';
 import type { Answer, AttemptOut } from '@/shared/api/types';
@@ -17,10 +19,17 @@ interface AssessmentRunnerProps {
   targetId: string;
   /** Shown under the results of a passed assessment, e.g. a link to what it unlocked. */
   onPassed?: ReactNode;
+  /** Where "back" leads from the results: the course the target belongs to, or the hub. */
+  back: BackLink;
+}
+
+export interface BackLink {
+  to: string;
+  label: string;
 }
 
 /** A lesson test or topic check: answer every exercise, finish, then review the results. */
-export function AssessmentRunner({ kind, targetId, onPassed }: AssessmentRunnerProps) {
+export function AssessmentRunner({ kind, targetId, onPassed, back }: AssessmentRunnerProps) {
   const { t } = useTranslation();
   const { attempt, error, startNew, submit } = useAttempt(kind, targetId);
 
@@ -34,7 +43,9 @@ export function AssessmentRunner({ kind, targetId, onPassed }: AssessmentRunnerP
   }
   if (!attempt) return <Spinner label={t('loading')} />;
   if (attempt.status === 'finished') {
-    return <Results attempt={attempt} onRetry={() => startNew()} onPassed={onPassed} />;
+    return (
+      <Results attempt={attempt} onRetry={() => startNew()} onPassed={onPassed} back={back} />
+    );
   }
   if (attempt.status === 'abandoned') {
     return (
@@ -149,60 +160,27 @@ interface ResultsProps {
   attempt: AttemptOut;
   onRetry: () => void;
   onPassed?: ReactNode;
+  back: BackLink;
 }
 
-function Results({ attempt, onRetry, onPassed }: ResultsProps) {
+function Results({ attempt, onRetry, onPassed, back }: ResultsProps) {
   const { t } = useTranslation();
-  const percent = Math.round((attempt.score ?? 0) * 100);
-  const needed = Math.round(attempt.passScore * 100);
-  const correct = attempt.items.filter((item) => item.result?.correct).length;
-
   return (
     <div className="space-y-6">
-      <Card className="text-center">
-        <p className="text-5xl font-bold tabular-nums" data-testid="score">
-          {percent}%
-        </p>
-        <p className="mt-2 text-muted">
-          {t('assessment.correctCount', { correct, total: attempt.items.length })}
-        </p>
-        <Alert
-          tone={attempt.passed ? 'ok' : 'warn'}
-          className="mt-4 text-left"
-          title={attempt.passed ? t('assessment.passed') : t('assessment.failed')}
+      <ScoreCard attempt={attempt}>
+        <Button variant={attempt.passed ? 'secondary' : 'primary'} onClick={onRetry}>
+          {t('assessment.retry')}
+        </Button>
+        <Link
+          to={back.to}
+          className="inline-flex h-10 items-center rounded-lg border border-line bg-surface px-4 text-sm font-medium hover:bg-sunken"
         >
-          {attempt.passed ? null : t('assessment.needed', { percent: needed })}
-        </Alert>
-        <div className="mt-5 flex flex-wrap justify-center gap-3">
-          <Button variant={attempt.passed ? 'secondary' : 'primary'} onClick={onRetry}>
-            {t('assessment.retry')}
-          </Button>
-          <Link
-            to="/"
-            className="inline-flex h-10 items-center rounded-lg border border-line bg-surface px-4 text-sm font-medium hover:bg-sunken"
-          >
-            {t('assessment.toCourse')}
-          </Link>
-          {attempt.passed ? onPassed : null}
-        </div>
-      </Card>
-
-      <section aria-label={t('assessment.review')} className="space-y-4">
-        <h2 className="text-lg font-semibold">{t('assessment.review')}</h2>
-        {attempt.items.map((item) => (
-          <Card key={item.index}>
-            <p className="mb-3 text-sm font-medium text-muted">
-              {t('assessment.itemLabel', { number: item.index + 1 })}
-            </p>
-            {item.result ? null : (
-              <Alert tone="warn" className="mb-4">
-                {t('assessment.noAnswer')}
-              </Alert>
-            )}
-            <AttemptItem attempt={attempt} item={item} onSubmit={() => undefined} />
-          </Card>
-        ))}
-      </section>
+          {back.label}
+        </Link>
+        {attempt.passed ? onPassed : null}
+      </ScoreCard>
+      <SubmissionPanel attemptId={attempt.id} />
+      <AnswersReview attempt={attempt} title={t('assessment.review')} />
     </div>
   );
 }

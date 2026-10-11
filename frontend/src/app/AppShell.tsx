@@ -5,7 +5,7 @@ import { NavLink, Outlet, useMatches } from 'react-router';
 
 import { LanguageSwitcher } from '@/features/settings/LanguageSwitcher';
 import { useLogoutMutation } from '@/shared/api/endpoints';
-import { selectIsAdmin, selectSessionStatus } from '@/shared/api/sessionSlice';
+import { selectHasRole, selectSessionStatus } from '@/shared/api/sessionSlice';
 import { cn } from '@/shared/lib/cn';
 import { useOnline } from '@/shared/lib/hooks';
 import { Button } from '@/shared/ui/Button';
@@ -21,9 +21,11 @@ const navLink = ({ isActive }: { isActive: boolean }) =>
 export function AppShell() {
   const { t } = useTranslation();
   const signedIn = useSelector(selectSessionStatus) === 'authenticated';
-  const isAdmin = useSelector(selectIsAdmin);
+  const isTeacher = useSelector(selectHasRole('teacher'));
+  const isAdmin = useSelector(selectHasRole('admin'));
+  const isRoot = useSelector(selectHasRole('root'));
   const online = useOnline();
-  // A route may ask for a wider page (the content editor does).
+  // A route may ask for a wider page (the course editor does).
   const wide = useMatches().some((match) => (match.handle as { wide?: boolean } | null)?.wide);
   const width = wide ? 'max-w-7xl' : 'max-w-4xl';
   const [logout] = useLogoutMutation();
@@ -45,13 +47,37 @@ export function AppShell() {
           {signedIn ? (
             <nav aria-label={t('nav.main')} className="flex items-center gap-1">
               <NavLink to="/" end className={navLink}>
-                {t('nav.course')}
+                {t('nav.hub')}
               </NavLink>
-              {isAdmin ? (
-                <NavLink to="/admin" className={navLink}>
-                  {t('nav.editor')}
+              <NavLink to="/history" className={navLink}>
+                {t('nav.history')}
+              </NavLink>
+              {isTeacher ? (
+                <NavLink to="/studio" className={navLink}>
+                  {t('nav.studio')}
                 </NavLink>
               ) : null}
+              {isTeacher ? (
+                <NavLink to="/teaching" className={navLink}>
+                  {t('nav.students')}
+                </NavLink>
+              ) : null}
+              {isAdmin ? (
+                <NavLink to="/moderation" className={navLink}>
+                  {t('nav.moderation')}
+                </NavLink>
+              ) : null}
+              {isRoot ? (
+                <NavLink to="/access" className={navLink}>
+                  {t('nav.access')}
+                </NavLink>
+              ) : null}
+              <NavLink to="/glossary" className={navLink}>
+                {t('nav.glossary')}
+              </NavLink>
+              <NavLink to="/help" className={navLink}>
+                {t('nav.help')}
+              </NavLink>
               <NavLink to="/settings" className={navLink}>
                 {t('nav.settings')}
               </NavLink>

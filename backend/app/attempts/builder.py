@@ -8,7 +8,7 @@ from random import Random
 from typing import Any
 
 from app.content.models import ItemSource, PracticeStep
-from app.content.service import ContentService
+from app.content.service import Scope
 from app.content.validation import iter_l10n_keys
 from app.core.errors import NotFoundError
 from app.exercises import registry
@@ -35,7 +35,7 @@ def lesson_id_of(target_id: str) -> str:
     return target_id.partition("/")[0]
 
 
-def plan_for(content: ContentService, kind: str, target_id: str) -> AssessmentPlan:
+def plan_for(content: Scope, kind: str, target_id: str) -> AssessmentPlan:
     bundle_id = bundle_id_for(kind, target_id)
     if kind == "practice":
         lesson_id, _, step_id = target_id.partition("/")
@@ -60,7 +60,7 @@ class Snapshot:
     texts: dict[str, dict[str, str]]
 
 
-def build_snapshot(content: ContentService, plan: AssessmentPlan, rng: Random) -> Snapshot:
+def build_snapshot(content: Scope, plan: AssessmentPlan, rng: Random) -> Snapshot:
     """Expand generators and freeze the exercises, with their texts in every language."""
     specs: list[ExerciseSpecModel] = []
     for source in plan.sources:
@@ -72,7 +72,7 @@ def build_snapshot(content: ContentService, plan: AssessmentPlan, rng: Random) -
         rng.shuffle(specs)
 
     keys = set(iter_l10n_keys(specs))
-    messages = content.bundle.messages.get(plan.bundle_id, {})
+    messages = content.messages(plan.bundle_id)
     texts = {
         locale: {key: translations[key] for key in keys if key in translations}
         for locale, translations in messages.items()

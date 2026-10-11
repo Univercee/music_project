@@ -4,11 +4,14 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
+from app.auth.models import OFFICIAL_USER_ID
 from tests.conftest import PASSWORD, register
 
 pytestmark = pytest.mark.db
 
 API = "/api/v1"
+COURSE = "solfeggio-basics"
+Headers = dict[str, str]
 
 
 # ------------------------------------------------------------------------ health
@@ -20,8 +23,8 @@ async def test_health_and_readiness(client: httpx.AsyncClient) -> None:
     assert ready["status"] == "ok" and ready["content_version"]
 
 
-async def test_errors_share_one_shape(client: httpx.AsyncClient) -> None:
-    missing = await client.get(f"{API}/content/lessons/nope")
+async def test_errors_share_one_shape(client: httpx.AsyncClient, auth: Headers) -> None:
+    missing = await client.get(f"{API}/content/lessons/nope", headers=auth)
     assert missing.status_code == 404
     assert missing.json()["error"]["code"] == "lesson_not_found"
 
@@ -30,16 +33,29 @@ async def test_errors_share_one_shape(client: httpx.AsyncClient) -> None:
     assert invalid.json()["error"]["code"] == "validation_error"
 
     assert (await client.get(f"{API}/no-such-route")).json()["error"]["code"] == "not_found"
-    assert (await client.get(f"{API}/progress")).json()["error"]["code"] == "not_authenticated"
+    unsigned = await client.get(f"{API}/progress/courses/{COURSE}")
+    assert unsigned.json()["error"]["code"] == "not_authenticated"
 
 
 # ----------------------------------------------------------------------- content
 
 
-async def test_course_tree_is_localized(client: httpx.AsyncClient) -> None:
-    english = (await client.get(f"{API}/content/course")).json()
-    russian = (await client.get(f"{API}/content/course", params={"lang": "ru"})).json()
-    chinese = (await client.get(f"{API}/content/course", params={"lang": "zh-CN"})).json()
+async def test_content_is_for_signed_in_accounts(client: httpx.AsyncClient) -> None:
+    for path in (
+        f"/content/courses/{COURSE}",
+        "/content/lessons/notes-on-the-staff",
+        "/catalog",
+    ):
+        response = await client.get(f"{API}{path}")
+        assert response.status_code == 401, path
+        assert response.json()["error"]["code"] == "not_authenticated"
+
+
+async def test_course_tree_is_localized(client: httpx.AsyncClient, auth: Headers) -> None:
+    url = f"{API}/content/courses/{COURSE}"
+    english = (await client.get(url, headers=auth)).json()
+    russian = (await client.get(url, params={"lang": "ru"}, headers=auth)).json()
+    chinese = (await client.get(url, params={"lang": "zh-CN"}, headers=auth)).json()
 
     assert english["locale"] == "en" and english["locales"] == ["en", "ru", "zh"]
     assert russian["title"] == "Сольфеджио: основы"
@@ -51,30 +67,59 @@ async def test_course_tree_is_localized(client: httpx.AsyncClient) -> None:
         "rhythm-and-intervals",
     ]
     assert topic["check"]["itemCount"] == 11
+    # Who wrote it, and that the one asking is not that author.
+    assert english["author"] == {
+        "id": str(OFFICIAL_USER_ID),
+        "name": "FiftyMinutesLearn",
+        "official": True,
+    }
+    assert english["visibility"] == "public" and english["canEdit"] is False
 
 
-async def test_content_is_cacheable(client: httpx.AsyncClient) -> None:
-    first = await client.get(f"{API}/content/course", params={"lang": "ru"})
+async def test_the_language_defaults_to_that_of_the_account(
+    client: httpx.AsyncClient, auth: Headers
+) -> None:
+    await client.patch(f"{API}/users/me", headers=auth, json={"locale": "ru"})
+    course = (await client.get(f"{API}/content/courses/{COURSE}", headers=auth)).json()
+    assert course["locale"] == "ru"
+
+
+async def test_a_course_is_asked_for_by_its_id_and_nothing_else(
+    client: httpx.AsyncClient, auth: Headers
+) -> None:
+    assert (await client.get(f"{API}/content/courses/{COURSE}", headers=auth)).status_code == 200
+    assert (await client.get(f"{API}/content/courses/nope", headers=auth)).status_code == 404
+    # The addresses of the release that had one course are gone with it.
+    assert (await client.get(f"{API}/content/course", headers=auth)).status_code == 404
+    assert (await client.get(f"{API}/progress", headers=auth)).status_code == 404
+
+
+async def test_content_is_cacheable_by_the_browser_only(
+    client: httpx.AsyncClient, auth: Headers
+) -> None:
+    url = f"{API}/content/courses/{COURSE}"
+    first = await client.get(url, params={"lang": "ru"}, headers=auth)
     etag = first.headers["etag"]
-    assert "public" in first.headers["cache-control"]
+    # It may be private content: a shared cache must not keep it.
+    assert first.headers["cache-control"] == "private, no-cache"
 
     unchanged = await client.get(
-        f"{API}/content/course", params={"lang": "ru"}, headers={"If-None-Match": etag}
+        url, params={"lang": "ru"}, headers={**auth, "If-None-Match": etag}
     )
     assert unchanged.status_code == 304 and unchanged.content == b""
 
     other_language = await client.get(
-        f"{API}/content/course", params={"lang": "en"}, headers={"If-None-Match": etag}
+        url, params={"lang": "en"}, headers={**auth, "If-None-Match": etag}
     )
     assert other_language.status_code == 200
 
 
-async def test_lesson_never_exposes_exercises(client: httpx.AsyncClient) -> None:
+async def test_lesson_never_exposes_exercises(client: httpx.AsyncClient, auth: Headers) -> None:
     response = await client.get(
-        f"{API}/content/lessons/rhythm-and-intervals", params={"lang": "en"}
+        f"{API}/content/lessons/rhythm-and-intervals", params={"lang": "en"}, headers=auth
     )
     lesson = response.json()
-    assert lesson["topicId"] == "notation-basics"
+    assert (lesson["courseId"], lesson["topicId"]) == (COURSE, "notation-basics")
     assert lesson["test"] == {"itemCount": 11, "passScore": 0.75}
     kinds = {step["kind"] for step in lesson["steps"]}
     assert kinds == {"theory", "practice"}
@@ -84,12 +129,25 @@ async def test_lesson_never_exposes_exercises(client: httpx.AsyncClient) -> None
     assert notation["type"] == "notation" and notation["audio"]["timbre"] == "click"
 
 
-async def test_glossary(client: httpx.AsyncClient) -> None:
-    glossary = (await client.get(f"{API}/content/glossary", params={"lang": "ru"})).json()
+async def test_glossary_is_open_to_everyone(client: httpx.AsyncClient) -> None:
+    response = await client.get(f"{API}/content/glossary", params={"lang": "ru"})
+    glossary = response.json()
+    assert "public" in response.headers["cache-control"]
     assert glossary["defaultNaming"] == "solfege"
     assert glossary["notes"]["solfege"]["names"]["G"] == "соль"
-    assert glossary["intervals"]["M3"] == {"name": "большая терция", "short": "б3"}
+    third = glossary["intervals"]["M3"]
+    assert (third["name"], third["short"]) == ("большая терция", "б3")
     assert "$schema" not in glossary
+    # A language without a glossary falls back to English.
+    fallback = (await client.get(f"{API}/content/glossary", params={"lang": "fr"})).json()
+    assert fallback["defaultNaming"] == "letters"
+
+    unchanged = await client.get(
+        f"{API}/content/glossary",
+        params={"lang": "ru"},
+        headers={"If-None-Match": response.headers["etag"]},
+    )
+    assert unchanged.status_code == 304
 
 
 # -------------------------------------------------------------------------- auth
@@ -132,9 +190,9 @@ async def test_login_rejects_bad_credentials_uniformly(client: httpx.AsyncClient
 
 
 async def test_refresh_cookie_is_httponly_and_scoped(client: httpx.AsyncClient) -> None:
+    await register(client, "a@example.com")
     response = await client.post(
-        f"{API}/auth/register",
-        json={"email": "a@example.com", "password": PASSWORD, "displayName": "A"},
+        f"{API}/auth/login", json={"email": "a@example.com", "password": PASSWORD}
     )
     cookie = response.headers["set-cookie"].lower()
     assert "httponly" in cookie and "samesite=strict" in cookie and "path=/api/v1/auth" in cookie

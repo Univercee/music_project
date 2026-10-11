@@ -238,6 +238,45 @@ describe('rhythm builder response', () => {
   });
 });
 
+describe('audio stimulus', () => {
+  const rhythmDictation: PublicExercise = {
+    type: 'rhythm-dictation',
+    prompt: { text: null, params: {} },
+    stimuli: [
+      {
+        kind: 'audio',
+        maxPlays: 3,
+        audio: { tempo: 72, timbre: 'click', events: [], countInBeats: 4, beat: 1 },
+      },
+    ],
+    response: {
+      kind: 'rhythm-builder',
+      palette: [{ dur: 'q', dots: 0, rest: false }],
+      time: '4/4',
+      totalBeats: 4,
+    },
+  };
+
+  it('warns that the count-in clicks are not part of the dictation', () => {
+    show(rhythmDictation);
+    expect(screen.getByTestId('count-in-notice')).toHaveTextContent(
+      'The first 4 clicks are the metronome',
+    );
+  });
+
+  it('has no such warning when the fragment starts at once', () => {
+    show(intervalEar);
+    expect(screen.queryByTestId('count-in-notice')).not.toBeInTheDocument();
+  });
+
+  it('counts listens by itself outside an attempt', async () => {
+    const { user } = show(rhythmDictation);
+    expect(screen.getByText('3 listens left')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Listen/ }));
+    await waitFor(() => expect(screen.getByText('2 listens left')).toBeInTheDocument());
+  });
+});
+
 describe('tap response', () => {
   const tapExercise: PublicExercise = {
     type: 'rhythm-tap',
@@ -248,6 +287,11 @@ describe('tap response', () => {
   it('records taps on the audio clock, corrected by the calibrated latency', async () => {
     const audio = createFakeEngine();
     const { onSubmit, user } = show(tapExercise, {}, { engine: audio.engine, latencyOffsetMs: 100 });
+
+    // Before the take the learner is told what the first clicks are.
+    expect(
+      screen.getByText(/The first 4 clicks are the metronome counting in: they are not part of the rhythm/),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Start' }));
     const pad = await screen.findByRole('button', { name: /Tap here/ });

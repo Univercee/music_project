@@ -25,34 +25,37 @@ function HiddenMark({ hidden }: { hidden: boolean }) {
   );
 }
 
-/** The course as the editor sees it: every topic and lesson, hidden ones included. */
-export function ContentTree({ tree }: { tree: Tree }) {
+/**
+ * The course as the editor sees it: every topic and lesson, hidden ones included.
+ * `base` is where this course is edited, e.g. `/studio/courses/<id>`.
+ */
+export function ContentTree({ tree, base }: { tree: Tree; base: string }) {
   const { t } = useTranslation('admin');
   const locale = useContentLocale();
 
   return (
     <nav aria-label={t('tree.label')} className="space-y-4">
-      <NavLink to="/admin" end className={item}>
+      <NavLink to={base} end className={item}>
         {t('tree.course')}
       </NavLink>
 
       {tree.topics.map((topic) => (
         <section key={topic.id} className="rounded-xl border border-line bg-surface p-2">
-          <NavLink to={`/admin/topics/${topic.id}`} className={item}>
+          <NavLink to={`${base}/topics/${topic.id}`} className={item}>
             <span className="min-w-0 font-semibold">{textIn(topic.title, locale, topic.id)}</span>
             <HiddenMark hidden={topic.retired} />
           </NavLink>
           <ul className="mt-1 space-y-0.5 border-l border-line pl-2">
             {topic.lessons.map((lesson) => (
               <li key={lesson.id}>
-                <NavLink to={`/admin/lessons/${lesson.id}`} className={item}>
+                <NavLink to={`${base}/lessons/${lesson.id}`} className={item}>
                   <span className="min-w-0">{textIn(lesson.title, locale, lesson.id)}</span>
                   <HiddenMark hidden={lesson.retired} />
                 </NavLink>
               </li>
             ))}
             <li>
-              <Link to={`/admin/new-lesson?topic=${topic.id}`} className={add}>
+              <Link to={`${base}/new-lesson?topic=${topic.id}`} className={add}>
                 {t('tree.addLesson')}
               </Link>
             </li>
@@ -60,7 +63,7 @@ export function ContentTree({ tree }: { tree: Tree }) {
         </section>
       ))}
 
-      <Link to="/admin/new-topic" className={add}>
+      <Link to={`${base}/new-topic`} className={add}>
         {t('tree.addTopic')}
       </Link>
     </nav>

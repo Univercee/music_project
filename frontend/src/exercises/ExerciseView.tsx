@@ -1,7 +1,7 @@
 import { useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useMusicFormatter } from '@/music/i18n/MusicI18n';
+import { RichText } from '@/music/text/RichText';
 import type { Answer, ItemResult, PublicExercise, ResponseSpec, Stimulus } from '@/shared/api/types';
 import { Button } from '@/shared/ui/Button';
 import { Alert } from '@/shared/ui/primitives';
@@ -28,16 +28,18 @@ export interface ExerciseViewProps {
 
 const MUSIC_TOKEN = /^[a-z]+:/;
 
-/** The question text: custom wording from content, or the default for the exercise type. */
+/**
+ * The question text: custom wording from content, or the default for the exercise
+ * type. Music tokens are left in it for `RichText`, which names and marks them.
+ */
 function usePrompt(exercise: PublicExercise): string {
   const { t } = useTranslation('exercises');
-  const formatter = useMusicFormatter();
   const { text, params = {} } = exercise.prompt;
-  if (text) return formatter.text(text);
+  if (text) return text;
   const values = Object.fromEntries(
     Object.entries(params).map(([key, value]) => [
       key,
-      MUSIC_TOKEN.test(value) ? formatter.token(value) : value,
+      MUSIC_TOKEN.test(value) ? `{{${value}}}` : value,
     ]),
   );
   return t(`prompt.${exercise.type}`, { ...values, context: params.direction });
@@ -71,11 +73,14 @@ export function ExerciseView({
 
   return (
     <section className="space-y-5">
-      <h2 className="text-lg font-semibold sm:text-xl">{prompt}</h2>
+      {/* No hints here: a definition next to a question would answer it. */}
+      <h2 className="text-lg font-semibold sm:text-xl">
+        <RichText text={prompt} />
+      </h2>
 
       {(exercise.stimuli ?? []).map((stimulus, index) => {
         const StimulusView = STIMULI[stimulus.kind] as ComponentType<StimulusProps<Stimulus>>;
-        return <StimulusView key={index} spec={stimulus} disabled={done} />;
+        return <StimulusView key={index} spec={stimulus} index={index} disabled={done} />;
       })}
 
       <Response

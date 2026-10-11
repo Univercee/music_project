@@ -6,6 +6,8 @@ themselves are handed out by the attempts API, one snapshot per attempt.
 
 from __future__ import annotations
 
+import uuid
+from datetime import datetime
 from typing import Annotated, Literal
 
 from pydantic import Field
@@ -78,7 +80,9 @@ class AssessmentInfo(CamelModel):
 
 class LessonOut(CamelModel):
     id: str
-    topic_id: str
+    course_id: str | None = Field(description="The course it belongs to; null if it stands alone")
+    topic_id: str | None = Field(description="Its topic in that course")
+    can_edit: bool = Field(default=False, description="Whether the asking account is its author")
     title: str
     description: str | None
     estimated_minutes: int
@@ -102,11 +106,41 @@ class TopicOut(CamelModel):
     check: AssessmentInfo
 
 
+class AuthorOut(CamelModel):
+    id: uuid.UUID
+    name: str
+    official: bool = Field(description="The account that publishes the official course")
+
+
 class CourseOut(CamelModel):
     id: str
     title: str
+    author: AuthorOut | None = None
+    visibility: Literal["private", "public"] = "public"
+    can_edit: bool = Field(default=False, description="Whether the asking account is its author")
     content_version: str
     locale: str
     locales: list[str]
     unlock: Literal["sequential", "free"]
     topics: list[TopicOut]
+
+
+class CatalogItemOut(CamelModel):
+    """A card of the hub: a whole course, or a lesson that stands alone."""
+
+    kind: Literal["course", "lesson"]
+    id: str
+    title: str
+    description: str | None
+    author: AuthorOut
+    locales: list[str]
+    # Courses: how much there is in it. Lessons: how long one takes.
+    topic_count: int | None = None
+    lesson_count: int | None = None
+    estimated_minutes: int | None = None
+    updated_at: datetime
+
+
+class CatalogPageOut(CamelModel):
+    items: list[CatalogItemOut]
+    next_cursor: str | None = None

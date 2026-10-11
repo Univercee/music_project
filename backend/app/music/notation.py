@@ -6,16 +6,20 @@ engraving library; the frontend maps it to its renderer through an adapter.
 
 from __future__ import annotations
 
-from typing import Annotated, Literal, Self
+from dataclasses import dataclass
+from typing import Annotated, Any, Literal, Self
 
 from pydantic import (
     AfterValidator,
     BaseModel,
     ConfigDict,
     Field,
+    GetJsonSchemaHandler,
     StringConstraints,
     model_validator,
 )
+from pydantic.json_schema import JsonSchemaValue
+from pydantic_core import CoreSchema
 
 from app.music.harmony import KEY_PATTERN
 from app.music.interval import INTERVAL_PATTERN, Interval
@@ -28,14 +32,42 @@ def _check_interval(value: str) -> str:
     return value
 
 
-PitchStr = Annotated[str, StringConstraints(pattern=PITCH_PATTERN)]
+@dataclass(frozen=True, slots=True)
+class Widget:
+    """Marks a type with the kind of editor its values take: `x-widget` in JSON Schema.
+
+    The pattern of a pitch says what is valid, not what it is. An editor that
+    reads the schema needs the second: "a note" gets a note picker, "a score" a
+    staff to write on. A widget name the editor does not know falls back to a
+    plain field, so naming a new kind here never breaks an older client.
+    """
+
+    name: str
+
+    def __get_pydantic_json_schema__(
+        self, core_schema: CoreSchema, handler: GetJsonSchemaHandler
+    ) -> JsonSchemaValue:
+        schema = handler(core_schema)
+        schema["x-widget"] = self.name
+        return schema
+
+
+def widget(name: str) -> dict[str, Any]:
+    """The same mark for a model: `model_config = ConfigDict(json_schema_extra=widget(...))`."""
+    return {"x-widget": name}
+
+
+PitchStr = Annotated[str, StringConstraints(pattern=PITCH_PATTERN), Widget("note")]
 PitchClassStr = Annotated[str, StringConstraints(pattern=PITCH_CLASS_PATTERN)]
 IntervalStr = Annotated[
-    str, StringConstraints(pattern=INTERVAL_PATTERN), AfterValidator(_check_interval)
+    str,
+    StringConstraints(pattern=INTERVAL_PATTERN),
+    AfterValidator(_check_interval),
+    Widget("interval"),
 ]
-KeyStr = Annotated[str, StringConstraints(pattern=KEY_PATTERN)]
-TimeStr = Annotated[str, StringConstraints(pattern=TIME_PATTERN)]
-CellStr = Annotated[str, StringConstraints(pattern=CELL_PATTERN)]
+KeyStr = Annotated[str, StringConstraints(pattern=KEY_PATTERN), Widget("key")]
+TimeStr = Annotated[str, StringConstraints(pattern=TIME_PATTERN), Widget("time")]
+CellStr = Annotated[str, StringConstraints(pattern=CELL_PATTERN), Widget("rhythm-cell")]
 DurationStr = Literal["w", "h", "q", "8", "16"]
 ClefStr = Literal["treble", "bass"]
 # Kept in step with harmony.CHORD_QUALITIES / harmony.SCALES by a unit test;
@@ -56,7 +88,7 @@ ScaleKind = Literal[
 class RhythmValue(BaseModel):
     """A duration without pitch: one tap, click or rest."""
 
-    model_config = ConfigDict(extra="forbid", frozen=True)
+    model_config = ConfigDict(extra="forbid", frozen=True, json_schema_extra=widget("rhythm-value"))
 
     dur: DurationStr
     dots: int = Field(default=0, ge=0, le=2)
@@ -83,7 +115,7 @@ class ScoreNote(BaseModel):
 class Score(BaseModel):
     """One staff of music. `time=None` renders free notes without a time signature."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", json_schema_extra=widget("score"))
 
     clef: Literal["treble", "bass", "percussion"] = "treble"
     key: KeyStr = "C"

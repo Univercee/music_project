@@ -1,6 +1,6 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
-import type { SessionOut, UserOut } from './types';
+import type { Permission, Role, SessionOut, UserOut } from './types';
 
 /**
  * The signed-in session. The access token lives only here, in memory: it is never
@@ -46,5 +46,15 @@ export interface WithSession {
 export const selectSessionStatus = (state: WithSession) => state.session.status;
 export const selectAccessToken = (state: WithSession) => state.session.accessToken;
 export const selectUser = (state: WithSession) => state.session.user;
-/** Admins see the whole course unlocked and may edit it. The server enforces both. */
-export const selectIsAdmin = (state: WithSession) => state.session.user?.role === 'admin';
+
+/**
+ * What the signed-in account may do. These only decide what the interface offers;
+ * the server checks every request against the account as it is at that moment.
+ */
+export const selectHasRole = (role: Role) => (state: WithSession) =>
+  state.session.user?.roles.includes(role) ?? false;
+
+/** An attribute of an admin, granted by root. Root holds every one of them. */
+export const selectCan = (permission: Permission) => (state: WithSession) =>
+  state.session.user?.permissions.includes(permission) ?? false;
+

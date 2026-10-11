@@ -1,13 +1,21 @@
-"""Move content between the content directory and the database.
+"""Move a course between the content directory and the database.
 
     python -m scripts.content_sync export            # database -> files
     python -m scripts.content_sync import --force    # files -> database (overwrites edits!)
+    python -m scripts.content_sync glossary          # glossaries only: files -> database
 
 At runtime the database is the source of truth: it is seeded from the directory
-once, and the editor changes it from then on. `export` writes what the editor
-produced back into the directory, so that it can be reviewed, committed and shipped
-as the seed of the next release. `import` does the opposite, for content authored
-in files; it replaces everything in the database, hence `--force`.
+once, and the author changes the course in the editor from then on. `export`
+writes what the editor produced back into the directory, so that it can be
+reviewed, committed and shipped as the seed of the next release. `import` does the
+opposite, for content authored in files; it replaces that course in the database,
+hence `--force`. Both also carry the glossaries, which every course shares.
+
+`glossary` stores the glossaries of the directory and leaves every course alone: it
+is how a release that adds terms or definitions reaches an existing installation.
+Run it once every replica runs that release.
+
+By default they work on the official course; `--course ID` names another one.
 
 `import` accepts what the editor accepts, so whatever `export` wrote can be read
 back: a text may lack a translation (a warning), but nothing may be invalid.
@@ -22,6 +30,20 @@ import json
 import sys
 from pathlib import Path
 
+from sqlalchemy import select
+
+from app.auth.models import OFFICIAL_USER_ID, User
+from app.content.catalog_store import (
+    PUBLIC,
+    CourseRow,
+    IdTaken,
+    LessonRow,
+    TopicRow,
+    create_course,
+    get_course,
+    read_course_documents,
+    replace_course,
+)
 from app.content.repository import (
     ContentError,
     Documents,
@@ -29,8 +51,9 @@ from app.content.repository import (
     MemoryDocuments,
     load_bundle,
 )
-from app.content.store import lock_for_write, read_documents, replace_documents, seed_if_empty
-from app.content.validation import find_problems
+from app.content.seed import official_course_id
+from app.content.store import glossary_documents, read_glossaries, write_glossaries
+from app.content.validation import find_glossary_problems, find_problems, find_token_problems
 from app.core.config import Settings, get_settings
 from app.core.db import Database
 
@@ -59,11 +82,18 @@ def write_files(documents: Documents, root: Path) -> int:
     return len(documents)
 
 
-async def export_content(settings: Settings, root: Path) -> int:
+async def export_content(settings: Settings, root: Path, course_id: str | None = None) -> int:
     database = Database(settings)
     try:
         async with database.session_factory() as session:
-            documents = await read_documents(session)
+            course_id = course_id or await official_course_id(session, OFFICIAL_USER_ID)
+            course = await get_course(session, course_id) if course_id else None
+            if course is None:
+                raise ContentError(f"there is no course {course_id!r} in the database")
+            documents = {
+                **await read_course_documents(session, course),
+                **await read_glossaries(session),
+            }
         # Only what the course actually refers to, exactly as the application loads it.
         return write_files(load_bundle(MemoryDocuments(documents)).documents, root)
     finally:
@@ -71,10 +101,12 @@ async def export_content(settings: Settings, root: Path) -> int:
 
 
 async def import_content(settings: Settings, root: Path) -> tuple[int, list[str]]:
-    """Replace the stored content with the directory's.
+    """Replace the stored course, and the glossaries, with the directory's.
 
-    Returns how many documents were stored and the warnings about them. Content with
-    errors is refused and the database is left as it was.
+    The course is the one the directory describes (the id in its course.json). If
+    the database does not have it yet, it is created as a public course of the
+    official account. Returns how many documents were stored and the warnings
+    about them. Content with errors is refused and the database is left as it was.
     """
     bundle = load_bundle(FsDocuments(root))
     problems = find_problems(bundle, lenient_translations=True)
@@ -83,32 +115,74 @@ async def import_content(settings: Settings, root: Path) -> tuple[int, list[str]
         raise ContentError(errors)
     database = Database(settings)
     try:
-        if not await seed_if_empty(database.session_factory, bundle.documents):
-            async with database.session_factory() as session, session.begin():
-                await lock_for_write(session)
-                await replace_documents(session, bundle.documents)
+        async with database.session_factory() as session, session.begin():
+            course = await get_course(session, bundle.course.id, lock=True)
+            try:
+                if course is not None:
+                    await replace_course(session, course, bundle.documents, None)
+                elif await session.get(User, OFFICIAL_USER_ID) is None:
+                    raise ContentError(
+                        "the official account does not exist yet: start the application once"
+                    )
+                else:
+                    await create_course(
+                        session, bundle.documents, OFFICIAL_USER_ID, visibility=PUBLIC
+                    )
+            except IdTaken as exc:
+                raise ContentError(f"{exc}: ids are shared by all courses") from exc
+            await write_glossaries(session, glossary_documents(bundle.documents))
         warnings = [str(problem) for problem in problems if problem.severity == "warning"]
         return len(bundle.documents), warnings
     finally:
         await database.dispose()
 
 
+async def import_glossaries(settings: Settings, root: Path) -> int:
+    """Replace the stored glossaries with the directory's; courses are not touched.
+
+    Refused when the new glossaries are incomplete, or when a text of any stored
+    course or lesson, whoever wrote it, refers to a term they no longer have.
+    """
+    bundle = load_bundle(FsDocuments(root))
+    documents = glossary_documents(bundle.documents)
+    glossaries = bundle.glossaries
+    problems = find_glossary_problems(glossaries)
+    database = Database(settings)
+    try:
+        async with database.session_factory() as session, session.begin():
+            for model, kind in ((CourseRow, "course"), (TopicRow, "topic"), (LessonRow, "lesson")):
+                rows = await session.stream(select(model.id, model.texts))
+                async for key, texts in rows:
+                    problems += find_token_problems(f"{kind}:{key}", texts, glossaries)
+            if problems:
+                raise ContentError(problems)
+            await write_glossaries(session, documents)
+        return len(documents)
+    finally:
+        await database.dispose()
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=["export", "import"])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
+    parser.add_argument("action", choices=["export", "import", "glossary"])
     parser.add_argument("--content-dir", type=Path, default=get_settings().content_dir)
+    parser.add_argument("--course", help="export this course instead of the official one")
     parser.add_argument("--force", action="store_true", help="required for import")
     args = parser.parse_args()
     settings = get_settings()
 
     try:
         if args.action == "export":
-            count = asyncio.run(export_content(settings, args.content_dir))
+            count = asyncio.run(export_content(settings, args.content_dir, args.course))
             print(f"exported {count} documents to {args.content_dir}")
+            return 0
+        if args.action == "glossary":
+            count = asyncio.run(import_glossaries(settings, args.content_dir))
+            print(f"stored {count} glossaries from {args.content_dir}")
             return 0
         if not args.force:
             print(
-                "ERROR import replaces all content in the database, including edits made "
+                "ERROR import replaces the course in the database, including edits made "
                 "in the editor. Run `export` first if they matter, then repeat with --force.",
                 file=sys.stderr,
             )

@@ -7,7 +7,7 @@ import {
   positionQueued,
   selectAnswerDelivery,
 } from '@/features/outbox/outboxSlice';
-import { api } from '@/shared/api/endpoints';
+import { attemptsApi } from '@/shared/api/endpoints';
 import { sessionStarted } from '@/shared/api/sessionSlice';
 import type { Answer, AttemptOut } from '@/shared/api/types';
 
@@ -61,7 +61,7 @@ describe('outbox delivery', () => {
   let respond: (call: Call) => Response | Promise<Response>;
 
   const item = (index: number) =>
-    api.endpoints.getAttempt.select({ id: 'a1', lang: 'en' })(store.getState()).data?.items[index];
+    attemptsApi.endpoints.getAttempt.select({ id: 'a1', lang: 'en' })(store.getState()).data?.items[index];
   const delivery = (index: number) => selectAnswerDelivery(store.getState(), 'a1', index);
   const queue = () => store.getState().outbox.items;
   const answer = (itemIndex: number, value: Answer) =>
@@ -89,10 +89,18 @@ describe('outbox delivery', () => {
       sessionStarted({
         accessToken: 'token',
         expiresIn: 900,
-        user: { id: 'u', email: 'a@b.c', displayName: 'A', locale: 'en', role: 'user', settings: {} },
+        user: {
+          id: 'u',
+          email: 'a@b.c',
+          displayName: 'A',
+          locale: 'en',
+          roles: ['student'],
+          permissions: [],
+          settings: {},
+        },
       }),
     );
-    await store.dispatch(api.util.upsertQueryData('getAttempt', { id: 'a1', lang: 'en' }, attempt));
+    await store.dispatch(attemptsApi.util.upsertQueryData('getAttempt', { id: 'a1', lang: 'en' }, attempt));
   });
 
   afterEach(() => vi.unstubAllGlobals());

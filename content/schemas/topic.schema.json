@@ -55,7 +55,8 @@
           "items": {
             "items": {
               "pattern": "^[A-G](##?|bb?)?[0-9]$",
-              "type": "string"
+              "type": "string",
+              "x-widget": "note"
             },
             "type": "array"
           },
@@ -141,8 +142,9 @@
         "music": {
           "anyOf": [
             {
-              "pattern": "^(note|interval|chord|scale|duration):[A-Za-z0-9#-]+$",
-              "type": "string"
+              "pattern": "^(note|interval|chord|scale|duration|term):[A-Za-z0-9#-]+$",
+              "type": "string",
+              "x-widget": "music-token"
             },
             {
               "type": "null"
@@ -167,7 +169,8 @@
           },
           "minItems": 1,
           "title": "Correct",
-          "type": "array"
+          "type": "array",
+          "x-widget": "option-ids"
         }
       },
       "required": [
@@ -191,7 +194,8 @@
         "root": {
           "pattern": "^[A-G](##?|bb?)?[0-9]$",
           "title": "Root",
-          "type": "string"
+          "type": "string",
+          "x-widget": "note"
         },
         "quality": {
           "enum": [
@@ -273,11 +277,13 @@
           "prefixItems": [
             {
               "pattern": "^[A-G](##?|bb?)?[0-9]$",
-              "type": "string"
+              "type": "string",
+              "x-widget": "note"
             },
             {
               "pattern": "^[A-G](##?|bb?)?[0-9]$",
-              "type": "string"
+              "type": "string",
+              "x-widget": "note"
             }
           ],
           "title": "Rootrange",
@@ -360,7 +366,8 @@
         "root": {
           "pattern": "^[A-G](##?|bb?)?[0-9]$",
           "title": "Root",
-          "type": "string"
+          "type": "string",
+          "x-widget": "note"
         },
         "quality": {
           "enum": [
@@ -454,11 +461,13 @@
           "prefixItems": [
             {
               "pattern": "^[A-G](##?|bb?)?[0-9]$",
-              "type": "string"
+              "type": "string",
+              "x-widget": "note"
             },
             {
               "pattern": "^[A-G](##?|bb?)?[0-9]$",
-              "type": "string"
+              "type": "string",
+              "x-widget": "note"
             }
           ],
           "title": "Rootrange",
@@ -578,12 +587,14 @@
         "root": {
           "pattern": "^[A-G](##?|bb?)?[0-9]$",
           "title": "Root",
-          "type": "string"
+          "type": "string",
+          "x-widget": "note"
         },
         "interval": {
           "pattern": "^(P|M|m|A|d)([1-9]|1[0-5])$",
           "title": "Interval",
-          "type": "string"
+          "type": "string",
+          "x-widget": "interval"
         },
         "direction": {
           "default": "up",
@@ -659,11 +670,13 @@
           "prefixItems": [
             {
               "pattern": "^[A-G](##?|bb?)?[0-9]$",
-              "type": "string"
+              "type": "string",
+              "x-widget": "note"
             },
             {
               "pattern": "^[A-G](##?|bb?)?[0-9]$",
-              "type": "string"
+              "type": "string",
+              "x-widget": "note"
             }
           ],
           "title": "Rootrange",
@@ -681,7 +694,8 @@
         "intervals": {
           "items": {
             "pattern": "^(P|M|m|A|d)([1-9]|1[0-5])$",
-            "type": "string"
+            "type": "string",
+            "x-widget": "interval"
           },
           "minItems": 1,
           "title": "Intervals",
@@ -745,12 +759,14 @@
         "root": {
           "pattern": "^[A-G](##?|bb?)?[0-9]$",
           "title": "Root",
-          "type": "string"
+          "type": "string",
+          "x-widget": "note"
         },
         "interval": {
           "pattern": "^(P|M|m|A|d)([1-9]|1[0-5])$",
           "title": "Interval",
-          "type": "string"
+          "type": "string",
+          "x-widget": "interval"
         },
         "mode": {
           "default": "melodic-asc",
@@ -765,7 +781,8 @@
         "options": {
           "items": {
             "pattern": "^(P|M|m|A|d)([1-9]|1[0-5])$",
-            "type": "string"
+            "type": "string",
+            "x-widget": "interval"
           },
           "maxItems": 13,
           "minItems": 2,
@@ -820,11 +837,13 @@
           "prefixItems": [
             {
               "pattern": "^[A-G](##?|bb?)?[0-9]$",
-              "type": "string"
+              "type": "string",
+              "x-widget": "note"
             },
             {
               "pattern": "^[A-G](##?|bb?)?[0-9]$",
-              "type": "string"
+              "type": "string",
+              "x-widget": "note"
             }
           ],
           "title": "Rootrange",
@@ -833,7 +852,8 @@
         "intervals": {
           "items": {
             "pattern": "^(P|M|m|A|d)([1-9]|1[0-5])$",
-            "type": "string"
+            "type": "string",
+            "x-widget": "interval"
           },
           "maxItems": 13,
           "minItems": 2,
@@ -1104,13 +1124,15 @@
           "default": "C",
           "pattern": "^[A-G](#|b)?m?$",
           "title": "Key",
-          "type": "string"
+          "type": "string",
+          "x-widget": "key"
         },
         "time": {
           "default": "4/4",
           "pattern": "^([1-9]|1[0-2])/(2|4|8)$",
           "title": "Time",
-          "type": "string"
+          "type": "string",
+          "x-widget": "time"
         },
         "tempo": {
           "default": 72,
@@ -1136,11 +1158,13 @@
           "prefixItems": [
             {
               "pattern": "^[A-G](##?|bb?)?[0-9]$",
-              "type": "string"
+              "type": "string",
+              "x-widget": "note"
             },
             {
               "pattern": "^[A-G](##?|bb?)?[0-9]$",
-              "type": "string"
+              "type": "string",
+              "x-widget": "note"
             }
           ],
           "title": "Range",
@@ -1157,7 +1181,8 @@
         "cells": {
           "items": {
             "pattern": "^(w|h|q|8|16)\\.?r?(-(w|h|q|8|16)\\.?r?)*$",
-            "type": "string"
+            "type": "string",
+            "x-widget": "rhythm-cell"
           },
           "minItems": 1,
           "title": "Cells",
@@ -1249,7 +1274,8 @@
         "note": {
           "pattern": "^[A-G](##?|bb?)?[0-9]$",
           "title": "Note",
-          "type": "string"
+          "type": "string",
+          "x-widget": "note"
         },
         "input": {
           "default": "names",
@@ -1312,11 +1338,13 @@
           "prefixItems": [
             {
               "pattern": "^[A-G](##?|bb?)?[0-9]$",
-              "type": "string"
+              "type": "string",
+              "x-widget": "note"
             },
             {
               "pattern": "^[A-G](##?|bb?)?[0-9]$",
-              "type": "string"
+              "type": "string",
+              "x-widget": "note"
             }
           ],
           "title": "Range",
@@ -1388,7 +1416,8 @@
         "note": {
           "pattern": "^[A-G](##?|bb?)?[0-9]$",
           "title": "Note",
-          "type": "string"
+          "type": "string",
+          "x-widget": "note"
         },
         "accidentals": {
           "default": false,
@@ -1463,11 +1492,13 @@
           "prefixItems": [
             {
               "pattern": "^[A-G](##?|bb?)?[0-9]$",
-              "type": "string"
+              "type": "string",
+              "x-widget": "note"
             },
             {
               "pattern": "^[A-G](##?|bb?)?[0-9]$",
-              "type": "string"
+              "type": "string",
+              "x-widget": "note"
             }
           ],
           "title": "Range",
@@ -1534,7 +1565,8 @@
           "default": "4/4",
           "pattern": "^([1-9]|1[0-2])/(2|4|8)$",
           "title": "Time",
-          "type": "string"
+          "type": "string",
+          "x-widget": "time"
         },
         "tempo": {
           "default": 80,
@@ -1573,7 +1605,8 @@
           "default": "4/4",
           "pattern": "^([1-9]|1[0-2])/(2|4|8)$",
           "title": "Time",
-          "type": "string"
+          "type": "string",
+          "x-widget": "time"
         },
         "tempo": {
           "default": 80,
@@ -1604,7 +1637,8 @@
               "items": {
                 "$ref": "#/$defs/RhythmValue"
               },
-              "type": "array"
+              "type": "array",
+              "x-widget": "rhythm-palette"
             },
             {
               "type": "null"
@@ -1657,7 +1691,8 @@
           "default": "4/4",
           "pattern": "^([1-9]|1[0-2])/(2|4|8)$",
           "title": "Time",
-          "type": "string"
+          "type": "string",
+          "x-widget": "time"
         },
         "tempo": {
           "default": 80,
@@ -1676,7 +1711,8 @@
         "cells": {
           "items": {
             "pattern": "^(w|h|q|8|16)\\.?r?(-(w|h|q|8|16)\\.?r?)*$",
-            "type": "string"
+            "type": "string",
+            "x-widget": "rhythm-cell"
           },
           "minItems": 1,
           "title": "Cells",
@@ -1740,7 +1776,8 @@
           "default": "4/4",
           "pattern": "^([1-9]|1[0-2])/(2|4|8)$",
           "title": "Time",
-          "type": "string"
+          "type": "string",
+          "x-widget": "time"
         },
         "tempo": {
           "default": 80,
@@ -1759,7 +1796,8 @@
         "cells": {
           "items": {
             "pattern": "^(w|h|q|8|16)\\.?r?(-(w|h|q|8|16)\\.?r?)*$",
-            "type": "string"
+            "type": "string",
+            "x-widget": "rhythm-cell"
           },
           "minItems": 1,
           "title": "Cells",
@@ -1888,7 +1926,8 @@
         "dur"
       ],
       "title": "RhythmValue",
-      "type": "object"
+      "type": "object",
+      "x-widget": "rhythm-value"
     },
     "ScaleEarData": {
       "additionalProperties": false,
@@ -1896,7 +1935,8 @@
         "tonic": {
           "pattern": "^[A-G](##?|bb?)?[0-9]$",
           "title": "Tonic",
-          "type": "string"
+          "type": "string",
+          "x-widget": "note"
         },
         "scale": {
           "enum": [
@@ -1979,11 +2019,13 @@
           "prefixItems": [
             {
               "pattern": "^[A-G](##?|bb?)?[0-9]$",
-              "type": "string"
+              "type": "string",
+              "x-widget": "note"
             },
             {
               "pattern": "^[A-G](##?|bb?)?[0-9]$",
-              "type": "string"
+              "type": "string",
+              "x-widget": "note"
             }
           ],
           "title": "Rootrange",
@@ -2066,13 +2108,15 @@
           "default": "C",
           "pattern": "^[A-G](#|b)?m?$",
           "title": "Key",
-          "type": "string"
+          "type": "string",
+          "x-widget": "key"
         },
         "time": {
           "anyOf": [
             {
               "pattern": "^([1-9]|1[0-2])/(2|4|8)$",
-              "type": "string"
+              "type": "string",
+              "x-widget": "time"
             },
             {
               "type": "null"
@@ -2098,7 +2142,8 @@
         "measures"
       ],
       "title": "Score",
-      "type": "object"
+      "type": "object",
+      "x-widget": "score"
     },
     "ScoreNote": {
       "additionalProperties": false,
@@ -2107,7 +2152,8 @@
         "keys": {
           "items": {
             "pattern": "^[A-G](##?|bb?)?[0-9]$",
-            "type": "string"
+            "type": "string",
+            "x-widget": "note"
           },
           "maxItems": 8,
           "title": "Keys",

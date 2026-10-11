@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from random import Random
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import Field, model_validator
 
@@ -23,7 +23,7 @@ from app.exercises.schema import (
     RhythmBuilderResponse,
     TapResponse,
 )
-from app.music.notation import CellStr, RhythmValue, Score, ScoreNote, TimeStr
+from app.music.notation import CellStr, RhythmValue, Score, ScoreNote, TimeStr, Widget
 from app.music.rhythm import (
     beat_length,
     beats_to_ms,
@@ -149,7 +149,8 @@ class RhythmTap(ExerciseType[RhythmTapSpec, RhythmParams]):
 
 class RhythmDictationData(RhythmData):
     # Values offered to the learner; by default exactly those the pattern uses.
-    palette: list[RhythmValue] | None = None
+    # What the learner builds the answer from; by default, the values of the pattern.
+    palette: Annotated[list[RhythmValue], Widget("rhythm-palette")] | None = None
     max_plays: int = Field(default=3, ge=1, le=10)
 
     def offered(self) -> list[RhythmValue]:

@@ -94,6 +94,7 @@ export function LatencyCalibration() {
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted">{t('settings.latency.help')}</p>
+      <p className="text-sm text-muted">{t('settings.latency.countIn', { count: COUNT_IN })}</p>
       <p className="text-sm">
         {t('settings.latency.current', { ms: latencyOffsetMs })}
         {latencyOffsetMs !== 0 ? (

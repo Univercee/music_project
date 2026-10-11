@@ -52,7 +52,6 @@
         "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
         "type": "string"
       },
-      "minItems": 1,
       "title": "Topics",
       "type": "array"
     }
@@ -61,8 +60,7 @@
     "id",
     "title",
     "locales",
-    "defaultLocale",
-    "topics"
+    "defaultLocale"
   ],
   "title": "Course",
   "type": "object"

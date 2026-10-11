@@ -1,0 +1,118 @@
+import { expect, test } from '@playwright/test';
+
+import { API, registerViaApi, signIn, uniqueEmail } from './helpers';
+
+/** Fill every empty text of a template, as an author would. */
+function write(node: unknown, title: string): unknown {
+  if (Array.isArray(node)) return node.map((item) => write(item, title));
+  if (typeof node !== 'object' || node === null) return node;
+  const record = node as Record<string, unknown>;
+  if ('$t' in record) return { $t: { en: title } };
+  return Object.fromEntries(Object.entries(record).map(([key, value]) => [key, write(value, title)]));
+}
+
+test('a teacher writes music on a staff and builds exercises in forms, with a preview', async ({
+  page,
+  request,
+}) => {
+  // Nothing in the editors may throw, in the page or in the notation engine.
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+
+  const id = `editor-${crypto.randomUUID().slice(0, 8)}`;
+  const email = uniqueEmail();
+  const teacher = await registerViaApi(request, email, 'teacher');
+  const templates = (await (
+    await request.get(`${API}/authoring/templates?locales=en`, { headers: teacher })
+  ).json()) as { lesson: Record<string, unknown> };
+  const created = await request.put(`${API}/authoring/lessons/${id}`, {
+    headers: teacher,
+    data: {
+      locales: ['en'],
+      defaultLocale: 'en',
+      lesson: write({ ...templates.lesson, id }, `Lesson ${id}`),
+    },
+  });
+  expect(created.ok()).toBe(true);
+
+  await signIn(page, email);
+  await page.goto(`/studio/lessons/${id}`);
+
+  // --- a notated example in the theory: written on a staff, not typed as JSON
+  await page.getByRole('button', { name: /^Step 1\./ }).click();
+  await page.getByRole('button', { name: 'score', exact: true }).click();
+  const score = page.getByRole('group', { name: 'Score', exact: true });
+  const notes = score.getByRole('list', { name: 'The notes, in order' });
+  await expect(notes.getByRole('button', { name: '2. D4, quarter note' })).toBeVisible();
+  await notes.getByRole('button', { name: '2. D4, quarter note' }).click();
+  await score.getByRole('button', { name: /^▲/ }).click();
+  await expect(notes.getByRole('button', { name: '2. E4, quarter note' })).toBeVisible();
+
+  // The staff itself takes the pointer: a click on the empty place at its end adds a note.
+  const staff = score.getByRole('group', { name: /Staff for writing music/ });
+  await expect(staff.locator('xpath=preceding-sibling::*//*[name()="svg"]')).toBeVisible();
+  const box = (await staff.boundingBox())!;
+  await notes.getByRole('button', { name: '+ at the end' }).click();
+  await expect(notes.getByRole('listitem')).toHaveCount(6);
+  await staff.click({ position: { x: box.width - 6, y: box.height / 2 } });
+  await expect(notes.getByRole('listitem')).toHaveCount(7);
+  // And the keyboard: a half note, one step up.
+  await staff.focus();
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('2');
+  await expect(notes.getByRole('listitem').nth(5)).toContainText('half note');
+
+  // The same data is there as JSON for whoever wants it.
+  // (The first such button on the page: the one of this block; the test's item has another.)
+  const asJson = page.getByRole('button', { name: 'JSON', exact: true }).first();
+  await asJson.click();
+  await expect(page.getByLabel('Score (JSON)')).toHaveValue(/"E4"/);
+  await expect(score).toHaveCount(0);
+  await asJson.click();
+  await expect(score).toBeVisible();
+
+  // --- the test of the lesson: a generator, set up in a form
+  const test_ = page.locator('div').filter({ has: page.getByRole('heading', { name: 'Lesson test' }) }).last();
+  await expect(test_.getByLabel('Exercise type')).toHaveValue('note-identify');
+  await test_.getByRole('checkbox', { name: 'With sharps and flats' }).check();
+  const range = test_.getByRole('group', { name: 'Range of notes' });
+  await range.getByRole('group', { name: 'To' }).getByRole('combobox', { name: 'Octave' }).selectOption('6');
+
+  await test_.getByRole('button', { name: 'Preview', exact: true }).click();
+  const preview = test_.getByRole('list', { name: 'Preview' });
+  await expect(preview.getByText('Example 3 of 3')).toBeVisible();
+  await expect(preview.getByRole('heading', { level: 2 }).first()).toBeVisible();
+  await test_.getByRole('button', { name: 'Other examples' }).click();
+  await expect(preview.getByText('Example 1 of 3')).toBeVisible();
+
+  // --- and a question with options, written by hand
+  await test_.getByLabel('What to give').selectOption('exercise');
+  await test_.getByLabel('Exercise type').selectOption('theory-choice');
+  await test_.getByLabel('Question (EN)').fill('Which note value lasts one beat here?');
+  const right = test_.getByRole('group', { name: 'Right options' });
+  await expect(right.getByRole('checkbox', { name: 'q', exact: true })).toBeChecked();
+  await test_.getByRole('button', { name: 'Preview', exact: true }).click();
+  await expect(
+    preview.getByRole('heading', { name: 'Which note value lasts one beat here?' }),
+  ).toBeVisible();
+  await preview.getByRole('button', { name: 'Show the answer' }).click();
+  await expect(preview.getByRole('radio', { name: /quarter note/ })).toBeChecked();
+
+  // --- saved, it is what a learner gets
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Saved. Learners see the new version now.')).toBeVisible();
+  const saved = (await (
+    await request.get(`${API}/authoring/lessons/${id}`, { headers: teacher })
+  ).json()) as {
+    lesson: { steps: { blocks: { type: string; score?: { measures: { keys: string[] }[][] } }[] }[] };
+  };
+  const written = saved.lesson.steps[0]!.blocks.find((item) => item.type === 'notation')!;
+  expect(written.score!.measures.flat()).toHaveLength(6);
+  expect(written.score!.measures.flat()[1]!.keys).toEqual(['E4']);
+
+  await page.goto(`/lessons/${id}/test`);
+  await expect(
+    page.getByRole('heading', { name: 'Which note value lasts one beat here?' }),
+  ).toBeVisible();
+  expect(errors).toEqual([]);
+});

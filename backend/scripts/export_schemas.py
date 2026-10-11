@@ -18,15 +18,18 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from app.admin.drafts import to_draft
-from app.admin.templates import templates
+from app.authoring.drafts import to_draft
+from app.authoring.templates import templates
 from app.content.models import Course, Glossary, Lesson, Topic
 from app.content.repository import COURSE_PATH, FsContentRepository, lesson_path, topic_path
 from app.core.config import get_settings
+from app.exercises.editor_schema import editor_schemas, widgets_used
 from app.main import create_app
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
-EDITOR_FIXTURE = BACKEND_DIR.parent / "frontend" / "src" / "test" / "fixtures" / "editor.json"
+FIXTURES = BACKEND_DIR.parent / "frontend" / "src" / "test" / "fixtures"
+EDITOR_FIXTURE = FIXTURES / "editor.json"
+EXERCISE_TYPES_FIXTURE = FIXTURES / "exercise-types.json"
 
 
 def documents(content_dir: Path) -> dict[Path, dict[str, Any]]:
@@ -45,6 +48,12 @@ def documents(content_dir: Path) -> dict[Path, dict[str, Any]]:
     # Skipped where there is no frontend checkout (the backend's runtime image).
     if EDITOR_FIXTURE.parent.parent.exists():
         documents[EDITOR_FIXTURE] = editor_fixture(content_dir)
+        # The schemas the exercise forms are built from, exactly as the API serves them.
+        exercise_types = editor_schemas()
+        documents[EXERCISE_TYPES_FIXTURE] = {
+            "types": exercise_types,
+            "widgets": sorted(widgets_used(exercise_types)),
+        }
     return documents
 
 

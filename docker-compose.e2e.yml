@@ -1,0 +1,24 @@
+# What the end-to-end tests add to the production stack: a mail server of their own.
+#
+#   docker compose -p fml-e2e --env-file .env.e2e \
+#     -f docker-compose.prod.yml -f docker-compose.e2e.yml up --build -d --wait
+#
+# Every account has to confirm its e-mail before it can sign in. The tests read the
+# confirmation mails from Mailpit over its API (http://localhost:8026 by default)
+# instead of from a mailbox. The settings of the stack, including the accounts it
+# starts with, are in .env.e2e.
+
+services:
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:${E2E_MAIL_PORT:-8026}:8025"
+    restart: unless-stopped
+
+  backend:
+    environment:
+      # The tests ask for a confirmation mail again without waiting a minute.
+      FML_EMAIL_RESEND_SECONDS: "0"
+    depends_on:
+      mailpit:
+        condition: service_started

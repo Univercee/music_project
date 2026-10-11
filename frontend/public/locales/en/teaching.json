@@ -1,0 +1,75 @@
+{
+  "title": "Students",
+  "subtitle": "People who learn with you. You can share your private courses and lessons with them.",
+  "invites": {
+    "title": "Invitations",
+    "help": "Send the link to a student. Whoever opens it while signed in becomes your student.",
+    "create": "New invitation",
+    "none": "No invitation is active.",
+    "copy": "Copy the link",
+    "copied": "Copied",
+    "revoke": "Revoke",
+    "uses_one": "used by {{count}} person",
+    "uses_other": "used by {{count}} people",
+    "expires": "works until {{date}}",
+    "noExpiry": "does not expire"
+  },
+  "students": {
+    "title": "Your students",
+    "none": "Nobody has joined yet.",
+    "since": "since {{date}}",
+    "remove": "Remove",
+    "confirmRemove": "Remove {{name}} from your students? They lose access to what you shared with them."
+  },
+  "join": {
+    "title": "Invitation",
+    "from": "{{name}} invites you to become their student.",
+    "what": "Your teacher can share private lessons with you, and you can send them your results.",
+    "accept": "Join",
+    "joined": "You are a student of {{name}}.",
+    "own": "This is your own invitation: send the link to a student.",
+    "toHub": "To the hub"
+  },
+  "teachers": {
+    "title": "My teachers",
+    "none": "You have no teachers yet. A teacher sends you an invitation link.",
+    "leave": "Leave",
+    "confirmLeave": "Stop being a student of {{name}}? You lose access to what they shared with you."
+  },
+  "access": {
+    "title": "Students with access",
+    "help": "It is private: only you and the students ticked here can open it.",
+    "none": "You have no students yet. Invite them on the Students page.",
+    "saved": "Saved."
+  },
+  "tabs": {
+    "label": "Teaching",
+    "students": "Students",
+    "inbox": "Results"
+  },
+  "inbox": {
+    "title": "Results",
+    "subtitle": "Tests your students sent you, and every test of your private lessons and courses.",
+    "waiting_one": "{{count}} result waits for you",
+    "waiting_other": "{{count}} results wait for you",
+    "waitingOnly": "Only those not looked at",
+    "none": "Nothing has been sent to you yet.",
+    "noneWaiting": "You have looked at everything.",
+    "new": "new",
+    "reviewed": "looked at",
+    "mode": {
+      "auto": "sent automatically",
+      "manual": "sent by the student"
+    },
+    "newer": "Newer",
+    "older": "Older",
+    "notFound": "There is no such result.",
+    "review": "Your reply",
+    "comment": "Comment for the student",
+    "markReviewed": "Mark as looked at",
+    "save": "Save",
+    "unmark": "Mark as new",
+    "saved": "Saved.",
+    "answers": "The student's answers"
+  }
+}

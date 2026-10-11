@@ -13,7 +13,16 @@ from fastapi import APIRouter, Request, Response, status
 
 from app.auth.deps import AuthServiceDep, CurrentUser, SettingsDep
 from app.auth.models import User
-from app.auth.schemas import LoginIn, RegisterIn, SessionOut, SetupOut, UserOut, UserPatch
+from app.auth.schemas import (
+    LoginIn,
+    RegisteredOut,
+    RegisterIn,
+    ResendVerificationIn,
+    SessionOut,
+    UserOut,
+    UserPatch,
+    VerifyEmailIn,
+)
 from app.core.config import Settings
 from app.core.errors import ForbiddenError, UnauthorizedError
 from app.core.security import create_access_token
@@ -63,23 +72,24 @@ def _session(user: User, settings: Settings) -> SessionOut:
     )
 
 
-@router.get("/auth/setup", response_model=SetupOut)
-async def setup(service: AuthServiceDep) -> SetupOut:
-    """Whether the installation has its first account yet.
-
-    The registration page uses it to tell the person who is about to become the
-    admin. It says nothing an attempt to register would not reveal.
-    """
-    return SetupOut(has_accounts=await service.has_accounts())
-
-
-@router.post("/auth/register", response_model=SessionOut, status_code=status.HTTP_201_CREATED)
-async def register(
-    data: RegisterIn, response: Response, service: AuthServiceDep, settings: SettingsDep
-) -> SessionOut:
+@router.post("/auth/register", response_model=RegisteredOut, status_code=status.HTTP_201_CREATED)
+async def register(data: RegisterIn, service: AuthServiceDep) -> RegisteredOut:
+    """Create an account. It can sign in once the link mailed to it has been opened."""
     user = await service.register(data)
-    _set_refresh_cookie(response, await service.issue_refresh_token(user.id), settings)
-    return _session(user, settings)
+    return RegisteredOut(email=user.email)
+
+
+@router.post("/auth/verify-email", status_code=status.HTTP_204_NO_CONTENT)
+async def verify_email(data: VerifyEmailIn, service: AuthServiceDep) -> None:
+    """Confirm the address a link was mailed to. The account may then sign in."""
+    await service.verify_email(data.token)
+
+
+@router.post("/auth/resend-verification", status_code=status.HTTP_204_NO_CONTENT)
+async def resend_verification(data: ResendVerificationIn, service: AuthServiceDep) -> None:
+    """Mail the confirmation link again. The answer is the same whether or not the
+    address belongs to an account waiting for confirmation."""
+    await service.resend_verification(data.email)
 
 
 @router.post("/auth/login", response_model=SessionOut)
@@ -124,3 +134,9 @@ async def get_me(user: CurrentUser) -> User:
 @router.patch("/users/me", response_model=UserOut)
 async def update_me(patch: UserPatch, user: CurrentUser, service: AuthServiceDep) -> User:
     return await service.update_user(user, patch)
+
+
+@router.post("/users/me/teacher", response_model=UserOut)
+async def become_teacher(user: CurrentUser, service: AuthServiceDep) -> User:
+    """Take the teacher role: the same choice registration offers, made later."""
+    return await service.become_teacher(user)

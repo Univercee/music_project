@@ -1,0 +1,91 @@
+"""Who may do what: one place where every access decision is made.
+
+A decision takes three things: the *subject* (who is asking: their roles and the
+permissions granted to them), the *action*, and the attributes of the *resource*
+it is about. Each module registers the rules for its own resources; nothing
+outside a rule compares roles or owners by hand. Adding a kind of resource, an
+action or a permission is therefore one more registration, not a hunt through
+the routers.
+
+Roles are a set: an account may be a teacher and an admin at once. Permissions
+are attributes of admins, granted one by one; the root account holds every one
+of them without having to be given any.
+"""
+
+from __future__ import annotations
+
+import uuid
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from typing import Any
+
+from app.core.errors import ForbiddenError, NotFoundError
+
+ROLE_STUDENT = "student"
+ROLE_TEACHER = "teacher"
+ROLE_ADMIN = "admin"
+ROLE_ROOT = "root"
+ROLES: tuple[str, ...] = (ROLE_STUDENT, ROLE_TEACHER, ROLE_ADMIN, ROLE_ROOT)
+
+
+@dataclass(frozen=True)
+class Subject:
+    """The account a request acts as, reduced to what access decisions need."""
+
+    id: uuid.UUID
+    roles: frozenset[str] = field(default_factory=frozenset)
+    permissions: frozenset[str] = field(default_factory=frozenset)
+
+    def has_role(self, role: str) -> bool:
+        return role in self.roles
+
+    @property
+    def is_root(self) -> bool:
+        return ROLE_ROOT in self.roles
+
+    def can(self, permission: str) -> bool:
+        """Whether this admin holds the attribute. Root holds all of them."""
+        return self.is_root or (ROLE_ADMIN in self.roles and permission in self.permissions)
+
+
+Rule = Callable[[Subject, Any], bool]
+
+_rules: dict[tuple[str, str], Rule] = {}
+
+
+def rule(resource: str, action: str) -> Callable[[Rule], Rule]:
+    """Register the rule that decides `action` on resources of kind `resource`."""
+
+    def register(decide: Rule) -> Rule:
+        key = (resource, action)
+        if key in _rules:
+            raise RuntimeError(f"a rule for {action!r} on {resource!r} is already registered")
+        _rules[key] = decide
+        return decide
+
+    return register
+
+
+def allowed(subject: Subject, action: str, resource: str, attributes: Any = None) -> bool:
+    """Whether the subject may do this. An action nobody registered is never allowed."""
+    decide = _rules.get((resource, action))
+    return decide is not None and decide(subject, attributes)
+
+
+def authorize(
+    subject: Subject,
+    action: str,
+    resource: str,
+    attributes: Any = None,
+    *,
+    hidden: bool = False,
+    code: str = "forbidden",
+    message: str = "you may not do this",
+) -> None:
+    """Raise unless allowed. With `hidden`, a refusal looks like the resource does
+    not exist, so that probing cannot tell a private resource from a missing one."""
+    if allowed(subject, action, resource, attributes):
+        return
+    if hidden:
+        raise NotFoundError("not found", code=code if code != "forbidden" else "not_found")
+    raise ForbiddenError(message, code=code)

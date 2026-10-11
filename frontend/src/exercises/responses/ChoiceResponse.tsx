@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { useMusicFormatter } from '@/music/i18n/MusicI18n';
+import { RichText } from '@/music/text/RichText';
 import type { ChoiceResponseSpec } from '@/shared/api/types';
 import { cn } from '@/shared/lib/cn';
 
@@ -40,6 +41,7 @@ export function ChoiceResponse({
         const chosen = selected.includes(option.id);
         const isCorrect = graded ? correct.has(option.id) : null;
         const label = option.music ? formatter.token(option.music) : formatter.text(option.text ?? '');
+        const source = option.music ? `{{${option.music}}}` : (option.text ?? '');
         const short = option.music ? formatter.short(option.music) : undefined;
         return (
           <button
@@ -60,7 +62,7 @@ export function ChoiceResponse({
             )}
           >
             <span>
-              {label}
+              <RichText text={source} />
               {short && short !== label ? (
                 <span className="ml-2 text-sm text-muted">{short}</span>
               ) : null}

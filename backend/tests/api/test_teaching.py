@@ -1,0 +1,413 @@
+"""Teaching: invitations, the teacher-student link, and sharing private content."""
+
+from __future__ import annotations
+
+import uuid
+from datetime import timedelta
+from typing import Any
+
+import httpx
+import pytest
+from fastapi import FastAPI
+from sqlalchemy import select, update
+from sqlalchemy.exc import IntegrityError
+
+from app.content.grants import AccessGrant
+from app.core.db import Database, utcnow
+from app.teaching.models import TeacherInvite, TeacherStudent
+from tests.conftest import new_client, register
+
+pytestmark = pytest.mark.db
+
+API = "/api/v1"
+STUDIO = f"{API}/authoring"
+Headers = dict[str, str]
+
+
+async def me(client: httpx.AsyncClient, headers: Headers) -> str:
+    key: str = (await client.get(f"{API}/users/me", headers=headers)).json()["id"]
+    return key
+
+
+async def invite(client: httpx.AsyncClient, teacher: Headers, **body: Any) -> dict[str, Any]:
+    response = await client.post(f"{API}/teaching/invites", headers=teacher, json=body)
+    assert response.status_code == 201, response.text
+    created: dict[str, Any] = response.json()
+    return created
+
+
+async def join(client: httpx.AsyncClient, teacher: Headers, student: Headers) -> None:
+    code = (await invite(client, teacher))["code"]
+    accepted = await client.post(f"{API}/invites/{code}/accept", headers=student)
+    assert accepted.status_code == 200, accepted.text
+
+
+def write(node: Any) -> Any:
+    if isinstance(node, dict):
+        if "$t" in node:
+            return {"$t": dict.fromkeys(node["$t"], "Text")}
+        return {key: write(value) for key, value in node.items()}
+    return [write(item) for item in node] if isinstance(node, list) else node
+
+
+async def private_lesson(
+    client: httpx.AsyncClient, teacher: Headers, key: str = "my-lesson"
+) -> None:
+    templates = (
+        await client.get(f"{STUDIO}/templates", headers=teacher, params={"locales": ["en"]})
+    ).json()
+    saved = await client.put(
+        f"{STUDIO}/lessons/{key}",
+        headers=teacher,
+        json={
+            "locales": ["en"],
+            "defaultLocale": "en",
+            "lesson": write({**templates["lesson"], "id": key}),
+        },
+    )
+    assert saved.status_code == 200, saved.text
+
+
+async def private_course(
+    client: httpx.AsyncClient, teacher: Headers, key: str = "my-course"
+) -> None:
+    created = await client.post(
+        f"{STUDIO}/courses",
+        headers=teacher,
+        json={"id": key, "locales": ["en"], "defaultLocale": "en", "title": {"en": "Mine"}},
+    )
+    assert created.status_code == 201, created.text
+
+
+async def share(
+    client: httpx.AsyncClient, teacher: Headers, kind: str, key: str, *students: str
+) -> httpx.Response:
+    return await client.put(
+        f"{API}/teaching/grants/{kind}/{key}", headers=teacher, json={"studentIds": list(students)}
+    )
+
+
+async def shared_with(client: httpx.AsyncClient, headers: Headers) -> list[str]:
+    items = (await client.get(f"{API}/catalog/shared", headers=headers)).json()
+    return [item["id"] for item in items]
+
+
+@pytest.fixture
+async def teacher(app: FastAPI, client: httpx.AsyncClient) -> Headers:
+    async with new_client(app) as browser:
+        return await register(browser, "teacher@example.com", role="teacher")
+
+
+@pytest.fixture
+async def colleague(app: FastAPI, client: httpx.AsyncClient) -> Headers:
+    async with new_client(app) as browser:
+        return await register(browser, "colleague@example.com", role="teacher")
+
+
+# ------------------------------------------------------------------------ invitations
+
+
+async def test_a_student_joins_a_teacher_through_an_invitation(
+    client: httpx.AsyncClient, teacher: Headers, auth: Headers
+) -> None:
+    created = await invite(client, teacher)
+    code = created["code"]
+    assert len(code) == 12 and created["uses"] == 0 and created["expiresAt"] is not None
+
+    preview = (await client.get(f"{API}/invites/{code}", headers=auth)).json()
+    assert preview == {
+        "teacher": {"id": await me(client, teacher), "name": "Anna"},
+        "own": False,
+        "joined": False,
+    }
+    accepted = await client.post(f"{API}/invites/{code}/accept", headers=auth)
+    assert accepted.status_code == 200
+    assert accepted.json()["id"] == await me(client, teacher)
+
+    [student] = (await client.get(f"{API}/teaching/students", headers=teacher)).json()
+    assert (student["id"], student["email"]) == (await me(client, auth), "anna@example.com")
+    [mine] = (await client.get(f"{API}/me/teachers", headers=auth)).json()
+    assert mine["id"] == await me(client, teacher) and mine["name"] == "Anna"
+    assert (await client.get(f"{API}/invites/{code}", headers=auth)).json()["joined"] is True
+    # Accepting again changes nothing, and is not counted twice.
+    assert (await client.post(f"{API}/invites/{code}/accept", headers=auth)).status_code == 200
+    [listed] = (await client.get(f"{API}/teaching/invites", headers=teacher)).json()
+    assert listed["uses"] == 1
+    assert len((await client.get(f"{API}/teaching/students", headers=teacher)).json()) == 1
+
+
+async def test_a_code_is_typed_in_any_case(
+    client: httpx.AsyncClient, teacher: Headers, auth: Headers
+) -> None:
+    code = (await invite(client, teacher))["code"]
+    assert (
+        await client.post(f"{API}/invites/{code.upper()}/accept", headers=auth)
+    ).status_code == 200
+
+
+async def test_an_invitation_that_does_not_work_says_nothing_else(
+    app: FastAPI, client: httpx.AsyncClient, teacher: Headers, auth: Headers
+) -> None:
+    revoked = (await invite(client, teacher))["code"]
+    expired = (await invite(client, teacher))["code"]
+    assert (
+        await client.delete(f"{API}/teaching/invites/{revoked}", headers=teacher)
+    ).status_code == 204
+    database: Database = app.state.db
+    async with database.session_factory() as session, session.begin():
+        await session.execute(
+            update(TeacherInvite)
+            .where(TeacherInvite.code == expired)
+            .values(expires_at=utcnow() - timedelta(minutes=1))
+        )
+
+    answers = []
+    for code in (revoked, expired, "nosuchcode12"):
+        for method, url in (
+            ("GET", f"{API}/invites/{code}"),
+            ("POST", f"{API}/invites/{code}/accept"),
+        ):
+            response = await client.request(method, url, headers=auth)
+            assert response.status_code == 404, (method, code)
+            answers.append(response.json())
+    # Revoked, expired or never made: the same answer.
+    assert all(answer == answers[0] for answer in answers)
+    assert answers[0]["error"]["code"] == "invite_not_found"
+    assert (await client.get(f"{API}/teaching/invites", headers=teacher)).json() == []
+    assert (await client.get(f"{API}/me/teachers", headers=auth)).json() == []
+
+
+async def test_revoking_an_invitation_keeps_those_who_joined(
+    client: httpx.AsyncClient, teacher: Headers, auth: Headers
+) -> None:
+    code = (await invite(client, teacher))["code"]
+    await client.post(f"{API}/invites/{code}/accept", headers=auth)
+    await client.delete(f"{API}/teaching/invites/{code}", headers=teacher)
+    assert len((await client.get(f"{API}/teaching/students", headers=teacher)).json()) == 1
+    again = await client.delete(f"{API}/teaching/invites/{code}", headers=teacher)
+    assert again.status_code == 404
+
+
+async def test_invitations_are_a_teachers_own(
+    client: httpx.AsyncClient, teacher: Headers, colleague: Headers, auth: Headers
+) -> None:
+    code = (await invite(client, teacher, expiresInDays=None))["code"]
+    assert (await client.get(f"{API}/teaching/invites", headers=teacher)).json()[0][
+        "expiresAt"
+    ] is None
+    # A student has no invitations to make, and a colleague cannot revoke this one.
+    for method, url in [
+        ("POST", f"{API}/teaching/invites"),
+        ("GET", f"{API}/teaching/invites"),
+        ("GET", f"{API}/teaching/students"),
+    ]:
+        refused = await client.request(method, url, headers=auth, json={})
+        assert refused.status_code == 403 and refused.json()["error"]["code"] == "teacher_required"
+    foreign = await client.delete(f"{API}/teaching/invites/{code}", headers=colleague)
+    assert foreign.status_code == 404
+    # Nobody is their own student.
+    own = await client.post(f"{API}/invites/{code}/accept", headers=teacher)
+    assert own.status_code == 409 and own.json()["error"]["code"] == "own_invite"
+    assert (await client.get(f"{API}/invites/{code}", headers=teacher)).json()["own"] is True
+    # A teacher can be a student of another teacher.
+    assert (await client.post(f"{API}/invites/{code}/accept", headers=colleague)).status_code == 200
+    assert (await client.get(f"{API}/invites/{code}")).status_code == 401
+
+
+async def test_only_so_many_invitations_work_at_once(
+    client: httpx.AsyncClient, teacher: Headers
+) -> None:
+    for _ in range(20):
+        await invite(client, teacher)
+    refused = await client.post(f"{API}/teaching/invites", headers=teacher, json={})
+    assert refused.status_code == 409 and refused.json()["error"]["code"] == "too_many_invites"
+
+
+# ------------------------------------------------------------------- sharing content
+
+
+async def test_a_private_lesson_is_shared_with_chosen_students(
+    app: FastAPI, client: httpx.AsyncClient, teacher: Headers, auth: Headers
+) -> None:
+    async with new_client(app) as browser:
+        other = await register(browser, "other@example.com")
+    await join(client, teacher, auth)
+    await join(client, teacher, other)
+    await private_lesson(client, teacher)
+    url = f"{API}/content/lessons/my-lesson"
+    assert (await client.get(url, headers=auth)).status_code == 404
+
+    shared = await share(client, teacher, "lesson", "my-lesson", await me(client, auth))
+    assert shared.status_code == 200
+    assert shared.json() == {"studentIds": [await me(client, auth)]}
+    assert (
+        await client.get(f"{API}/teaching/grants/lesson/my-lesson", headers=teacher)
+    ).json() == shared.json()
+
+    # The chosen student sees it, finds it in their own list, and can take it.
+    assert (await client.get(url, headers=auth)).status_code == 200
+    assert await shared_with(client, auth) == ["my-lesson"]
+    started = await client.post(
+        f"{API}/attempts", headers=auth, json={"kind": "lesson_test", "targetId": "my-lesson"}
+    )
+    assert started.status_code == 200
+    # It is still private: not in the hub, and not for the teacher's other student.
+    hub = (await client.get(f"{API}/catalog", headers=auth)).json()["items"]
+    assert "my-lesson" not in {item["id"] for item in hub}
+    assert (await client.get(url, headers=other)).status_code == 404
+    assert await shared_with(client, other) == []
+
+    # The set is replaced as a whole.
+    await share(client, teacher, "lesson", "my-lesson", await me(client, other))
+    assert (await client.get(url, headers=auth)).status_code == 404
+    assert (await client.get(url, headers=other)).status_code == 200
+
+
+async def test_a_private_course_is_shared_with_its_lessons(
+    client: httpx.AsyncClient, teacher: Headers, auth: Headers
+) -> None:
+    await join(client, teacher, auth)
+    await private_course(client, teacher)
+    assert (await client.get(f"{API}/content/courses/my-course", headers=auth)).status_code == 404
+    await share(client, teacher, "course", "my-course", await me(client, auth))
+
+    served = await client.get(f"{API}/content/courses/my-course", headers=auth)
+    assert served.status_code == 200 and served.json()["visibility"] == "private"
+    assert served.json()["canEdit"] is False
+    assert (await client.get(f"{API}/progress/courses/my-course", headers=auth)).status_code == 200
+    [item] = (await client.get(f"{API}/catalog/shared", headers=auth)).json()
+    assert (item["kind"], item["id"], item["author"]["name"]) == ("course", "my-course", "Anna")
+    # Seeing is all a student gets.
+    assert (await client.get(f"{STUDIO}/courses/my-course", headers=auth)).status_code == 403
+
+
+async def test_access_is_given_to_own_students_only(
+    client: httpx.AsyncClient, teacher: Headers, colleague: Headers, auth: Headers
+) -> None:
+    await private_lesson(client, teacher)
+    stranger = await me(client, auth)
+    refused = await share(client, teacher, "lesson", "my-lesson", stranger)
+    assert refused.status_code == 422
+    assert refused.json()["error"]["code"] == "not_your_student"
+    assert refused.json()["error"]["details"] == {"studentIds": [stranger]}
+    # Being a student of someone else does not count.
+    await join(client, colleague, auth)
+    assert (await share(client, teacher, "lesson", "my-lesson", stranger)).status_code == 422
+    assert (await client.get(f"{API}/content/lessons/my-lesson", headers=auth)).status_code == 404
+
+
+async def test_only_the_author_shares_their_content(
+    client: httpx.AsyncClient, teacher: Headers, colleague: Headers, auth: Headers, author: Headers
+) -> None:
+    await private_lesson(client, teacher)
+    await join(client, colleague, auth)
+    student = await me(client, auth)
+    # Private and someone else's: it does not exist.
+    for method, body in (("GET", None), ("PUT", {"studentIds": [student]})):
+        foreign = await client.request(
+            method, f"{API}/teaching/grants/lesson/my-lesson", headers=colleague, json=body
+        )
+        assert foreign.status_code == 404
+    # Public and someone else's: seen, not shared.
+    public = await client.get(f"{API}/teaching/grants/course/solfeggio-basics", headers=colleague)
+    assert public.status_code == 403 and public.json()["error"]["code"] == "author_required"
+    # A lesson of a course is shared with its course, not by itself.
+    inside = await client.get(f"{API}/teaching/grants/lesson/notes-on-the-staff", headers=author)
+    assert inside.status_code == 404
+    assert (
+        await client.get(f"{API}/teaching/grants/lesson/nope", headers=teacher)
+    ).status_code == 404
+
+
+@pytest.mark.parametrize("who_ends", ["teacher", "student"])
+async def test_ending_the_link_ends_the_access_it_gave(
+    client: httpx.AsyncClient, teacher: Headers, auth: Headers, who_ends: str
+) -> None:
+    await join(client, teacher, auth)
+    await private_lesson(client, teacher)
+    await private_course(client, teacher)
+    student = await me(client, auth)
+    await share(client, teacher, "lesson", "my-lesson", student)
+    await share(client, teacher, "course", "my-course", student)
+    assert sorted(await shared_with(client, auth)) == ["my-course", "my-lesson"]
+
+    if who_ends == "teacher":
+        ended = await client.delete(f"{API}/teaching/students/{student}", headers=teacher)
+    else:
+        ended = await client.delete(f"{API}/me/teachers/{await me(client, teacher)}", headers=auth)
+    assert ended.status_code == 204
+
+    assert await shared_with(client, auth) == []
+    assert (await client.get(f"{API}/content/lessons/my-lesson", headers=auth)).status_code == 404
+    assert (await client.get(f"{API}/content/courses/my-course", headers=auth)).status_code == 404
+    assert (await client.get(f"{API}/teaching/students", headers=teacher)).json() == []
+    assert (await client.get(f"{API}/me/teachers", headers=auth)).json() == []
+    grants = await client.get(f"{API}/teaching/grants/lesson/my-lesson", headers=teacher)
+    assert grants.json() == {"studentIds": []}
+    # Ending what has ended is refused, not silently accepted.
+    again = await client.delete(f"{API}/teaching/students/{student}", headers=teacher)
+    assert again.status_code == 404 and again.json()["error"]["code"] == "link_not_found"
+
+
+async def test_ending_one_link_leaves_what_another_teacher_shared(
+    client: httpx.AsyncClient, teacher: Headers, colleague: Headers, auth: Headers
+) -> None:
+    student = await me(client, auth)
+    await join(client, teacher, auth)
+    await join(client, colleague, auth)
+    await private_lesson(client, teacher, "from-teacher")
+    await private_lesson(client, colleague, "from-colleague")
+    await share(client, teacher, "lesson", "from-teacher", student)
+    await share(client, colleague, "lesson", "from-colleague", student)
+
+    await client.delete(f"{API}/teaching/students/{student}", headers=teacher)
+    assert await shared_with(client, auth) == ["from-colleague"]
+
+
+async def test_shared_content_that_is_archived_or_made_public_leaves_the_shared_list(
+    client: httpx.AsyncClient, teacher: Headers, auth: Headers
+) -> None:
+    await join(client, teacher, auth)
+    await private_lesson(client, teacher)
+    await share(client, teacher, "lesson", "my-lesson", await me(client, auth))
+    publication = f"{STUDIO}/lessons/my-lesson/publication"
+
+    await client.put(publication, headers=teacher, json={"archived": True})
+    assert await shared_with(client, auth) == []
+    assert (await client.get(f"{API}/content/lessons/my-lesson", headers=auth)).status_code == 404
+    await client.put(publication, headers=teacher, json={"archived": False, "visibility": "public"})
+    # Public now: it is in the hub for everyone, not in anyone's private list.
+    assert await shared_with(client, auth) == []
+    assert (await client.get(f"{API}/content/lessons/my-lesson", headers=auth)).status_code == 200
+
+
+# ----------------------------------------------------------------------- the database
+
+
+async def test_the_database_keeps_links_and_grants_sane(
+    app: FastAPI, client: httpx.AsyncClient, teacher: Headers, auth: Headers
+) -> None:
+    database: Database = app.state.db
+    teacher_id = uuid.UUID(await me(client, teacher))
+    student_id = uuid.UUID(await me(client, auth))
+    async with database.session_factory() as session:
+        session.add(TeacherStudent(teacher_id=teacher_id, student_id=teacher_id))
+        with pytest.raises(IntegrityError, match="not_own_student"):
+            await session.commit()
+    await private_lesson(client, teacher)
+    for grant in (
+        AccessGrant(student_id=student_id),  # for nothing
+        AccessGrant(student_id=student_id, lesson_id="my-lesson", course_id="solfeggio-basics"),
+    ):
+        async with database.session_factory() as session:
+            session.add(grant)
+            with pytest.raises(IntegrityError, match="one_resource"):
+                await session.commit()
+    await join(client, teacher, auth)
+    await share(client, teacher, "lesson", "my-lesson", str(student_id))
+    async with database.session_factory() as session:
+        session.add(AccessGrant(student_id=student_id, lesson_id="my-lesson"))
+        with pytest.raises(IntegrityError, match="uq_access_grants_lesson_student"):
+            await session.commit()
+    async with database.session_factory() as session:
+        assert len(list(await session.scalars(select(AccessGrant)))) == 1

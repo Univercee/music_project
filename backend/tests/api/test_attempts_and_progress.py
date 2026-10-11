@@ -60,7 +60,9 @@ async def pass_assessment(
 
 
 async def progress(client: httpx.AsyncClient, auth: Headers) -> dict[str, Any]:
-    result: dict[str, Any] = (await client.get(f"{API}/progress", headers=auth)).json()
+    result: dict[str, Any] = (
+        await client.get(f"{API}/progress/courses/solfeggio-basics", headers=auth)
+    ).json()
     return result
 
 

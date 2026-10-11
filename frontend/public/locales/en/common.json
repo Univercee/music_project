@@ -6,9 +6,16 @@
     "skip": "Skip to content",
     "main": "Main navigation",
     "course": "Course",
-    "editor": "Editor",
     "settings": "Settings",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "access": "Access",
+    "hub": "Hub",
+    "studio": "Studio",
+    "moderation": "Moderation",
+    "students": "Students",
+    "history": "History",
+    "glossary": "Glossary",
+    "help": "Help"
   },
   "status": {
     "completed": "Completed",
@@ -32,7 +39,8 @@
     "next": "Next",
     "toTest": "Take the lesson test",
     "finishPractice": "Answer every exercise to continue.",
-    "locked": "This lesson is still locked. Pass the test of the previous lesson to open it."
+    "locked": "This lesson is still locked. Pass the test of the previous lesson to open it.",
+    "lockedAlone": "This lesson cannot be opened."
   },
   "practice": {
     "counter": "Exercise {{current}} of {{total}}",
@@ -84,12 +92,28 @@
       "switchPrompt": "Already have an account?",
       "switchLink": "Sign in"
     },
-    "firstAccount": "This is the first account here, so it will be the administrator: every lesson is open to it, and it can edit the course.",
     "displayName": "Your name",
     "email": "E-mail",
     "password": "Password",
     "passwordHint_one": "At least {{count}} character.",
-    "passwordHint_other": "At least {{count}} characters."
+    "passwordHint_other": "At least {{count}} characters.",
+    "role": {
+      "title": "I am here as a",
+      "student": "Take lessons and tests.",
+      "teacher": "Everything a student can do, plus creating lessons and courses."
+    },
+    "confirm": {
+      "title": "Check your mail",
+      "sent": "We sent a confirmation link to {{email}}.",
+      "help": "Open the link to finish creating your account. Until then you cannot sign in. The link works for 48 hours.",
+      "resend": "Send the mail again",
+      "resent": "If this address is waiting for confirmation, a new mail is on its way."
+    },
+    "verify": {
+      "title": "Confirming your e-mail",
+      "done": "Your e-mail is confirmed. You can sign in now.",
+      "failed": "This link is invalid, already used or expired. Sign in to have a new one sent."
+    }
   },
   "errors": {
     "unknown": "Something went wrong. Please try again.",
@@ -105,7 +129,34 @@
     "attempt_outdated": "The exercises were updated. Please start again.",
     "invalid_answer": "This answer does not fit the exercise.",
     "item_not_found": "There is no such exercise in this attempt.",
-    "attempt_not_found": "The attempt was not found."
+    "attempt_not_found": "The attempt was not found.",
+    "email_not_verified": "Confirm your e-mail first: open the link we sent you.",
+    "account_disabled": "This account is switched off.",
+    "account_blocked": "This account is blocked.",
+    "root_required": "Only the root account can do this.",
+    "root_immutable": "The root account cannot be changed.",
+    "not_an_admin": "Only an administrator can hold permissions.",
+    "author_required": "Only the author can edit this.",
+    "permission_required": "You do not have the permission this needs.",
+    "course_not_found": "There is no such course.",
+    "limit_reached": "You have reached the number of courses or lessons one author can have.",
+    "id_taken": "This id is already in use.",
+    "teacher_required": "This is for teachers.",
+    "admin_required": "This is for administrators.",
+    "already_blocked": "This is blocked already.",
+    "own_account": "You cannot report yourself.",
+    "case_closed": "This case is decided already.",
+    "not_blocked": "This is not blocked.",
+    "invite_not_found": "This invitation does not work. Ask your teacher for a new one.",
+    "own_invite": "This is your own invitation.",
+    "too_many_invites": "Revoke an invitation before making another.",
+    "not_your_student": "Access can be given to your own students only.",
+    "link_not_found": "You are not connected any more.",
+    "sent_automatically": "Results of private content go to its author by themselves.",
+    "not_your_teacher": "A result can be sent to your own teachers only.",
+    "not_finished": "Only a finished test can be sent.",
+    "help_conflict": "Someone else changed this article meanwhile. Copy your text, reload the page and apply it again.",
+    "help_not_found": "There is no such article."
   },
   "settings": {
     "title": "Settings",
@@ -125,15 +176,69 @@
       "current": "Current correction: {{ms}} ms.",
       "reset": "Reset",
       "start": "Measure the delay",
+      "countIn_one": "The first click only sets the tempo: taps are measured from the next click on.",
+      "countIn_other": "The first {{count}} clicks only set the tempo: taps are measured from the next click on.",
       "pad": "Tap here or press Space on every click",
       "done": "Done. The correction is now {{ms}} ms.",
       "failed_one": "Too few taps. Tap on at least {{count}} click and try again.",
       "failed_other": "Too few taps. Tap on at least {{count}} clicks and try again.",
       "range": "Corrections from {{min}} to {{max}} ms are accepted."
+    },
+    "account": {
+      "title": "Account",
+      "roles": "Your roles: {{roles}}",
+      "becomeTeacher": "Become a teacher",
+      "teacherHelp": "Teachers can create their own lessons and courses. You keep everything a student has."
     }
   },
   "notFound": {
     "title": "Page not found",
     "text": "This address does not lead anywhere."
+  },
+  "roles": {
+    "student": "Student",
+    "teacher": "Teacher",
+    "admin": "Administrator",
+    "root": "Root"
+  },
+  "hub": {
+    "title": "Hub",
+    "subtitle": "Courses and lessons open to everyone.",
+    "search": "Search by title",
+    "empty": "Nothing here yet.",
+    "nothingFound": "Nothing matches your search.",
+    "kind": {
+      "course": "Course",
+      "lesson": "Lesson"
+    },
+    "official": "Official",
+    "by": "by {{name}}",
+    "topics_one": "{{count}} topic",
+    "topics_other": "{{count}} topics",
+    "lessons_one": "{{count}} lesson",
+    "lessons_other": "{{count}} lessons",
+    "previous": "Previous",
+    "next": "Next",
+    "shared": "Shared with you",
+    "sharedHint": "Private courses and lessons your teachers gave you access to."
+  },
+  "glossary": {
+    "title": "Glossary",
+    "subtitle": "The terms used in the lessons. In theory texts, point at an underlined word to see what it means.",
+    "search": "Search the glossary",
+    "nothing": "No term matches.",
+    "empty": "The glossary has no terms yet.",
+    "open": "Open in the glossary",
+    "sections": {
+      "notation": "Notation",
+      "accidentals": "Accidentals",
+      "rhythm": "Rhythm and time",
+      "pitch": "Pitch and melody",
+      "harmony": "Modes, keys and chords",
+      "interval": "Intervals",
+      "chord": "Chord kinds",
+      "scale": "Scales and modes",
+      "duration": "Note values"
+    }
   }
 }

@@ -1,6 +1,8 @@
 """Music tokens: language-neutral references to musical terms inside texts and options.
 
-A token is "<kind>:<value>", for example "note:C4", "interval:m3", "chord:maj".
+A token is "<kind>:<value>", for example "note:C4", "interval:m3", "chord:maj",
+"term:treble-clef". What a "term" names is defined by the glossary, not by music
+theory, so only its spelling is checked here.
 Texts embed them as {{interval:m3}}; the client renders the term in the reader's
 language and preferred note-naming system.
 """
@@ -14,8 +16,9 @@ from app.music.interval import Interval
 from app.music.pitch import MusicError, Pitch, PitchClass
 from app.music.rhythm import DURATIONS
 
-TOKEN_PATTERN = r"^(note|interval|chord|scale|duration):[A-Za-z0-9#-]+$"
+TOKEN_PATTERN = r"^(note|interval|chord|scale|duration|term):[A-Za-z0-9#-]+$"
 _TOKEN_RE = re.compile(TOKEN_PATTERN)
+_TERM_ID_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 _EMBEDDED_RE = re.compile(r"\{\{\s*([a-z]+:[^}\s]+)\s*\}\}")
 
 
@@ -37,6 +40,8 @@ def validate_token(token: str) -> str:
         raise MusicError(f"unknown scale in token: {token!r}")
     elif kind == "duration" and value not in DURATIONS:
         raise MusicError(f"unknown duration in token: {token!r}")
+    elif kind == "term" and not _TERM_ID_RE.match(value):
+        raise MusicError(f"invalid term id in token: {token!r}")
     return token
 
 

@@ -32,8 +32,12 @@ export type AttemptOut = Schemas['AttemptOut'];
 export type AttemptItem = Schemas['AttemptItemOut'];
 export type AttemptKind = AttemptOut['kind'];
 export type AnswerOut = Schemas['AnswerOut'];
+export type AttemptSummary = Schemas['AttemptSummaryOut'];
+export type HistoryPage = Schemas['HistoryPageOut'];
 
 export type CourseOut = Schemas['CourseOut'];
+export type CatalogItem = Schemas['CatalogItemOut'];
+export type CatalogPage = Schemas['CatalogPageOut'];
 export type TopicOut = Schemas['TopicOut'];
 export type LessonSummary = Schemas['LessonSummary'];
 export type LessonOut = Schemas['LessonOut'];
@@ -50,7 +54,11 @@ export type Glossary = Schemas['Glossary'];
 export type UserOut = Schemas['UserOut'];
 export type UserPatch = Schemas['UserPatch'];
 export type SessionOut = Schemas['SessionOut'];
-export type SetupOut = Schemas['SetupOut'];
+export type RegisteredOut = Schemas['RegisteredOut'];
+export type Role = UserOut['roles'][number];
+export type Permission = UserOut['permissions'][number];
+export type AccountOut = Schemas['AccountOut'];
+export type AccountPageOut = Schemas['AccountPageOut'];
 export type RegisterIn = Schemas['RegisterIn'];
 export type LoginIn = Schemas['LoginIn'];
 
@@ -73,3 +81,41 @@ export type SaveOut = Schemas['SaveOut'];
 export type CourseDraftOut = Schemas['CourseDraftOut'];
 export type TopicDraftOut = Schemas['TopicDraftOut'];
 export type LessonDraftOut = Schemas['LessonDraftOut'];
+export type StandaloneLessonOut = Schemas['StandaloneLessonOut'];
+export type Publication = Schemas['PublicationOut'];
+export type PublicationIn = Schemas['PublicationIn'];
+export type StudioOut = Schemas['StudioOut'];
+export type StudioItem = Schemas['StudioItemOut'];
+export type NewCourseIn = Schemas['NewCourseIn'];
+export type ExerciseTypes = Schemas['ExerciseTypesOut'];
+export type PreviewIn = Schemas['PreviewIn'];
+export type PreviewOut = Schemas['PreviewOut'];
+
+// ---- teaching: invitations, students and teachers, shared content
+export type Invite = Schemas['InviteOut'];
+export type InvitePreview = Schemas['InvitePreviewOut'];
+export type Student = Schemas['StudentOut'];
+export type Teacher = Schemas['TeacherOut'];
+export type Grants = Schemas['GrantsOut'];
+
+// ---- results sent to teachers
+export type AttemptSubmissions = Schemas['AttemptSubmissionsOut'];
+export type Sent = Schemas['SentOut'];
+export type InboxItem = Schemas['InboxItemOut'];
+export type InboxPage = Schemas['InboxPageOut'];
+export type InboxDetail = Schemas['InboxDetailOut'];
+export type ReviewIn = Schemas['ReviewIn'];
+
+// ---- the documentation inside the application
+export type HelpIndex = Schemas['HelpIndexOut'];
+export type HelpArticle = Schemas['ArticleOut'];
+export type HelpArticleIn = Schemas['ArticleIn'];
+export type HelpAudience = HelpArticle['audience'];
+
+// ---- moderation (admins)
+export type ModerationCase = Schemas['CaseOut'];
+export type CasePage = Schemas['CasePageOut'];
+export type CaseIn = Schemas['CaseIn'];
+export type ModerationTargetKind = CaseIn['targetKind'];
+export type ModeratedUser = Schemas['ModeratedUserOut'];
+export type ModeratedUserPage = Schemas['ModeratedUserPageOut'];

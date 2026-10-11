@@ -3,13 +3,39 @@
   "defaultNaming": "letters",
   "notes": {
     "letters": {
-      "names": { "C": "C", "D": "D", "E": "E", "F": "F", "G": "G", "A": "A", "B": "B" },
-      "accidentals": { "#": "升", "b": "降", "##": "重升", "bb": "重降" },
+      "names": {
+        "C": "C",
+        "D": "D",
+        "E": "E",
+        "F": "F",
+        "G": "G",
+        "A": "A",
+        "B": "B"
+      },
+      "accidentals": {
+        "#": "升",
+        "b": "降",
+        "##": "重升",
+        "bb": "重降"
+      },
       "pattern": "{acc}{note}"
     },
     "solfege": {
-      "names": { "C": "do", "D": "re", "E": "mi", "F": "fa", "G": "sol", "A": "la", "B": "si" },
-      "accidentals": { "#": "升", "b": "降", "##": "重升", "bb": "重降" },
+      "names": {
+        "C": "do",
+        "D": "re",
+        "E": "mi",
+        "F": "fa",
+        "G": "sol",
+        "A": "la",
+        "B": "si"
+      },
+      "accidentals": {
+        "#": "升",
+        "b": "降",
+        "##": "重升",
+        "bb": "重降"
+      },
       "pattern": "{acc}{note}"
     }
   },
@@ -26,47 +52,412 @@
     "8": "小字五组"
   },
   "intervals": {
-    "P1": { "name": "纯一度" },
-    "m2": { "name": "小二度" },
-    "M2": { "name": "大二度" },
-    "m3": { "name": "小三度" },
-    "M3": { "name": "大三度" },
-    "P4": { "name": "纯四度" },
-    "A4": { "name": "增四度" },
-    "d5": { "name": "减五度" },
-    "P5": { "name": "纯五度" },
-    "m6": { "name": "小六度" },
-    "M6": { "name": "大六度" },
-    "m7": { "name": "小七度" },
-    "M7": { "name": "大七度" },
-    "P8": { "name": "纯八度" }
+    "P1": {
+      "name": "纯一度",
+      "definition": "两个音高相同的音：它们之间的距离是零个半音。",
+      "forms": [
+        "同度"
+      ]
+    },
+    "m2": {
+      "name": "小二度",
+      "definition": "最小的常用音程：一个半音，相当于钢琴上相邻的两个键。"
+    },
+    "M2": {
+      "name": "大二度",
+      "definition": "一个全音：两个半音，音阶中相邻两音之间最常见的距离。"
+    },
+    "m3": {
+      "name": "小三度",
+      "definition": "三个半音。它使小三和弦带有暗淡的色彩。"
+    },
+    "M3": {
+      "name": "大三度",
+      "definition": "四个半音。它使大三和弦带有明亮的色彩。"
+    },
+    "P4": {
+      "name": "纯四度",
+      "definition": "五个半音：从大调音阶的第一个音向上到第四个音。"
+    },
+    "A4": {
+      "name": "增四度",
+      "definition": "六个半音，正好是八度的一半，也叫三全音。听起来紧张，需要解决。",
+      "forms": [
+        "三全音"
+      ]
+    },
+    "d5": {
+      "name": "减五度",
+      "definition": "六个半音，写作缩小一个半音的五度。听起来与增四度相同。"
+    },
+    "P5": {
+      "name": "纯五度",
+      "definition": "七个半音：从音阶的第一个音向上到第五个音。空旷而稳定，是大多数和弦的框架。"
+    },
+    "m6": {
+      "name": "小六度",
+      "definition": "八个半音：比纯五度多一个半音。"
+    },
+    "M6": {
+      "name": "大六度",
+      "definition": "九个半音：比纯五度多一个全音。"
+    },
+    "m7": {
+      "name": "小七度",
+      "definition": "十个半音：比八度少一个全音。"
+    },
+    "M7": {
+      "name": "大七度",
+      "definition": "十一个半音：比八度少一个半音。尖锐而紧张。"
+    },
+    "P8": {
+      "name": "纯八度",
+      "definition": "十二个半音：从一个音到下一个同名的音。"
+    }
   },
   "chords": {
-    "maj": { "name": "大三和弦" },
-    "min": { "name": "小三和弦" },
-    "dim": { "name": "减三和弦" },
-    "aug": { "name": "增三和弦" },
-    "dom7": { "name": "属七和弦" },
-    "maj7": { "name": "大七和弦" },
-    "min7": { "name": "小七和弦" },
-    "hdim7": { "name": "半减七和弦" },
-    "dim7": { "name": "减七和弦" }
+    "maj": {
+      "name": "大三和弦",
+      "definition": "三个音：大三度上面叠一个小三度。听起来明亮而稳定。"
+    },
+    "min": {
+      "name": "小三和弦",
+      "definition": "三个音：小三度上面叠一个大三度。比大三和弦暗淡。"
+    },
+    "dim": {
+      "name": "减三和弦",
+      "definition": "三个音：两个小三度叠在一起。紧张而不稳定。"
+    },
+    "aug": {
+      "name": "增三和弦",
+      "definition": "三个音：两个大三度叠在一起。明亮而不安定。"
+    },
+    "dom7": {
+      "name": "属七和弦",
+      "definition": "大三和弦加上根音上方的小七度。强烈地倾向主音。"
+    },
+    "maj7": {
+      "name": "大七和弦",
+      "definition": "大三和弦加上根音上方的大七度。柔和而明亮。"
+    },
+    "min7": {
+      "name": "小七和弦",
+      "definition": "小三和弦加上根音上方的小七度。"
+    },
+    "hdim7": {
+      "name": "半减七和弦",
+      "definition": "减三和弦加上根音上方的小七度。"
+    },
+    "dim7": {
+      "name": "减七和弦",
+      "definition": "三个小三度叠在一起：减三和弦加上根音上方的减七度。"
+    }
   },
   "scales": {
-    "major": { "name": "自然大调音阶" },
-    "natural-minor": { "name": "自然小调音阶" },
-    "harmonic-minor": { "name": "和声小调音阶" },
-    "melodic-minor": { "name": "旋律小调音阶" },
-    "dorian": { "name": "多利亚调式" },
-    "phrygian": { "name": "弗里几亚调式" },
-    "lydian": { "name": "利底亚调式" },
-    "mixolydian": { "name": "混合利底亚调式" }
+    "major": {
+      "name": "自然大调音阶",
+      "definition": "七个音，按全、全、半、全、全、全、半的顺序排列。在白键上从 C 到 C。",
+      "forms": [
+        "大调音阶"
+      ]
+    },
+    "natural-minor": {
+      "name": "自然小调音阶",
+      "definition": "七个音，按全、半、全、全、半、全、全的顺序排列。在白键上从 A 到 A。",
+      "forms": [
+        "自然小调"
+      ]
+    },
+    "harmonic-minor": {
+      "name": "和声小调音阶",
+      "definition": "把自然小调的第七个音升高半音。",
+      "forms": [
+        "和声小调"
+      ]
+    },
+    "melodic-minor": {
+      "name": "旋律小调音阶",
+      "definition": "上行时把自然小调的第六和第七个音各升高半音。",
+      "forms": [
+        "旋律小调"
+      ]
+    },
+    "dorian": {
+      "name": "多利亚调式",
+      "definition": "带有升高六级音的小调色彩调式。在白键上从 D 到 D。"
+    },
+    "phrygian": {
+      "name": "弗里几亚调式",
+      "definition": "带有降低二级音的小调色彩调式。在白键上从 E 到 E。"
+    },
+    "lydian": {
+      "name": "利底亚调式",
+      "definition": "带有升高四级音的大调色彩调式。在白键上从 F 到 F。"
+    },
+    "mixolydian": {
+      "name": "混合利底亚调式",
+      "definition": "带有降低七级音的大调色彩调式。在白键上从 G 到 G。"
+    }
   },
   "durations": {
-    "w": { "name": "全音符" },
-    "h": { "name": "二分音符" },
-    "q": { "name": "四分音符" },
-    "8": { "name": "八分音符" },
-    "16": { "name": "十六分音符" }
+    "w": {
+      "name": "全音符",
+      "definition": "最长的常用音符：以四分音符为一拍时占四拍。空心符头，没有符干。"
+    },
+    "h": {
+      "name": "二分音符",
+      "definition": "全音符的一半：以四分音符为一拍时占两拍。空心符头，有符干。"
+    },
+    "q": {
+      "name": "四分音符",
+      "definition": "全音符的四分之一，最常作为一拍。实心符头，有符干。"
+    },
+    "8": {
+      "name": "八分音符",
+      "definition": "四分音符的一半。实心符头，有符干和一条符尾（或一条符杠）。"
+    },
+    "16": {
+      "name": "十六分音符",
+      "definition": "八分音符的一半。实心符头，有符干和两条符尾（或两条符杠）。"
+    }
+  },
+  "terms": {
+    "staff": {
+      "name": "五线谱",
+      "definition": "记写音乐用的五条平行线。音符写在线上和线间：位置越高，音越高。",
+      "category": "notation"
+    },
+    "ledger-line": {
+      "name": "加线",
+      "definition": "写在五线谱上方或下方的短线，用来记写五条线放不下的音。",
+      "category": "notation"
+    },
+    "clef": {
+      "name": "谱号",
+      "definition": "写在五线谱开头的记号，表明各条线代表哪些音。",
+      "category": "notation"
+    },
+    "treble-clef": {
+      "name": "高音谱号",
+      "short": "𝄞",
+      "definition": "G 谱号：它的卷曲部分环绕第二线，这条线上写的是小字一组的 G。用于高音声部和钢琴的右手。",
+      "category": "notation",
+      "forms": [
+        "G谱号"
+      ]
+    },
+    "bass-clef": {
+      "name": "低音谱号",
+      "short": "𝄢",
+      "definition": "F 谱号：它的两个点夹着第四线，这条线上写的是小字组的 F。用于低音声部和钢琴的左手。",
+      "category": "notation",
+      "forms": [
+        "F谱号"
+      ]
+    },
+    "note": {
+      "name": "音符",
+      "definition": "记写一个乐音的符号。它在五线谱上的位置表示音高，形状表示时值。",
+      "category": "notation"
+    },
+    "measure": {
+      "name": "小节",
+      "definition": "两条小节线之间的一段音乐。每个小节的拍数由拍号决定。",
+      "category": "notation"
+    },
+    "bar-line": {
+      "name": "小节线",
+      "definition": "贯穿五线谱的竖线，把相邻的小节分开。",
+      "category": "notation"
+    },
+    "key-signature": {
+      "name": "调号",
+      "definition": "紧跟在谱号后面的升号或降号。它们在整首乐曲中有效，并表明乐曲的调。",
+      "category": "notation"
+    },
+    "accidental": {
+      "name": "变音记号",
+      "definition": "写在音符前面、使它升高或降低的记号：升号、降号、还原号、重升号、重降号。在本小节内有效。",
+      "category": "accidentals",
+      "forms": [
+        "临时记号"
+      ]
+    },
+    "sharp": {
+      "name": "升号",
+      "short": "♯",
+      "definition": "记号 ♯ 把音升高一个半音：在钢琴上就是右边紧邻的那个键。",
+      "category": "accidentals",
+      "forms": [
+        "♯"
+      ]
+    },
+    "flat": {
+      "name": "降号",
+      "short": "♭",
+      "definition": "记号 ♭ 把音降低一个半音：在钢琴上就是左边紧邻的那个键。",
+      "category": "accidentals",
+      "forms": [
+        "♭"
+      ]
+    },
+    "natural": {
+      "name": "还原号",
+      "short": "♮",
+      "definition": "记号 ♮ 取消升号或降号：这个音恢复原来的高度。",
+      "category": "accidentals",
+      "forms": [
+        "♮"
+      ]
+    },
+    "double-sharp": {
+      "name": "重升号",
+      "short": "𝄪",
+      "definition": "记号 𝄪 把音升高两个半音，也就是一个全音。",
+      "category": "accidentals",
+      "forms": [
+        "𝄪",
+        "♯♯"
+      ]
+    },
+    "double-flat": {
+      "name": "重降号",
+      "short": "𝄫",
+      "definition": "记号 𝄫 把音降低两个半音，也就是一个全音。",
+      "category": "accidentals",
+      "forms": [
+        "𝄫",
+        "♭♭"
+      ]
+    },
+    "rhythm": {
+      "name": "节奏",
+      "definition": "长短不同的音和休止在时间中的组合。",
+      "category": "rhythm"
+    },
+    "beat": {
+      "name": "拍",
+      "definition": "音乐中均匀的律动，也就是你会跟着用脚打的拍子。音符的时值用拍来计算。",
+      "category": "rhythm",
+      "forms": [
+        "拍子"
+      ]
+    },
+    "tempo": {
+      "name": "速度",
+      "definition": "拍子进行的快慢，以每分钟多少拍来衡量。",
+      "category": "rhythm"
+    },
+    "metronome": {
+      "name": "节拍器",
+      "definition": "按设定速度用咔嗒声打拍的装置。节奏练习开始前它会先预备几拍：这几声不属于音乐。",
+      "category": "rhythm"
+    },
+    "time-signature": {
+      "name": "拍号",
+      "definition": "谱号后面的两个数字：上面的表示每小节有几拍，下面的表示以哪种音符为一拍。",
+      "category": "rhythm"
+    },
+    "rest": {
+      "name": "休止符",
+      "definition": "表示一定长度的静默的符号。每种音符都有与它等长的休止符。",
+      "category": "rhythm"
+    },
+    "dotted-note": {
+      "name": "附点音符",
+      "definition": "音符右边的附点使它延长一半：附点二分音符等于三个四分音符。",
+      "category": "rhythm",
+      "forms": [
+        "附点"
+      ]
+    },
+    "tie": {
+      "name": "连音线",
+      "definition": "连接两个相同音高音符的弧线：它们合成一个音，时值相加。",
+      "category": "rhythm",
+      "forms": [
+        "延音线"
+      ]
+    },
+    "pitch": {
+      "name": "音高",
+      "definition": "声音的高低。",
+      "category": "pitch"
+    },
+    "semitone": {
+      "name": "半音",
+      "definition": "西方音乐中两个音之间最小的距离：从钢琴的任意一个键到紧邻的下一个键，不论黑白。",
+      "category": "pitch"
+    },
+    "whole-tone": {
+      "name": "全音",
+      "definition": "两个半音：钢琴上中间正好隔着一个键的两个键之间的距离。",
+      "category": "pitch"
+    },
+    "octave": {
+      "name": "八度",
+      "definition": "从一个音到下一个同名音的距离，共十二个半音；也指从一个 C 到下一个 C 的一组音。",
+      "category": "pitch"
+    },
+    "interval": {
+      "name": "音程",
+      "definition": "两个音之间在音高上的距离，可以同时发声，也可以先后发声。",
+      "category": "pitch"
+    },
+    "enharmonic": {
+      "name": "等音",
+      "definition": "记法不同但音高相同的音，例如升 C 和降 D。",
+      "category": "pitch"
+    },
+    "melody": {
+      "name": "旋律",
+      "definition": "被听成一条线的一连串音，也就是曲调。",
+      "category": "pitch"
+    },
+    "chord": {
+      "name": "和弦",
+      "definition": "同时发声的三个或更多的音。",
+      "category": "harmony"
+    },
+    "triad": {
+      "name": "三和弦",
+      "definition": "由三个音按三度叠置而成的和弦：根音、三音和五音。",
+      "category": "harmony"
+    },
+    "seventh-chord": {
+      "name": "七和弦",
+      "definition": "由四个音按三度叠置而成的和弦：在三和弦上面再叠一个三度。",
+      "category": "harmony"
+    },
+    "scale": {
+      "name": "音阶",
+      "definition": "把一个调的音按顺序一级一级地排列，从主音到高八度的主音。",
+      "category": "harmony"
+    },
+    "mode": {
+      "name": "调式",
+      "definition": "若干个音围绕一个中心音、相互倾向而组成的体系。大调和小调是最常见的两种调式。",
+      "category": "harmony"
+    },
+    "key": {
+      "name": "调性",
+      "definition": "建立在某个特定音上的调式：C 大调就是以 C 为主音的大调式。",
+      "category": "harmony"
+    },
+    "tonic": {
+      "name": "主音",
+      "definition": "一个调的中心音：它的第一级，也是最稳定的音，音乐在这里得到安定。",
+      "category": "harmony"
+    },
+    "major": {
+      "name": "大调",
+      "definition": "主音上方三度为大三度的调式。听起来明亮。",
+      "category": "harmony"
+    },
+    "minor": {
+      "name": "小调",
+      "definition": "主音上方三度为小三度的调式。听起来比大调暗淡。",
+      "category": "harmony"
+    }
   }
 }

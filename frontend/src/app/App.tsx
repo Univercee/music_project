@@ -7,6 +7,7 @@ import { flushRequested, outboxCleared } from '@/features/outbox/outboxSlice';
 import { selectSettings } from '@/features/settings/settingsSlice';
 import { AudioProvider } from '@/music/audio/AudioProvider';
 import { MusicI18nProvider } from '@/music/i18n/MusicI18n';
+import { GlossaryLink } from '@/pages/GlossaryLink';
 import { restoreSession, useGetGlossaryQuery } from '@/shared/api/endpoints';
 import { selectSessionStatus, selectUser } from '@/shared/api/sessionSlice';
 import { useAppDispatch } from '@/shared/lib/hooks';
@@ -18,9 +19,12 @@ import { connectStore, type AppStore } from './store';
 
 const SESSION_RETRY_MS = 3_000;
 
+const glossaryLink = (termKey: string) => <GlossaryLink termKey={termKey} />;
+
 /**
  * Feeds the music layer what it needs from above it: the glossary of the current
- * language, and the learner's naming, volume and latency preferences. The music
+ * language, the way from a term to the glossary page, and the learner's naming,
+ * volume and latency preferences. The music
  * layer itself knows nothing about the API or the store.
  */
 function MusicProviders({ children }: { children: ReactNode }) {
@@ -28,7 +32,7 @@ function MusicProviders({ children }: { children: ReactNode }) {
   const settings = useSelector(selectSettings);
   const { data: glossary } = useGetGlossaryQuery(lang);
   return (
-    <MusicI18nProvider glossary={glossary} naming={settings.noteNaming}>
+    <MusicI18nProvider glossary={glossary} naming={settings.noteNaming} termLink={glossaryLink}>
       <AudioProvider volume={settings.volume} latencyOffsetMs={settings.latencyOffsetMs}>
         {children}
       </AudioProvider>

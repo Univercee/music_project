@@ -151,7 +151,15 @@ interface FormProps<Draft> {
   isNew: boolean;
 }
 
-export function LessonForm({ draft, onChange, isNew }: FormProps<DraftLesson>) {
+export function LessonForm({
+  draft,
+  onChange,
+  isNew,
+  standalone = false,
+}: FormProps<DraftLesson> & {
+  /** Outside a course: who sees it is set for the lesson as a whole, not by hiding it. */
+  standalone?: boolean;
+}) {
   const { t } = useTranslation('admin');
   const { templates } = useEditorEnv();
   const locale = useContentLocale();
@@ -201,12 +209,14 @@ export function LessonForm({ draft, onChange, isNew }: FormProps<DraftLesson>) {
           onChange={(estimatedMinutes) => onChange({ ...draft, estimatedMinutes })}
           className="w-40"
         />
-        <Checkbox
-          label={t('fields.hidden')}
-          hint={t('fields.hiddenHint')}
-          checked={draft.retired ?? false}
-          onChange={(retired) => onChange({ ...draft, retired })}
-        />
+        {standalone ? null : (
+          <Checkbox
+            label={t('fields.hidden')}
+            hint={t('fields.hiddenHint')}
+            checked={draft.retired ?? false}
+            onChange={(retired) => onChange({ ...draft, retired })}
+          />
+        )}
       </Section>
 
       <Section title={t('sections.steps')}>
@@ -383,9 +393,9 @@ export function CourseForm({
       </Section>
       <Section title={t('sections.topicOrder')}>
         <OrderList
-          ids={draft.topics}
+          ids={draft.topics ?? []}
           titles={topicTitles}
-          empty=""
+          empty={t('tree.noTopics')}
           onChange={(topics) => onChange({ ...draft, topics })}
         />
       </Section>

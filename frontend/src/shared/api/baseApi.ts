@@ -7,11 +7,10 @@ import {
   type FetchBaseQueryError,
 } from '@reduxjs/toolkit/query/react';
 
-import { isTransientError } from './errors';
+import { errorCode, isTransientError } from './errors';
 import { mayHaveSession } from './sessionHint';
 import {
   selectAccessToken,
-  selectIsAdmin,
   sessionEnded,
   sessionStarted,
   type WithSession,
@@ -27,10 +26,6 @@ const rawBaseQuery = fetchBaseQuery({
     const state = getState() as WithSession;
     const token = selectAccessToken(state);
     if (token) headers.set('Authorization', `Bearer ${token}`);
-    // Each backend replica keeps a copy of the content and looks for changes only
-    // every few seconds. An admin has to see an edit at once, whichever replica
-    // answers, so their requests ask it to look first.
-    if (selectIsAdmin(state)) headers.set('Cache-Control', 'no-cache');
     return headers;
   },
 });
@@ -98,14 +93,27 @@ const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQue
       result = await rawBaseQuery(args, api, extraOptions);
     }
   }
+  // The account was switched off, blocked or told to confirm its e-mail again while
+  // signed in: the session is over, whatever the access token still says.
+  if (!isAuthRequest(args) && ACCOUNT_CLOSED.has(errorCode(result.error) ?? '')) {
+    api.dispatch(sessionEnded());
+  }
   return result;
 };
+
+const ACCOUNT_CLOSED = new Set(['account_disabled', 'account_blocked', 'email_not_verified']);
 
 /** The one API slice. Endpoints are added with `injectEndpoints` (see endpoints.ts). */
 export const baseApi = createApi({
   reducerPath: 'api',
   baseQuery: baseQueryWithReauth,
   // Content: what learners are served. Editor: drafts and the tree in the content editor.
-  tagTypes: ['Progress', 'Attempt', 'Content', 'Editor'],
+  tagTypes: [
+    'Progress', 'Attempt', 'Content', 'Editor', 'Accounts', 'Moderation',
+    'Teaching',
+    'History',
+    'Submissions',
+    'Help',
+  ],
   endpoints: () => ({}),
 });

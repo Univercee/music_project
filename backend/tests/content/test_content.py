@@ -12,7 +12,7 @@ import pytest
 
 from app.content.models import Lesson
 from app.content.repository import ContentBundle, ContentError, FsContentRepository
-from app.content.service import ContentService
+from app.content.service import CourseContent
 from app.content.validation import (
     build_manifest,
     check_manifest,
@@ -215,7 +215,7 @@ def test_l10n_keys_are_found_in_nested_models() -> None:
 
 
 def test_locale_resolution(bundle: ContentBundle) -> None:
-    content = ContentService(bundle)
+    content = CourseContent(bundle)
     assert content.resolve_locale("ru") == "ru"
     assert content.resolve_locale("zh-CN") == "zh"
     assert content.resolve_locale("fr") == "en"
@@ -223,7 +223,7 @@ def test_locale_resolution(bundle: ContentBundle) -> None:
 
 
 def test_lesson_projection_is_localized_and_hides_exercises(bundle: ContentBundle) -> None:
-    content = ContentService(bundle)
+    content = CourseContent(bundle)
     lesson = content.lesson_out("notes-on-the-staff", "ru")
     assert lesson.title == "Ноты на нотном стане"
     assert lesson.topic_id == "notation-basics"
@@ -238,7 +238,7 @@ def test_lesson_projection_is_localized_and_hides_exercises(bundle: ContentBundl
 def test_a_retired_lesson_leaves_the_course_but_stays_loadable(content_copy: Path) -> None:
     lesson_file = content_copy / "topics/notation-basics/lessons/rhythm-and-intervals/lesson.json"
     edit_json(lesson_file, lambda data: data.update(retired=True))
-    content = ContentService(FsContentRepository(content_copy).load())
+    content = CourseContent(FsContentRepository(content_copy).load())
 
     listed = [lesson.id for topic in content.course_out("en").topics for lesson in topic.lessons]
     assert listed == ["notes-on-the-staff"]
@@ -249,7 +249,7 @@ def test_a_retired_lesson_leaves_the_course_but_stays_loadable(content_copy: Pat
 
 
 def test_translation_falls_back_to_the_default_locale(bundle: ContentBundle) -> None:
-    content = ContentService(bundle)
+    content = CourseContent(bundle)
     del bundle.messages["course"]["zh"]["title"]
     try:
         assert content.translator("course", "zh")("title") == "Solfeggio: the basics"

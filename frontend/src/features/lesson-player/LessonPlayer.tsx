@@ -4,9 +4,9 @@ import { Link } from 'react-router';
 
 import { BlockView } from '@/content-blocks/BlockView';
 import { positionQueued } from '@/features/outbox/outboxSlice';
-import { MusicText } from '@/music/i18n/MusicI18n';
-import { api } from '@/shared/api/endpoints';
-import type { LessonOut } from '@/shared/api/types';
+import { RichText } from '@/music/text/RichText';
+import { contentApi } from '@/shared/api/endpoints';
+import type { LessonOut, LessonProgress } from '@/shared/api/types';
 import { useAppDispatch } from '@/shared/lib/hooks';
 import { Button } from '@/shared/ui/Button';
 import { Card, ProgressBar } from '@/shared/ui/primitives';
@@ -17,7 +17,7 @@ interface LessonPlayerProps {
   lesson: LessonOut;
   /** The step to open: where the learner stopped last time. */
   initialStep: number;
-  /** Move between steps freely, without doing the practice first. For admins. */
+  /** Move between steps freely, without doing the practice first. For the author. */
   unrestricted?: boolean;
 }
 
@@ -41,19 +41,25 @@ export function LessonPlayer({ lesson, initialStep, unrestricted = false }: Less
   };
 
   useEffect(() => {
-    // Shown at once in the course map; the outbox delivers it to the server.
-    dispatch(
-      api.util.updateQueryData('getProgress', undefined, (progress) => {
-        const entry = progress.lessons[lesson.id];
-        if (!entry) return;
-        entry.lastStep = Math.max(entry.lastStep, index);
-        if (entry.status === 'not_started') entry.status = 'in_progress';
-      }),
-    );
+    // Shown at once wherever this lesson's progress is on screen; the outbox
+    // delivers it to the server.
+    const advance = (entry: LessonProgress | undefined) => {
+      if (!entry) return;
+      entry.lastStep = Math.max(entry.lastStep, index);
+      if (entry.status === 'not_started') entry.status = 'in_progress';
+    };
+    dispatch(contentApi.util.updateQueryData('getLessonProgress', lesson.id, advance));
+    if (lesson.courseId) {
+      dispatch(
+        contentApi.util.updateQueryData('getCourseProgress', lesson.courseId, (progress) =>
+          advance(progress.lessons[lesson.id]),
+        ),
+      );
+    }
     dispatch(positionQueued({ lessonId: lesson.id, stepIndex: index }));
     heading.current?.focus({ preventScroll: true });
     window.scrollTo({ top: 0 });
-  }, [dispatch, lesson.id, index]);
+  }, [dispatch, lesson.id, lesson.courseId, index]);
 
   const onPracticeComplete = useCallback((complete: boolean) => setPracticeDone(complete), []);
   const blocked = step.kind === 'practice' && !practiceDone && !unrestricted;
@@ -62,7 +68,7 @@ export function LessonPlayer({ lesson, initialStep, unrestricted = false }: Less
     <article>
       <header className="mb-5">
         <p className="text-sm text-muted">
-          <MusicText text={lesson.title} />
+          <RichText text={lesson.title} />
         </p>
         <div className="mt-2 flex items-center gap-3">
           <ProgressBar value={(index + 1) / total} label={t('lesson.progress')} />
@@ -74,7 +80,7 @@ export function LessonPlayer({ lesson, initialStep, unrestricted = false }: Less
 
       <Card className="space-y-6">
         <h1 ref={heading} tabIndex={-1} className="text-xl font-bold outline-none sm:text-2xl">
-          <MusicText text={step.title ?? lesson.title} />
+          <RichText text={step.title ?? lesson.title} />
         </h1>
         {step.kind === 'theory' ? (
           step.blocks.map((block, blockIndex) => <BlockView key={blockIndex} block={block} />)

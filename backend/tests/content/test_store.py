@@ -1,32 +1,51 @@
-"""Content in the database: seeding, replacing, and the round trip to files."""
+"""Content in the database: seeding, rows and documents, loaded copies, the round trip to files."""
 
 from __future__ import annotations
 
 import asyncio
 import json
+import uuid
 from pathlib import Path
+from typing import Any
 
 import httpx
 import pytest
 from fastapi import FastAPI
-from sqlalchemy import text
+from sqlalchemy import select, text
 
-from app.content.provider import ContentProvider
+from app.auth.models import OFFICIAL_USER_ID
+from app.content.catalog_store import (
+    PUBLIC,
+    CourseRow,
+    IdTaken,
+    LessonRow,
+    TopicRow,
+    course_documents,
+    create_course,
+    get_course,
+    read_course_documents,
+    replace_course,
+    split_documents,
+    write_course_documents,
+)
+from app.content.provider import ContentCache, GlossaryProvider, parse_glossaries
+from app.content.reader import ContentReader
 from app.content.repository import (
     ContentBundle,
     ContentError,
+    Documents,
     FsContentRepository,
     MemoryDocuments,
     content_version,
     load_bundle,
 )
+from app.content.seed import seed_content
+from app.content.service import CourseContent
 from app.content.store import (
     current_revision,
-    lock_for_write,
-    read_documents,
-    replace_documents,
-    seed_if_empty,
-    write_documents,
+    glossary_documents,
+    read_glossaries,
+    write_glossaries,
 )
 from app.core.config import Settings
 from app.core.db import Database
@@ -34,38 +53,77 @@ from scripts.content_sync import export_content, import_content, write_files
 
 pytestmark = pytest.mark.db
 
-LESSON = "topics/notation-basics/lessons/notes-on-the-staff"
+COURSE = "solfeggio-basics"
+TOPIC = "notation-basics"
+LESSON_ID = "notes-on-the-staff"
+LESSON = f"topics/{TOPIC}/lessons/{LESSON_ID}"
+
+
+def course_only(documents: Documents) -> Documents:
+    return {path: body for path, body in documents.items() if not path.startswith("glossary/")}
 
 
 async def wipe_content(database: Database) -> None:
     async with database.engine.begin() as connection:
-        await connection.execute(text("TRUNCATE content_documents, content_meta"))
+        await connection.execute(
+            text("TRUNCATE content_documents, content_meta, lessons, topics, courses CASCADE")
+        )
 
 
-async def stored(database: Database) -> tuple[int | None, dict[str, object]]:
+async def stored_course(database: Database, course_id: str = COURSE) -> tuple[int, Documents]:
+    """The version of a stored course and its documents."""
     async with database.session_factory() as session:
-        return await current_revision(session), await read_documents(session)
+        course = await get_course(session, course_id)
+        assert course is not None
+        return course.version, await read_course_documents(session, course)
 
 
-async def test_seeding_stores_exactly_the_documents_of_the_course(
+async def served(app: FastAPI) -> CourseContent:
+    """The official course as a request would get it now."""
+    database: Database = app.state.db
+    async with database.session_factory() as session:
+        reader = ContentReader(session, app.state.content_cache, app.state.glossaries)
+        return await reader.course(await reader.course_root(COURSE))
+
+
+# ---------------------------------------------------------------------------- seeding
+
+
+async def test_seeding_stores_the_course_as_rows_and_the_glossaries_as_documents(
     app: FastAPI, client: httpx.AsyncClient, bundle: ContentBundle
 ) -> None:
-    revision, documents = await stored(app.state.db)
-    assert revision == 1
-    assert documents == bundle.documents
-    # Generated or auxiliary files are not content.
-    assert not any("schemas/" in path or "manifest" in path for path in documents)
+    database: Database = app.state.db
+    version, documents = await stored_course(database)
+    assert version == 1
+    assert documents == course_only(bundle.documents)
+    async with database.session_factory() as session:
+        assert await current_revision(session) == 1
+        assert await read_glossaries(session) == glossary_documents(bundle.documents)
+        course = await get_course(session, COURSE)
+        assert course is not None
+        # The official account is its author, and it is open to everyone.
+        assert (course.owner_id, course.visibility) == (OFFICIAL_USER_ID, PUBLIC)
+        topics = list(await session.scalars(select(TopicRow)))
+        lessons = list(await session.scalars(select(LessonRow).order_by(LessonRow.id)))
+    assert [topic.id for topic in topics] == [TOPIC]
+    assert [(lesson.id, lesson.course_id, lesson.topic_id) for lesson in lessons] == [
+        (LESSON_ID, COURSE, TOPIC),
+        ("rhythm-and-intervals", COURSE, TOPIC),
+    ]
     # What the application serves is what the directory holds.
-    assert (await app.state.content.get()).version == bundle.version
+    assert (await served(app)).version == bundle.version
 
 
 async def test_seeding_happens_once(
     app: FastAPI, client: httpx.AsyncClient, bundle: ContentBundle
 ) -> None:
     database: Database = app.state.db
-    changed = {**bundle.documents, "course.json": {"id": "something-else"}}
-    assert await seed_if_empty(database.session_factory, changed) is False
-    assert (await stored(database))[1] == bundle.documents
+    changed = {**bundle.documents, "course.json": {**bundle.documents["course.json"], "id": "x"}}
+    assert await seed_content(database.session_factory, changed, OFFICIAL_USER_ID) == COURSE
+    assert await stored_course(database) == (1, course_only(bundle.documents))
+    async with database.session_factory() as session:
+        assert await current_revision(session) == 1
+        assert list(await session.scalars(select(CourseRow.id))) == [COURSE]
 
 
 async def test_replicas_starting_together_seed_once(
@@ -74,51 +132,251 @@ async def test_replicas_starting_together_seed_once(
     database: Database = app.state.db
     await wipe_content(database)
     results = await asyncio.gather(
-        *(seed_if_empty(database.session_factory, bundle.documents) for _ in range(5))
+        *(
+            seed_content(database.session_factory, bundle.documents, OFFICIAL_USER_ID)
+            for _ in range(5)
+        )
     )
-    assert sorted(results) == [False, False, False, False, True]
-    assert (await stored(database)) == (1, bundle.documents)
+    assert results == [COURSE] * 5
+    assert await stored_course(database) == (1, course_only(bundle.documents))
+    async with database.session_factory() as session:
+        assert await current_revision(session) == 1
 
 
-async def test_unseeded_content_is_reported_not_served(
+async def test_unseeded_glossaries_are_reported_not_served(
     app: FastAPI, client: httpx.AsyncClient
 ) -> None:
     database: Database = app.state.db
     await wipe_content(database)
     with pytest.raises(RuntimeError, match="not been seeded"):
-        await ContentProvider(database, refresh_seconds=0).get()
-    async with database.session_factory() as session:
-        with pytest.raises(RuntimeError, match="not been seeded"):
-            await lock_for_write(session)
+        await GlossaryProvider(database, refresh_seconds=0).get()
 
 
-async def test_writes_bump_the_revision_and_can_delete(
+# ----------------------------------------------------------------- rows and documents
+
+
+def test_documents_are_sorted_into_the_rows_they_belong_to(bundle: ContentBundle) -> None:
+    split = split_documents(bundle.documents)
+    assert split.course.body == bundle.documents["course.json"]
+    assert split.course.texts is not None and set(split.course.texts) == {"en", "ru", "zh"}
+    assert set(split.topics) == {TOPIC}
+    assert {key: topic for key, (topic, _) in split.lessons.items()} == {
+        LESSON_ID: TOPIC,
+        "rhythm-and-intervals": TOPIC,
+    }
+    lesson = split.lessons[LESSON_ID][1]
+    assert lesson.body == bundle.documents[f"{LESSON}/lesson.json"]
+    assert lesson.texts is not None
+    assert lesson.texts["zh"] == bundle.documents[f"{LESSON}/i18n/zh.json"]
+    # Glossaries are not part of any course.
+    assert "glossary/en.json" in bundle.documents
+
+
+async def test_a_change_touches_its_row_and_bumps_the_course(
     app: FastAPI, client: httpx.AsyncClient, bundle: ContentBundle
 ) -> None:
     database: Database = app.state.db
+    edited = {**bundle.documents[f"{LESSON}/i18n/ru.json"], "title": "Изменённый урок"}
     async with database.session_factory() as session, session.begin():
-        assert await lock_for_write(session) == 1
-        await write_documents(
-            session, {"extra.json": {"a": 1}, "i18n/en.json": {"title": "X"}}, None
-        )
-    revision, documents = await stored(database)
-    assert revision == 2
-    assert documents["extra.json"] == {"a": 1} and documents["i18n/en.json"] == {"title": "X"}
+        course = await get_course(session, COURSE, lock=True)
+        assert course is not None
+        await write_course_documents(session, course, {f"{LESSON}/i18n/ru.json": edited}, None)
 
-    async with database.session_factory() as session, session.begin():
-        await replace_documents(session, bundle.documents)
-    assert await stored(database) == (3, bundle.documents)
+    version, documents = await stored_course(database)
+    assert version == 2
+    assert documents[f"{LESSON}/i18n/ru.json"]["title"] == "Изменённый урок"
+    # Everything else is as it was, other languages of the same lesson included.
+    untouched = {path: body for path, body in documents.items() if path != f"{LESSON}/i18n/ru.json"}
+    assert untouched.items() <= course_only(bundle.documents).items()
+    async with database.session_factory() as session:
+        lesson = await session.get(LessonRow, LESSON_ID)
+        assert lesson is not None
+        # What lists and search show is kept in step with the texts.
+        assert lesson.summary["title"]["ru"] == "Изменённый урок"
+        assert "изменённый урок" in lesson.search_text
 
 
 async def test_documents_keep_the_key_order_they_were_written_with(
-    app: FastAPI, client: httpx.AsyncClient
+    app: FastAPI, client: httpx.AsyncClient, bundle: ContentBundle
 ) -> None:
     database: Database = app.state.db
-    body = {"zeta": 1, "alpha": 2, "mid": {"y": 1, "b": 2}}
+    body = {"id": TOPIC, "zeta": 1, "alpha": 2, "mid": {"y": 1, "b": 2}}
     async with database.session_factory() as session, session.begin():
-        await write_documents(session, {"order.json": body}, None)
-    saved = (await stored(database))[1]["order.json"]
+        course = await get_course(session, COURSE, lock=True)
+        assert course is not None
+        await write_course_documents(session, course, {f"topics/{TOPIC}/topic.json": body}, None)
+    saved = (await stored_course(database))[1][f"topics/{TOPIC}/topic.json"]
     assert json.dumps(saved) == json.dumps(body)  # an export diffs cleanly against the original
+
+
+async def test_the_summary_counts_what_learners_are_shown(
+    app: FastAPI, client: httpx.AsyncClient, bundle: ContentBundle
+) -> None:
+    database: Database = app.state.db
+    async with database.session_factory() as session:
+        course = await get_course(session, COURSE)
+        assert course is not None
+        assert course.summary == {
+            "title": {
+                "en": "Solfeggio: the basics",
+                "ru": "Сольфеджио: основы",
+                "zh": bundle.messages["course"]["zh"]["title"],
+            },
+            "locales": ["en", "ru", "zh"],
+            "defaultLocale": "en",
+            "topicCount": 1,
+            "lessonCount": 2,
+        }
+    hidden = {**bundle.documents[f"{LESSON}/lesson.json"], "retired": True}
+    async with database.session_factory() as session, session.begin():
+        course = await get_course(session, COURSE, lock=True)
+        assert course is not None
+        await write_course_documents(session, course, {f"{LESSON}/lesson.json": hidden}, None)
+        assert course.summary["lessonCount"] == 1
+
+
+async def test_ids_are_shared_by_all_courses(
+    app: FastAPI, client: httpx.AsyncClient, bundle: ContentBundle
+) -> None:
+    database: Database = app.state.db
+    other: dict[str, Any] = {
+        "course.json": {**bundle.documents["course.json"], "id": "another-course"},
+        **{f"i18n/{locale}.json": {"title": "Another"} for locale in ("en", "ru", "zh")},
+    }
+    async with database.session_factory() as session:
+        await create_course(session, other, OFFICIAL_USER_ID)
+        await session.commit()
+    # A lesson of the first course cannot be claimed by writing to the second.
+    stolen = {f"topics/{TOPIC}/lessons/{LESSON_ID}/lesson.json": {"id": LESSON_ID}}
+    async with database.session_factory() as session:
+        course = await get_course(session, "another-course", lock=True)
+        assert course is not None
+        with pytest.raises(IdTaken, match="already in use"):
+            await write_course_documents(session, course, stolen, None)
+    assert (await stored_course(database))[1] == course_only(bundle.documents)
+
+
+async def test_replacing_a_course_drops_what_the_documents_no_longer_mention(
+    app: FastAPI, client: httpx.AsyncClient, bundle: ContentBundle
+) -> None:
+    database: Database = app.state.db
+    smaller = course_only(bundle.documents)
+    second = f"topics/{TOPIC}/lessons/rhythm-and-intervals/"
+    smaller = {path: body for path, body in smaller.items() if not path.startswith(second)}
+    topic = smaller[f"topics/{TOPIC}/topic.json"]
+    smaller[f"topics/{TOPIC}/topic.json"] = {**topic, "lessons": [LESSON_ID]}
+    async with database.session_factory() as session, session.begin():
+        course = await get_course(session, COURSE, lock=True)
+        assert course is not None
+        await replace_course(session, course, smaller, None)
+    version, documents = await stored_course(database)
+    assert (version, documents) == (2, smaller)
+
+
+def test_rows_become_the_documents_of_a_content_directory(bundle: ContentBundle) -> None:
+    course = CourseRow(id="c", owner_id=uuid.uuid4(), body={"id": "c"}, texts={"en": {"a": "A"}})
+    topic = TopicRow(id="t", course_id="c", body={"id": "t"}, texts={"en": {"b": "B"}})
+    lesson = LessonRow(
+        id="l",
+        owner_id=course.owner_id,
+        course_id="c",
+        topic_id="t",
+        body={"id": "l"},
+        texts={"en": {"c": "C"}, "ru": {"c": "Ц"}},
+    )
+    assert course_documents(course, [topic], [lesson]) == {
+        "course.json": {"id": "c"},
+        "i18n/en.json": {"a": "A"},
+        "topics/t/topic.json": {"id": "t"},
+        "topics/t/i18n/en.json": {"b": "B"},
+        "topics/t/lessons/l/lesson.json": {"id": "l"},
+        "topics/t/lessons/l/i18n/en.json": {"c": "C"},
+        "topics/t/lessons/l/i18n/ru.json": {"c": "Ц"},
+    }
+
+
+# ----------------------------------------------------------------------- loaded copies
+
+
+async def test_a_loaded_course_is_reused_until_it_changes(
+    app: FastAPI, client: httpx.AsyncClient, bundle: ContentBundle
+) -> None:
+    database: Database = app.state.db
+    first = await served(app)
+    assert await served(app) is first  # nothing changed: no reload
+
+    edited = {**bundle.documents[f"{LESSON}/i18n/en.json"], "title": "Edited"}
+    async with database.session_factory() as session, session.begin():
+        course = await get_course(session, COURSE, lock=True)
+        assert course is not None
+        await write_course_documents(session, course, {f"{LESSON}/i18n/en.json": edited}, None)
+
+    second = await served(app)
+    assert second is not first
+    assert second.lesson_out(LESSON_ID, "en").title == "Edited"
+    assert second.version != first.version
+
+
+async def test_another_process_sees_an_edit_on_its_very_next_request(
+    app: FastAPI, client: httpx.AsyncClient, bundle: ContentBundle
+) -> None:
+    database: Database = app.state.db
+    elsewhere = ContentCache()  # the loaded copies of another replica
+
+    async def title() -> str:
+        async with database.session_factory() as session:
+            reader = ContentReader(session, elsewhere, app.state.glossaries)
+            content = await reader.course(await reader.course_root(COURSE))
+            return content.lesson_out(LESSON_ID, "en").title
+
+    assert await title() == "Notes on the staff"
+    edited = {**bundle.documents[f"{LESSON}/i18n/en.json"], "title": "Edited elsewhere"}
+    async with database.session_factory() as session, session.begin():
+        course = await get_course(session, COURSE, lock=True)
+        assert course is not None
+        await write_course_documents(session, course, {f"{LESSON}/i18n/en.json": edited}, None)
+    assert await title() == "Edited elsewhere"
+    assert len(elsewhere) == 1
+
+
+def test_the_cache_keeps_the_most_recently_used() -> None:
+    cache = ContentCache(capacity=2)
+    cache.put("course", "a", (1, 1), "A")
+    cache.put("course", "b", (1, 1), "B")
+    assert cache.get("course", "a", (1, 1)) == "A"  # used: "b" is now the oldest
+    cache.put("course", "c", (1, 1), "C")
+    assert cache.get("course", "b", (1, 1)) is None
+    assert cache.get("course", "a", (1, 1)) == "A" and cache.get("course", "c", (1, 1)) == "C"
+    # A copy loaded from another version is not the copy asked for.
+    assert cache.get("course", "a", (2, 1)) is None
+    assert cache.get("course", "a", (1, 2)) is None  # the glossaries changed
+    # A course and a lesson may share an id without sharing a copy.
+    assert cache.get("lesson", "a", (1, 1)) is None
+
+
+async def test_a_change_to_the_glossaries_reloads_what_was_built_with_them(
+    app: FastAPI, client: httpx.AsyncClient, bundle: ContentBundle
+) -> None:
+    database: Database = app.state.db
+    before = await served(app)
+    glossaries = glossary_documents(bundle.documents)
+    russian = glossaries["glossary/ru.json"]
+    renamed = {**russian, "intervals": {**russian["intervals"], "M3": {"name": "терция большая"}}}
+    async with database.session_factory() as session, session.begin():
+        await write_glossaries(session, {**glossaries, "glossary/ru.json": renamed})
+    await app.state.glossaries.refresh()
+
+    after = await served(app)
+    assert after is not before
+    assert after.glossaries["ru"].intervals["M3"].name == "терция большая"
+
+
+def test_glossaries_are_parsed_per_language(bundle: ContentBundle) -> None:
+    glossaries = parse_glossaries(7, glossary_documents(bundle.documents))
+    assert glossaries.revision == 7 and glossaries.locales == ("en", "ru", "zh")
+    assert glossaries.by_locale["ru"].default_naming == "solfege"
+    with pytest.raises(ContentError, match=r"glossary/xx\.json"):
+        parse_glossaries(1, {"glossary/xx.json": {"defaultNaming": "letters"}})
 
 
 # ------------------------------------------------------------------ files <-> database
@@ -161,7 +419,9 @@ async def test_export_then_import_round_trips_an_edit(
     # An edit made in the running application...
     edited = {**bundle.documents[f"{LESSON}/i18n/ru.json"], "title": "Изменённый урок"}
     async with database.session_factory() as session, session.begin():
-        await write_documents(session, {f"{LESSON}/i18n/ru.json": edited}, None)
+        course = await get_course(session, COURSE, lock=True)
+        assert course is not None
+        await write_course_documents(session, course, {f"{LESSON}/i18n/ru.json": edited}, None)
 
     # ...is written to files, which load and validate like the repository's own content...
     assert await export_content(settings, tmp_path) == len(bundle.documents)
@@ -172,8 +432,34 @@ async def test_export_then_import_round_trips_an_edit(
     path = tmp_path / LESSON / "i18n/ru.json"
     path.write_text(path.read_text("utf-8").replace("Изменённый урок", "Урок из файла"), "utf-8")
     assert await import_content(settings, tmp_path) == (len(bundle.documents), [])
-    served = await app.state.content.get()
-    assert served.lesson_out("notes-on-the-staff", "ru").title == "Урок из файла"
+    assert (await served(app)).lesson_out("notes-on-the-staff", "ru").title == "Урок из файла"
+
+
+async def test_export_names_the_course_or_takes_the_official_one(
+    app: FastAPI, client: httpx.AsyncClient, settings: Settings, tmp_path: Path
+) -> None:
+    assert await export_content(settings, tmp_path / "a", COURSE) > 0
+    assert json.loads((tmp_path / "a" / "course.json").read_text("utf-8"))["id"] == COURSE
+    with pytest.raises(ContentError, match="no course 'nope'"):
+        await export_content(settings, tmp_path / "b", "nope")
+
+
+async def test_import_into_an_empty_catalog_creates_the_official_course(
+    app: FastAPI,
+    client: httpx.AsyncClient,
+    settings: Settings,
+    bundle: ContentBundle,
+    tmp_path: Path,
+) -> None:
+    database: Database = app.state.db
+    await wipe_content(database)
+    write_files(bundle.documents, tmp_path)
+    assert (await import_content(settings, tmp_path))[0] == len(bundle.documents)
+    async with database.session_factory() as session:
+        course = await get_course(session, COURSE)
+        assert course is not None
+        assert (course.owner_id, course.visibility) == (OFFICIAL_USER_ID, PUBLIC)
+        assert await read_glossaries(session) == glossary_documents(bundle.documents)
 
 
 def _without_title(root: Path, locale: str) -> None:
@@ -198,8 +484,7 @@ async def test_import_takes_what_the_editor_would_have_saved(
     count, warnings = await import_content(settings, tmp_path)
     assert count == len(bundle.documents)
     assert warnings == ["lesson:notes-on-the-staff [zh]: missing translation for 'title'"]
-    served = await app.state.content.get()
-    assert served.lesson_out("notes-on-the-staff", "zh").title == "Notes on the staff"
+    assert (await served(app)).lesson_out("notes-on-the-staff", "zh").title == "Notes on the staff"
 
 
 async def test_import_refuses_content_that_does_not_validate(
@@ -215,7 +500,7 @@ async def test_import_refuses_content_that_does_not_validate(
     with pytest.raises(ContentError) as failure:
         await import_content(settings, tmp_path)
     assert any("missing translation for 'title'" in problem for problem in failure.value.problems)
-    assert (await stored(app.state.db)) == (1, bundle.documents)  # untouched
+    assert await stored_course(app.state.db) == (1, course_only(bundle.documents))  # untouched
 
 
 def test_a_missing_document_is_named(bundle: ContentBundle) -> None:

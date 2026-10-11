@@ -3,60 +3,677 @@
   "defaultNaming": "letters",
   "notes": {
     "letters": {
-      "names": { "C": "C", "D": "D", "E": "E", "F": "F", "G": "G", "A": "A", "B": "B" },
-      "accidentals": { "#": "♯", "b": "♭", "##": "♯♯", "bb": "♭♭" },
+      "names": {
+        "C": "C",
+        "D": "D",
+        "E": "E",
+        "F": "F",
+        "G": "G",
+        "A": "A",
+        "B": "B"
+      },
+      "accidentals": {
+        "#": "♯",
+        "b": "♭",
+        "##": "♯♯",
+        "bb": "♭♭"
+      },
       "pattern": "{note}{acc}"
     },
     "solfege": {
-      "names": { "C": "do", "D": "re", "E": "mi", "F": "fa", "G": "sol", "A": "la", "B": "ti" },
-      "accidentals": { "#": "♯", "b": "♭", "##": "♯♯", "bb": "♭♭" },
+      "names": {
+        "C": "do",
+        "D": "re",
+        "E": "mi",
+        "F": "fa",
+        "G": "sol",
+        "A": "la",
+        "B": "ti"
+      },
+      "accidentals": {
+        "#": "♯",
+        "b": "♭",
+        "##": "♯♯",
+        "bb": "♭♭"
+      },
       "pattern": "{note}{acc}"
     }
   },
   "octavePattern": "{note}{number}",
   "octaves": {},
   "intervals": {
-    "P1": { "name": "perfect unison", "short": "P1" },
-    "m2": { "name": "minor second", "short": "m2" },
-    "M2": { "name": "major second", "short": "M2" },
-    "m3": { "name": "minor third", "short": "m3" },
-    "M3": { "name": "major third", "short": "M3" },
-    "P4": { "name": "perfect fourth", "short": "P4" },
-    "A4": { "name": "augmented fourth", "short": "A4" },
-    "d5": { "name": "diminished fifth", "short": "d5" },
-    "P5": { "name": "perfect fifth", "short": "P5" },
-    "m6": { "name": "minor sixth", "short": "m6" },
-    "M6": { "name": "major sixth", "short": "M6" },
-    "m7": { "name": "minor seventh", "short": "m7" },
-    "M7": { "name": "major seventh", "short": "M7" },
-    "P8": { "name": "perfect octave", "short": "P8" }
+    "P1": {
+      "name": "perfect unison",
+      "short": "P1",
+      "definition": "Two notes of the same pitch: the distance between them is zero semitones.",
+      "forms": [
+        "perfect unisons",
+        "unison",
+        "unisons"
+      ]
+    },
+    "m2": {
+      "name": "minor second",
+      "short": "m2",
+      "definition": "The smallest step in common use: one semitone, like two neighbouring piano keys.",
+      "forms": [
+        "minor seconds"
+      ]
+    },
+    "M2": {
+      "name": "major second",
+      "short": "M2",
+      "definition": "A whole tone: two semitones, the usual step between neighbouring notes of a scale.",
+      "forms": [
+        "major seconds"
+      ]
+    },
+    "m3": {
+      "name": "minor third",
+      "short": "m3",
+      "definition": "Three semitones. It gives a minor triad its darker colour.",
+      "forms": [
+        "minor thirds"
+      ]
+    },
+    "M3": {
+      "name": "major third",
+      "short": "M3",
+      "definition": "Four semitones. It gives a major triad its bright colour.",
+      "forms": [
+        "major thirds"
+      ]
+    },
+    "P4": {
+      "name": "perfect fourth",
+      "short": "P4",
+      "definition": "Five semitones: from the first note of a major scale up to the fourth.",
+      "forms": [
+        "perfect fourths"
+      ]
+    },
+    "A4": {
+      "name": "augmented fourth",
+      "short": "A4",
+      "definition": "Six semitones, exactly half an octave; also called the tritone. It sounds tense and wants to resolve.",
+      "forms": [
+        "augmented fourths",
+        "tritone",
+        "tritones"
+      ]
+    },
+    "d5": {
+      "name": "diminished fifth",
+      "short": "d5",
+      "definition": "Six semitones, written as a fifth made one semitone smaller. It sounds the same as the augmented fourth.",
+      "forms": [
+        "diminished fifths"
+      ]
+    },
+    "P5": {
+      "name": "perfect fifth",
+      "short": "P5",
+      "definition": "Seven semitones: from the first note of a scale up to the fifth. Open and stable, the frame of most chords.",
+      "forms": [
+        "perfect fifths"
+      ]
+    },
+    "m6": {
+      "name": "minor sixth",
+      "short": "m6",
+      "definition": "Eight semitones: a perfect fifth and one semitone more.",
+      "forms": [
+        "minor sixths"
+      ]
+    },
+    "M6": {
+      "name": "major sixth",
+      "short": "M6",
+      "definition": "Nine semitones: a perfect fifth and a whole tone more.",
+      "forms": [
+        "major sixths"
+      ]
+    },
+    "m7": {
+      "name": "minor seventh",
+      "short": "m7",
+      "definition": "Ten semitones: a whole tone short of an octave.",
+      "forms": [
+        "minor sevenths"
+      ]
+    },
+    "M7": {
+      "name": "major seventh",
+      "short": "M7",
+      "definition": "Eleven semitones: one semitone short of an octave. Sharp and tense.",
+      "forms": [
+        "major sevenths"
+      ]
+    },
+    "P8": {
+      "name": "perfect octave",
+      "short": "P8",
+      "definition": "Twelve semitones: from a note to the next note of the same name.",
+      "forms": [
+        "perfect octaves"
+      ]
+    }
   },
   "chords": {
-    "maj": { "name": "major triad", "short": "maj" },
-    "min": { "name": "minor triad", "short": "min" },
-    "dim": { "name": "diminished triad", "short": "dim" },
-    "aug": { "name": "augmented triad", "short": "aug" },
-    "dom7": { "name": "dominant seventh chord", "short": "7" },
-    "maj7": { "name": "major seventh chord", "short": "maj7" },
-    "min7": { "name": "minor seventh chord", "short": "m7" },
-    "hdim7": { "name": "half-diminished seventh chord", "short": "m7♭5" },
-    "dim7": { "name": "diminished seventh chord", "short": "dim7" }
+    "maj": {
+      "name": "major triad",
+      "short": "maj",
+      "definition": "Three notes: a major third with a minor third on top. Sounds bright and stable.",
+      "forms": [
+        "major triads"
+      ]
+    },
+    "min": {
+      "name": "minor triad",
+      "short": "min",
+      "definition": "Three notes: a minor third with a major third on top. Sounds darker than the major triad.",
+      "forms": [
+        "minor triads"
+      ]
+    },
+    "dim": {
+      "name": "diminished triad",
+      "short": "dim",
+      "definition": "Three notes: two minor thirds stacked. Tense and unstable.",
+      "forms": [
+        "diminished triads"
+      ]
+    },
+    "aug": {
+      "name": "augmented triad",
+      "short": "aug",
+      "definition": "Three notes: two major thirds stacked. Bright and unsettled.",
+      "forms": [
+        "augmented triads"
+      ]
+    },
+    "dom7": {
+      "name": "dominant seventh chord",
+      "short": "7",
+      "definition": "A major triad with a minor seventh above its root. It pulls strongly towards the tonic.",
+      "forms": [
+        "dominant seventh chords",
+        "dominant seventh"
+      ]
+    },
+    "maj7": {
+      "name": "major seventh chord",
+      "short": "maj7",
+      "definition": "A major triad with a major seventh above its root. Soft and bright.",
+      "forms": [
+        "major seventh chords"
+      ]
+    },
+    "min7": {
+      "name": "minor seventh chord",
+      "short": "m7",
+      "definition": "A minor triad with a minor seventh above its root.",
+      "forms": [
+        "minor seventh chords"
+      ]
+    },
+    "hdim7": {
+      "name": "half-diminished seventh chord",
+      "short": "m7♭5",
+      "definition": "A diminished triad with a minor seventh above its root.",
+      "forms": [
+        "half-diminished seventh chords"
+      ]
+    },
+    "dim7": {
+      "name": "diminished seventh chord",
+      "short": "dim7",
+      "definition": "Three minor thirds stacked: a diminished triad with a diminished seventh above its root.",
+      "forms": [
+        "diminished seventh chords"
+      ]
+    }
   },
   "scales": {
-    "major": { "name": "major scale" },
-    "natural-minor": { "name": "natural minor scale" },
-    "harmonic-minor": { "name": "harmonic minor scale" },
-    "melodic-minor": { "name": "melodic minor scale" },
-    "dorian": { "name": "Dorian mode" },
-    "phrygian": { "name": "Phrygian mode" },
-    "lydian": { "name": "Lydian mode" },
-    "mixolydian": { "name": "Mixolydian mode" }
+    "major": {
+      "name": "major scale",
+      "definition": "Seven notes in the pattern tone, tone, semitone, tone, tone, tone, semitone. On the white keys it runs from C to C.",
+      "forms": [
+        "major scales"
+      ]
+    },
+    "natural-minor": {
+      "name": "natural minor scale",
+      "definition": "Seven notes in the pattern tone, semitone, tone, tone, semitone, tone, tone. On the white keys it runs from A to A.",
+      "forms": [
+        "natural minor scales",
+        "natural minor"
+      ]
+    },
+    "harmonic-minor": {
+      "name": "harmonic minor scale",
+      "definition": "The natural minor scale with its seventh note raised by a semitone.",
+      "forms": [
+        "harmonic minor scales",
+        "harmonic minor"
+      ]
+    },
+    "melodic-minor": {
+      "name": "melodic minor scale",
+      "definition": "The natural minor scale with its sixth and seventh notes raised by a semitone on the way up.",
+      "forms": [
+        "melodic minor scales",
+        "melodic minor"
+      ]
+    },
+    "dorian": {
+      "name": "Dorian mode",
+      "definition": "A minor-sounding mode with a raised sixth note. On the white keys it runs from D to D.",
+      "forms": [
+        "Dorian"
+      ]
+    },
+    "phrygian": {
+      "name": "Phrygian mode",
+      "definition": "A minor-sounding mode with a lowered second note. On the white keys it runs from E to E.",
+      "forms": [
+        "Phrygian"
+      ]
+    },
+    "lydian": {
+      "name": "Lydian mode",
+      "definition": "A major-sounding mode with a raised fourth note. On the white keys it runs from F to F.",
+      "forms": [
+        "Lydian"
+      ]
+    },
+    "mixolydian": {
+      "name": "Mixolydian mode",
+      "definition": "A major-sounding mode with a lowered seventh note. On the white keys it runs from G to G.",
+      "forms": [
+        "Mixolydian"
+      ]
+    }
   },
   "durations": {
-    "w": { "name": "whole note" },
-    "h": { "name": "half note" },
-    "q": { "name": "quarter note" },
-    "8": { "name": "eighth note" },
-    "16": { "name": "sixteenth note" }
+    "w": {
+      "name": "whole note",
+      "definition": "The longest common note value: four beats when a quarter note is one beat. An open note head without a stem.",
+      "forms": [
+        "whole notes"
+      ]
+    },
+    "h": {
+      "name": "half note",
+      "definition": "Half of a whole note: two beats when a quarter note is one beat. An open note head with a stem.",
+      "forms": [
+        "half notes"
+      ]
+    },
+    "q": {
+      "name": "quarter note",
+      "definition": "A quarter of a whole note; most often it is the beat. A filled note head with a stem.",
+      "forms": [
+        "quarter notes"
+      ]
+    },
+    "8": {
+      "name": "eighth note",
+      "definition": "Half of a quarter note. A filled note head with a stem and one flag, or one beam.",
+      "forms": [
+        "eighth notes"
+      ]
+    },
+    "16": {
+      "name": "sixteenth note",
+      "definition": "Half of an eighth note. A filled note head with a stem and two flags, or two beams.",
+      "forms": [
+        "sixteenth notes"
+      ]
+    }
+  },
+  "terms": {
+    "staff": {
+      "name": "staff",
+      "definition": "Five parallel lines on which music is written. Notes sit on the lines and in the spaces between them: the higher on the staff, the higher the sound.",
+      "category": "notation",
+      "forms": [
+        "staves",
+        "stave",
+        "staffs"
+      ]
+    },
+    "ledger-line": {
+      "name": "ledger line",
+      "definition": "A short extra line above or below the staff for a note that does not fit on the five lines.",
+      "category": "notation",
+      "forms": [
+        "ledger lines"
+      ]
+    },
+    "clef": {
+      "name": "clef",
+      "definition": "The sign at the start of the staff that tells which notes its lines stand for.",
+      "category": "notation",
+      "forms": [
+        "clefs"
+      ]
+    },
+    "treble-clef": {
+      "name": "treble clef",
+      "short": "𝄞",
+      "definition": "The G clef: its curl wraps around the second line from the bottom, where the G above middle C is written. Used for high voices and the right hand of the piano.",
+      "category": "notation",
+      "forms": [
+        "treble clefs",
+        "G clef"
+      ]
+    },
+    "bass-clef": {
+      "name": "bass clef",
+      "short": "𝄢",
+      "definition": "The F clef: its two dots surround the second line from the top, where the F below middle C is written. Used for low voices and the left hand of the piano.",
+      "category": "notation",
+      "forms": [
+        "bass clefs",
+        "F clef"
+      ]
+    },
+    "note": {
+      "name": "note",
+      "definition": "The sign for one musical sound. Its place on the staff shows the pitch, its shape shows how long it lasts.",
+      "category": "notation",
+      "forms": [
+        "notes"
+      ]
+    },
+    "measure": {
+      "name": "measure",
+      "definition": "A stretch of music between two bar lines. Every measure holds the number of beats given by the time signature.",
+      "category": "notation",
+      "forms": [
+        "measures",
+        "bar",
+        "bars"
+      ]
+    },
+    "bar-line": {
+      "name": "bar line",
+      "definition": "A vertical line across the staff that separates one measure from the next.",
+      "category": "notation",
+      "forms": [
+        "bar lines",
+        "barline",
+        "barlines"
+      ]
+    },
+    "key-signature": {
+      "name": "key signature",
+      "definition": "The sharps or flats written right after the clef. They hold for the whole piece and show its key.",
+      "category": "notation",
+      "forms": [
+        "key signatures"
+      ]
+    },
+    "accidental": {
+      "name": "accidental",
+      "definition": "A sign before a note that raises or lowers it: a sharp, a flat, a natural, a double sharp or a double flat. It holds until the end of the measure.",
+      "category": "accidentals",
+      "forms": [
+        "accidentals"
+      ]
+    },
+    "sharp": {
+      "name": "sharp",
+      "short": "♯",
+      "definition": "The sign ♯ raises a note by one semitone: on the piano, the very next key to the right.",
+      "category": "accidentals",
+      "forms": [
+        "sharps",
+        "♯"
+      ]
+    },
+    "flat": {
+      "name": "flat",
+      "short": "♭",
+      "definition": "The sign ♭ lowers a note by one semitone: on the piano, the very next key to the left.",
+      "category": "accidentals",
+      "forms": [
+        "flats",
+        "♭"
+      ]
+    },
+    "natural": {
+      "name": "natural sign",
+      "short": "♮",
+      "definition": "The sign ♮ cancels a sharp or a flat: the note is played unaltered again.",
+      "category": "accidentals",
+      "forms": [
+        "natural signs",
+        "naturals",
+        "♮"
+      ]
+    },
+    "double-sharp": {
+      "name": "double sharp",
+      "short": "𝄪",
+      "definition": "The sign 𝄪 raises a note by two semitones, that is, by a whole tone.",
+      "category": "accidentals",
+      "forms": [
+        "double sharps",
+        "double-sharp",
+        "𝄪",
+        "♯♯"
+      ]
+    },
+    "double-flat": {
+      "name": "double flat",
+      "short": "𝄫",
+      "definition": "The sign 𝄫 lowers a note by two semitones, that is, by a whole tone.",
+      "category": "accidentals",
+      "forms": [
+        "double flats",
+        "double-flat",
+        "𝄫",
+        "♭♭"
+      ]
+    },
+    "rhythm": {
+      "name": "rhythm",
+      "definition": "The pattern of long and short sounds and silences in time.",
+      "category": "rhythm",
+      "forms": [
+        "rhythms"
+      ]
+    },
+    "beat": {
+      "name": "beat",
+      "definition": "The steady pulse of music, the thing you tap your foot to. Note values are counted in beats.",
+      "category": "rhythm",
+      "forms": [
+        "beats"
+      ]
+    },
+    "tempo": {
+      "name": "tempo",
+      "definition": "How fast the beats follow one another, measured in beats per minute.",
+      "category": "rhythm",
+      "forms": [
+        "tempos",
+        "tempi"
+      ]
+    },
+    "metronome": {
+      "name": "metronome",
+      "definition": "A device that clicks out the beats at a set tempo. Before a rhythm exercise it counts in: those first clicks are not part of the music.",
+      "category": "rhythm",
+      "forms": [
+        "metronomes"
+      ]
+    },
+    "time-signature": {
+      "name": "time signature",
+      "definition": "Two numbers after the clef: the upper one says how many beats a measure has, the lower one which note value is one beat.",
+      "category": "rhythm",
+      "forms": [
+        "time signatures",
+        "meter",
+        "metre"
+      ]
+    },
+    "rest": {
+      "name": "rest (silence)",
+      "definition": "A sign for silence of a set length. Every note value has a rest of the same length.",
+      "category": "rhythm",
+      "forms": [
+        "rests"
+      ]
+    },
+    "dotted-note": {
+      "name": "dotted note",
+      "definition": "A dot after a note makes it half as long again: a dotted half note lasts three quarter notes.",
+      "category": "rhythm",
+      "forms": [
+        "dotted notes",
+        "dotted"
+      ]
+    },
+    "tie": {
+      "name": "tie",
+      "definition": "A curved line joining two notes of the same pitch: they sound as one note of their combined length.",
+      "category": "rhythm",
+      "forms": [
+        "ties",
+        "tied"
+      ]
+    },
+    "pitch": {
+      "name": "pitch",
+      "definition": "How high or low a sound is.",
+      "category": "pitch",
+      "forms": [
+        "pitches"
+      ]
+    },
+    "semitone": {
+      "name": "semitone",
+      "definition": "The smallest distance between two notes in Western music: from any piano key to the very next one, black or white.",
+      "category": "pitch",
+      "forms": [
+        "semitones",
+        "half step",
+        "half steps"
+      ]
+    },
+    "whole-tone": {
+      "name": "whole tone",
+      "definition": "Two semitones: the distance between two piano keys with exactly one key between them.",
+      "category": "pitch",
+      "forms": [
+        "whole tones",
+        "whole step",
+        "whole steps"
+      ]
+    },
+    "octave": {
+      "name": "octave",
+      "definition": "The distance from a note to the next note of the same name, twelve semitones away; also the group of notes from one C to the next.",
+      "category": "pitch",
+      "forms": [
+        "octaves"
+      ]
+    },
+    "interval": {
+      "name": "interval",
+      "definition": "The distance in pitch between two notes, sounded together or one after another.",
+      "category": "pitch",
+      "forms": [
+        "intervals"
+      ]
+    },
+    "enharmonic": {
+      "name": "enharmonic notes",
+      "definition": "Notes that are written differently but sound the same, such as C sharp and D flat.",
+      "category": "pitch",
+      "forms": [
+        "enharmonic",
+        "enharmonically"
+      ]
+    },
+    "melody": {
+      "name": "melody",
+      "definition": "A succession of notes heard as one line: the tune.",
+      "category": "pitch",
+      "forms": [
+        "melodies"
+      ]
+    },
+    "chord": {
+      "name": "chord",
+      "definition": "Three or more notes sounded together.",
+      "category": "harmony",
+      "forms": [
+        "chords"
+      ]
+    },
+    "triad": {
+      "name": "triad",
+      "definition": "A chord of three notes stacked in thirds: the root, the third and the fifth.",
+      "category": "harmony",
+      "forms": [
+        "triads"
+      ]
+    },
+    "seventh-chord": {
+      "name": "seventh chord",
+      "definition": "A chord of four notes stacked in thirds: a triad with one more third on top.",
+      "category": "harmony",
+      "forms": [
+        "seventh chords"
+      ]
+    },
+    "scale": {
+      "name": "scale",
+      "definition": "The notes of a key in order, step by step, from the tonic to the tonic an octave higher.",
+      "category": "harmony",
+      "forms": [
+        "scales"
+      ]
+    },
+    "mode": {
+      "name": "mode",
+      "definition": "A system of notes that lean on one another and on a home note. Major and minor are the two most common modes.",
+      "category": "harmony",
+      "forms": [
+        "modes"
+      ]
+    },
+    "key": {
+      "name": "key (tonality)",
+      "definition": "A mode built on a particular note: C major is the major mode with C as its tonic.",
+      "category": "harmony",
+      "forms": [
+        "tonality",
+        "tonalities"
+      ]
+    },
+    "tonic": {
+      "name": "tonic",
+      "definition": "The home note of a key: its first and most stable note, where music comes to rest.",
+      "category": "harmony",
+      "forms": [
+        "tonics"
+      ]
+    },
+    "major": {
+      "name": "major",
+      "definition": "The mode with a major third above the tonic. It sounds bright.",
+      "category": "harmony"
+    },
+    "minor": {
+      "name": "minor",
+      "definition": "The mode with a minor third above the tonic. It sounds darker than major.",
+      "category": "harmony"
+    }
   }
 }

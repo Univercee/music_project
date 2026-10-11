@@ -22,7 +22,7 @@ from app.exercises.schema import (
     PublicExercise,
     Stimulus,
 )
-from app.music.notation import PitchStr
+from app.music.notation import PitchStr, Widget
 from app.music.pitch import Pitch
 
 
@@ -57,7 +57,8 @@ class TheoryChoiceData(CamelModel):
 
 
 class ChoiceSolution(CamelModel):
-    correct: list[str] = Field(min_length=1)
+    # Ids of the right options: the editor offers the options of the question.
+    correct: Annotated[list[str], Widget("option-ids")] = Field(min_length=1)
 
 
 class TheoryChoiceSpec(CamelModel):

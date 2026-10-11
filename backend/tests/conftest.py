@@ -12,6 +12,7 @@ Without the variable those tests are skipped and the pure unit tests still run.
 from __future__ import annotations
 
 import os
+import re
 import uuid
 from collections.abc import AsyncIterator
 from typing import Any
@@ -22,16 +23,23 @@ from fastapi import FastAPI
 from sqlalchemy import select, text
 
 from app.attempts.models import Attempt
+from app.auth.bootstrap import ensure_accounts
+from app.auth.models import OFFICIAL_USER_ID
+from app.content.provider import ContentCache
 from app.content.repository import ContentBundle, FsContentRepository
-from app.content.store import seed_if_empty
+from app.content.seed import seed_content
 from app.core.config import Settings
 from app.core.db import Base, Database
+from app.core.mail import MemoryMailer
 from app.exercises import registry
 from app.main import create_app
 
 TEST_DATABASE_URL = os.environ.get("FML_TEST_DATABASE_URL")
 PASSWORD = "correct horse battery"
-ADMIN_EMAIL = "admin@example.com"
+ROOT_EMAIL = "root@example.com"
+ROOT_PASSWORD = "root password for tests"
+OFFICIAL_EMAIL = "official@example.com"
+OFFICIAL_PASSWORD = "official password for tests"
 LEARNER_EMAIL = "anna@example.com"
 
 
@@ -53,7 +61,20 @@ def settings() -> Settings:
         log_level="WARNING",
         # Check the database for new content on every request: tests must not wait.
         content_refresh_seconds=0,
+        root_email=ROOT_EMAIL,
+        root_password=ROOT_PASSWORD,
+        official_email=OFFICIAL_EMAIL,
+        official_password=OFFICIAL_PASSWORD,
+        public_url="http://testserver",
+        # Tests ask for a second confirmation mail right after the first.
+        email_resend_seconds=0,
     )
+
+
+@pytest.fixture(scope="session")
+def mailer() -> MemoryMailer:
+    """Where the application's mail ends up instead of a mail server."""
+    return MemoryMailer()
 
 
 @pytest.fixture(scope="session")
@@ -63,21 +84,25 @@ def bundle(settings: Settings) -> ContentBundle:
 
 
 @pytest.fixture(scope="session")
-async def app(settings: Settings) -> AsyncIterator[FastAPI]:
+async def app(settings: Settings, mailer: MemoryMailer) -> AsyncIterator[FastAPI]:
     schema = Database(settings)
     async with schema.engine.begin() as connection:
         await connection.run_sync(Base.metadata.drop_all)
         await connection.run_sync(Base.metadata.create_all)
     await schema.dispose()
 
-    application = create_app(settings)
+    application = create_app(settings, mailer)
     async with application.router.lifespan_context(application):
         yield application
 
 
 @pytest.fixture
-async def client(app: FastAPI, bundle: ContentBundle) -> AsyncIterator[httpx.AsyncClient]:
-    """A fresh browser-like client (own cookie jar) on an emptied database.
+async def client(
+    app: FastAPI, bundle: ContentBundle, settings: Settings, mailer: MemoryMailer
+) -> AsyncIterator[httpx.AsyncClient]:
+    """A fresh browser-like client (own cookie jar) on an installation as it is
+    right after its first start: the root and the official account exist and
+    wait for their e-mail to be confirmed, and nobody else does.
 
     Content is put back to the repository's seed too, so a test that edits it
     cannot affect the next one.
@@ -86,8 +111,11 @@ async def client(app: FastAPI, bundle: ContentBundle) -> AsyncIterator[httpx.Asy
     async with database.engine.begin() as connection:
         tables = ", ".join(table.name for table in Base.metadata.sorted_tables)
         await connection.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
-    await seed_if_empty(database.session_factory, bundle.documents)
-    await app.state.content.refresh()
+    mailer.outbox.clear()
+    await ensure_accounts(database.session_factory, settings, mailer)
+    await seed_content(database.session_factory, bundle.documents, OFFICIAL_USER_ID)
+    await app.state.glossaries.refresh()
+    app.state.content_cache = ContentCache()
     async with new_client(app) as http:
         yield http
 
@@ -97,26 +125,70 @@ def new_client(app: FastAPI) -> httpx.AsyncClient:
     return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver")
 
 
-async def register(client: httpx.AsyncClient, email: str = LEARNER_EMAIL) -> dict[str, str]:
-    """Create an account and return headers that authenticate as it."""
+def token_mailed_to(app: FastAPI, email: str) -> str:
+    """The confirmation token in the latest mail to this address."""
+    mailer: MemoryMailer = app.state.mailer
+    found = re.search(r"token=([\w.~%-]+)", mailer.last_to(email).text)
+    assert found, "the mail carries no confirmation link"
+    return found.group(1)
+
+
+async def confirm(client: httpx.AsyncClient, app: FastAPI, email: str) -> None:
+    """Open the link that was mailed to this address."""
     response = await client.post(
-        "/api/v1/auth/register",
-        json={"email": email, "password": PASSWORD, "displayName": "Anna", "locale": "en"},
+        "/api/v1/auth/verify-email", json={"token": token_mailed_to(app, email)}
     )
-    assert response.status_code == 201, response.text
+    assert response.status_code == 204, response.text
+
+
+async def sign_in(
+    client: httpx.AsyncClient, email: str, password: str = PASSWORD
+) -> dict[str, str]:
+    """Sign in (the client keeps the session cookie) and return authenticating headers."""
+    response = await client.post("/api/v1/auth/login", json={"email": email, "password": password})
+    assert response.status_code == 200, response.text
     return {"Authorization": f"Bearer {response.json()['accessToken']}"}
 
 
+async def register(
+    client: httpx.AsyncClient, email: str = LEARNER_EMAIL, role: str = "student"
+) -> dict[str, str]:
+    """Create an account, confirm its e-mail, sign in; returns authenticating headers."""
+    response = await client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": email,
+            "password": PASSWORD,
+            "displayName": "Anna",
+            "locale": "en",
+            "role": role,
+        },
+    )
+    assert response.status_code == 201, response.text
+    app: FastAPI = client._transport.app  # type: ignore[attr-defined]
+    await confirm(client, app, email.lower())
+    return await sign_in(client, email)
+
+
 @pytest.fixture
-async def admin(app: FastAPI, client: httpx.AsyncClient) -> dict[str, str]:
-    """Headers of the administrator: the first account of the installation."""
+async def root(app: FastAPI, client: httpx.AsyncClient) -> dict[str, str]:
+    """Headers of the root account, created at start-up from the settings."""
     async with new_client(app) as browser:
-        return await register(browser, ADMIN_EMAIL)
+        await confirm(browser, app, ROOT_EMAIL)
+        return await sign_in(browser, ROOT_EMAIL, ROOT_PASSWORD)
 
 
 @pytest.fixture
-async def auth(client: httpx.AsyncClient, admin: dict[str, str]) -> dict[str, str]:
-    """Headers of an ordinary learner. The admin registered first, so this one is not it."""
+async def author(app: FastAPI, client: httpx.AsyncClient) -> dict[str, str]:
+    """Headers of the official account: the author of the seeded course."""
+    async with new_client(app) as browser:
+        await confirm(browser, app, OFFICIAL_EMAIL)
+        return await sign_in(browser, OFFICIAL_EMAIL, OFFICIAL_PASSWORD)
+
+
+@pytest.fixture
+async def auth(client: httpx.AsyncClient) -> dict[str, str]:
+    """Headers of an ordinary learner."""
     return await register(client)
 
 

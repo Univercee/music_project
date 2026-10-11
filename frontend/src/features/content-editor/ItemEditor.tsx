@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { DraftAssessment, DraftItemSource, LocalizedText } from '@/shared/api/types';
@@ -13,6 +14,9 @@ import {
   NumberInput,
   Select,
 } from './fields';
+import { ItemPreview } from './ItemPreview';
+import type { JsonSchema } from './schema-form/schema';
+import { SchemaForm } from './schema-form/SchemaForm';
 
 type Json = Record<string, unknown>;
 type Mode = 'exercise' | 'generator';
@@ -31,15 +35,19 @@ interface ItemEditorProps<Item extends Source> {
 /**
  * Chooses what a practice step or test item is: one ready-made exercise, or a
  * generator that deals fresh exercises every time. Picking a type inserts a valid
- * template from the server; its settings are then edited as JSON.
+ * template from the server; its settings are then edited in a form built from the
+ * type's schema. The same settings can always be opened as JSON instead.
  */
 export function ItemEditor<Item extends Source>({ item, onChange }: ItemEditorProps<Item>) {
   const { t } = useTranslation('admin');
-  const { templates } = useEditorEnv();
+  const { templates, exerciseTypes } = useEditorEnv();
+  const [asJson, setAsJson] = useState(false);
   const mode: Mode = item.generator ? 'generator' : 'exercise';
   const spec = (item.generator ?? item.exercise ?? {}) as Json;
   const type = typeof spec.type === 'string' ? spec.type : '';
   const pool = (kind: Mode) => (kind === 'generator' ? templates.generators : templates.exercises);
+  const schema = (exerciseTypes?.types[type]?.[mode] ?? null) as JsonSchema | null;
+  const form = schema !== null && !asJson;
 
   /** Replace the item's content, keeping whatever else the item holds (a step's id and title). */
   const put = (kind: Mode, value: Json) => {
@@ -55,8 +63,8 @@ export function ItemEditor<Item extends Source>({ item, onChange }: ItemEditorPr
   };
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap gap-4">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-end gap-4">
         <Select
           label={t('fields.source')}
           value={mode}
@@ -70,9 +78,12 @@ export function ItemEditor<Item extends Source>({ item, onChange }: ItemEditorPr
         <Select
           label={t('fields.type')}
           value={type}
-          options={Object.keys(pool(mode)).map((name) => ({ value: name, label: name }))}
+          options={Object.keys(pool(mode)).map((name) => ({
+            value: name,
+            label: t(`schema.types.${name}`, { defaultValue: name }),
+          }))}
           onChange={(name) => choose(mode, name)}
-          className="w-56"
+          className="w-64"
         />
         {mode === 'generator' ? (
           <NumberInput
@@ -84,23 +95,52 @@ export function ItemEditor<Item extends Source>({ item, onChange }: ItemEditorPr
             className="w-28"
           />
         ) : null}
+        {schema ? (
+          <button
+            type="button"
+            aria-pressed={asJson}
+            onClick={() => setAsJson(!asJson)}
+            className="h-10 rounded-lg border border-line bg-surface px-3 text-sm hover:bg-sunken aria-pressed:border-brand aria-pressed:bg-brand-soft aria-pressed:text-brand"
+          >
+            {t('schema.json')}
+          </button>
+        ) : null}
       </div>
 
       {mode === 'generator' ? (
-        <JsonField
-          label={t('fields.params')}
-          hint={t('fields.paramsHint')}
-          value={spec.params ?? {}}
-          onChange={(params) => put('generator', { ...spec, params })}
-        />
+        form ? (
+          <SchemaForm
+            // The settings of a generator are its `params`; `count` is edited above.
+            schema={{ ...(schema.properties?.params ?? {}), $defs: schema.$defs ?? {} }}
+            value={(spec.params ?? {}) as Json}
+            onChange={(params) => put('generator', { ...spec, params })}
+          />
+        ) : (
+          <JsonField
+            label={t('fields.params')}
+            hint={t('fields.paramsHint')}
+            value={spec.params ?? {}}
+            onChange={(params) => put('generator', { ...spec, params })}
+          />
+        )
       ) : (
-        <ExerciseFields spec={spec} onChange={(next) => put('exercise', next)} />
+        <ExerciseFields spec={spec} schema={form ? schema : null} onChange={(next) => put('exercise', next)} />
       )}
+
+      {/* Keyed by what the item is: a preview of another type of exercise would mislead. */}
+      <ItemPreview key={`${mode}:${type}`} item={{ [mode]: spec }} />
     </div>
   );
 }
 
-function ExerciseFields({ spec, onChange }: { spec: Json; onChange: (spec: Json) => void }) {
+interface ExerciseFieldsProps {
+  spec: Json;
+  /** Null: no form for this exercise, its settings are edited as JSON. */
+  schema: JsonSchema | null;
+  onChange: (spec: Json) => void;
+}
+
+function ExerciseFields({ spec, schema, onChange }: ExerciseFieldsProps) {
   const { t } = useTranslation('admin');
   const { type, prompt, ...settings } = spec;
   return (
@@ -111,13 +151,17 @@ function ExerciseFields({ spec, onChange }: { spec: Json; onChange: (spec: Json)
         value={prompt as LocalizedText | null | undefined}
         onChange={(next) => onChange({ ...spec, prompt: next })}
       />
-      <JsonField
-        label={t('fields.settings')}
-        hint={t('fields.settingsHint')}
-        rows={8}
-        value={settings}
-        onChange={(next) => onChange({ type, prompt, ...(next as Json) })}
-      />
+      {schema ? (
+        <SchemaForm schema={schema} value={spec} onChange={onChange} omit={['type', 'prompt']} />
+      ) : (
+        <JsonField
+          label={t('fields.settings')}
+          hint={t('fields.settingsHint')}
+          rows={8}
+          value={settings}
+          onChange={(next) => onChange({ type, prompt, ...(next as Json) })}
+        />
+      )}
     </>
   );
 }

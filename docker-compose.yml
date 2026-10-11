@@ -14,6 +14,20 @@ x-backend: &backend
     FML_SECRET_KEY: ${FML_SECRET_KEY:-dev-only-change-me}
     FML_COOKIE_SECURE: ${FML_COOKIE_SECURE:-false}
     FML_LOG_LEVEL: ${FML_LOG_LEVEL:-INFO}
+    # The root account, created on first start (it must confirm its e-mail before
+    # signing in), and the account that authors the official course.
+    FML_ROOT_EMAIL: ${FML_ROOT_EMAIL:-root@example.com}
+    FML_ROOT_PASSWORD: ${FML_ROOT_PASSWORD:-change-me-root}
+    FML_OFFICIAL_EMAIL: ${FML_OFFICIAL_EMAIL:-official@example.com}
+    FML_OFFICIAL_PASSWORD: ${FML_OFFICIAL_PASSWORD:-change-me-official}
+    # Mail goes to Mailpit (http://localhost:8025) unless a real server is configured.
+    FML_SMTP_HOST: ${FML_SMTP_HOST:-mailpit}
+    FML_SMTP_PORT: ${FML_SMTP_PORT:-1025}
+    FML_SMTP_USERNAME: ${FML_SMTP_USERNAME:-}
+    FML_SMTP_PASSWORD: ${FML_SMTP_PASSWORD:-}
+    FML_SMTP_STARTTLS: ${FML_SMTP_STARTTLS:-false}
+    FML_MAIL_FROM: ${FML_MAIL_FROM:-noreply@fiftyminutes.localhost}
+    FML_PUBLIC_URL: ${FML_PUBLIC_URL:-http://localhost:8080}
   volumes:
     - ./backend:/app/backend
     - ./content:/app/content
@@ -39,6 +53,13 @@ services:
       timeout: 3s
       retries: 20
 
+  # Catches every mail the application sends in development and shows it in a web
+  # page, so that confirmation links can be opened without a real mail server.
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+
   # One-off job. The app never migrates on start, so replicas cannot race on the schema.
   migrate:
     <<: *backend
@@ -53,6 +74,8 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+      mailpit:
+        condition: service_started
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(urllib.request.urlopen('http://127.0.0.1:8000/api/v1/healthz', timeout=2).status != 200)"]
       interval: 5s

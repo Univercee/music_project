@@ -65,3 +65,27 @@ class AnswerIn(CamelModel):
 class AnswerOut(CamelModel):
     item_index: int
     result: ItemResult
+
+
+class AttemptSummaryOut(CamelModel):
+    """One finished run of a lesson test or a topic check, as a line of the history."""
+
+    id: uuid.UUID
+    kind: Literal["lesson_test", "topic_check"]
+    target_id: str
+    title: str = Field(description="The lesson or topic it was a test of, as it is called now")
+    root_kind: Literal["course", "lesson"] | None = Field(
+        description="What the target belongs to: a course, or a lesson that stands alone"
+    )
+    root_id: str | None
+    score: float
+    passed: bool
+    pass_score: float
+    item_count: int
+    started_at: datetime
+    finished_at: datetime
+
+
+class HistoryPageOut(CamelModel):
+    items: list[AttemptSummaryOut]
+    next_cursor: str | None = None

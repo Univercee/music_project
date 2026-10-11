@@ -49,7 +49,7 @@
     "pad": "点这里或按空格键",
     "go": "开始打！",
     "countIn_other": "准备：{{count}}",
-    "hint_other": "先听 {{count}} 下预备拍，然后开始打。",
+    "hint_other": "开头的 {{count}} 下是节拍器的预备拍，不属于节奏本身，听完再开始打。",
     "recorded_other": "已记录 {{count}} 下。",
     "nothing": "没有记录到任何敲击。请再试一次。",
     "audioFailed": "无法启动声音。请确认浏览器允许播放音频，然后再试一次。",

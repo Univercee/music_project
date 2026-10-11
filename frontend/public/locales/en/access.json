@@ -1,0 +1,24 @@
+{
+  "title": "Access",
+  "subtitle": "Roles of every account, and what each administrator may decide. Changes take effect at once.",
+  "search": "Name or e-mail",
+  "filter": "Role",
+  "everyone": "Everyone",
+  "nobody": "No accounts match.",
+  "previous": "Previous",
+  "next": "Next",
+  "roles": "Roles",
+  "rootNote": "The root account: it holds every permission and cannot be changed here.",
+  "state": {
+    "unverified": "e-mail not confirmed",
+    "disabled": "switched off",
+    "blocked": "blocked"
+  },
+  "permissions": {
+    "title": "What this administrator may decide",
+    "help": "Without any of these an administrator can only hand users and courses over for moderation.",
+    "moderation_users_decide": "Block and unblock users",
+    "moderation_content_decide": "Block and unblock courses and lessons",
+    "help_edit": "Edit the documentation"
+  }
+}

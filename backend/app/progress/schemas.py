@@ -24,7 +24,7 @@ class TopicProgressOut(CamelModel):
 
 
 class ProgressOut(CamelModel):
-    """Progress for every lesson and topic of the course, keyed by id."""
+    """Progress for every lesson and topic of one course, keyed by id."""
 
     lessons: dict[str, LessonProgressOut]
     topics: dict[str, TopicProgressOut]

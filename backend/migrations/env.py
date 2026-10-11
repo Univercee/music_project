@@ -12,10 +12,16 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.attempts import models as _attempts  # noqa: F401 - registers tables on Base.metadata
 from app.auth import models as _auth  # noqa: F401
+from app.content import catalog_store as _catalog  # noqa: F401
+from app.content import grants as _grants  # noqa: F401
 from app.content import store as _content  # noqa: F401
 from app.core.config import get_settings
 from app.core.db import Base
+from app.help import models as _help  # noqa: F401
+from app.moderation import models as _moderation  # noqa: F401
 from app.progress import models as _progress  # noqa: F401
+from app.submissions import models as _submissions  # noqa: F401
+from app.teaching import models as _teaching  # noqa: F401
 
 config = context.config
 if config.config_file_name is not None:

@@ -1,5 +1,60 @@
 {
   "$defs": {
+    "GlossaryEntry": {
+      "additionalProperties": false,
+      "description": "A word of music theory that is not an interval, chord, scale or note value:\nthe staff, a clef, the sharp sign. Texts refer to it as {{term:<id>}}.",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "short": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Short"
+        },
+        "definition": {
+          "minLength": 1,
+          "title": "Definition",
+          "type": "string"
+        },
+        "forms": {
+          "items": {
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "^[^*\\s]+\\*?( [^*\\s]+\\*?)*$",
+            "type": "string"
+          },
+          "title": "Forms",
+          "type": "array"
+        },
+        "category": {
+          "enum": [
+            "notation",
+            "accidentals",
+            "rhythm",
+            "pitch",
+            "harmony"
+          ],
+          "title": "Category",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "definition",
+        "category"
+      ],
+      "title": "GlossaryEntry",
+      "type": "object"
+    },
     "NoteNaming": {
       "additionalProperties": false,
       "description": "How notes are named in one system (letters or solfege syllables) in one language.",
@@ -68,6 +123,28 @@
           ],
           "default": null,
           "title": "Short"
+        },
+        "definition": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Definition"
+        },
+        "forms": {
+          "items": {
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "^[^*\\s]+\\*?( [^*\\s]+\\*?)*$",
+            "type": "string"
+          },
+          "title": "Forms",
+          "type": "array"
         }
       },
       "required": [
@@ -150,6 +227,18 @@
         "$ref": "#/$defs/Term"
       },
       "title": "Durations",
+      "type": "object"
+    },
+    "terms": {
+      "patternProperties": {
+        "^[a-z0-9]+(-[a-z0-9]+)*$": {
+          "$ref": "#/$defs/GlossaryEntry"
+        }
+      },
+      "propertyNames": {
+        "maxLength": 64
+      },
+      "title": "Terms",
       "type": "object"
     }
   },
