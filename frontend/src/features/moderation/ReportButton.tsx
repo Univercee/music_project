@@ -7,6 +7,7 @@ import { errorCode } from '@/shared/api/errors';
 import { selectHasRole } from '@/shared/api/sessionSlice';
 import type { ModerationTargetKind } from '@/shared/api/types';
 import { cn } from '@/shared/lib/cn';
+import { MODERATORS } from '@/shared/lib/roles';
 import { Button } from '@/shared/ui/Button';
 import { Alert } from '@/shared/ui/primitives';
 
@@ -19,12 +20,12 @@ interface ReportButtonProps {
 
 /**
  * "Send to moderation": hands a user, a course or a lesson over for a decision.
- * Shown to admins only. Sending is all an ordinary admin can do; what happens to
+ * Shown to admins and to root only. Sending is all an ordinary admin can do; what happens to
  * it is decided by an admin who has the permission.
  */
 export function ReportButton({ kind, id, className }: ReportButtonProps) {
   const { t } = useTranslation(['moderation', 'common']);
-  const isAdmin = useSelector(selectHasRole('admin'));
+  const isAdmin = useSelector(selectHasRole(...MODERATORS));
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
   const [send, state] = useOpenCaseMutation();

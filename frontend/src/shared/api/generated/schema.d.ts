@@ -148,7 +148,7 @@ export interface paths {
         put?: never;
         /**
          * Become Teacher
-         * @description Take the teacher role: the same choice registration offers, made later.
+         * @description Become a teacher instead of a student: the choice registration offers, made later.
          */
         post: operations["become_teacher"];
         delete?: never;
@@ -174,7 +174,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/access/users/{user_id}/roles": {
+    "/api/v1/access/users/{user_id}/role": {
         parameters: {
             query?: never;
             header?: never;
@@ -183,10 +183,10 @@ export interface paths {
         };
         get?: never;
         /**
-         * Set Account Roles
-         * @description Replace the roles of an account. Taking `admin` away also takes its permissions.
+         * Set Account Role
+         * @description Give an account another role. Whoever stops being an admin loses the permissions too.
          */
-        put: operations["set_account_roles"];
+        put: operations["set_account_role"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1224,8 +1224,11 @@ export interface components {
             email: string;
             /** Displayname */
             displayName: string;
-            /** Roles */
-            roles: ("student" | "teacher" | "admin" | "root")[];
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "student" | "teacher" | "admin" | "root";
             /** Permissions */
             permissions: ("moderation.users.decide" | "moderation.content.decide" | "help.edit")[];
             /**
@@ -2199,8 +2202,8 @@ export interface components {
             displayName: string;
             /** Email */
             email: string;
-            /** Roles */
-            roles: string[];
+            /** Role */
+            role: string;
             /** Blocked */
             blocked: boolean;
             /** Blockedreason */
@@ -2574,13 +2577,14 @@ export interface components {
              */
             rest: boolean;
         };
-        /** RolesIn */
-        RolesIn: {
+        /** RoleIn */
+        RoleIn: {
             /**
-             * Roles
-             * @description The full set of roles. `root` can be neither given nor taken
+             * Role
+             * @description The role the account has from now on. `root` can be neither given nor taken
+             * @enum {string}
              */
-            roles: ("student" | "teacher" | "admin")[];
+            role: "student" | "teacher" | "admin";
         };
         /** SaveCourseIn */
         SaveCourseIn: {
@@ -3051,7 +3055,17 @@ export interface components {
             displayName: string;
             /** Locale */
             locale: string;
-            /** Roles */
+            /**
+             * Role
+             * @description The one role of the account: which interface it gets
+             * @enum {string}
+             */
+            role: "student" | "teacher" | "admin" | "root";
+            /**
+             * Roles
+             * @deprecated
+             * @description The role as a list; use `role`. Kept for one release
+             */
             roles: ("student" | "teacher" | "admin" | "root")[];
             /**
              * Permissions
@@ -4644,7 +4658,7 @@ export interface operations {
             };
         };
     };
-    set_account_roles: {
+    set_account_role: {
         parameters: {
             query?: never;
             header?: never;
@@ -4655,7 +4669,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RolesIn"];
+                "application/json": components["schemas"]["RoleIn"];
             };
         };
         responses: {

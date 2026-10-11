@@ -16,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.auth.models import OFFICIAL_USER_ID, UNUSABLE_PASSWORD, User
 from app.auth.service import AuthService
-from app.core.authz import ROLE_ADMIN, ROLE_ROOT, ROLE_STUDENT, ROLE_TEACHER
+from app.core.authz import ROLE_ROOT, ROLE_TEACHER
 from app.core.config import Settings
 from app.core.mail import Mailer
 from app.core.security import hash_password
@@ -26,7 +26,8 @@ logger = logging.getLogger(__name__)
 # Arbitrary constant identifying the advisory lock: replicas starting together
 # must not both find the installation without a root.
 _BOOTSTRAP_LOCK = 0x464D4C_03
-OFFICIAL_NAME = "FiftyMinutesLearn"
+# What the product was called before: an official account still named so is renamed.
+FORMER_NAMES = frozenset({"FiftyMinutesLearn"})
 
 
 class BootstrapError(RuntimeError):
@@ -68,14 +69,12 @@ async def _ensure_root(session: AsyncSession, service: AuthService, settings: Se
             email_verified_at=None,
         )
         session.add(user)
-        roles = frozenset({ROLE_ROOT, ROLE_ADMIN})
     else:
         # Someone already uses this address: that account becomes the root.
-        roles = user.role_set | {ROLE_ROOT, ROLE_ADMIN}
         await service.delete_sessions(user.id)
     user.password_hash = hash_password(settings.root_password)
     user.email_verified_at = None
-    service.assign_roles(user, roles)
+    service.assign_role(user, ROLE_ROOT)
     await session.flush()
     await service.send_verification(user)
     return True
@@ -83,12 +82,17 @@ async def _ensure_root(session: AsyncSession, service: AuthService, settings: Se
 
 async def _ensure_official(session: AsyncSession, service: AuthService, settings: Settings) -> None:
     user = await session.get(User, OFFICIAL_USER_ID)
+    # The official account carries the name of the product: it follows a change of that
+    # name for as long as nobody has given it a name of their own.
+    if user is not None and user.display_name in FORMER_NAMES - {settings.app_name}:
+        user.display_name = settings.app_name
+        await session.commit()
     if user is not None and user.password_hash != UNUSABLE_PASSWORD:
         return
     if not settings.official_email or not settings.official_password:
         if user is None:
             # The course needs an owner even while nobody can sign in as it.
-            session.add(_placeholder())
+            session.add(_placeholder(settings.app_name))
             await session.commit()
         logger.warning(
             "the official account has no credentials (FML_OFFICIAL_EMAIL, "
@@ -103,21 +107,21 @@ async def _ensure_official(session: AsyncSession, service: AuthService, settings
             "the official account needs an address of its own"
         )
     if user is None:
-        user = _placeholder()
+        user = _placeholder(settings.app_name)
         session.add(user)
     user.email = email
     user.password_hash = hash_password(settings.official_password)
     user.email_verified_at = None
-    service.assign_roles(user, {ROLE_STUDENT, ROLE_TEACHER})
+    service.assign_role(user, ROLE_TEACHER)
     await session.flush()
     await service.send_verification(user)
 
 
-def _placeholder() -> User:
+def _placeholder(name: str) -> User:
     return User(
         id=OFFICIAL_USER_ID,
         email="official@system.invalid",
-        display_name=OFFICIAL_NAME,
+        display_name=name,
         password_hash=UNUSABLE_PASSWORD,
         email_verified_at=None,
     )

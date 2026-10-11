@@ -51,8 +51,15 @@ export const selectUser = (state: WithSession) => state.session.user;
  * What the signed-in account may do. These only decide what the interface offers;
  * the server checks every request against the account as it is at that moment.
  */
-export const selectHasRole = (role: Role) => (state: WithSession) =>
-  state.session.user?.roles.includes(role) ?? false;
+export const selectRole = (state: WithSession): Role | undefined => state.session.user?.role;
+
+/** Whether the account's one role is this one, or one of these. */
+export const selectHasRole =
+  (...roles: Role[]) =>
+  (state: WithSession) => {
+    const role = state.session.user?.role;
+    return role !== undefined && roles.includes(role);
+  };
 
 /** An attribute of an admin, granted by root. Root holds every one of them. */
 export const selectCan = (permission: Permission) => (state: WithSession) =>

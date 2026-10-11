@@ -3,7 +3,7 @@ import { fn } from 'storybook/test';
 
 import { ICON_NAMES } from '../Icon';
 
-import { Button } from './Button';
+import { Button, buttonClassName } from './Button';
 
 const meta = {
   title: 'Components/Button',
@@ -42,3 +42,16 @@ export const Disabled: Story = { args: { disabled: true, children: 'Недост
 export const WithoutIcon: Story = { args: { icon: undefined, children: 'Без иконки' } };
 
 export const FullWidth: Story = { args: { fullWidth: true } };
+
+/** A link with the classes of a button (`buttonClassName`): the two cannot be told apart. */
+export const LinkAsButton: Story = {
+  render: (args) => (
+    <div style={{ display: 'flex', gap: 12 }}>
+      <Button {...args}>Новый курс</Button>
+      <a href="#new-lesson" className={buttonClassName({ variant: args.variant, size: args.size })}>
+        Новый урок
+      </a>
+    </div>
+  ),
+  args: { icon: undefined },
+};

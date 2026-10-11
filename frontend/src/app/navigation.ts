@@ -1,8 +1,10 @@
+import type { Role } from '@/shared/api/types';
+import { INTERFACES, type SectionId } from '@/shared/lib/roles';
 import type { Device, IconName } from '@/shared/ui/shell';
 
 /** A section of the application, as the bars and the menu list it. */
 export interface Section {
-  id: string;
+  id: SectionId;
   path: string;
   /** Key of its name in the `common` translations. */
   label: string;
@@ -11,28 +13,25 @@ export interface Section {
   also?: string[];
 }
 
-interface Roles {
-  teacher: boolean;
-  admin: boolean;
-  root: boolean;
-}
+const SECTIONS: Record<SectionId, Omit<Section, 'id'>> = {
+  hub: { path: '/', label: 'nav.hub', icon: 'overview', also: ['/courses', '/lessons', '/topics'] },
+  history: { path: '/history', label: 'nav.history', icon: 'timer' },
+  studio: { path: '/studio', label: 'nav.studio', icon: 'dictation' },
+  students: { path: '/teaching', label: 'nav.students', icon: 'user' },
+  moderation: { path: '/moderation', label: 'nav.moderation', icon: 'verified' },
+  access: { path: '/access', label: 'nav.access', icon: 'lock' },
+  glossary: { path: '/glossary', label: 'nav.glossary', icon: 'library' },
+  help: { path: '/help', label: 'nav.help', icon: 'help' },
+};
 
 /**
- * The sections an account sees, most used first. Settings are not one of them:
- * they belong to the account, and are reached from its menu.
+ * The sections of a role's interface, most used first (shared/lib/roles.ts says
+ * which). Settings are not one of them: they belong to the account, and are
+ * reached from its menu.
  */
-export function sectionsFor({ teacher, admin, root }: Roles): Section[] {
-  const sections: (Section | false)[] = [
-    { id: 'hub', path: '/', label: 'nav.hub', icon: 'overview', also: ['/courses', '/lessons', '/topics'] },
-    { id: 'history', path: '/history', label: 'nav.history', icon: 'timer' },
-    teacher && { id: 'studio', path: '/studio', label: 'nav.studio', icon: 'dictation' },
-    teacher && { id: 'students', path: '/teaching', label: 'nav.students', icon: 'user' },
-    admin && { id: 'moderation', path: '/moderation', label: 'nav.moderation', icon: 'verified' },
-    root && { id: 'access', path: '/access', label: 'nav.access', icon: 'lock' },
-    { id: 'glossary', path: '/glossary', label: 'nav.glossary', icon: 'library' },
-    { id: 'help', path: '/help', label: 'nav.help', icon: 'help' },
-  ];
-  return sections.filter((section): section is Section => section !== false);
+export function sectionsFor(role: Role | undefined): Section[] {
+  if (!role) return [];
+  return INTERFACES[role].sections.map((id) => ({ id, ...SECTIONS[id] }));
 }
 
 /**

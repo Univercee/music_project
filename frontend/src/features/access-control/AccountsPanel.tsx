@@ -4,14 +4,14 @@ import { useTranslation } from 'react-i18next';
 import {
   useListAccountsQuery,
   useSetAccountPermissionsMutation,
-  useSetAccountRolesMutation,
+  useSetAccountRoleMutation,
 } from '@/shared/api/endpoints';
 import { errorCode } from '@/shared/api/errors';
 import type { AccountOut, Permission, Role } from '@/shared/api/types';
 import { Button } from '@/shared/ui/Button';
 import { Alert, Badge as Chip, Card, SearchField, Spinner } from '@/shared/ui/primitives';
 
-/** Roles root can give and take. The root role itself belongs to one account for good. */
+/** Roles root can give. The root role itself belongs to one account for good. */
 export const ASSIGNABLE_ROLES: Exclude<Role, 'root'>[] = ['student', 'teacher', 'admin'];
 /** What an admin may be allowed to decide, beyond handing things over for moderation. */
 export const PERMISSIONS: Permission[] = [
@@ -27,8 +27,8 @@ function toggled<T>(list: T[], value: T, on: boolean): T[] {
 }
 
 /**
- * The accounts of the installation, for the root account: who holds which role and
- * what each admin may decide. Every change is sent at once and takes effect on the
+ * The accounts of the installation, for the root account: which role each has (one,
+ * and so which interface) and what each admin may decide. Every change is sent at once and takes effect on the
  * very next request of that account.
  */
 export function AccountsPanel() {
@@ -107,21 +107,12 @@ export function AccountsPanel() {
 
 function AccountRow({ account }: { account: AccountOut }) {
   const { t } = useTranslation('access');
-  const [setRoles, rolesState] = useSetAccountRolesMutation();
+  const [setRole, roleState] = useSetAccountRoleMutation();
   const [setPermissions, permissionsState] = useSetAccountPermissionsMutation();
-  const isRoot = account.roles.includes('root');
-  const isAdmin = account.roles.includes('admin');
-  const busy = rolesState.isLoading || permissionsState.isLoading;
-  const failure = rolesState.error ?? permissionsState.error;
-
-  const changeRole = (role: Exclude<Role, 'root'>, on: boolean) => {
-    const roles = toggled(
-      account.roles.filter((held) => held !== 'root'),
-      role,
-      on,
-    );
-    void setRoles({ id: account.id, roles });
-  };
+  const isRoot = account.role === 'root';
+  const isAdmin = account.role === 'admin';
+  const busy = roleState.isLoading || permissionsState.isLoading;
+  const failure = roleState.error ?? permissionsState.error;
 
   return (
     <li>
@@ -140,25 +131,21 @@ function AccountRow({ account }: { account: AccountOut }) {
           <p className="text-sm text-muted">{t('rootNote')}</p>
         ) : (
           <>
+            {/* One role, so one choice: taking a role means giving another. */}
             <fieldset disabled={busy} className="flex flex-wrap gap-x-5 gap-y-2">
-              <legend className="mb-1 text-sm font-medium">{t('roles')}</legend>
-              {ASSIGNABLE_ROLES.map((role) => {
-                const held = account.roles.includes(role);
-                // An account keeps at least one role.
-                const last = held && account.roles.length === 1;
-                return (
-                  <label key={role} className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={held}
-                      disabled={last}
-                      onChange={(event) => changeRole(role, event.target.checked)}
-                      className="size-4 accent-brand"
-                    />
-                    {t(`common:roles.${role}`)}
-                  </label>
-                );
-              })}
+              <legend className="mb-1 text-sm font-medium">{t('role')}</legend>
+              {ASSIGNABLE_ROLES.map((role) => (
+                <label key={role} className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name={`role-${account.id}`}
+                    checked={account.role === role}
+                    onChange={() => void setRole({ id: account.id, role })}
+                    className="size-4 accent-brand"
+                  />
+                  {t(`common:roles.${role}`)}
+                </label>
+              ))}
             </fieldset>
 
             {isAdmin ? (

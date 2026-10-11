@@ -88,10 +88,10 @@ SubjectDep = Annotated[Subject, Depends(get_subject)]
 
 
 def require_role(role: str) -> Callable[[User], Awaitable[User]]:
-    """A dependency that lets only accounts holding `role` through."""
+    """A dependency that lets only accounts of this role through."""
 
     async def check(user: CurrentUser) -> User:
-        if role not in user.role_set:
+        if user.role != role:
             raise ForbiddenError(f"the {role} role is required", code=f"{role}_required")
         return user
 

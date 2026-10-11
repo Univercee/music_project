@@ -40,6 +40,7 @@ x-backend: &backend
     FML_SMTP_USERNAME: ${FML_SMTP_USERNAME:-}
     FML_SMTP_PASSWORD: ${FML_SMTP_PASSWORD:-}
     FML_SMTP_STARTTLS: ${FML_SMTP_STARTTLS:-true}
+    FML_APP_NAME: ${FML_APP_NAME:-ProjectMusic}
     FML_MAIL_FROM: ${FML_MAIL_FROM:-}
     # The address people open the application at: the base of the links sent by mail.
     FML_PUBLIC_URL: "${FML_PUBLIC_URL:?set FML_PUBLIC_URL to the address people open, like https://learn.example.com}"
@@ -88,6 +89,7 @@ services:
       target: runtime
       args:
         BUILD_ID: ${BUILD_ID:-local}
+        APP_NAME: ${FML_APP_NAME:-ProjectMusic}
     restart: unless-stopped
 
   gateway:

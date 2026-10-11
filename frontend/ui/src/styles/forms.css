@@ -1,0 +1,121 @@
+/*
+ * The browser's own form controls, drawn in the kit's colours and shapes: a
+ * checkbox, a radio button, a slider and a `select` look the same in every browser
+ * and under every system theme. Components of the kit (Toggle, Select, TextField)
+ * are for new interfaces; these rules are for the controls an application writes as
+ * plain HTML.
+ */
+
+/*
+ * The kit is light only. Without this a browser set to a dark theme draws its own
+ * controls dark: unchecked boxes turn black and lists of options go dark on a light page.
+ */
+:root {
+  color-scheme: light;
+  accent-color: var(--hs-color-primary-default);
+}
+
+/* ---- checkbox and radio */
+input[type='checkbox'],
+input[type='radio'] {
+  appearance: none;
+  display: inline-grid;
+  flex: none;
+  place-content: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1.5px solid var(--hs-color-border-strong);
+  background: var(--hs-color-bg-surface);
+  color: var(--hs-color-text-on-primary);
+  vertical-align: middle;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+input[type='checkbox'] {
+  border-radius: 5px;
+}
+input[type='radio'] {
+  border-radius: var(--hs-radius-full);
+}
+input[type='checkbox']:hover:not(:disabled),
+input[type='radio']:hover:not(:disabled) {
+  border-color: var(--hs-color-primary-default);
+}
+input[type='checkbox']:checked,
+input[type='radio']:checked {
+  border-color: var(--hs-color-primary-default);
+  background: var(--hs-color-primary-default);
+}
+/* The marks are shapes filled with the current colour: they survive forced colours. */
+input[type='checkbox']:checked::after {
+  content: '';
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  clip-path: polygon(14% 52%, 0 66%, 38% 100%, 100% 22%, 86% 8%, 38% 70%);
+}
+input[type='radio']:checked::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: var(--hs-radius-full);
+  background: currentColor;
+}
+input[type='checkbox']:focus-visible,
+input[type='radio']:focus-visible {
+  outline: none;
+  box-shadow: var(--hs-focus-lavender);
+}
+input[type='checkbox']:disabled,
+input[type='radio']:disabled {
+  border-color: var(--hs-color-border-default);
+  background: var(--hs-color-bg-muted);
+  cursor: not-allowed;
+}
+input[type='checkbox']:checked:disabled,
+input[type='radio']:checked:disabled {
+  background: var(--hs-color-border-strong);
+}
+
+/* ---- slider */
+input[type='range'] {
+  accent-color: var(--hs-color-primary-default);
+  cursor: pointer;
+}
+
+/* ---- select: the closed control; the list it opens is the browser's, in the light scheme */
+select:not([multiple], [size]) {
+  appearance: none;
+  min-height: 36px;
+  padding: 0 36px 0 14px;
+  border: 1px solid var(--hs-color-border-default);
+  border-radius: var(--hs-radius-full);
+  /* The chevron of the kit's Select; its colour is --hs-color-text-secondary, written out
+     because a data URI cannot read a custom property. */
+  background: var(--hs-color-bg-surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2348454f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 12px center / 16px 16px;
+  color: var(--hs-color-text-primary);
+  font: var(--hs-type-body-s);
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+select:not([multiple], [size]):hover:not(:disabled) {
+  border-color: var(--hs-color-border-strong);
+}
+select:not([multiple], [size]):focus-visible {
+  outline: none;
+  border-color: var(--hs-color-primary-default);
+  box-shadow: var(--hs-focus-lavender);
+}
+select:disabled {
+  background-color: var(--hs-color-bg-muted);
+  opacity: 0.6;
+  cursor: not-allowed;
+}

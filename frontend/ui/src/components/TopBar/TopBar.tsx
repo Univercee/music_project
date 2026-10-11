@@ -25,8 +25,10 @@ export interface TopBarProps {
   badge?: ReactNode;
   /** The reference pitch, shown on desktop: "A4 = 440 Hz". */
   pitch?: string;
-  /** Controls of the application's own, before the avatar. Desktop only: there is no room elsewhere. */
+  /** Controls of the application's own, before the avatar, on every device: keep them few. */
   actions?: ReactNode;
+  /** Whether there is an account to show: false for a visitor who is not signed in. */
+  account?: boolean;
   /** Called by the menu button, which tablets and phones show: for what the bar has no room for. */
   onMenu?: () => void;
   menuLabel?: string;
@@ -55,6 +57,7 @@ export function TopBar({
   badge,
   pitch,
   actions,
+  account = true,
   onMenu,
   menuLabel = 'Settings',
   menuIcon = 'tune',
@@ -113,9 +116,11 @@ export function TopBar({
         {onMenu ? (
           <IconButton icon={menuIcon} variant="ghost" label={menuLabel} className={styles.menu} aria-expanded={menuOpen} onClick={onMenu} />
         ) : null}
-        <button type="button" className={styles.avatar} aria-label={accountLabel} title={accountLabel} aria-expanded={accountOpen} onClick={onAccount}>
-          <Icon name="user" size={16} />
-        </button>
+        {account ? (
+          <button type="button" className={styles.avatar} aria-label={accountLabel} title={accountLabel} aria-expanded={accountOpen} onClick={onAccount}>
+            <Icon name="user" size={16} />
+          </button>
+        ) : null}
       </div>
     </header>
   );

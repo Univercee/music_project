@@ -33,7 +33,7 @@ describe('the showcase', () => {
   it('shows the foundations and every icon', () => {
     width(1440);
     render(<App />);
-    for (const title of ['Цвет', 'Типографика', 'Отступы', 'Скругления', 'Тени и фокус', 'Полосы прокрутки', 'Брейкпоинты и сетка']) {
+    for (const title of ['Цвет', 'Типографика', 'Отступы', 'Скругления', 'Тени и фокус', 'Полосы прокрутки', 'Элементы форм', 'Брейкпоинты и сетка']) {
       expect(screen.getByRole('heading', { level: 3, name: title })).toBeInTheDocument();
     }
     const icons = within(screen.getByRole('region', { name: /Иконки/ }));

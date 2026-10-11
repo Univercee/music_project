@@ -8,7 +8,7 @@ import uuid
 from collections.abc import Iterable
 from datetime import timedelta
 
-from sqlalchemy import delete, exists, func, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -19,7 +19,6 @@ from app.auth.models import (
     EmailVerification,
     RefreshToken,
     User,
-    UserRole,
 )
 from app.auth.permissions import PERMISSIONS
 from app.auth.schemas import RegisterIn, UserPatch
@@ -71,8 +70,7 @@ class AuthService:
             # release, whose accounts never had to be confirmed.
             email_verified_at=None,
         )
-        roles = {ROLE_STUDENT, ROLE_TEACHER} if data.role == ROLE_TEACHER else {ROLE_STUDENT}
-        self.assign_roles(user, roles)
+        self.assign_role(user, ROLE_TEACHER if data.role == ROLE_TEACHER else ROLE_STUDENT)
         self._session.add(user)
         try:
             await self._session.flush()
@@ -151,6 +149,7 @@ class AuthService:
             public_url=self._settings.public_url,
             token=token,
             ttl_hours=ttl,
+            app_name=self._settings.app_name,
         )
         try:
             await self._mailer.send(mail)
@@ -214,46 +213,43 @@ class AuthService:
 
     # -------------------------------------------------------------------------- roles
 
-    def assign_roles(self, user: User, roles: Iterable[str]) -> None:
-        """Replace the account's roles. Does not commit."""
-        wanted = set(roles)
-        unknown = wanted - set(ROLES)
-        if unknown:
-            raise ValueError(f"unknown role: {sorted(unknown)[0]!r}")
-        kept = [row for row in user.role_rows if row.role in wanted]
-        held = {row.role for row in kept}
-        user.role_rows = kept + [UserRole(role=role) for role in ROLES if role in wanted - held]
-        if ROLE_ADMIN not in wanted and ROLE_ROOT not in wanted:
+    def assign_role(self, user: User, role: str) -> None:
+        """Give the account this role in place of the one it has. Does not commit."""
+        if role not in ROLES:
+            raise ValueError(f"unknown role: {role!r}")
+        user.role = role
+        # Permissions are an admin's; root holds them all without rows of its own.
+        if role != ROLE_ADMIN:
             user.permission_rows = []
 
     async def become_teacher(self, user: User) -> User:
-        """What choosing "teacher" at registration does, for an account that chose otherwise."""
-        self.assign_roles(user, user.role_set | {ROLE_TEACHER})
+        """What choosing "teacher" at registration does, for a student who chose otherwise."""
+        if user.role == ROLE_TEACHER:
+            return user
+        if user.role != ROLE_STUDENT:
+            # An admin who became a teacher would stop being an admin: that is root's call.
+            raise ConflictError("only a student can become a teacher", code="not_a_student")
+        self.assign_role(user, ROLE_TEACHER)
         await self._session.commit()
         return user
 
-    async def grant_role(self, email: str, role: str) -> User:
-        return await self._change_role(email, role, grant=True)
-
-    async def revoke_role(self, email: str, role: str) -> User:
-        return await self._change_role(email, role, grant=False)
-
-    async def _change_role(self, email: str, role: str, *, grant: bool) -> User:
+    async def set_role_by_email(self, email: str, role: str) -> User:
         """For operators with access to the server (scripts/roles.py)."""
         if role not in ASSIGNABLE_ROLES:
             raise ValueError(f"the role {role!r} cannot be given or taken")
         user = await self.require_by_email(email)
-        roles = user.role_set | {role} if grant else user.role_set - {role}
-        if not roles:
-            raise ValueError("an account needs at least one role")
-        self.assign_roles(user, roles)
+        if user.role == ROLE_ROOT:
+            raise ValueError("the root account keeps its role")
+        self.assign_role(user, role)
         await self._session.commit()
         return user
 
-    async def set_roles(self, user_id: uuid.UUID, roles: Iterable[str]) -> User:
+    async def set_role(self, user_id: uuid.UUID, role: str) -> User:
         """Root's decision about another account. The root account itself is never changed."""
+        if role not in ASSIGNABLE_ROLES:
+            raise ForbiddenError("this role cannot be given", code="role_not_assignable")
         user = await self._managed(user_id)
-        self.assign_roles(user, set(roles) & set(ASSIGNABLE_ROLES))
+        self.assign_role(user, role)
         await self._session.commit()
         return user
 
@@ -262,7 +258,7 @@ class AuthService:
     ) -> User:
         """Replace the attributes of an admin."""
         user = await self._managed(user_id)
-        if ROLE_ADMIN not in user.role_set:
+        if user.role != ROLE_ADMIN:
             raise ConflictError("only an admin can hold permissions", code="not_an_admin")
         wanted = set(permissions) & set(PERMISSIONS)
         kept = [row for row in user.permission_rows if row.permission in wanted]
@@ -279,7 +275,7 @@ class AuthService:
         user = await self._session.get(User, user_id)
         if user is None:
             raise NotFoundError("no such account", code="user_not_found")
-        if ROLE_ROOT in user.role_set:
+        if user.role == ROLE_ROOT:
             raise ForbiddenError("the root account cannot be changed", code="root_immutable")
         return user
 
@@ -294,9 +290,7 @@ class AuthService:
                 User.email.like(pattern) | func.lower(User.display_name).like(pattern)
             )
         if role:
-            statement = statement.where(
-                exists().where(UserRole.user_id == User.id, UserRole.role == role)
-            )
+            statement = statement.where(User.role == role)
         if cursor:
             statement = statement.where(User.email > cursor)
         users = list(await self._session.scalars(statement))
@@ -307,11 +301,7 @@ class AuthService:
     # --------------------------------------------------------------------- the root
 
     async def root(self) -> User | None:
-        user: User | None = await self._session.scalar(
-            select(User)
-            .join(UserRole, UserRole.user_id == User.id)
-            .where(UserRole.role == ROLE_ROOT)
-        )
+        user: User | None = await self._session.scalar(select(User).where(User.role == ROLE_ROOT))
         return user
 
     async def set_disabled(self, user: User, disabled: bool) -> None:

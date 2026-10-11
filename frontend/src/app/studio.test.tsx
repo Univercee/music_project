@@ -89,7 +89,7 @@ function show(path: string) {
         email: 'a@b.c',
         displayName: 'A',
         locale: 'en',
-        roles: ['student', 'teacher'],
+        role: 'teacher',
         permissions: [],
         settings: {},
       },

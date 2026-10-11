@@ -16,6 +16,11 @@ interface TooltipProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'content'> 
   content: ReactNode;
   children: ReactNode;
   className?: string;
+  /**
+   * Whether the text takes focus by itself. False inside a link or a button, which is
+   * what takes the focus there: the hint then follows the pointer and the focus of that element.
+   */
+  focusable?: boolean;
 }
 
 /** How close to the edge of the window a hint may come, in pixels. */
@@ -31,7 +36,7 @@ const LINGER_MS = 150;
  * The text is reachable with Tab and tied to its hint with `aria-describedby`, so a
  * screen reader reads the hint after the text.
  */
-export function Tooltip({ content, children, className, ...rest }: TooltipProps) {
+export function Tooltip({ content, children, className, focusable = true, ...rest }: TooltipProps) {
   const id = useId();
   const [open, setOpen] = useState(false);
   // How far the hint is moved sideways to stay inside the window.
@@ -80,7 +85,7 @@ export function Tooltip({ content, children, className, ...rest }: TooltipProps)
         }
       }}
     >
-      <span {...rest} tabIndex={0} aria-describedby={open ? id : undefined} className={className}>
+      <span {...rest} tabIndex={focusable ? 0 : undefined} aria-describedby={open ? id : undefined} className={className}>
         {children}
       </span>
       {open ? (

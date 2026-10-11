@@ -68,7 +68,7 @@ export function LessonPlayer({ lesson, initialStep, unrestricted = false }: Less
     <article>
       <header className="mb-5">
         <p className="text-sm text-muted">
-          <RichText text={lesson.title} />
+          <RichText text={lesson.title} hints />
         </p>
         <div className="mt-2 flex items-center gap-3">
           <ProgressBar value={(index + 1) / total} label={t('lesson.progress')} />
@@ -80,7 +80,7 @@ export function LessonPlayer({ lesson, initialStep, unrestricted = false }: Less
 
       <Card className="space-y-6">
         <h1 ref={heading} tabIndex={-1} className="text-xl font-bold outline-none sm:text-2xl">
-          <RichText text={step.title ?? lesson.title} />
+          <RichText text={step.title ?? lesson.title} hints />
         </h1>
         {step.kind === 'theory' ? (
           step.blocks.map((block, blockIndex) => <BlockView key={blockIndex} block={block} />)

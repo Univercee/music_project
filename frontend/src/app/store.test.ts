@@ -1,3 +1,4 @@
+import type { SettingsState } from '@/features/settings/settingsSlice';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -94,7 +95,7 @@ describe('outbox delivery', () => {
           email: 'a@b.c',
           displayName: 'A',
           locale: 'en',
-          roles: ['student'],
+          role: 'student',
           permissions: [],
           settings: {},
         },
@@ -218,7 +219,8 @@ describe('outbox delivery', () => {
 describe('what is persisted', () => {
   it('restores preferences and queued work, with in-flight items back in line', () => {
     const store = createStore({
-      settings: { noteNaming: 'solfege', volume: 0.3, latencyOffsetMs: 120 },
+      // As saved before the switch for terms existed: without it.
+      settings: { noteNaming: 'solfege', volume: 0.3, latencyOffsetMs: 120 } as SettingsState,
       outbox: {
         items: [{ id: 'k', kind: 'position', lessonId: 'l', stepIndex: 2, status: 'queued' }],
         failures: {},
@@ -228,6 +230,8 @@ describe('what is persisted', () => {
       noteNaming: 'solfege',
       volume: 0.3,
       latencyOffsetMs: 120,
+      // What a device that never chose gets: terms marked and explained.
+      termHints: true,
     });
     expect(store.getState().outbox.items).toHaveLength(1);
     // The session is never restored from storage.

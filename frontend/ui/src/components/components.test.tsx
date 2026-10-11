@@ -8,7 +8,7 @@ import * as kit from '../index';
 
 import { Alert } from './Alert';
 import { BottomTabBar } from './BottomTabBar';
-import { Button } from './Button';
+import { Button, buttonClassName } from './Button';
 import { Card } from './Card';
 import { Chip } from './Chip';
 import { Icon, ICON_NAMES } from './Icon';
@@ -106,6 +106,23 @@ describe('Button sizes and the text variant', () => {
       </Button>,
     );
     expect(screen.getByRole('button', { name: 'Resend' })).toHaveAttribute('data-variant', 'text');
+  });
+});
+
+describe('a link drawn as a button', () => {
+  it('gets exactly the classes the button has', () => {
+    render(
+      <>
+        <Button variant="ghost" size="sm">
+          Button
+        </Button>
+        <a href="#x" className={buttonClassName({ variant: 'ghost', size: 'sm' })}>
+          Link
+        </a>
+      </>,
+    );
+    expect(screen.getByRole('link', { name: 'Link' }).className).toBe(screen.getByRole('button', { name: 'Button' }).className);
+    expect(buttonClassName()).toBe(buttonClassName({ variant: 'primary', size: 'md' }));
   });
 });
 
@@ -469,6 +486,12 @@ describe('TopBar', () => {
   it('has a place for the application\'s own controls', () => {
     render(<TopBar brand="Kit" links={links} activeId="overview" actions={<button type="button">Sign out</button>} />);
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+  });
+
+  it('has no avatar when there is no account to show', () => {
+    render(<TopBar brand="Kit" links={[]} activeId="" account={false} actions={<button type="button">English</button>} />);
+    expect(screen.queryByRole('button', { name: 'Account' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'English' })).toBeInTheDocument();
   });
 
   it('says whether its menus are open, and shows the menu icon it is given', () => {

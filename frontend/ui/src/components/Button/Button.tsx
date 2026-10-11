@@ -28,6 +28,15 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
 }
 
+/**
+ * The classes of a button, for an element that is not one: a link that leads
+ * somewhere but reads as an action ("New lesson", "Take the test"). It then looks
+ * exactly like the `Button` beside it, on every device.
+ */
+export function buttonClassName({ variant = 'primary', size = 'md', fullWidth = false }: { variant?: ButtonVariant; size?: ButtonSize; fullWidth?: boolean } = {}): string {
+  return cx(styles.button, styles[variant], size === 'sm' && styles.sm, fullWidth && styles.fullWidth);
+}
+
 /** A labelled action. Its height follows the device: 36, 40 or 44 px (`sm`: 32 px everywhere). */
 export function Button({
   variant = 'primary',
@@ -43,7 +52,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={cx(styles.button, styles[variant], size === 'sm' && styles.sm, fullWidth && styles.fullWidth, className)}
+      className={cx(buttonClassName({ variant, size, fullWidth }), className)}
       aria-pressed={pressed}
       data-variant={variant}
       {...rest}

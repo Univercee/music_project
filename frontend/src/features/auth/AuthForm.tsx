@@ -9,6 +9,7 @@ import {
 } from '@/shared/api/endpoints';
 import { errorCode } from '@/shared/api/errors';
 import { useContentLocale } from '@/shared/lib/locale';
+import { homeFor } from '@/shared/lib/roles';
 import { Button } from '@/shared/ui/Button';
 import { Alert, Card, TextField } from '@/shared/ui/primitives';
 
@@ -31,7 +32,8 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
 
   const state = mode === 'login' ? loginState : registerState;
   const code = state.error ? (errorCode(state.error) ?? 'unknown') : null;
-  const returnTo = (location.state as { from?: string } | null)?.from ?? '/';
+  // The page that asked for the sign-in, if one did.
+  const returnTo = (location.state as { from?: string } | null)?.from;
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -39,7 +41,9 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
       await register({ email, password, displayName: displayName.trim(), locale, role });
       return;
     }
-    if ('data' in (await login({ email, password }))) await navigate(returnTo, { replace: true });
+    const signedIn = await login({ email, password });
+    // Back to where the sign-in was asked for, or to where the interface of this role starts.
+    if (signedIn.data) await navigate(returnTo ?? homeFor(signedIn.data.user.role), { replace: true });
   };
 
   // Registered: nothing more to fill in here until the link in the mail is opened.

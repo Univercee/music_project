@@ -6,16 +6,18 @@ import { LatencyCalibration } from '@/features/settings/LatencyCalibration';
 import {
   noteNamingChanged,
   selectSettings,
+  termHintsChanged,
   volumeChanged,
 } from '@/features/settings/settingsSlice';
 import { MyTeachers } from '@/features/teaching/MyTeachers';
+import { LEARNERS } from '@/shared/lib/roles';
 import type { NoteNaming } from '@/music/i18n/format';
 import { useMusicFormatter } from '@/music/i18n/MusicI18n';
 import { useBecomeTeacherMutation } from '@/shared/api/endpoints';
 import { selectUser } from '@/shared/api/sessionSlice';
 import { useAppDispatch } from '@/shared/lib/hooks';
 import { Button } from '@/shared/ui/Button';
-import { Alert, Card, PageTitle } from '@/shared/ui/primitives';
+import { Alert, Card, PageTitle, Toggle } from '@/shared/ui/primitives';
 
 const NAMING_OPTIONS: (NoteNaming | 'auto')[] = ['auto', 'letters', 'solfege'];
 
@@ -37,11 +39,10 @@ export function SettingsPage() {
           <Card className="space-y-3">
             <h2 className="text-lg font-semibold">{t('settings.account.title')}</h2>
             <p>
-              {t('settings.account.roles', {
-                roles: user.roles.map((role) => t(`roles.${role}`)).join(', '),
-              })}
+              {t('settings.account.role', { role: t(`roles.${user.role}`) })}
             </p>
-            {user.roles.includes('teacher') ? null : (
+            {/* The one change of role an account makes by itself. */}
+            {user.role !== 'student' ? null : (
               <>
                 <p className="text-sm text-muted">{t('settings.account.teacherHelp')}</p>
                 <Button
@@ -61,7 +62,8 @@ export function SettingsPage() {
           </Card>
         ) : null}
 
-        {user ? <MyTeachers /> : null}
+        {/* Teachers of one's own are for those who learn. */}
+        {user && LEARNERS.includes(user.role) ? <MyTeachers /> : null}
 
         <Card className="space-y-3">
           <h2 className="text-lg font-semibold">{t('settings.language')}</h2>
@@ -90,6 +92,16 @@ export function SettingsPage() {
               notes: ['C4', 'F#4', 'Bb4'].map((note) => formatter.note(note)).join(', '),
             })}
           </p>
+        </Card>
+
+        <Card className="space-y-3">
+          <h2 className="text-lg font-semibold">{t('settings.terms.title')}</h2>
+          <Toggle
+            label={t('settings.terms.label')}
+            description={t('settings.terms.help')}
+            checked={settings.termHints}
+            onChange={(on) => dispatch(termHintsChanged(on))}
+          />
         </Card>
 
         <Card className="space-y-3">

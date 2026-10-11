@@ -32,7 +32,7 @@ function MusicProviders({ children }: { children: ReactNode }) {
   const settings = useSelector(selectSettings);
   const { data: glossary } = useGetGlossaryQuery(lang);
   return (
-    <MusicI18nProvider glossary={glossary} naming={settings.noteNaming} termLink={glossaryLink}>
+    <MusicI18nProvider glossary={glossary} naming={settings.noteNaming} termLink={glossaryLink} termMarks={settings.termHints}>
       <AudioProvider volume={settings.volume} latencyOffsetMs={settings.latencyOffsetMs}>
         {children}
       </AudioProvider>

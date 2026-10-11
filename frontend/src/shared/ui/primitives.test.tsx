@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { Button } from './Button';
+import { Button, linkButton } from './Button';
 import { Alert, Badge, Card, PageTitle, ProgressBar, SearchField, Select, Spinner, TextField } from './primitives';
 
 describe('Button', () => {
@@ -15,6 +15,23 @@ describe('Button', () => {
   ] as const)('draws %s as the kit\'s %s', (variant, kit) => {
     render(<Button variant={variant}>Go</Button>);
     expect(screen.getByRole('button', { name: 'Go' })).toHaveAttribute('data-variant', kit);
+  });
+
+  it('gives a link the very look of the button of the same variant', () => {
+    render(
+      <>
+        <Button>New course</Button>
+        <Button variant="secondary">Preview</Button>
+        <a href="/new" className={linkButton()}>
+          New lesson
+        </a>
+        <a href="/back" className={linkButton('secondary')}>
+          Back
+        </a>
+      </>,
+    );
+    expect(screen.getByRole('link', { name: 'New lesson' }).className).toBe(screen.getByRole('button', { name: 'New course' }).className);
+    expect(screen.getByRole('link', { name: 'Back' }).className).toBe(screen.getByRole('button', { name: 'Preview' }).className);
   });
 
   it('is a plain button that passes everything on', async () => {

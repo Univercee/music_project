@@ -10,6 +10,7 @@ import { useFinishAttemptMutation } from '@/shared/api/endpoints';
 import { errorCode } from '@/shared/api/errors';
 import type { Answer, AttemptOut } from '@/shared/api/types';
 import { cn } from '@/shared/lib/cn';
+import { useHeld } from '@/shared/lib/hooks';
 import { useContentLocale } from '@/shared/lib/locale';
 import { Button, linkButton } from '@/shared/ui/Button';
 import { Alert, Card, Spinner } from '@/shared/ui/primitives';
@@ -22,6 +23,9 @@ interface AssessmentRunnerProps {
   /** Where "back" leads from the results: the course the target belongs to, or the hub. */
   back: BackLink;
 }
+
+/** How long answers may wait to be sent before the page says so. Sending one takes far less. */
+export const UNDELIVERED_NOTICE_MS = 2000;
 
 export interface BackLink {
   to: string;
@@ -70,6 +74,8 @@ function Sitting({ attempt, submit }: SittingProps) {
   const lang = useContentLocale();
   const [finish, finishState] = useFinishAttemptMutation();
   const undelivered = useUndeliveredAnswers(attempt.id);
+  // Every answer is undelivered for the moment it takes to send: say so only if it lasts.
+  const stuck = useHeld(undelivered > 0, UNDELIVERED_NOTICE_MS);
   const [index, setIndex] = useState(() => {
     const firstOpen = attempt.items.findIndex((item) => !item.result);
     return firstOpen === -1 ? 0 : firstOpen;
@@ -138,7 +144,11 @@ function Sitting({ attempt, submit }: SittingProps) {
         </Button>
       </div>
 
-      {undelivered > 0 ? <Alert tone="warn">{t('assessment.undelivered')}</Alert> : null}
+      {stuck ? (
+        <Alert tone="warn" live>
+          {t('assessment.undelivered')}
+        </Alert>
+      ) : null}
       {confirming && unanswered > 0 ? (
         <Alert tone="warn" live title={t('assessment.unanswered', { count: unanswered })}>
           <div className="mt-2 flex flex-wrap gap-2">

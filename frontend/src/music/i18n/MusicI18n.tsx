@@ -9,6 +9,7 @@ export type TermLink = (termKey: string) => ReactNode;
 
 const FormatterContext = createContext<MusicFormatter>(createMusicFormatter(undefined, null));
 const TermLinkContext = createContext<TermLink | null>(null);
+const TermMarksContext = createContext(true);
 
 interface MusicI18nProviderProps {
   glossary: Glossary | undefined;
@@ -16,6 +17,8 @@ interface MusicI18nProviderProps {
   naming: NoteNaming | null;
   /** Shown under the hint of a term. Without it, hints have no link. */
   termLink?: TermLink;
+  /** Whether terms are set apart in texts and explain themselves. On unless the learner turned it off. */
+  termMarks?: boolean;
   children: ReactNode;
 }
 
@@ -28,12 +31,15 @@ export function MusicI18nProvider({
   glossary,
   naming,
   termLink,
+  termMarks = true,
   children,
 }: MusicI18nProviderProps) {
   const formatter = useMemo(() => createMusicFormatter(glossary, naming), [glossary, naming]);
   return (
     <FormatterContext value={formatter}>
-      <TermLinkContext value={termLink ?? null}>{children}</TermLinkContext>
+      <TermLinkContext value={termLink ?? null}>
+        <TermMarksContext value={termMarks}>{children}</TermMarksContext>
+      </TermLinkContext>
     </FormatterContext>
   );
 }
@@ -44,4 +50,9 @@ export function useMusicFormatter(): MusicFormatter {
 
 export function useTermLink(): TermLink | null {
   return useContext(TermLinkContext);
+}
+
+/** Whether terms are marked in texts at all (the learner's choice). */
+export function useTermMarks(): boolean {
+  return useContext(TermMarksContext);
 }

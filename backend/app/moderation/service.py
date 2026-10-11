@@ -10,7 +10,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth.models import RefreshToken, User, UserRole
+from app.auth.models import RefreshToken, User
 from app.content.access import require_view
 from app.content.catalog_store import BLOCKED, OK, UNDER_REVIEW, CourseRow, LessonRow
 from app.content.hub import pick
@@ -104,7 +104,7 @@ class ModerationService:
             raise _not_found(USER)
         if user.id == actor.id:
             raise ConflictError("you cannot report yourself", code="own_account")
-        if ROLE_ROOT in user.role_set:
+        if user.role == ROLE_ROOT:
             raise ForbiddenError("the root account is not moderated", code="root_immutable")
         if user.blocked_at is not None:
             raise ConflictError("this account is blocked already", code="already_blocked")
@@ -274,10 +274,9 @@ class ModerationService:
         """Accounts an admin can report, by name or e-mail. Root is not among them."""
         authorize(actor, "read", MODERATION, code="admin_required")
         limit = min(limit, MAX_PAGE)
-        is_root = select(UserRole.user_id).where(UserRole.role == ROLE_ROOT).scalar_subquery()
         statement = (
             select(User)
-            .where(User.id.notin_(select(is_root)), User.email_verified_at.is_not(None))
+            .where(User.role != ROLE_ROOT, User.email_verified_at.is_not(None))
             .order_by(User.email)
             .limit(limit + 1)
         )
@@ -308,7 +307,7 @@ class ModerationService:
                     id=user.id,
                     display_name=user.display_name,
                     email=user.email,
-                    roles=user.roles,
+                    role=user.role,
                     blocked=user.blocked_at is not None,
                     blocked_reason=user.blocked_reason,
                     open_case=open_cases.get(str(user.id)),

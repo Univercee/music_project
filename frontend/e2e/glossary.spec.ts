@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 import {
+  openCourse,
+  openSettings,
   registerViaApi,
   signIn,
   switchLanguage,
@@ -64,4 +66,58 @@ test('a question marks its terms without explaining them', async ({ page, reques
     await expect(page.getByRole('tooltip')).toHaveCount(0);
   }
   await expect(page.locator('main [tabindex="0"][data-term]')).toHaveCount(0);
+});
+
+test('terms explain themselves outside theory too, and the learner can turn all of it off', async ({
+  page,
+  request,
+}) => {
+  const email = uniqueEmail();
+  await registerViaApi(request, email);
+  await signIn(page, email);
+  await openCourse(page);
+
+  // In the list of lessons a term sits inside a link: it is explained to the pointer,
+  // without a link of its own and without taking the focus from the lesson's link.
+  const inLink = page.getByRole('link', { name: /Notes on the staff/ }).locator('[data-term="term:staff"]').first();
+  await inLink.hover();
+  const hint = page.getByRole('tooltip');
+  await expect(hint).toContainText('Five parallel lines on which music is written.');
+  await expect(hint.getByRole('link')).toHaveCount(0);
+  await expect(inLink).not.toHaveAttribute('tabindex');
+  await page.mouse.move(0, 0);
+  await expect(hint).toHaveCount(0);
+
+  // One switch in the settings for both the marks and the hints; it is on by default.
+  await openSettings(page);
+  const marks = page.getByRole('switch', { name: 'Highlight terms and explain them' });
+  await expect(marks).toHaveAttribute('aria-checked', 'true');
+  await marks.click();
+  await expect(marks).toHaveAttribute('aria-checked', 'false');
+
+  await page.goto('/lessons/notes-on-the-staff');
+  await expect(page.locator('.prose-lesson').first()).toContainText('Music is written on a staff');
+  await expect(page.locator('[data-term]')).toHaveCount(0);
+  // The choice is the device's: it is still made after a reload.
+  await page.reload();
+  await expect(page.locator('.prose-lesson').first()).toContainText('Music is written on a staff');
+  await expect(page.locator('[data-term]')).toHaveCount(0);
+
+  await openSettings(page);
+  await page.getByRole('switch', { name: 'Highlight terms and explain them' }).click();
+  await page.goto('/lessons/notes-on-the-staff');
+  await expect(page.locator('.prose-lesson [data-term="term:staff"]').first()).toBeVisible();
+});
+
+test('a visitor finds the language in the bar, and no account there', async ({ page }) => {
+  await page.goto('/login');
+  const bar = page.getByRole('banner');
+  await expect(bar.getByText('ProjectMusic').first()).toBeVisible();
+  await expect(page).toHaveTitle('ProjectMusic');
+  await expect(bar.getByRole('button', { name: 'Account' })).toHaveCount(0);
+
+  await bar.getByRole('combobox', { name: 'Language' }).click();
+  await page.getByRole('option', { name: 'Русский' }).click();
+  await expect(page.getByRole('heading', { name: 'Вход' })).toBeVisible();
+  await expect(bar.getByRole('combobox', { name: 'Язык' })).toContainText('Русский');
 });

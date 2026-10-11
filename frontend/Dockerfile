@@ -27,6 +27,9 @@ FROM deps AS build
 # Identifies the build; used to bust caches of translation files.
 ARG BUILD_ID=local
 ENV VITE_BUILD_ID=$BUILD_ID
+# The name of the product, as the interface shows it (FML_APP_NAME of the installation).
+ARG APP_NAME=ProjectMusic
+ENV VITE_APP_NAME=$APP_NAME
 COPY . .
 RUN pnpm build
 

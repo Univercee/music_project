@@ -1,53 +1,64 @@
 import { describe, expect, it } from 'vitest';
 
+import type { Role } from '@/shared/api/types';
+
 import { activeSection, sectionsFor, splitSections } from './navigation';
 
-const everyone = { teacher: false, admin: false, root: false };
-const ids = (roles: Partial<typeof everyone>) => sectionsFor({ ...everyone, ...roles }).map((section) => section.id);
+const ids = (role: Role | undefined) => sectionsFor(role).map((section) => section.id);
 
 describe('the sections of the application', () => {
-  it('are those the account has a use for, most used first', () => {
-    expect(ids({})).toEqual(['hub', 'history', 'glossary', 'help']);
-    expect(ids({ teacher: true })).toEqual(['hub', 'history', 'studio', 'students', 'glossary', 'help']);
-    expect(ids({ admin: true, root: true })).toEqual(['hub', 'history', 'moderation', 'access', 'glossary', 'help']);
+  it('are those of the role\'s interface, in its order', () => {
+    expect(ids('student')).toEqual(['hub', 'history', 'glossary', 'help']);
+    expect(ids('teacher')).toEqual(['studio', 'students', 'hub', 'history', 'glossary', 'help']);
+    expect(ids('admin')).toEqual(['moderation', 'hub', 'glossary', 'help']);
+    expect(ids('root')).toEqual(['access', 'moderation', 'hub', 'help']);
+    expect(ids(undefined)).toEqual([]);
   });
 
-  it('do not include the settings: those are the account\'s', () => {
-    expect(ids({ teacher: true, admin: true, root: true })).not.toContain('settings');
+  it('each lead somewhere, under a name and an icon', () => {
+    for (const role of ['student', 'teacher', 'admin', 'root'] as const) {
+      for (const section of sectionsFor(role)) {
+        expect(section.path, section.id).toMatch(/^\//);
+        expect(section.label, section.id).toBe(`nav.${section.id === 'students' ? 'students' : section.id}`);
+        expect(section.icon, section.id).toBeTruthy();
+      }
+    }
   });
 
   it('are split between what a device shows and what is left, with nothing in both', () => {
-    const sections = sectionsFor({ teacher: true, admin: true, root: true });
     const split = (device: 'desktop' | 'tablet' | 'mobile') => {
-      const { shown, more } = splitSections(sections, device);
+      const { shown, more } = splitSections(sectionsFor('teacher'), device);
       return [shown.map((section) => section.id), more.map((section) => section.id)];
     };
-    expect(split('desktop')).toEqual([['hub', 'history', 'studio', 'students', 'moderation', 'access', 'glossary', 'help'], []]);
-    expect(split('tablet')).toEqual([['hub', 'history', 'studio', 'students'], ['moderation', 'access', 'glossary', 'help']]);
-    expect(split('mobile')).toEqual([['hub', 'history', 'studio', 'students', 'moderation'], ['access', 'glossary', 'help']]);
+    expect(split('desktop')).toEqual([['studio', 'students', 'hub', 'history', 'glossary', 'help'], []]);
+    expect(split('tablet')).toEqual([['studio', 'students', 'hub', 'history'], ['glossary', 'help']]);
+    expect(split('mobile')).toEqual([['studio', 'students', 'hub', 'history', 'glossary'], ['help']]);
   });
 
   it('leave nothing over when a device has room for them all', () => {
-    const student = sectionsFor(everyone);
-    expect(splitSections(student, 'tablet').more).toEqual([]);
-    expect(splitSections(student, 'mobile').more).toEqual([]);
+    for (const role of ['student', 'admin', 'root'] as const) {
+      expect(splitSections(sectionsFor(role), 'tablet').more, role).toEqual([]);
+      expect(splitSections(sectionsFor(role), 'mobile').more, role).toEqual([]);
+    }
   });
 
   it('own the pages under them', () => {
-    const sections = sectionsFor({ teacher: true, admin: true, root: true });
-    const at = (pathname: string) => activeSection(sections, pathname);
-    expect(at('/')).toBe('hub');
-    expect(at('/courses/c1')).toBe('hub');
-    expect(at('/lessons/l1/test')).toBe('hub');
-    expect(at('/topics/t1/check')).toBe('hub');
-    expect(at('/history/a1')).toBe('history');
-    expect(at('/studio/courses/c1/lessons/l1')).toBe('studio');
-    expect(at('/teaching/inbox')).toBe('students');
-    expect(at('/help/getting-started')).toBe('help');
+    const at = (role: Role, pathname: string) => activeSection(sectionsFor(role), pathname);
+    expect(at('student', '/')).toBe('hub');
+    expect(at('student', '/courses/c1')).toBe('hub');
+    expect(at('student', '/lessons/l1/test')).toBe('hub');
+    expect(at('student', '/topics/t1/check')).toBe('hub');
+    expect(at('student', '/history/a1')).toBe('history');
+    expect(at('teacher', '/studio/courses/c1/lessons/l1')).toBe('studio');
+    expect(at('teacher', '/teaching/inbox')).toBe('students');
+    expect(at('admin', '/moderation')).toBe('moderation');
+    expect(at('root', '/access')).toBe('access');
+    expect(at('student', '/help/getting-started')).toBe('help');
     // A name that only begins like a section is not that section.
-    expect(at('/helpful')).toBe('');
-    // Pages of the account, and pages outside the application's sections.
-    expect(at('/settings')).toBe('');
-    expect(at('/login')).toBe('');
+    expect(at('student', '/helpful')).toBe('');
+    // Pages of the account, and pages outside the role's interface.
+    expect(at('student', '/settings')).toBe('');
+    expect(at('student', '/studio')).toBe('');
+    expect(at('student', '/login')).toBe('');
   });
 });

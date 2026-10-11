@@ -60,7 +60,7 @@ function show(path: string, routes: Record<string, Route>) {
         email: 'me@example.com',
         displayName: 'Me',
         locale: 'en',
-        roles: ['student', 'teacher'],
+        role: 'teacher',
         permissions: [],
         settings: {},
       },

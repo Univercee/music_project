@@ -103,6 +103,7 @@ export function LessonTestPage() {
   return (
     <>
       <Back link={back} />
+      {/* A test page explains no terms, not even in its title: a hint there would be a crib. */}
       <PageTitle subtitle={lesson.data ? <RichText text={lesson.data.title} /> : null}>
         {t('assessment.lessonTest')}
       </PageTitle>

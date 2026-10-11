@@ -36,11 +36,11 @@ function CatalogCard({ item }: { item: CatalogItem }) {
         ) : null}
       </p>
       <h2 className="hs-h3">
-        <RichText text={item.title} />
+        <RichText text={item.title} hints="hover" />
       </h2>
       {item.description ? (
         <p className="mt-1 text-sm text-muted">
-          <RichText text={item.description} />
+          <RichText text={item.description} hints="hover" />
         </p>
       ) : null}
       <p className="mt-auto pt-4 text-xs text-muted">

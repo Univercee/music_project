@@ -1,3 +1,4 @@
 /* Everything an application needs from the kit's styles, except the fonts. */
 @import './tokens.css';
 @import './base.css';
+@import './forms.css';

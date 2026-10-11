@@ -13,7 +13,7 @@ import { AudioProvider } from '@/music/audio/AudioProvider';
 import { VerifyEmailPage } from '@/pages/AuthPages';
 import { SettingsPage } from '@/pages/SettingsPage';
 import { contentApi } from '@/shared/api/endpoints';
-import { selectCan, selectHasRole, sessionStarted } from '@/shared/api/sessionSlice';
+import { selectCan, selectHasRole, selectRole, sessionStarted } from '@/shared/api/sessionSlice';
 import type { AccountOut, LessonOut, Permission, Role, UserOut } from '@/shared/api/types';
 import { renderWithMusic } from '@/test/harness';
 
@@ -22,24 +22,26 @@ import { createStore } from './store';
 
 const ALL: Permission[] = ['moderation.users.decide', 'moderation.content.decide', 'help.edit'];
 
-const account = (roles: Role[], overrides: Partial<UserOut> = {}): UserOut => ({
+const account = (role: Role, overrides: Partial<UserOut> = {}): UserOut => ({
   id: 'u',
   email: 'a@b.c',
   displayName: 'A',
   locale: 'en',
-  roles,
+  role,
   permissions: [],
   settings: {},
   ...overrides,
 });
 
 const ACCOUNTS = {
-  student: account(['student']),
-  teacher: account(['student', 'teacher']),
-  admin: account(['student', 'admin']),
-  root: account(['admin', 'root'], { permissions: ALL }),
+  student: account('student'),
+  teacher: account('teacher'),
+  admin: account('admin'),
+  root: account('root', { permissions: ALL }),
 };
 type Who = keyof typeof ACCOUNTS;
+/** What each role's interface opens with, in the routers of these tests. */
+const HOME: Record<Who, string> = { student: 'The course', teacher: 'The studio', admin: 'The cases', root: 'The accounts' };
 
 function signedIn(who: Who) {
   const store = createStore(undefined);
@@ -55,15 +57,16 @@ function renderApp(who: Who, path: string) {
         element: <AppShell />,
         children: [
           { path: '/', element: <p>The course</p> },
+          { path: '/moderation', element: <p>The cases</p> },
           {
-            element: <RequireRole role="teacher" />,
+            element: <RequireRole roles={['teacher']} />,
             children: [
               { path: '/studio', element: <p>The studio</p> },
               { path: '/studio/courses/:id', element: <p>The editor</p>, handle: { wide: true } },
             ],
           },
           {
-            element: <RequireRole role="root" />,
+            element: <RequireRole roles={['root']} />,
             children: [{ path: '/access', element: <p>The accounts</p> }],
           },
         ],
@@ -105,12 +108,16 @@ const refuse = (status: number, code: string) =>
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe('roles and permissions of the signed-in account', () => {
-  it('are a set: an account may hold several roles', () => {
-    const state = signedIn('teacher').getState();
-    expect(selectHasRole('student')(state)).toBe(true);
-    expect(selectHasRole('teacher')(state)).toBe(true);
-    expect(selectHasRole('admin')(state)).toBe(false);
+describe('the role and the permissions of the signed-in account', () => {
+  it('is one: a teacher is not also a student, an admin is not also a teacher', () => {
+    const teacher = signedIn('teacher').getState();
+    expect(selectRole(teacher)).toBe('teacher');
+    expect(selectHasRole('teacher')(teacher)).toBe(true);
+    expect(selectHasRole('student')(teacher)).toBe(false);
+    expect(selectHasRole('admin')(signedIn('root').getState())).toBe(false);
+    // Asked about several roles, it answers whether the account's is one of them.
+    expect(selectHasRole('admin', 'root')(signedIn('root').getState())).toBe(true);
+    expect(selectHasRole('admin', 'root')(teacher)).toBe(false);
   });
 
   it('give an ordinary admin no permissions, and root all of them', () => {
@@ -124,6 +131,7 @@ describe('roles and permissions of the signed-in account', () => {
 
   it('are unknown for a visitor who is not signed in', () => {
     const state = createStore(undefined).getState();
+    expect(selectRole(state)).toBeUndefined();
     expect(selectHasRole('student')(state)).toBe(false);
     expect(selectCan('help.edit')(state)).toBe(false);
   });
@@ -149,7 +157,8 @@ describe('the studio', () => {
     (who) => {
       renderApp(who, '/studio');
       expect(screen.queryByRole('link', { name: 'Studio' })).not.toBeInTheDocument();
-      expect(screen.getByText('The course')).toBeVisible();
+      // Sent to where their own interface starts.
+      expect(screen.getByText(HOME[who])).toBeVisible();
       expect(screen.queryByText('The studio')).not.toBeInTheDocument();
     },
   );
@@ -166,7 +175,7 @@ describe('the access page', () => {
     renderApp(who, '/access');
     expect(screen.queryByRole('link', { name: 'Access' })).not.toBeInTheDocument();
     expect(screen.queryByText('The accounts')).not.toBeInTheDocument();
-    expect(screen.getByText('The course')).toBeVisible();
+    expect(screen.getByText(HOME[who])).toBeVisible();
   });
 });
 
@@ -243,6 +252,45 @@ describe('a session', () => {
     const store = signedIn('student');
     await store.dispatch(contentApi.endpoints.getCourse.initiate({ id: 'c1', lang: 'en' }));
     expect(store.getState().session.status).toBe('authenticated');
+  });
+});
+
+describe('signing in', () => {
+  function open(who: Who, from?: string) {
+    serve({ 'POST /auth/login': { accessToken: 't', expiresIn: 900, user: ACCOUNTS[who] } });
+    const router = createMemoryRouter(
+      [
+        { path: '/login', element: <AuthForm mode="login" /> },
+        { path: '/', element: <p>The course</p> },
+        { path: '/studio', element: <p>The studio</p> },
+        { path: '/moderation', element: <p>The cases</p> },
+        { path: '/access', element: <p>The accounts</p> },
+        { path: '/glossary', element: <p>The glossary</p> },
+      ],
+      { initialEntries: [{ pathname: '/login', state: from ? { from } : null }] },
+    );
+    render(
+      <Provider store={createStore(undefined)}>
+        <RouterProvider router={router} />
+      </Provider>,
+    );
+    return userEvent.setup();
+  }
+
+  const signIn = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.type(screen.getByLabelText('E-mail'), 'anna@example.com');
+    await user.type(screen.getByLabelText('Password'), 'long enough');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+  };
+
+  it.each<Who>(['student', 'teacher', 'admin', 'root'])('takes a %s to where their interface starts', async (who) => {
+    await signIn(open(who));
+    expect(await screen.findByText(HOME[who])).toBeVisible();
+  });
+
+  it('takes anyone back to the page that asked for the sign-in', async () => {
+    await signIn(open('teacher', '/glossary'));
+    expect(await screen.findByText('The glossary')).toBeVisible();
   });
 });
 
@@ -371,14 +419,14 @@ describe('becoming a teacher later', () => {
     return { store, user: userEvent.setup() };
   }
 
-  it('is one button for a student, and adds the role', async () => {
+  it('is one button for a student, and changes the role', async () => {
     serve({ 'POST /users/me/teacher': ACCOUNTS.teacher });
     const { store, user } = open('student');
-    expect(screen.getByText('Your roles: Student')).toBeVisible();
+    expect(screen.getByText('Your role: Student')).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'Become a teacher' }));
-    expect(await screen.findByText('Your roles: Student, Teacher')).toBeVisible();
-    expect(selectHasRole('teacher')(store.getState())).toBe(true);
+    expect(await screen.findByText('Your role: Teacher')).toBeVisible();
+    expect(selectRole(store.getState())).toBe('teacher');
     expect(screen.queryByRole('button', { name: 'Become a teacher' })).not.toBeInTheDocument();
   });
 
@@ -393,7 +441,7 @@ describe('managing accounts', () => {
     id: 'id',
     email: 'x@example.com',
     displayName: 'X',
-    roles: ['student'],
+    role: 'student',
     permissions: [],
     createdAt: '2026-01-01T00:00:00Z',
     emailVerified: true,
@@ -406,7 +454,7 @@ describe('managing accounts', () => {
     id: 'boris',
     email: 'boris@example.com',
     displayName: 'Boris',
-    roles: ['student', 'admin'],
+    role: 'admin',
     permissions: ['help.edit'],
     emailVerified: false,
   });
@@ -414,7 +462,7 @@ describe('managing accounts', () => {
     id: 'root',
     email: 'root@example.com',
     displayName: 'Root',
-    roles: ['admin', 'root'],
+    role: 'root',
     permissions: ALL,
   });
 
@@ -434,40 +482,48 @@ describe('managing accounts', () => {
   const card = async (name: string) =>
     within((await screen.findByRole('heading', { name })).closest('li')!);
 
-  it('shows every account with its roles and state', async () => {
+  it('shows every account with its one role and its state', async () => {
     open();
     const annaCard = await card('Anna');
-    expect(annaCard.getByRole('checkbox', { name: 'Student' })).toBeChecked();
-    expect(annaCard.getByRole('checkbox', { name: 'Administrator' })).not.toBeChecked();
-    expect((await card('Boris')).getByText('e-mail not confirmed')).toBeVisible();
+    expect(annaCard.getAllByRole('radio').map((radio) => (radio as HTMLInputElement).checked)).toEqual([true, false, false]);
+    expect(annaCard.getByRole('radio', { name: 'Student' })).toBeChecked();
+    const borisCard = await card('Boris');
+    expect(borisCard.getByRole('radio', { name: 'Administrator' })).toBeChecked();
+    expect(borisCard.getByRole('radio', { name: 'Student' })).not.toBeChecked();
+    expect(borisCard.getByText('e-mail not confirmed')).toBeVisible();
   });
 
-  it('sends the whole new set of roles when one is given', async () => {
-    const { calls, user } = open({ 'PUT /access/users/anna/roles': { ...anna, roles: ['student', 'admin'] } });
-    await user.click((await card('Anna')).getByRole('checkbox', { name: 'Administrator' }));
+  it('sends the one new role when another is chosen', async () => {
+    const { calls, user } = open({ 'PUT /access/users/anna/role': { ...anna, role: 'admin' } });
+    await user.click((await card('Anna')).getByRole('radio', { name: 'Administrator' }));
     await waitFor(() =>
-      expect(calls).toContainEqual({
-        key: 'PUT /access/users/anna/roles',
-        body: { roles: ['student', 'admin'] },
-      }),
+      expect(calls).toContainEqual({ key: 'PUT /access/users/anna/role', body: { role: 'admin' } }),
     );
   });
 
   it('shows a change at once, before the server has answered', async () => {
-    const { user } = open({ 'PUT /access/users/anna/roles': () => new Promise(() => undefined) });
+    const { user } = open({ 'PUT /access/users/anna/role': () => new Promise(() => undefined) });
     const annaCard = await card('Anna');
-    await user.click(annaCard.getByRole('checkbox', { name: 'Administrator' }));
-    await waitFor(() =>
-      expect(annaCard.getByRole('checkbox', { name: 'Administrator' })).toBeChecked(),
-    );
+    await user.click(annaCard.getByRole('radio', { name: 'Administrator' }));
+    await waitFor(() => expect(annaCard.getByRole('radio', { name: 'Administrator' })).toBeChecked());
+    // The role it had is no longer its role: there is one.
+    expect(annaCard.getByRole('radio', { name: 'Student' })).not.toBeChecked();
     // Becoming an admin brings the permissions into view, none of them granted.
     expect(annaCard.getByRole('checkbox', { name: 'Edit the documentation' })).not.toBeChecked();
   });
 
-  it('does not let the last role be taken away', async () => {
+  it('takes the permissions out of sight with the admin role', async () => {
+    const { user } = open({ 'PUT /access/users/boris/role': () => new Promise(() => undefined) });
+    const borisCard = await card('Boris');
+    expect(borisCard.getByRole('checkbox', { name: 'Edit the documentation' })).toBeChecked();
+    await user.click(borisCard.getByRole('radio', { name: 'Teacher' }));
+    await waitFor(() => expect(borisCard.queryByRole('checkbox')).not.toBeInTheDocument());
+  });
+
+  it('offers the roles an account can be given, and root is not one of them', async () => {
     open();
-    expect((await card('Anna')).getByRole('checkbox', { name: 'Student' })).toBeDisabled();
-    expect((await card('Boris')).getByRole('checkbox', { name: 'Student' })).toBeEnabled();
+    const annaCard = await card('Anna');
+    expect(annaCard.getAllByRole('radio').map((radio) => radio.parentElement?.textContent)).toEqual(['Student', 'Teacher', 'Administrator']);
   });
 
   it('offers permissions for admins only', async () => {
@@ -490,6 +546,7 @@ describe('managing accounts', () => {
     const rootCard = await card('Root');
     expect(rootCard.getByText(/holds every permission and cannot be changed/)).toBeVisible();
     expect(rootCard.queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(rootCard.queryByRole('radio')).not.toBeInTheDocument();
   });
 
   it('searches and filters on the server', async () => {
@@ -501,10 +558,11 @@ describe('managing accounts', () => {
   });
 
   it('reports a refusal', async () => {
-    const { user } = open({ 'PUT /access/users/anna/roles': refuse(403, 'root_required') });
-    await user.click((await card('Anna')).getByRole('checkbox', { name: 'Teacher' }));
+    const { user } = open({ 'PUT /access/users/anna/role': refuse(403, 'root_required') });
+    await user.click((await card('Anna')).getByRole('radio', { name: 'Teacher' }));
     expect(await screen.findByText('Only the root account can do this.')).toBeVisible();
     // The change was shown at once and is taken back.
-    expect((await card('Anna')).getByRole('checkbox', { name: 'Teacher' })).not.toBeChecked();
+    expect((await card('Anna')).getByRole('radio', { name: 'Teacher' })).not.toBeChecked();
+    expect((await card('Anna')).getByRole('radio', { name: 'Student' })).toBeChecked();
   });
 });

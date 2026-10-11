@@ -20,7 +20,7 @@ from app.content.catalog_store import (
     UNDER_REVIEW,
     VISIBILITIES,
 )
-from app.core.authz import ROLE_ADMIN, ROLE_ROOT, ROLE_STUDENT, ROLE_TEACHER, Subject
+from app.core.authz import ROLE_ADMIN, ROLE_ROOT, ROLE_STUDENT, ROLE_TEACHER, Subject, highest_role
 from app.core.errors import ForbiddenError, NotFoundError
 
 OWNER = uuid.uuid4()
@@ -29,8 +29,9 @@ OWNER = uuid.uuid4()
 def subject(
     *roles: str, permissions: tuple[str, ...] = (), key: uuid.UUID | None = None
 ) -> Subject:
+    # Written as the sets accounts used to hold: what is left of each is its highest role.
     return Subject(
-        id=key or uuid.uuid4(), roles=frozenset(roles), permissions=frozenset(permissions)
+        id=key or uuid.uuid4(), role=highest_role(roles), permissions=frozenset(permissions)
     )
 
 

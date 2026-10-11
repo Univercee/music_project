@@ -8,3 +8,8 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+interface ImportMetaEnv {
+  /** The name of the product; see shared/lib/brand.ts. */
+  readonly VITE_APP_NAME?: string;
+}

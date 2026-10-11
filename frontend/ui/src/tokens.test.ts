@@ -70,6 +70,21 @@ describe('the base stylesheet', () => {
     expect(css).toMatch(/--hs-scrollbar-thumb: var\(--hs-color-[\w-]+\);/);
   });
 
+  it('draws the browser\'s own controls in the kit\'s colours, under any system theme', () => {
+    const forms = read('styles/forms.css');
+    expect(read('styles/index.css')).toContain("@import './forms.css';");
+    // Light only: a dark system theme must not turn unchecked boxes black.
+    expect(forms).toMatch(/:root \{\s*color-scheme: light;/);
+    for (const control of ["input[type='checkbox']", "input[type='radio']", "input[type='range']", 'select:not([multiple], [size])']) {
+      expect(forms, control).toContain(control);
+    }
+    // A box that is not checked is the surface with a border, never a fill of its own.
+    expect(forms).toMatch(/input\[type='radio'\] \{\s*appearance: none;[^}]*background: var\(--hs-color-bg-surface\);/);
+    expect(forms).toMatch(/:checked \{\s*border-color: var\(--hs-color-primary-default\);\s*background: var\(--hs-color-primary-default\);/);
+    // Colours come from tokens: the one literal is the chevron inside a data URI.
+    expect(forms.replace(/url\("data:[^"]*"\)/g, '')).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+  });
+
   it('does not leave that to the page that shows the kit', () => {
     // Storybook and the application do not load the showcase's stylesheets.
     for (const sheet of ['showcase/page.css', 'showcase/showcase.module.css', 'showcase/screen.module.css']) {

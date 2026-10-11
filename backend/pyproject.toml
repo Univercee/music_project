@@ -1,7 +1,7 @@
 [project]
 name = "fml-backend"
 version = "0.1.0"
-description = "FiftyMinutesLearn: solfeggio learning platform API"
+description = "ProjectMusic: solfeggio learning platform API"
 requires-python = ">=3.13"
 dependencies = [
     "fastapi>=0.115",

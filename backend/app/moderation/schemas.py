@@ -77,7 +77,7 @@ class ModeratedUserOut(CamelModel):
     id: uuid.UUID
     display_name: str
     email: str
-    roles: list[str]
+    role: str
     blocked: bool
     blocked_reason: str | None
     open_case: uuid.UUID | None = Field(description="The undecided case about this account, if any")

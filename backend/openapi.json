@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "FiftyMinutesLearn API",
+    "title": "ProjectMusic API",
     "version": "0.2.0"
   },
   "paths": {
@@ -620,7 +620,7 @@
           "auth"
         ],
         "summary": "Become Teacher",
-        "description": "Take the teacher role: the same choice registration offers, made later.",
+        "description": "Become a teacher instead of a student: the choice registration offers, made later.",
         "operationId": "become_teacher",
         "responses": {
           "200": {
@@ -839,14 +839,14 @@
         }
       }
     },
-    "/api/v1/access/users/{user_id}/roles": {
+    "/api/v1/access/users/{user_id}/role": {
       "put": {
         "tags": [
           "access"
         ],
-        "summary": "Set Account Roles",
-        "description": "Replace the roles of an account. Taking `admin` away also takes its permissions.",
-        "operationId": "set_account_roles",
+        "summary": "Set Account Role",
+        "description": "Give an account another role. Whoever stops being an admin loses the permissions too.",
+        "operationId": "set_account_role",
         "security": [
           {
             "HTTPBearer": []
@@ -869,7 +869,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RolesIn"
+                "$ref": "#/components/schemas/RoleIn"
               }
             }
           }
@@ -7021,18 +7021,15 @@
             "type": "string",
             "title": "Displayname"
           },
-          "roles": {
-            "items": {
-              "type": "string",
-              "enum": [
-                "student",
-                "teacher",
-                "admin",
-                "root"
-              ]
-            },
-            "type": "array",
-            "title": "Roles"
+          "role": {
+            "type": "string",
+            "enum": [
+              "student",
+              "teacher",
+              "admin",
+              "root"
+            ],
+            "title": "Role"
           },
           "permissions": {
             "items": {
@@ -7070,7 +7067,7 @@
           "id",
           "email",
           "displayName",
-          "roles",
+          "role",
           "permissions",
           "createdAt",
           "emailVerified",
@@ -9483,12 +9480,9 @@
             "type": "string",
             "title": "Email"
           },
-          "roles": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Roles"
+          "role": {
+            "type": "string",
+            "title": "Role"
           },
           "blocked": {
             "type": "boolean",
@@ -9525,7 +9519,7 @@
           "id",
           "displayName",
           "email",
-          "roles",
+          "role",
           "blocked",
           "blockedReason",
           "openCase"
@@ -10438,29 +10432,25 @@
         "description": "A duration without pitch: one tap, click or rest.",
         "x-widget": "rhythm-value"
       },
-      "RolesIn": {
+      "RoleIn": {
         "properties": {
-          "roles": {
-            "items": {
-              "type": "string",
-              "enum": [
-                "student",
-                "teacher",
-                "admin"
-              ]
-            },
-            "type": "array",
-            "minItems": 1,
-            "title": "Roles",
-            "description": "The full set of roles. `root` can be neither given nor taken"
+          "role": {
+            "type": "string",
+            "enum": [
+              "student",
+              "teacher",
+              "admin"
+            ],
+            "title": "Role",
+            "description": "The role the account has from now on. `root` can be neither given nor taken"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "roles"
+          "role"
         ],
-        "title": "RolesIn"
+        "title": "RoleIn"
       },
       "SaveCourseIn": {
         "properties": {
@@ -11580,6 +11570,17 @@
             "type": "string",
             "title": "Locale"
           },
+          "role": {
+            "type": "string",
+            "enum": [
+              "student",
+              "teacher",
+              "admin",
+              "root"
+            ],
+            "title": "Role",
+            "description": "The one role of the account: which interface it gets"
+          },
           "roles": {
             "items": {
               "type": "string",
@@ -11591,7 +11592,9 @@
               ]
             },
             "type": "array",
-            "title": "Roles"
+            "title": "Roles",
+            "description": "The role as a list; use `role`. Kept for one release",
+            "deprecated": true
           },
           "permissions": {
             "items": {
@@ -11619,6 +11622,7 @@
           "email",
           "displayName",
           "locale",
+          "role",
           "roles",
           "permissions",
           "settings"

@@ -188,9 +188,14 @@
     },
     "account": {
       "title": "Account",
-      "roles": "Your roles: {{roles}}",
+      "role": "Your role: {{role}}",
       "becomeTeacher": "Become a teacher",
-      "teacherHelp": "Teachers can create their own lessons and courses. You keep everything a student has."
+      "teacherHelp": "Teachers create their own lessons and courses and have students. You go on learning as before."
+    },
+    "terms": {
+      "title": "Terms",
+      "label": "Highlight terms and explain them",
+      "help": "Musical terms are underlined in texts; point at one, or tap it, to read what it means. In questions terms are never explained."
     }
   },
   "notFound": {

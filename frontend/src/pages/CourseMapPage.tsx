@@ -41,11 +41,11 @@ function Row({ to, unlocked, status, title, description, meta }: RowProps) {
     <>
       <div className="min-w-0">
         <p className="font-semibold">
-          <RichText text={title} />
+          <RichText text={title} hints="hover" />
         </p>
         {description ? (
           <p className="mt-0.5 text-sm text-muted">
-            <RichText text={description} />
+            <RichText text={description} hints="hover" />
           </p>
         ) : null}
         <p className="mt-1 text-xs text-muted">{meta}</p>
@@ -104,11 +104,11 @@ function TopicSection({
   return (
     <Card>
       <h2 className="text-xl font-bold">
-        <RichText text={topic.title} />
+        <RichText text={topic.title} hints />
       </h2>
       {topic.description ? (
         <p className="mt-1 text-muted">
-          <RichText text={topic.description} />
+          <RichText text={topic.description} hints />
         </p>
       ) : null}
       <ol className="mt-5 space-y-3">
@@ -171,7 +171,7 @@ export function CourseMapPage() {
     <>
       <BackToHub />
       <PageTitle subtitle={author ? t('hub.by', { name: author.name }) : null}>
-        <RichText text={course.data.title} />
+        <RichText text={course.data.title} hints />
       </PageTitle>
       <ReportButton kind="course" id={courseId} className="mb-6" />
       <div className="space-y-6">

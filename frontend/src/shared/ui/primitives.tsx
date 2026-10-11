@@ -13,6 +13,7 @@ import {
   Select as KitSelect,
   Spinner as KitSpinner,
   TextField as KitTextField,
+  Toggle as KitToggle,
   type AlertTone,
   type ChipTone,
   type IconName,
@@ -76,6 +77,11 @@ export function TextField(props: TextFieldProps) {
 /** A search box. Its label is its accessible name; it is not shown. */
 export function SearchField(props: Omit<ComponentProps<typeof KitSearchField>, 'onVoice' | 'voiceLabel'>) {
   return <KitSearchField {...props} />;
+}
+
+/** A setting that takes effect at once: on or off, with its label and a line about it. */
+export function Toggle(props: ComponentProps<typeof KitToggle>) {
+  return <KitToggle {...props} />;
 }
 
 /** One choice from a short list, in a list drawn by the kit (not the system's). */

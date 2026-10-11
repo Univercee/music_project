@@ -23,7 +23,7 @@ import { renderWithMusic } from '@/test/harness';
 import { createStore } from './store';
 
 const AUTHOR = { id: 'a1', name: 'Anna', official: false };
-const OFFICIAL = { id: 'o1', name: 'FiftyMinutesLearn', official: true };
+const OFFICIAL = { id: 'o1', name: 'ProjectMusic', official: true };
 
 const course: CourseOut = {
   id: 'c1',
@@ -104,7 +104,7 @@ function show(path: string) {
         email: 'a@b.c',
         displayName: 'A',
         locale: 'en',
-        roles: ['student'],
+        role: 'student',
         permissions: [],
         settings: {},
       },
@@ -168,7 +168,7 @@ describe('the hub', () => {
     expect(courseCard).toHaveAttribute('href', '/courses/c1');
     expect(within(courseCard).getByText('Course')).toBeVisible();
     expect(within(courseCard).getByText('Official')).toBeVisible();
-    expect(courseCard).toHaveTextContent('1 topic · 2 lessons · by FiftyMinutesLearn');
+    expect(courseCard).toHaveTextContent('1 topic · 2 lessons · by ProjectMusic');
 
     const lessonCard = screen.getByRole('link', { name: /Chords/ });
     expect(lessonCard).toHaveAttribute('href', '/lessons/chords');
@@ -241,7 +241,7 @@ describe('a course', () => {
     show('/courses/c1');
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Solfeggio' })).toBeVisible();
-    expect(screen.getByText('by FiftyMinutesLearn')).toBeVisible();
+    expect(screen.getByText('by ProjectMusic')).toBeVisible();
     expect(calls).toEqual(
       expect.arrayContaining(['GET /content/courses/c1?lang=en', 'GET /progress/courses/c1']),
     );

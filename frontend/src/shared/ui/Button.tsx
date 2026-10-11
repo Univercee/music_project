@@ -1,4 +1,4 @@
-import { Button as KitButton, type ButtonVariant as KitVariant } from '@fml/ui';
+import { Button as KitButton, buttonClassName, type ButtonVariant as KitVariant } from '@fml/ui';
 import type { ButtonHTMLAttributes } from 'react';
 
 /**
@@ -32,16 +32,9 @@ export function Button({ variant = 'primary', size = 'md', children, ...props }:
   );
 }
 
-const LINK_BASE =
-  'inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold whitespace-nowrap transition-colors';
-
-const LINK_VARIANTS = {
-  primary: 'bg-brand text-on-brand shadow-xs hover:bg-[var(--hs-color-primary-hover)]',
-  secondary: 'bg-sunken text-ink hover:bg-line',
-} as const;
-
 /**
  * The classes of a link that reads as a button: an action that is a navigation
- * ("Take the test", "New lesson"). It stays a link, so it opens in a new tab.
+ * ("Take the test", "New lesson"). It stays a link, so it opens in a new tab, and
+ * looks exactly like the button of the same variant beside it.
  */
-export const linkButton = (variant: keyof typeof LINK_VARIANTS = 'primary') => `${LINK_BASE} ${LINK_VARIANTS[variant]}`;
+export const linkButton = (variant: 'primary' | 'secondary' = 'primary') => buttonClassName({ variant: VARIANTS[variant] });

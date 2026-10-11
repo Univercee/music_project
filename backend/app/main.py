@@ -65,7 +65,7 @@ def create_app(settings: Settings | None = None, mailer: Mailer | None = None) -
             await database.dispose()
 
     app = FastAPI(
-        title="FiftyMinutesLearn API",
+        title=f"{settings.app_name} API",
         version="0.2.0",
         lifespan=lifespan,
         docs_url="/api/docs",

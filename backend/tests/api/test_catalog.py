@@ -131,7 +131,7 @@ async def test_the_hub_lists_a_course_as_one_entry(
         "id": COURSE,
         "title": "Solfeggio: the basics",
         "description": None,
-        "author": {"id": str(OFFICIAL_USER_ID), "name": "FiftyMinutesLearn", "official": True},
+        "author": {"id": str(OFFICIAL_USER_ID), "name": "ProjectMusic", "official": True},
         "locales": ["en", "ru", "zh"],
         "topicCount": 1,
         "lessonCount": 2,

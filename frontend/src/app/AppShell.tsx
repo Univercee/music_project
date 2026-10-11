@@ -5,10 +5,11 @@ import { Outlet, useLocation, useMatches, useNavigate } from 'react-router';
 
 import { LanguageSwitcher } from '@/features/settings/LanguageSwitcher';
 import { useLogoutMutation } from '@/shared/api/endpoints';
-import { selectHasRole, selectSessionStatus, selectUser } from '@/shared/api/sessionSlice';
+import { selectSessionStatus, selectUser } from '@/shared/api/sessionSlice';
+import { APP_NAME } from '@/shared/lib/brand';
 import { cn } from '@/shared/lib/cn';
 import { useOnline } from '@/shared/lib/hooks';
-import { Spinner } from '@/shared/ui/primitives';
+import { Badge, Spinner } from '@/shared/ui/primitives';
 import { BottomTabBar, TopBar, useDevice } from '@/shared/ui/shell';
 
 import { HeaderMenu, MenuAction, MenuLink } from './HeaderMenu';
@@ -16,13 +17,17 @@ import { activeSection, sectionsFor, splitSections } from './navigation';
 
 type Menu = 'more' | 'account';
 
+const ROLE_TONES = { teacher: 'ok', admin: 'warn', root: 'bad' } as const;
+
 /**
  * The frame around every page.
  *
- * Each thing has one place. The sections are in the bar (on a phone, in the tabs at
+ * Which sections there are depends on the account's role: each role has an interface
+ * of its own (shared/lib/roles.ts). Within it, each thing has one place. The sections are in the bar (on a phone, in the tabs at
  * the bottom); those a device has no room for are in the "more" menu, and only they.
  * What concerns the account (its settings, the language, signing out) is in the
- * account's menu, behind the avatar.
+ * account's menu, behind the avatar. A visitor who is not signed in has no account
+ * block at all: the bar shows them the choice of language and nothing else.
  */
 export function AppShell() {
   const { t } = useTranslation();
@@ -30,9 +35,6 @@ export function AppShell() {
   const { pathname } = useLocation();
   const signedIn = useSelector(selectSessionStatus) === 'authenticated';
   const user = useSelector(selectUser);
-  const teacher = useSelector(selectHasRole('teacher'));
-  const admin = useSelector(selectHasRole('admin'));
-  const root = useSelector(selectHasRole('root'));
   const online = useOnline();
   const device = useDevice();
   // A route may ask for a wider page (the course editor does).
@@ -45,7 +47,9 @@ export function AppShell() {
   const close = useCallback(() => setOpened(null), []);
   const toggle = (menu: Menu) => setOpened(open === menu ? null : { menu, at: pathname });
 
-  const sections = signedIn ? sectionsFor({ teacher, admin, root }) : [];
+  // Which interface this is: the sections follow the account's one role.
+  const role = signedIn ? user?.role : undefined;
+  const sections = sectionsFor(role);
   const { shown, more } = splitSections(sections, device);
   const active = activeSection(sections, pathname);
   const go = (id: string) => {
@@ -63,16 +67,21 @@ export function AppShell() {
       </a>
       <div ref={header} className="sticky top-0 z-20">
         <TopBar
-          brand="FiftyMinutesLearn"
+          brand={APP_NAME}
           links={sections.map((section) => ({ id: section.id, label: t(section.label), href: section.path }))}
           activeId={active}
           onNavigate={go}
           navLabel={t('nav.main')}
+          // Whose interface this is, for everyone but a student, whose it is by default.
+          badge={role && role !== 'student' ? <Badge tone={ROLE_TONES[role]}>{t(`roles.${role}`)}</Badge> : undefined}
           // Only when the device leaves sections out: an empty menu is not offered.
           onMenu={more.length > 0 ? () => toggle('more') : undefined}
           menuLabel={t('nav.more')}
           menuIcon="menu"
           menuOpen={open === 'more'}
+          // A visitor has no account to show: only the language, which they may need to read the form.
+          account={signedIn}
+          actions={signedIn ? undefined : <LanguageSwitcher />}
           onAccount={() => toggle('account')}
           accountLabel={t('nav.account')}
           accountOpen={open === 'account'}
@@ -88,37 +97,31 @@ export function AppShell() {
             </nav>
           </HeaderMenu>
         ) : null}
-        {open === 'account' ? (
+        {open === 'account' && signedIn ? (
           <HeaderMenu label={t('nav.account')} header={header} onClose={close}>
             {user ? (
               <p className="px-4 pt-1 pb-2">
                 <span className="block truncate text-sm font-bold">{user.displayName}</span>
-                <span className="block truncate text-xs text-muted">{user.email}</span>
+                <span className="block truncate text-xs text-muted">
+                  {user.email} · {t(`roles.${user.role}`)}
+                </span>
               </p>
             ) : null}
-            {signedIn ? (
-              <MenuLink to="/settings" icon="tune" onClick={close}>
-                {t('nav.settings')}
-              </MenuLink>
-            ) : (
-              <MenuLink to="/login" icon="user" onClick={close}>
-                {t('auth.login.submit')}
-              </MenuLink>
-            )}
+            <MenuLink to="/settings" icon="tune" onClick={close}>
+              {t('nav.settings')}
+            </MenuLink>
             <div className="px-1 py-1">
               <LanguageSwitcher fullWidth />
             </div>
-            {signedIn ? (
-              <MenuAction
-                icon="logout"
-                onClick={() => {
-                  close();
-                  void logout();
-                }}
-              >
-                {t('nav.logout')}
-              </MenuAction>
-            ) : null}
+            <MenuAction
+              icon="logout"
+              onClick={() => {
+                close();
+                void logout();
+              }}
+            >
+              {t('nav.logout')}
+            </MenuAction>
           </HeaderMenu>
         ) : null}
         {online ? null : (

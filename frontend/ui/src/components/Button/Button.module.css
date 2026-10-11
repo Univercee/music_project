@@ -9,6 +9,8 @@
   font: var(--hs-type-label);
   letter-spacing: var(--hs-label-ls);
   white-space: nowrap;
+  /* For a link drawn as a button (buttonClassName). */
+  text-decoration: none;
   cursor: pointer;
   transition:
     background-color 120ms ease,

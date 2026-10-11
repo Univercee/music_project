@@ -40,11 +40,11 @@ async function makeAdmin(request: APIRequestContext, permissions: string[]): Pro
   const headers = await registerViaApi(request, email);
   const me = (await (await request.get(`${API}/users/me`, { headers })).json()) as { id: string };
   const root = await signInViaApi(request, ROOT.email, ROOT.password);
-  const roles = await request.put(`${API}/access/users/${me.id}/roles`, {
+  const role = await request.put(`${API}/access/users/${me.id}/role`, {
     headers: root,
-    data: { roles: ['student', 'admin'] },
+    data: { role: 'admin' },
   });
-  expect(roles.ok()).toBe(true);
+  expect(role.ok()).toBe(true);
   if (permissions.length > 0) {
     const granted = await request.put(`${API}/access/users/${me.id}/permissions`, {
       headers: root,

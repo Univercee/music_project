@@ -42,21 +42,22 @@ test('a new account signs in only after opening the link from its mail', async (
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Hub' })).toBeVisible();
+  // A teacher's interface opens with the studio.
+  await expect(page.getByRole('heading', { level: 1, name: 'Studio' })).toBeVisible();
 
   // The role chosen at registration is the one the account has.
   await openSettings(page);
-  await expect(page.getByText('Your roles: Student, Teacher')).toBeVisible();
+  await expect(page.getByText('Your role: Teacher')).toBeVisible();
 });
 
 test('a student can become a teacher later', async ({ page }) => {
   await register(page);
   await openSettings(page);
-  await expect(page.getByText('Your roles: Student', { exact: true })).toBeVisible();
+  await expect(page.getByText('Your role: Student', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Become a teacher' }).click();
-  await expect(page.getByText('Your roles: Student, Teacher')).toBeVisible();
+  await expect(page.getByText('Your role: Teacher')).toBeVisible();
   await page.reload();
-  await expect(page.getByText('Your roles: Student, Teacher')).toBeVisible();
+  await expect(page.getByText('Your role: Teacher')).toBeVisible();
 });
 
 test('root gives an account the admin role and decides what it may do', async ({
@@ -67,7 +68,7 @@ test('root gives an account the admin role and decides what it may do', async ({
   const learner = await registerViaApi(request, email);
   const me = async () =>
     (await (await request.get(`${API}/users/me`, { headers: learner })).json()) as {
-      roles: string[];
+      role: string;
       permissions: string[];
     };
 
@@ -75,23 +76,25 @@ test('root gives an account the admin role and decides what it may do', async ({
   await page.getByRole('link', { name: 'Access' }).click();
   await page.getByLabel('Name or e-mail').fill(email);
   const card = page.getByRole('listitem').filter({ hasText: email });
-  await expect(card.getByRole('checkbox', { name: 'Student' })).toBeChecked();
+  await expect(card.getByRole('radio', { name: 'Student' })).toBeChecked();
 
   // An ordinary admin: the role, and no permission to decide anything.
   // The boxes show what the server holds, so they change a moment after the click.
-  await card.getByRole('checkbox', { name: 'Administrator' }).click();
-  await expect(card.getByRole('checkbox', { name: 'Administrator' })).toBeChecked();
+  await card.getByRole('radio', { name: 'Administrator' }).click();
+  await expect(card.getByRole('radio', { name: 'Administrator' })).toBeChecked();
+  // One role: the account is no longer a student.
+  await expect(card.getByRole('radio', { name: 'Student' })).not.toBeChecked();
   await expect(card.getByText('What this administrator may decide')).toBeVisible();
-  // The box is ticked at once; the server follows a moment later.
-  await expect.poll(async () => (await me()).roles).toEqual(['student', 'admin']);
+  // The choice is shown at once; the server follows a moment later.
+  await expect.poll(async () => (await me()).role).toBe('admin');
   expect((await me()).permissions).toEqual([]);
 
   await card.getByRole('checkbox', { name: 'Block and unblock users' }).click();
   await expect.poll(async () => (await me()).permissions).toEqual(['moderation.users.decide']);
 
   // Taking the role away takes the permission with it, without a new sign-in.
-  await card.getByRole('checkbox', { name: 'Administrator' }).click();
-  await expect.poll(async () => (await me()).roles).toEqual(['student']);
+  await card.getByRole('radio', { name: 'Student' }).click();
+  await expect.poll(async () => (await me()).role).toBe('student');
   expect((await me()).permissions).toEqual([]);
 });
 
@@ -107,15 +110,16 @@ test('nobody but root reaches the accounts, in the app or over the API', async (
 
   await signIn(page, email);
   await expect(page.getByRole('link', { name: 'Access' })).toHaveCount(0);
+  // A page of another role's interface sends a teacher back to their own.
   await page.goto('/access');
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/studio$/);
 
-  // Root is an admin and holds every permission, but is not a teacher.
+  // Root holds every permission; its one role is root.
   const root = await signInViaApi(request, ROOT.email, ROOT.password);
   const account = (await (await request.get(`${API}/users/me`, { headers: root })).json()) as {
-    roles: string[];
+    role: string;
     permissions: string[];
   };
-  expect(account.roles).toEqual(['admin', 'root']);
+  expect(account.role).toBe('root');
   expect(account.permissions).toHaveLength(3);
 });

@@ -7,7 +7,7 @@
   "nobody": "No accounts match.",
   "previous": "Previous",
   "next": "Next",
-  "roles": "Roles",
+  "role": "Role",
   "rootNote": "The root account: it holds every permission and cannot be changed here.",
   "state": {
     "unverified": "e-mail not confirmed",

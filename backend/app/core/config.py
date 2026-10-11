@@ -32,6 +32,10 @@ class Settings(BaseSettings):
 
     # The root account, created when the installation has none (see app/bootstrap.py).
     # Changing these later does not touch an existing root.
+    # The name of the product: in mails, in the API's title, and the name of the account
+    # that authors the official course. The interface gets the same value at build time.
+    app_name: str = "ProjectMusic"
+
     root_email: str = ""
     root_password: str = ""
     # The account that authors the official course. Optional: without it the course

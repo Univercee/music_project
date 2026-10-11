@@ -1,0 +1,77 @@
+import { expect, test, type Page } from '@playwright/test';
+
+import { API, AUTHOR, registerViaApi, ROOT, signIn, signInViaApi, uniqueEmail } from './helpers';
+
+/** The sections the bar shows, in order. */
+const sections = (page: Page) =>
+  page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link');
+
+test('a student gets the interface for learning, and lands on the hub', async ({ page, request }) => {
+  const email = uniqueEmail();
+  await registerViaApi(request, email);
+  await signIn(page, email);
+
+  await expect(page).toHaveURL(/\/$/);
+  await expect(sections(page)).toHaveText(['Hub', 'History', 'Glossary', 'Help']);
+  // No label in the bar: this is the interface everybody knows.
+  await expect(page.getByRole('banner').getByText('Student')).toHaveCount(0);
+
+  // The pages of the other interfaces are not part of this one.
+  for (const path of ['/studio', '/teaching', '/moderation', '/access']) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/$/);
+  }
+});
+
+test('a teacher gets the studio first, and learns as well', async ({ page }) => {
+  await signIn(page, AUTHOR.email, AUTHOR.password);
+
+  await expect(page).toHaveURL(/\/studio$/);
+  await expect(sections(page)).toHaveText(['Studio', 'Students', 'Hub', 'History', 'Glossary', 'Help']);
+  await expect(page.getByRole('banner').getByText('Teacher')).toBeVisible();
+
+  for (const path of ['/moderation', '/access']) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/studio$/);
+  }
+});
+
+test('an admin gets moderation, and neither a studio nor a history', async ({ page, request }) => {
+  const email = uniqueEmail();
+  const headers = await registerViaApi(request, email, 'teacher');
+  const me = (await (await request.get(`${API}/users/me`, { headers })).json()) as { id: string };
+  const root = await signInViaApi(request, ROOT.email, ROOT.password);
+  const made = await request.put(`${API}/access/users/${me.id}/role`, {
+    headers: root,
+    data: { role: 'admin' },
+  });
+  expect(made.ok()).toBe(true);
+  // One role: the teacher this account was is gone, in the API as in the interface.
+  expect((await request.get(`${API}/authoring`, { headers })).status()).toBe(403);
+
+  await signIn(page, email);
+  await expect(page).toHaveURL(/\/moderation$/);
+  await expect(sections(page)).toHaveText(['Moderation', 'Hub', 'Glossary', 'Help']);
+  await expect(page.getByRole('banner').getByText('Administrator')).toBeVisible();
+
+  for (const path of ['/studio', '/history', '/access']) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/moderation$/);
+  }
+  // What is published stays in view: that is what an admin hands over for moderation.
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Hub' })).toBeVisible();
+});
+
+test('root gets the accounts and moderation', async ({ page }) => {
+  await signIn(page, ROOT.email, ROOT.password);
+
+  await expect(page).toHaveURL(/\/access$/);
+  await expect(sections(page)).toHaveText(['Access', 'Moderation', 'Hub', 'Help']);
+  await expect(page.getByRole('banner').getByText('Root')).toBeVisible();
+
+  await page.goto('/studio');
+  await expect(page).toHaveURL(/\/access$/);
+  await page.getByRole('link', { name: 'Moderation' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Moderation' })).toBeVisible();
+});

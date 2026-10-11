@@ -148,10 +148,10 @@ async def test_the_memory_mailer_keeps_the_latest_mail_per_address() -> None:
 @pytest.mark.parametrize(
     ("locale", "subject"),
     [
-        ("en", "Confirm your e-mail for FiftyMinutesLearn"),
-        ("ru", "Подтвердите e-mail для FiftyMinutesLearn"),
-        ("zh-CN", "请确认您在 FiftyMinutesLearn 的邮箱"),
-        ("fr", "Confirm your e-mail for FiftyMinutesLearn"),  # unknown: English
+        ("en", "Confirm your e-mail for ProjectMusic"),
+        ("ru", "Подтвердите e-mail для ProjectMusic"),
+        ("zh-CN", "请确认您在 ProjectMusic 的邮箱"),
+        ("fr", "Confirm your e-mail for ProjectMusic"),  # unknown: English
     ],
 )
 def test_the_confirmation_mail_is_written_in_the_language_of_the_account(
@@ -164,6 +164,7 @@ def test_the_confirmation_mail_is_written_in_the_language_of_the_account(
         public_url="https://learn.example.com/",
         token="a b+c",
         ttl_hours=48,
+        app_name="ProjectMusic",
     )
     assert mail.subject == subject and mail.to == "anna@example.com"
     assert "Anna" in mail.text and "48" in mail.text
@@ -173,3 +174,18 @@ def test_the_confirmation_mail_is_written_in_the_language_of_the_account(
 
 def test_the_link_does_not_depend_on_a_trailing_slash() -> None:
     assert verification_link("http://h", "t") == verification_link("http://h/", "t")
+
+
+def test_the_confirmation_mail_names_the_product_as_the_installation_does() -> None:
+    mail = verification_mail(
+        to="a@example.com",
+        name="Anna",
+        locale="ru",
+        public_url="https://learn.example.com",
+        token="t",
+        ttl_hours=48,
+        app_name="Solfeggio School",
+    )
+    assert mail.subject == "Подтвердите e-mail для Solfeggio School"
+    assert "регистрацию в Solfeggio School" in mail.text
+    assert "ProjectMusic" not in mail.subject + mail.text

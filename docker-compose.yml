@@ -26,7 +26,8 @@ x-backend: &backend
     FML_SMTP_USERNAME: ${FML_SMTP_USERNAME:-}
     FML_SMTP_PASSWORD: ${FML_SMTP_PASSWORD:-}
     FML_SMTP_STARTTLS: ${FML_SMTP_STARTTLS:-false}
-    FML_MAIL_FROM: ${FML_MAIL_FROM:-noreply@fiftyminutes.localhost}
+    FML_APP_NAME: ${FML_APP_NAME:-ProjectMusic}
+    FML_MAIL_FROM: ${FML_MAIL_FROM:-noreply@projectmusic.localhost}
     FML_PUBLIC_URL: ${FML_PUBLIC_URL:-http://localhost:8080}
   volumes:
     - ./backend:/app/backend
@@ -93,6 +94,8 @@ services:
     environment:
       # File watching through a Windows bind mount needs polling.
       VITE_USE_POLLING: ${VITE_USE_POLLING:-true}
+      # The name of the product, as the interface shows it.
+      VITE_APP_NAME: ${FML_APP_NAME:-ProjectMusic}
 
   gateway:
     image: nginx:1.29-alpine

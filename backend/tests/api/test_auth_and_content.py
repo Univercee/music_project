@@ -70,7 +70,7 @@ async def test_course_tree_is_localized(client: httpx.AsyncClient, auth: Headers
     # Who wrote it, and that the one asking is not that author.
     assert english["author"] == {
         "id": str(OFFICIAL_USER_ID),
-        "name": "FiftyMinutesLearn",
+        "name": "ProjectMusic",
         "official": True,
     }
     assert english["visibility"] == "public" and english["canEdit"] is False

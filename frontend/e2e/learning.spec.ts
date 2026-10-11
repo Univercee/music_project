@@ -276,7 +276,7 @@ test('the hub leads to the course and can be searched', async ({ page, request }
 
   const card = page.getByRole('link', { name: new RegExp(COURSE.title) });
   await expect(card).toContainText('Official');
-  await expect(card).toContainText('1 topic · 2 lessons · by FiftyMinutesLearn');
+  await expect(card).toContainText('1 topic · 2 lessons · by ProjectMusic');
 
   // Titles are searched in every language the course has.
   await page.getByLabel('Search by title').fill('сольфеджио');

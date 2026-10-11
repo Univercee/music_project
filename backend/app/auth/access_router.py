@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, Query
 from app.auth import policy
 from app.auth.deps import AuthServiceDep, CurrentUser, SubjectDep
 from app.auth.models import User
-from app.auth.schemas import AccountOut, AccountPageOut, PermissionsIn, Role, RolesIn
+from app.auth.schemas import AccountOut, AccountPageOut, PermissionsIn, Role, RoleIn
 from app.core.authz import Subject, authorize
 
 
@@ -33,7 +33,7 @@ def _account(user: User) -> AccountOut:
         id=user.id,
         email=user.email,
         display_name=user.display_name,
-        roles=user.roles,
+        role=user.role,
         permissions=user.permissions,
         created_at=user.created_at,
         email_verified=user.email_verified_at is not None,
@@ -54,12 +54,10 @@ async def list_accounts(
     return AccountPageOut(items=[_account(user) for user in users], next_cursor=next_cursor)
 
 
-@router.put("/users/{user_id}/roles", response_model=AccountOut)
-async def set_account_roles(
-    user_id: uuid.UUID, data: RolesIn, service: AuthServiceDep
-) -> AccountOut:
-    """Replace the roles of an account. Taking `admin` away also takes its permissions."""
-    return _account(await service.set_roles(user_id, data.roles))
+@router.put("/users/{user_id}/role", response_model=AccountOut)
+async def set_account_role(user_id: uuid.UUID, data: RoleIn, service: AuthServiceDep) -> AccountOut:
+    """Give an account another role. Whoever stops being an admin loses the permissions too."""
+    return _account(await service.set_role(user_id, data.role))
 
 
 @router.put("/users/{user_id}/permissions", response_model=AccountOut)

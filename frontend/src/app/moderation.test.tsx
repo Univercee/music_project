@@ -6,6 +6,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { RequireRole } from '@/features/auth/RequireAuth';
+import { MODERATORS } from '@/shared/lib/roles';
 import { ReportButton } from '@/features/moderation/ReportButton';
 import { PublicationPanel } from '@/features/studio/PublicationPanel';
 import { ModerationPage } from '@/pages/ModerationPage';
@@ -15,7 +16,7 @@ import type { ModeratedUser, ModerationCase, Permission, Role } from '@/shared/a
 import { AppShell } from './AppShell';
 import { createStore } from './store';
 
-function signedIn(roles: Role[], permissions: Permission[] = []) {
+function signedIn(role: Role, permissions: Permission[] = []) {
   const store = createStore(undefined);
   store.dispatch(
     sessionStarted({
@@ -26,7 +27,7 @@ function signedIn(roles: Role[], permissions: Permission[] = []) {
         email: 'me@example.com',
         displayName: 'Me',
         locale: 'en',
-        roles,
+        role,
         permissions,
         settings: {},
       },
@@ -88,7 +89,7 @@ const aUser = (overrides: Partial<ModeratedUser> = {}): ModeratedUser => ({
   id: 'u1',
   displayName: 'Carl',
   email: 'carl@example.com',
-  roles: ['student'],
+  role: 'student',
   blocked: false,
   blockedReason: null,
   openCase: null,
@@ -98,7 +99,7 @@ const aUser = (overrides: Partial<ModeratedUser> = {}): ModeratedUser => ({
 afterEach(() => vi.unstubAllGlobals());
 
 describe('the moderation page', () => {
-  function renderApp(roles: Role[], path: string) {
+  function renderApp(role: Role, path: string) {
     serve({});
     const router = createMemoryRouter(
       [
@@ -106,8 +107,9 @@ describe('the moderation page', () => {
           element: <AppShell />,
           children: [
             { path: '/', element: <p>The hub</p> },
+            { path: '/studio', element: <p>The studio</p> },
             {
-              element: <RequireRole role="admin" />,
+              element: <RequireRole roles={MODERATORS} />,
               children: [{ path: '/moderation', element: <p>The cases</p> }],
             },
           ],
@@ -116,37 +118,38 @@ describe('the moderation page', () => {
       { initialEntries: [path] },
     );
     render(
-      <Provider store={signedIn(roles)}>
+      <Provider store={signedIn(role)}>
         <RouterProvider router={router} />
       </Provider>,
     );
     return userEvent.setup();
   }
 
-  it.each<[string, Role[]]>([
-    ['an ordinary admin', ['student', 'admin']],
-    ['root', ['admin', 'root']],
-  ])('is offered to %s', async (_, roles) => {
-    const user = renderApp(roles, '/');
+  it.each<[string, Role]>([
+    ['an ordinary admin', 'admin'],
+    ['root', 'root'],
+  ])('is offered to %s', async (_, role) => {
+    const user = renderApp(role, '/');
     await user.click(screen.getByRole('link', { name: 'Moderation' }));
     expect(screen.getByText('The cases')).toBeVisible();
   });
 
-  it.each<[string, Role[]]>([
-    ['a student', ['student']],
-    ['a teacher', ['student', 'teacher']],
-  ])('is not part of the app of %s', (_, roles) => {
-    renderApp(roles, '/moderation');
+  it.each<[string, Role, string]>([
+    ['a student', 'student', 'The hub'],
+    ['a teacher', 'teacher', 'The studio'],
+  ])('is not part of the app of %s, who is sent to where their own starts', (_, role, home) => {
+    renderApp(role, '/moderation');
     expect(screen.queryByRole('link', { name: 'Moderation' })).not.toBeInTheDocument();
-    expect(screen.getByText('The hub')).toBeVisible();
+    expect(screen.queryByText('The cases')).not.toBeInTheDocument();
+    expect(screen.getByText(home)).toBeVisible();
   });
 });
 
 describe('sending something to moderation', () => {
-  function show(roles: Role[], routes: Record<string, Route> = {}) {
+  function show(role: Role, routes: Record<string, Route> = {}) {
     const calls = serve(routes);
     render(
-      <Provider store={signedIn(roles)}>
+      <Provider store={signedIn(role)}>
         <ReportButton kind="course" id="c1" />
       </Provider>,
     );
@@ -154,12 +157,12 @@ describe('sending something to moderation', () => {
   }
 
   it('is not offered to those who are not admins', () => {
-    show(['student', 'teacher']);
+    show('teacher');
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('asks for a reason and sends it', async () => {
-    const { calls, user } = show(['student', 'admin'], { 'POST /moderation/cases': aCase() });
+    const { calls, user } = show('admin', { 'POST /moderation/cases': aCase() });
     await user.click(screen.getByRole('button', { name: 'Send to moderation' }));
     const send = screen.getByRole('button', { name: 'Send' });
     expect(send).toBeDisabled(); // a reason is required
@@ -178,7 +181,7 @@ describe('sending something to moderation', () => {
   });
 
   it('can be cancelled, and says why it was refused', async () => {
-    const { user } = show(['student', 'admin'], {
+    const { user } = show('admin', {
       'POST /moderation/cases': refuse(409, 'already_blocked'),
     });
     await user.click(screen.getByRole('button', { name: 'Send to moderation' }));
@@ -195,7 +198,7 @@ describe('sending something to moderation', () => {
 describe('deciding cases', () => {
   function show(
     routes: Record<string, Route>,
-    roles: Role[] = ['student', 'admin'],
+    role: Role = 'admin',
     permissions: Permission[] = [],
   ) {
     const calls = serve({ 'GET /moderation/users': { items: [], nextCursor: null }, ...routes });
@@ -204,7 +207,7 @@ describe('deciding cases', () => {
       { path: '/courses/:id', element: <p>The course</p> },
     ]);
     render(
-      <Provider store={signedIn(roles, permissions)}>
+      <Provider store={signedIn(role, permissions)}>
         <RouterProvider router={router} />
       </Provider>,
     );
@@ -328,7 +331,7 @@ describe('users in moderation', () => {
     });
     const router = createMemoryRouter([{ path: '/', element: <ModerationPage /> }]);
     render(
-      <Provider store={signedIn(['student', 'admin'], permissions)}>
+      <Provider store={signedIn('admin', permissions)}>
         <RouterProvider router={router} />
       </Provider>,
     );

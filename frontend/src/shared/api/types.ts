@@ -51,11 +51,12 @@ export type LessonProgress = Schemas['LessonProgressOut'];
 export type TopicProgress = Schemas['TopicProgressOut'];
 
 export type Glossary = Schemas['Glossary'];
-export type UserOut = Schemas['UserOut'];
+/** Without `roles`: the role as a list, kept by the API for clients of the previous release. */
+export type UserOut = Omit<Schemas['UserOut'], 'roles'>;
 export type UserPatch = Schemas['UserPatch'];
-export type SessionOut = Schemas['SessionOut'];
+export type SessionOut = Omit<Schemas['SessionOut'], 'user'> & { user: UserOut };
 export type RegisteredOut = Schemas['RegisteredOut'];
-export type Role = UserOut['roles'][number];
+export type Role = UserOut['role'];
 export type Permission = UserOut['permissions'][number];
 export type AccountOut = Schemas['AccountOut'];
 export type AccountPageOut = Schemas['AccountPageOut'];

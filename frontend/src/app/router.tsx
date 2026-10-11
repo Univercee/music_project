@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router';
 
 import { RequireAnonymous, RequireAuth, RequireRole } from '@/features/auth/RequireAuth';
+import { LEARNERS, MODERATORS } from '@/shared/lib/roles';
 import { LoginPage, NotFoundPage, RegisterPage, VerifyEmailPage } from '@/pages/AuthPages';
 import { CourseMapPage } from '@/pages/CourseMapPage';
 import { HubPage } from '@/pages/HubPage';
@@ -47,17 +48,23 @@ export const router = createBrowserRouter([
             lazy: async () => ({ Component: (await lessonPages()).TopicCheckPage }),
           },
           {
-            // Where an invitation link leads: any signed-in account can accept it.
-            path: '/join/:code',
-            lazy: async () => ({ Component: (await teachingPages()).JoinPage }),
-          },
-          {
-            path: '/history',
-            lazy: async () => ({ Component: (await historyPages()).HistoryPage }),
-          },
-          {
-            path: '/history/:attemptId',
-            lazy: async () => ({ Component: (await historyPages()).HistoryAttemptPage }),
+            // What only those who learn have: teachers of their own, and a history of results.
+            element: <RequireRole roles={LEARNERS} />,
+            children: [
+              {
+                // Where an invitation link leads.
+                path: '/join/:code',
+                lazy: async () => ({ Component: (await teachingPages()).JoinPage }),
+              },
+              {
+                path: '/history',
+                lazy: async () => ({ Component: (await historyPages()).HistoryPage }),
+              },
+              {
+                path: '/history/:attemptId',
+                lazy: async () => ({ Component: (await historyPages()).HistoryAttemptPage }),
+              },
+            ],
           },
           {
             path: '/glossary',
@@ -87,7 +94,7 @@ export const router = createBrowserRouter([
             lazy: async () => ({ Component: (await settingsPage()).SettingsPage }),
           },
           {
-            element: <RequireRole role="root" />,
+            element: <RequireRole roles={['root']} />,
             children: [
               {
                 path: '/access',
@@ -96,7 +103,7 @@ export const router = createBrowserRouter([
             ],
           },
           {
-            element: <RequireRole role="admin" />,
+            element: <RequireRole roles={MODERATORS} />,
             children: [
               {
                 path: '/moderation',
@@ -105,7 +112,7 @@ export const router = createBrowserRouter([
             ],
           },
           {
-            element: <RequireRole role="teacher" />,
+            element: <RequireRole roles={['teacher']} />,
             children: [
               {
                 path: '/teaching',

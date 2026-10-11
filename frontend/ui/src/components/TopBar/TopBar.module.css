@@ -127,9 +127,8 @@
   letter-spacing: var(--hs-caption-ls);
   white-space: nowrap;
 }
-/* Shown where the pitch is: on desktop. */
 .extra {
-  display: var(--hs-topbar-pitch-display);
+  display: flex;
   align-items: center;
   gap: var(--hs-spacing-2);
 }

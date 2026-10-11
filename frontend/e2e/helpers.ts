@@ -258,20 +258,34 @@ export async function passFirstLessonViaApi(
   expect(((await finished.json()) as { passed: boolean }).passed).toBe(true);
 }
 
-/** Sign in through the form. Works for any confirmed account. Ends on the hub. */
+/** Where the interface of each role starts: the page an account lands on after signing in. */
+const HOME_HEADING = /^(Hub|Studio|Moderation|Access)$/;
+
+/**
+ * Sign in through the form. Works for any confirmed account. Ends where the
+ * interface of the account's role starts: the hub for a student, the studio for a
+ * teacher, moderation for an admin, the accounts for root.
+ */
 export async function signIn(page: Page, email: string, password = PASSWORD): Promise<void> {
   await page.goto('/login');
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: HOME_HEADING })).toBeVisible();
+}
+
+/** Go to the hub from anywhere: it is a section of every role's interface. */
+export async function openHub(page: Page): Promise<void> {
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Hub' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Hub' })).toBeVisible();
 }
 
 /** The id and the title of the official course, as seeded from the repository. */
 export const COURSE = { id: 'solfeggio-basics', title: 'Solfeggio: the basics' };
 
-/** From the hub, open the official course: its card leads to the course map. */
+/** Open the official course from the hub: its card leads to the course map. */
 export async function openCourse(page: Page): Promise<void> {
+  await openHub(page);
   await page.getByRole('link', { name: new RegExp(COURSE.title) }).click();
   await expect(page.getByRole('heading', { level: 1, name: COURSE.title })).toBeVisible();
 }

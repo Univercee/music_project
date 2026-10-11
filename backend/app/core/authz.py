@@ -7,15 +7,19 @@ outside a rule compares roles or owners by hand. Adding a kind of resource, an
 action or a permission is therefore one more registration, not a hunt through
 the routers.
 
-Roles are a set: an account may be a teacher and an admin at once. Permissions
-are attributes of admins, granted one by one; the root account holds every one
-of them without having to be given any.
+An account has exactly one role, and each role is a job of its own with an
+interface of its own: a student learns, a teacher also writes courses and has
+students, an admin moderates, root manages the accounts. A role does not include
+the ones "below" it: an admin is not a teacher. The order of ROLES matters only
+where one of several has to be picked (`highest_role`). Permissions are
+attributes of admins, granted one by one; the root account holds every one of
+them without having to be given any.
 """
 
 from __future__ import annotations
 
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -25,7 +29,14 @@ ROLE_STUDENT = "student"
 ROLE_TEACHER = "teacher"
 ROLE_ADMIN = "admin"
 ROLE_ROOT = "root"
+# From the least to the most trusted.
 ROLES: tuple[str, ...] = (ROLE_STUDENT, ROLE_TEACHER, ROLE_ADMIN, ROLE_ROOT)
+
+
+def highest_role(roles: Iterable[str]) -> str:
+    """The one role to keep out of several. An account with none is a student."""
+    held = set(roles)
+    return next((role for role in reversed(ROLES) if role in held), ROLE_STUDENT)
 
 
 @dataclass(frozen=True)
@@ -33,19 +44,20 @@ class Subject:
     """The account a request acts as, reduced to what access decisions need."""
 
     id: uuid.UUID
-    roles: frozenset[str] = field(default_factory=frozenset)
+    role: str = ROLE_STUDENT
     permissions: frozenset[str] = field(default_factory=frozenset)
 
     def has_role(self, role: str) -> bool:
-        return role in self.roles
+        """Whether this is the account's role. No role stands in for another."""
+        return self.role == role
 
     @property
     def is_root(self) -> bool:
-        return ROLE_ROOT in self.roles
+        return self.role == ROLE_ROOT
 
     def can(self, permission: str) -> bool:
         """Whether this admin holds the attribute. Root holds all of them."""
-        return self.is_root or (ROLE_ADMIN in self.roles and permission in self.permissions)
+        return self.is_root or (self.role == ROLE_ADMIN and permission in self.permissions)
 
 
 Rule = Callable[[Subject, Any], bool]

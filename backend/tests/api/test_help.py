@@ -12,7 +12,7 @@ from fastapi import FastAPI
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from app.auth.models import AdminPermission, User, UserRole
+from app.auth.models import AdminPermission, User
 from app.auth.permissions import EDIT_HELP, MODERATE_CONTENT
 from app.core.authz import ROLE_ADMIN
 from app.core.config import Settings
@@ -48,11 +48,11 @@ async def admin(app: FastAPI, email: str, *permissions: str) -> Headers:
         headers = await register(browser, email)
         database: Database = app.state.db
         async with database.session_factory() as session, session.begin():
-            user_id = await session.scalar(select(User.id).where(User.email == email))
-            assert user_id is not None
-            session.add(UserRole(user_id=user_id, role=ROLE_ADMIN))
+            user = await session.scalar(select(User).where(User.email == email))
+            assert user is not None
+            user.role = ROLE_ADMIN
             for permission in permissions:
-                session.add(AdminPermission(user_id=user_id, permission=permission))
+                session.add(AdminPermission(user_id=user.id, permission=permission))
         return headers
 
 

@@ -25,3 +25,21 @@ export function useOnline(): boolean {
   }, []);
   return online;
 }
+
+/**
+ * True once `active` has stayed true for `ms` without a break. For notices about a
+ * state that is normal when brief (a request in flight) and worth a word only when
+ * it lasts: shown at once, they flash on every request.
+ */
+export function useHeld(active: boolean, ms: number): boolean {
+  const [elapsed, setElapsed] = useState(false);
+  useEffect(() => {
+    if (!active) return;
+    const timer = setTimeout(() => setElapsed(true), ms);
+    return () => {
+      clearTimeout(timer);
+      setElapsed(false);
+    };
+  }, [active, ms]);
+  return active && elapsed;
+}

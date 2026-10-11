@@ -9,6 +9,9 @@ import { createRoot } from 'react-dom/client';
 
 import { App } from './app/App';
 import { createStore } from './app/store';
+import { APP_NAME } from './shared/lib/brand';
+
+document.title = APP_NAME;
 
 const store = createStore();
 

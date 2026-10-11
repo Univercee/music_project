@@ -138,5 +138,5 @@ async def update_me(patch: UserPatch, user: CurrentUser, service: AuthServiceDep
 
 @router.post("/users/me/teacher", response_model=UserOut)
 async def become_teacher(user: CurrentUser, service: AuthServiceDep) -> User:
-    """Take the teacher role: the same choice registration offers, made later."""
+    """Become a teacher instead of a student: the choice registration offers, made later."""
     return await service.become_teacher(user)

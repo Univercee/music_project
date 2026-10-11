@@ -319,3 +319,16 @@
 .scrollSample p {
   margin: 0 0 var(--hs-spacing-2);
 }
+
+.formSample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--hs-spacing-3) var(--hs-spacing-5);
+  font: var(--hs-type-body-s);
+}
+.formSample label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hs-spacing-2);
+}

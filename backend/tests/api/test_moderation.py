@@ -42,10 +42,8 @@ async def make_admin(
     async with new_client(app) as browser:
         headers = await register(browser, email)
     key = await account_id(client, headers)
-    roles = await client.put(
-        f"{API}/access/users/{key}/roles", headers=root, json={"roles": ["student", "admin"]}
-    )
-    assert roles.status_code == 200, roles.text
+    role = await client.put(f"{API}/access/users/{key}/role", headers=root, json={"role": "admin"})
+    assert role.status_code == 200, role.text
     if permissions:
         granted = await client.put(
             f"{API}/access/users/{key}/permissions",
@@ -297,7 +295,7 @@ async def test_reported_content_stays_available_until_it_is_decided(
     assert opened.status_code == 201
     case = opened.json()
     assert case["target"]["label"] == "Solfeggio: the basics"
-    assert case["target"]["owner"]["name"] == "FiftyMinutesLearn"
+    assert case["target"]["owner"]["name"] == "ProjectMusic"
     # Under review nothing has been decided: learners go on as before.
     assert COURSE in await hub(client, auth)
     assert (await client.get(f"{API}/content/courses/{COURSE}", headers=auth)).status_code == 200

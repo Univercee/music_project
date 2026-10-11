@@ -12,13 +12,13 @@ from sqlalchemy import select, text, update
 from sqlalchemy.exc import IntegrityError
 
 from app.auth.bootstrap import BootstrapError, ensure_accounts
-from app.auth.models import OFFICIAL_USER_ID, EmailVerification, RefreshToken, User, UserRole
+from app.auth.models import OFFICIAL_USER_ID, EmailVerification, RefreshToken, User
 from app.auth.service import AuthService
 from app.core.config import Settings
 from app.core.db import Database, utcnow
 from app.core.errors import NotFoundError, UnauthorizedError
 from app.core.mail import MemoryMailer
-from scripts.roles import change_role
+from scripts.roles import set_role
 from scripts.root import control_root
 from tests.conftest import (
     LEARNER_EMAIL,
@@ -95,7 +95,7 @@ async def test_the_confirmation_mail_speaks_the_language_of_the_account(
     client: httpx.AsyncClient, mailer: MemoryMailer
 ) -> None:
     await sign_up(client, "ivan@example.com", locale="ru")
-    assert mailer.last_to("ivan@example.com").subject == "Подтвердите e-mail для FiftyMinutesLearn"
+    assert mailer.last_to("ivan@example.com").subject == "Подтвердите e-mail для ProjectMusic"
 
 
 async def test_a_confirmation_link_works_once(client: httpx.AsyncClient, app: FastAPI) -> None:
@@ -165,13 +165,14 @@ async def test_confirmation_mails_are_not_sent_in_a_burst(
 
 async def test_the_role_is_chosen_at_registration(client: httpx.AsyncClient, app: FastAPI) -> None:
     student = await me(client, await register(client, "student@example.com"))
-    assert student["roles"] == ["student"] and student["permissions"] == []
-    assert "role" not in student  # the single role of the previous release is gone
+    assert student["role"] == "student" and student["permissions"] == []
+    # For clients of the release in which roles were a set: the one role, as a list.
+    assert student["roles"] == ["student"]
 
     async with new_client(app) as browser:
         teacher = await me(browser, await register(browser, "teacher@example.com", role="teacher"))
-    # A teacher can do everything a student can.
-    assert teacher["roles"] == ["student", "teacher"]
+    # One role, not two: a teacher is not also listed as a student.
+    assert teacher["role"] == "teacher" and teacher["roles"] == ["teacher"]
 
 
 @pytest.mark.parametrize("role", ["admin", "root"])
@@ -184,17 +185,31 @@ async def test_a_role_cannot_be_claimed_through_the_profile(
 ) -> None:
     for claim in ({"role": "admin"}, {"roles": ["admin"]}, {"permissions": ["help.edit"]}):
         assert (await client.patch(f"{API}/users/me", headers=auth, json=claim)).status_code == 422
-    assert (await me(client, auth))["roles"] == ["student"]
+    assert (await me(client, auth))["role"] == "student"
 
 
 async def test_a_student_can_become_a_teacher_later(
     client: httpx.AsyncClient, auth: Headers
 ) -> None:
     upgraded = await client.post(f"{API}/users/me/teacher", headers=auth)
-    assert upgraded.json()["roles"] == ["student", "teacher"]
+    assert upgraded.json()["role"] == "teacher"
     # Doing it twice changes nothing.
     again = await client.post(f"{API}/users/me/teacher", headers=auth)
-    assert again.json()["roles"] == ["student", "teacher"]
+    assert again.json()["role"] == "teacher"
+
+
+async def test_only_a_student_becomes_a_teacher_by_themselves(
+    client: httpx.AsyncClient, root: Headers, auth: Headers
+) -> None:
+    learner = await account(client, root, LEARNER_EMAIL)
+    await client.put(
+        f"{API}/access/users/{learner['id']}/role", headers=root, json={"role": "admin"}
+    )
+    # It would cost the admin their role: that is root's decision, not a button's.
+    refused = await client.post(f"{API}/users/me/teacher", headers=auth)
+    assert refused.status_code == 409 and refused.json()["error"]["code"] == "not_a_student"
+    assert (await me(client, auth))["role"] == "admin"
+    assert (await client.post(f"{API}/users/me/teacher", headers=root)).status_code == 409
 
 
 # ------------------------------------------------------------------------- the root
@@ -203,8 +218,8 @@ async def test_a_student_can_become_a_teacher_later(
 async def test_the_root_is_created_at_first_start(client: httpx.AsyncClient, root: Headers) -> None:
     account = await me(client, root)
     assert account["email"] == ROOT_EMAIL
-    # Root and admin, but not a teacher: it runs the installation, it does not author.
-    assert account["roles"] == ["admin", "root"]
+    # Root, and nothing else: it runs the installation, it does not author.
+    assert account["role"] == "root"
     assert account["permissions"] == [
         "moderation.users.decide",
         "moderation.content.decide",
@@ -234,7 +249,7 @@ async def test_starting_again_neither_recreates_the_root_nor_writes_to_it(
     assert len(mailer.outbox) == sent  # no second confirmation mail
     assert (await me(client, root))["email"] == ROOT_EMAIL  # still signed in, unchanged
     async with database.session_factory() as session:
-        roots = list(await session.scalars(select(UserRole).where(UserRole.role == "root")))
+        roots = list(await session.scalars(select(User).where(User.role == "root")))
         assert len(roots) == 1
         assert await session.scalar(select(User).where(User.email == changed.root_email)) is None
 
@@ -246,8 +261,20 @@ async def test_the_database_refuses_a_second_root(
     async with database.session_factory() as session:
         learner = await session.scalar(select(User).where(User.email == LEARNER_EMAIL))
         assert learner is not None
-        session.add(UserRole(user_id=learner.id, role="root"))
-        with pytest.raises(IntegrityError, match="uq_user_roles_single_root"):
+        learner.role = "root"
+        with pytest.raises(IntegrityError, match="uq_users_single_root"):
+            await session.commit()
+
+
+async def test_the_database_refuses_a_role_it_does_not_know(
+    client: httpx.AsyncClient, app: FastAPI, auth: Headers
+) -> None:
+    database: Database = app.state.db
+    async with database.session_factory() as session:
+        learner = await session.scalar(select(User).where(User.email == LEARNER_EMAIL))
+        assert learner is not None
+        learner.role = "owner"
+        with pytest.raises(IntegrityError, match="ck_users_known_role"):
             await session.commit()
 
 
@@ -280,7 +307,8 @@ async def test_an_existing_account_with_the_root_address_becomes_the_root(
     async with new_client(app) as browser:
         await confirm(browser, app, ROOT_EMAIL)
         promoted = await me(browser, await sign_in(browser, ROOT_EMAIL, ROOT_PASSWORD))
-    assert promoted["roles"] == ["student", "teacher", "admin", "root"]
+    # It is the root now, and no longer the teacher it registered as.
+    assert promoted["role"] == "root"
 
 
 async def test_the_official_account_is_a_teacher_with_its_own_credentials(
@@ -288,7 +316,37 @@ async def test_the_official_account_is_a_teacher_with_its_own_credentials(
 ) -> None:
     account = await me(client, author)
     assert (account["id"], account["email"]) == (str(OFFICIAL_USER_ID), OFFICIAL_EMAIL)
-    assert account["roles"] == ["student", "teacher"]
+    assert account["role"] == "teacher"
+
+
+async def test_the_official_account_is_named_after_the_product(
+    client: httpx.AsyncClient,
+    app: FastAPI,
+    author: Headers,
+    settings: Settings,
+    mailer: MemoryMailer,
+) -> None:
+    database: Database = app.state.db
+    assert (await me(client, author))["displayName"] == settings.app_name == "ProjectMusic"
+
+    # An installation that still carries the product's former name is renamed at start...
+    async with database.session_factory() as session, session.begin():
+        official = await session.get(User, OFFICIAL_USER_ID)
+        assert official is not None
+        official.display_name = "FiftyMinutesLearn"
+    await ensure_accounts(database.session_factory, settings, mailer)
+    assert (await me(client, author))["displayName"] == "ProjectMusic"
+
+    # ...to whatever the installation is called, and a name somebody chose is left alone.
+    renamed = settings.model_copy(update={"app_name": "Solfeggio School"})
+    async with database.session_factory() as session, session.begin():
+        official = await session.get(User, OFFICIAL_USER_ID)
+        assert official is not None
+        official.display_name = "FiftyMinutesLearn"
+    await ensure_accounts(database.session_factory, renamed, mailer)
+    assert (await me(client, author))["displayName"] == "Solfeggio School"
+    await ensure_accounts(database.session_factory, settings, mailer)
+    assert (await me(client, author))["displayName"] == "Solfeggio School"
 
 
 async def test_without_credentials_the_official_account_cannot_be_used(
@@ -335,16 +393,17 @@ async def test_only_root_manages_roles_and_permissions(
     client: httpx.AsyncClient, app: FastAPI, root: Headers, auth: Headers, settings: Settings
 ) -> None:
     learner = await account(client, root, LEARNER_EMAIL)
-    roles_url = f"{API}/access/users/{learner['id']}/roles"
+    role_url = f"{API}/access/users/{learner['id']}/role"
     permissions_url = f"{API}/access/users/{learner['id']}/permissions"
 
     # Make the learner an ordinary admin: still not allowed to manage anyone.
-    promoted = await client.put(roles_url, headers=root, json={"roles": ["student", "admin"]})
-    assert promoted.json()["roles"] == ["student", "admin"]
+    promoted = await client.put(role_url, headers=root, json={"role": "admin"})
+    assert promoted.json()["role"] == "admin"
+    assert "roles" not in promoted.json()
     assert promoted.json()["permissions"] == []
     for method, url, body in [
         ("GET", f"{API}/access/users", None),
-        ("PUT", roles_url, {"roles": ["student", "teacher", "admin"]}),
+        ("PUT", role_url, {"role": "teacher"}),
         ("PUT", permissions_url, {"permissions": ["help.edit"]}),
     ]:
         refused = await client.request(method, url, headers=auth, json=body)
@@ -353,7 +412,36 @@ async def test_only_root_manages_roles_and_permissions(
         assert (await client.request(method, url, json=body)).status_code == 401
 
     # No new sign-in is needed for a change to take effect: the account is read per request.
-    assert (await me(client, auth))["roles"] == ["student", "admin"]
+    assert (await me(client, auth))["role"] == "admin"
+
+
+async def test_a_new_role_replaces_the_old_one(
+    client: httpx.AsyncClient, app: FastAPI, root: Headers, auth: Headers
+) -> None:
+    learner = await account(client, root, LEARNER_EMAIL)
+    role_url = f"{API}/access/users/{learner['id']}/role"
+
+    await client.post(f"{API}/users/me/teacher", headers=auth)
+    assert (await client.get(f"{API}/authoring", headers=auth)).status_code == 200
+
+    # An admin is not a teacher as well: the studio closes with the change.
+    assert (await client.put(role_url, headers=root, json={"role": "admin"})).status_code == 200
+    closed = await client.get(f"{API}/authoring", headers=auth)
+    assert closed.status_code == 403 and closed.json()["error"]["code"] == "teacher_required"
+    assert (await client.get(f"{API}/moderation/cases", headers=auth)).status_code == 200
+
+    # And back: a teacher does not moderate.
+    assert (await client.put(role_url, headers=root, json={"role": "teacher"})).status_code == 200
+    assert (await client.get(f"{API}/moderation/cases", headers=auth)).status_code == 403
+    assert (await client.get(f"{API}/authoring", headers=auth)).status_code == 200
+
+    # The set of roles of the previous release is not accepted any more.
+    old = await client.put(
+        f"{API}/access/users/{learner['id']}/roles", headers=root, json={"roles": ["student"]}
+    )
+    assert old.status_code in (404, 405)
+    several = await client.put(role_url, headers=root, json={"role": ["teacher", "admin"]})
+    assert several.status_code == 422
 
 
 async def test_root_decides_what_each_admin_may_do(
@@ -361,7 +449,7 @@ async def test_root_decides_what_each_admin_may_do(
 ) -> None:
     learner = await account(client, root, LEARNER_EMAIL)
     permissions_url = f"{API}/access/users/{learner['id']}/permissions"
-    roles_url = f"{API}/access/users/{learner['id']}/roles"
+    role_url = f"{API}/access/users/{learner['id']}/role"
 
     # Permissions are attributes of admins: a student cannot hold any.
     early = await client.put(
@@ -369,7 +457,7 @@ async def test_root_decides_what_each_admin_may_do(
     )
     assert early.status_code == 409 and early.json()["error"]["code"] == "not_an_admin"
 
-    await client.put(roles_url, headers=root, json={"roles": ["student", "admin"]})
+    await client.put(role_url, headers=root, json={"role": "admin"})
     granted = await client.put(
         permissions_url, headers=root, json={"permissions": ["moderation.users.decide"]}
     )
@@ -380,9 +468,9 @@ async def test_root_decides_what_each_admin_may_do(
     assert unknown.status_code == 422
 
     # Taking the admin role away takes the permissions with it, for good.
-    await client.put(roles_url, headers=root, json={"roles": ["student"]})
+    await client.put(role_url, headers=root, json={"role": "student"})
     assert (await me(client, auth))["permissions"] == []
-    restored = await client.put(roles_url, headers=root, json={"roles": ["student", "admin"]})
+    restored = await client.put(role_url, headers=root, json={"role": "admin"})
     assert restored.json()["permissions"] == []
 
 
@@ -391,13 +479,13 @@ async def test_the_root_role_can_be_neither_given_nor_taken(
 ) -> None:
     learner = await account(client, root, LEARNER_EMAIL)
     given = await client.put(
-        f"{API}/access/users/{learner['id']}/roles", headers=root, json={"roles": ["root"]}
+        f"{API}/access/users/{learner['id']}/role", headers=root, json={"role": "root"}
     )
     assert given.status_code == 422
 
     itself = await account(client, root, ROOT_EMAIL)
     for path, body in [
-        ("roles", {"roles": ["student"]}),
+        ("role", {"role": "student"}),
         ("permissions", {"permissions": []}),
     ]:
         taken = await client.put(
@@ -405,7 +493,7 @@ async def test_the_root_role_can_be_neither_given_nor_taken(
         )
         assert taken.status_code == 403
         assert taken.json()["error"]["code"] == "root_immutable"
-    assert (await me(client, root))["roles"] == ["admin", "root"]
+    assert (await me(client, root))["role"] == "root"
 
 
 async def test_accounts_can_be_searched_filtered_and_paged(
@@ -441,22 +529,28 @@ async def test_accounts_can_be_searched_filtered_and_paged(
 # ------------------------------------------------------------- from the server's console
 
 
-async def test_roles_can_be_changed_from_the_server(
+async def test_the_role_can_be_set_from_the_server(
     client: httpx.AsyncClient, auth: Headers, settings: Settings
 ) -> None:
-    line = await change_role(settings, "grant", LEARNER_EMAIL.upper(), "admin")
-    assert line == f"{LEARNER_EMAIL} now has: student, admin"
-    assert (await me(client, auth))["roles"] == ["student", "admin"]
+    line = await set_role(settings, LEARNER_EMAIL.upper(), "admin")
+    assert line == f"{LEARNER_EMAIL} is now: admin"
+    assert (await me(client, auth))["role"] == "admin"
 
-    await change_role(settings, "revoke", LEARNER_EMAIL, "admin")
-    assert (await me(client, auth))["roles"] == ["student"]
+    await set_role(settings, LEARNER_EMAIL, "student")
+    assert (await me(client, auth))["role"] == "student"
 
     with pytest.raises(NotFoundError):
-        await change_role(settings, "grant", "nobody@example.com", "admin")
+        await set_role(settings, "nobody@example.com", "admin")
     with pytest.raises(ValueError, match="cannot be given"):
-        await change_role(settings, "grant", LEARNER_EMAIL, "root")
-    with pytest.raises(ValueError, match="at least one role"):
-        await change_role(settings, "revoke", LEARNER_EMAIL, "student")
+        await set_role(settings, LEARNER_EMAIL, "root")
+
+
+async def test_the_root_keeps_its_role_whatever_the_console_says(
+    client: httpx.AsyncClient, root: Headers, settings: Settings
+) -> None:
+    with pytest.raises(ValueError, match="keeps its role"):
+        await set_role(settings, ROOT_EMAIL, "student")
+    assert (await me(client, root))["role"] == "root"
 
 
 async def test_root_disable_ends_every_session_at_once(

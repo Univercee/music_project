@@ -33,7 +33,7 @@ function InboxLine({ item }: { item: InboxItem }) {
     >
       <span className="min-w-0 flex-1">
         <span className={cn('block', item.reviewedAt ? 'font-medium' : 'font-bold')}>
-          {item.student.name} · <RichText text={item.attempt.title} />
+          {item.student.name} · <RichText text={item.attempt.title} hints="hover" />
         </span>
         <span className="block text-xs text-muted">
           {[
@@ -170,7 +170,7 @@ export function InboxResult({ id }: { id: string }) {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">
-          <RichText text={item.attempt.title} />
+          <RichText text={item.attempt.title} hints="hover" />
         </h1>
         <p className="mt-1 text-sm text-muted">
           {[

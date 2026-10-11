@@ -1,12 +1,14 @@
 /** The frame: sections in the bar, the left-over ones in a menu, the account in a menu of its own. */
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import i18n from 'i18next';
 import { Provider } from 'react-redux';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { sessionStarted } from '@/shared/api/sessionSlice';
 import type { Role } from '@/shared/api/types';
+import { APP_NAME } from '@/shared/lib/brand';
 
 import { AppShell } from './AppShell';
 import { createStore } from './store';
@@ -16,7 +18,7 @@ const width = (value: number) => {
   window.dispatchEvent(new Event('resize'));
 };
 
-function renderShell(roles: Role[] | null, path = '/') {
+function renderShell(role: Role | null, path = '/') {
   const fetch = vi.fn(async (_request: RequestInfo | URL) => Response.json({}));
   vi.stubGlobal('fetch', fetch);
   const router = createMemoryRouter(
@@ -36,8 +38,8 @@ function renderShell(roles: Role[] | null, path = '/') {
     { initialEntries: [path] },
   );
   const store = createStore(undefined);
-  if (roles) {
-    const user = { id: 'u', email: 'anna@example.com', displayName: 'Anna', locale: 'en', roles, permissions: [], settings: {} };
+  if (role) {
+    const user = { id: 'u', email: 'anna@example.com', displayName: 'Anna', locale: 'en', role, permissions: [], settings: {} };
     store.dispatch(sessionStarted({ accessToken: 't', expiresIn: 900, user }));
   }
   render(
@@ -49,19 +51,20 @@ function renderShell(roles: Role[] | null, path = '/') {
 }
 
 const names = (links: HTMLElement[]) => links.map((link) => link.textContent);
-const TEACHER: Role[] = ['student', 'teacher'];
 
-afterEach(() => {
+afterEach(async () => {
   vi.unstubAllGlobals();
   width(1024);
+  localStorage.clear();
+  await i18n.changeLanguage('en');
 });
 
 describe('the bar', () => {
   it('lists the sections of the account and marks the one the page is in', async () => {
     width(1440);
-    renderShell(TEACHER, '/courses/c1');
+    renderShell('teacher', '/courses/c1');
     const nav = within(screen.getByRole('navigation', { name: 'Main navigation' }));
-    expect(names(nav.getAllByRole('link'))).toEqual(['Hub', 'History', 'Studio', 'Students', 'Glossary', 'Help']);
+    expect(names(nav.getAllByRole('link'))).toEqual(['Studio', 'Students', 'Hub', 'History', 'Glossary', 'Help']);
     expect(nav.getByRole('link', { name: 'Hub' })).toHaveAttribute('aria-current', 'page');
     expect(nav.getByRole('link', { name: 'History' })).toHaveAttribute('href', '/history');
 
@@ -72,7 +75,7 @@ describe('the bar', () => {
 
   it('holds only sections: the language, the settings and the way out are the account\'s', () => {
     width(1440);
-    renderShell(TEACHER);
+    renderShell('teacher');
     expect(screen.queryByRole('link', { name: 'Settings' })).not.toBeInTheDocument();
     expect(screen.queryByRole('combobox', { name: 'Language' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
@@ -80,7 +83,7 @@ describe('the bar', () => {
 
   it('offers no "more" menu on a desktop, which shows every section', () => {
     width(1440);
-    renderShell(['student', 'teacher', 'admin']);
+    renderShell('teacher');
     expect(screen.queryByRole('button', { name: 'More' })).not.toBeInTheDocument();
   });
 });
@@ -88,7 +91,7 @@ describe('the bar', () => {
 describe('the "more" menu', () => {
   it('holds exactly the sections the tablet\'s bar leaves out', async () => {
     width(1024);
-    renderShell(TEACHER);
+    renderShell('teacher');
     const button = screen.getByRole('button', { name: 'More' });
     expect(button).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(button);
@@ -106,19 +109,19 @@ describe('the "more" menu', () => {
 
   it('is not offered when the device shows every section the account has', () => {
     width(1024);
-    renderShell(['student']);
+    renderShell('student');
     expect(screen.queryByRole('button', { name: 'More' })).not.toBeInTheDocument();
   });
 
   it('on a phone holds what the five tabs leave out', async () => {
     width(390);
-    renderShell(['student', 'teacher', 'admin']);
+    renderShell('teacher');
     await waitFor(() => expect(screen.getAllByRole('navigation', { name: 'Main navigation' })).toHaveLength(2));
     const tabs = within(screen.getAllByRole('navigation', { name: 'Main navigation' })[1]!);
-    expect(names(tabs.getAllByRole('link'))).toEqual(['Hub', 'History', 'Studio', 'Students', 'Moderation']);
+    expect(names(tabs.getAllByRole('link'))).toEqual(['Studio', 'Students', 'Hub', 'History', 'Glossary']);
 
     await userEvent.click(screen.getByRole('button', { name: 'More' }));
-    expect(names(within(screen.getByRole('dialog', { name: 'More' })).getAllByRole('link'))).toEqual(['Glossary', 'Help']);
+    expect(names(within(screen.getByRole('dialog', { name: 'More' })).getAllByRole('link'))).toEqual(['Help']);
     await userEvent.click(tabs.getByRole('link', { name: 'History' }));
     expect(await screen.findByText('The history')).toBeInTheDocument();
   });
@@ -126,12 +129,12 @@ describe('the "more" menu', () => {
 
 describe('the account menu', () => {
   it('says whose account it is, and holds its settings, the language and the way out', async () => {
-    const fetch = renderShell(TEACHER);
+    const fetch = renderShell('teacher');
     await userEvent.click(screen.getByRole('button', { name: 'Account' }));
     const dialog = screen.getByRole('dialog', { name: 'Account' });
     const menu = within(dialog);
     expect(dialog).toHaveTextContent('Anna');
-    expect(dialog).toHaveTextContent('anna@example.com');
+    expect(dialog).toHaveTextContent('anna@example.com · Teacher');
     // No section of the bar is repeated here.
     expect(names(menu.getAllByRole('link'))).toEqual(['Settings']);
     expect(menu.getByRole('combobox', { name: 'Language' })).toHaveTextContent('English');
@@ -142,27 +145,44 @@ describe('the account menu', () => {
   });
 
   it('leads to the settings and closes', async () => {
-    renderShell(['student']);
+    renderShell('student');
     await userEvent.click(screen.getByRole('button', { name: 'Account' }));
     await userEvent.click(within(screen.getByRole('dialog')).getByRole('link', { name: 'Settings' }));
     expect(await screen.findByText('The settings')).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('offers a visitor the language and the way in, and nothing else', async () => {
-    renderShell(null);
+  it('is not there for a visitor: the bar holds the choice of language and nothing else', async () => {
+    renderShell(null, '/login');
+    const bar = within(screen.getByRole('banner'));
+    expect(bar.queryByRole('button', { name: 'Account' })).not.toBeInTheDocument();
+    expect(bar.queryByRole('button', { name: 'More' })).not.toBeInTheDocument();
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Account' }));
-    const menu = within(screen.getByRole('dialog', { name: 'Account' }));
-    expect(names(menu.getAllByRole('link'))).toEqual(['Sign in']);
-    expect(menu.getByRole('combobox', { name: 'Language' })).toBeInTheDocument();
-    expect(menu.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
-    await userEvent.click(menu.getByRole('link', { name: 'Sign in' }));
-    expect(await screen.findByText('The sign-in form')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(bar.queryAllByRole('button')).toHaveLength(0);
+
+    // The language is right there, on every device.
+    const language = bar.getByRole('combobox', { name: 'Language' });
+    await userEvent.click(language);
+    await userEvent.click(screen.getByRole('option', { name: 'Русский' }));
+    await waitFor(() => expect(i18n.language).toBe('ru'));
+    // (These tests load English only, so the page itself does not change here.)
+  });
+
+  it('keeps the language out of the bar once signed in: it is in the account menu', () => {
+    renderShell('student');
+    expect(within(screen.getByRole('banner')).queryByRole('combobox')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Account' })).toBeInTheDocument();
+  });
+
+  it('shows the name of the product in the bar', () => {
+    renderShell('student');
+    expect(within(screen.getByRole('banner')).getAllByText(APP_NAME).length).toBeGreaterThan(0);
+    expect(APP_NAME).toBe('ProjectMusic');
   });
 
   it('closes on Escape, on a press outside, and on its own button', async () => {
-    renderShell(['student']);
+    renderShell('student');
     const button = screen.getByRole('button', { name: 'Account' });
     await userEvent.click(button);
     await userEvent.keyboard('{Escape}');
@@ -179,7 +199,7 @@ describe('the account menu', () => {
   });
 
   it('stays open while the list of languages is closed with Escape', async () => {
-    renderShell(['student']);
+    renderShell('student');
     await userEvent.click(screen.getByRole('button', { name: 'Account' }));
     await userEvent.click(screen.getByRole('combobox', { name: 'Language' }));
     expect(screen.getByRole('listbox')).toBeInTheDocument();
@@ -190,11 +210,40 @@ describe('the account menu', () => {
 
   it('gives way to the other menu: one is open at a time', async () => {
     width(1024);
-    renderShell(TEACHER);
+    renderShell('teacher');
     await userEvent.click(screen.getByRole('button', { name: 'More' }));
     await userEvent.click(screen.getByRole('button', { name: 'Account' }));
     expect(screen.getAllByRole('dialog')).toHaveLength(1);
     expect(screen.getByRole('dialog', { name: 'Account' })).toBeInTheDocument();
+  });
+});
+
+describe('the interface of each role', () => {
+  it.each<[Role, string[]]>([
+    ['student', ['Hub', 'History', 'Glossary', 'Help']],
+    ['teacher', ['Studio', 'Students', 'Hub', 'History', 'Glossary', 'Help']],
+    ['admin', ['Moderation', 'Hub', 'Glossary', 'Help']],
+    ['root', ['Access', 'Moderation', 'Hub', 'Help']],
+  ])('gives a %s its own sections and nobody else\'s', (role, sections) => {
+    width(1440);
+    renderShell(role);
+    expect(names(within(screen.getByRole('navigation', { name: 'Main navigation' })).getAllByRole('link'))).toEqual(sections);
+  });
+
+  it.each<[Role, string]>([
+    ['teacher', 'Teacher'],
+    ['admin', 'Administrator'],
+    ['root', 'Root'],
+  ])('says in the bar that this is the interface of a %s', (role, label) => {
+    width(1440);
+    renderShell(role);
+    expect(within(screen.getByRole('banner')).getByText(label)).toBeInTheDocument();
+  });
+
+  it('does not label the interface of a student, which is the one everybody knows', () => {
+    width(1440);
+    renderShell('student');
+    expect(within(screen.getByRole('banner')).queryByText('Student')).not.toBeInTheDocument();
   });
 });
 

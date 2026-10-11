@@ -8,7 +8,7 @@ from sqlalchemy import CheckConstraint, ForeignKey, Index, String, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.auth.permissions import PERMISSIONS
-from app.core.authz import ROLE_ADMIN, ROLE_ROOT, ROLES, Subject
+from app.core.authz import ROLE_ADMIN, ROLE_ROOT, ROLE_STUDENT, ROLES, Subject
 from app.core.db import Base, utcnow
 
 # The account that authors the official course. Its id is fixed so that the
@@ -21,6 +21,13 @@ UNUSABLE_PASSWORD = "!"
 
 class User(Base):
     __tablename__ = "users"
+    __table_args__ = (
+        CheckConstraint(
+            "role IN ({})".format(", ".join(f"'{role}'" for role in ROLES)), name="known_role"
+        ),
+        # There is exactly one root: a second account with this role cannot be written.
+        Index("uq_users_single_root", "role", unique=True, postgresql_where=text("role = 'root'")),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     # Stored lower-cased, so uniqueness is case-insensitive.
@@ -39,29 +46,24 @@ class User(Base):
     blocked_at: Mapped[datetime | None] = mapped_column(default=None)
     blocked_reason: Mapped[str | None] = mapped_column(String(500), default=None)
 
-    role_rows: Mapped[list[UserRole]] = relationship(
-        lazy="selectin", cascade="all, delete-orphan", foreign_keys="UserRole.user_id"
-    )
+    # The one role of the account: which of the application's interfaces it gets.
+    role: Mapped[str] = mapped_column(String(16), default=ROLE_STUDENT, server_default=ROLE_STUDENT)
+
     permission_rows: Mapped[list[AdminPermission]] = relationship(
         lazy="selectin", cascade="all, delete-orphan", foreign_keys="AdminPermission.user_id"
     )
 
     @property
-    def role_set(self) -> frozenset[str]:
-        return frozenset(row.role for row in self.role_rows)
-
-    @property
     def roles(self) -> list[str]:
-        held = self.role_set
-        return [role for role in ROLES if role in held]
+        """The role as a list, for clients of the release in which roles were a set."""
+        return [self.role]
 
     @property
     def permission_set(self) -> frozenset[str]:
         """The attributes this account may use. Root has all; only admins have any."""
-        held = self.role_set
-        if ROLE_ROOT in held:
+        if self.role == ROLE_ROOT:
             return frozenset(PERMISSIONS)
-        if ROLE_ADMIN not in held:
+        if self.role != ROLE_ADMIN:
             return frozenset()
         return frozenset(row.permission for row in self.permission_rows) & frozenset(PERMISSIONS)
 
@@ -72,30 +74,7 @@ class User(Base):
 
     @property
     def subject(self) -> Subject:
-        return Subject(id=self.id, roles=self.role_set, permissions=self.permission_set)
-
-
-class UserRole(Base):
-    """One role of one account. An account may hold several."""
-
-    __tablename__ = "user_roles"
-    __table_args__ = (
-        CheckConstraint(
-            "role IN ({})".format(", ".join(f"'{role}'" for role in ROLES)), name="known_role"
-        ),
-        # There is exactly one root: a second row with this role cannot be written.
-        Index(
-            "uq_user_roles_single_root",
-            "role",
-            unique=True,
-            postgresql_where=text("role = 'root'"),
-        ),
-    )
-
-    user_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
-    )
-    role: Mapped[str] = mapped_column(String(16), primary_key=True)
+        return Subject(id=self.id, role=self.role, permissions=self.permission_set)
 
 
 class AdminPermission(Base):

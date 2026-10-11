@@ -109,7 +109,8 @@ describe('stored state from before listens were kept', () => {
       JSON.stringify({ version: 1, state: { settings, outbox: { items: [], failures: {} } } }),
     );
     const store = createStore();
-    expect(store.getState().settings).toEqual(settings);
+    // What was saved, and the defaults for what has been added since.
+    expect(store.getState().settings).toEqual({ ...settings, termHints: true });
     expect(store.getState().playCounts).toEqual({ counts: {} });
   });
 

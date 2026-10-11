@@ -127,6 +127,37 @@ export function Foundations() {
         </div>
       </Block>
 
+      <Block title="Элементы форм" note="Обычные checkbox, radio, range и select из HTML выглядят одинаково во всех браузерах и при любой системной теме. Для новых экранов есть компоненты Toggle, Select и TextField." usage='<input type="checkbox" />'>
+        <div className={styles.formSample}>
+          <label>
+            <input type="checkbox" defaultChecked /> Отмечен
+          </label>
+          <label>
+            <input type="checkbox" /> Не отмечен
+          </label>
+          <label>
+            <input type="checkbox" disabled /> Недоступен
+          </label>
+          <label>
+            <input type="radio" name="showcase-radio" defaultChecked /> Мажор
+          </label>
+          <label>
+            <input type="radio" name="showcase-radio" /> Минор
+          </label>
+          <label>
+            Громкость <input type="range" defaultValue={70} aria-label="Громкость" />
+          </label>
+          <select aria-label="Размер такта" defaultValue="4/4">
+            <option>2/4</option>
+            <option>3/4</option>
+            <option>4/4</option>
+          </select>
+          <select aria-label="Недоступный список" disabled>
+            <option>Недоступен</option>
+          </select>
+        </div>
+      </Block>
+
       <Block wide title="Брейкпоинты и сетка" note="Три опорные ширины. Размеры компонентов переключаются вместе с ними — или принудительно, атрибутом data-device." usage='<div data-device="mobile">…</div>'>
         <ul className={styles.breakpoints}>
           {DEVICES.map((device) => {

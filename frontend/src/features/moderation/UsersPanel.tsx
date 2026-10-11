@@ -22,7 +22,7 @@ function UserRow({ user }: { user: ModeratedUser }) {
         <span className="text-sm text-muted">{user.email}</span>
       </div>
       <p className="text-xs text-muted">
-        {user.roles.map((role) => t(`common:roles.${role}`, { defaultValue: role })).join(', ')}
+        {t(`common:roles.${user.role}`, { defaultValue: user.role })}
       </p>
       {user.blocked ? (
         <Alert tone="bad" title={t('users.blocked')}>

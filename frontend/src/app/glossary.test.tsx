@@ -21,7 +21,7 @@ import russian from '../../../content/glossary/ru.json';
 const link = (termKey: string) => <GlossaryLink termKey={termKey} />;
 
 /** As in the app: with a glossary, and with hints that lead to the glossary page. */
-function show(ui: ReactElement, glossary: Glossary = english as Glossary, at = '/') {
+function show(ui: ReactElement, glossary: Glossary = english as Glossary, at = '/', termMarks = true) {
   const router = createMemoryRouter(
     [
       { path: '/', element: ui },
@@ -30,7 +30,7 @@ function show(ui: ReactElement, glossary: Glossary = english as Glossary, at = '
     { initialEntries: [at] },
   );
   render(
-    <MusicI18nProvider glossary={glossary} naming={null} termLink={link}>
+    <MusicI18nProvider glossary={glossary} naming={null} termLink={link} termMarks={termMarks}>
       <RouterProvider router={router} />
     </MusicI18nProvider>,
   );
@@ -78,10 +78,48 @@ describe('a line of text', () => {
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
   });
 
-  it('follows the language of the glossary', () => {
+  it('inside a link explains a term to the pointer only, and offers no link of its own', async () => {
+    const { user } = show(
+      <a href="/lesson">
+        <RichText text="Notes on the staff" hints="hover" />
+      </a>,
+    );
+    const term = screen.getByText('staff');
+    // The link is what takes the focus; the word inside it does not.
+    expect(term).not.toHaveAttribute('tabindex');
+    await user.hover(term);
+    const hint = within(screen.getByRole('tooltip'));
+    expect(hint.getByText(/Five parallel lines/)).toBeVisible();
+    expect(hint.queryByRole('link')).not.toBeInTheDocument();
+    expect(term).toHaveAttribute('aria-describedby', screen.getByRole('tooltip').id);
+  });
+
+  it('leaves terms as plain words when the learner has turned the marks off', async () => {
+    const { user } = show(<RichText text="{{note:G4}} sits on the staff; F♯ is a sharp." hints />, english as Glossary, '/', false);
+    expect(document.body).toHaveTextContent('G4 sits on the staff; F♯ is a sharp.');
+    expect(marked('term:staff')).toEqual([]);
+    expect(marked('term:sharp')).toEqual([]);
+    expect(document.querySelector('.music-term, .music-sign')).toBeNull();
+    await user.hover(screen.getByText(/sits on the staff/));
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    // Notes are not terms: they stay set apart.
+    expect(screen.getByText('G4')).toHaveClass('music-note');
+  });
+
+  // The Russian glossary has by far the most word forms to match: building its matcher
+  // takes a couple of seconds here, and more when the whole suite runs at once.
+  it('follows the language of the glossary', { timeout: 20_000 }, () => {
     show(<RichText text="От {{note:C4}} до малой терции" />, russian as Glossary);
     expect(screen.getByText('до первой октавы')).toHaveClass('music-note');
     expect(marked('interval:m3')).toEqual(['малой терции']);
+  });
+});
+
+describe('with the marks turned off', () => {
+  it('shows theory and questions without a single marked term', () => {
+    show(<RichMarkdown text="A **sharp** raises a note; see the staff." />, english as Glossary, '/', false);
+    expect(document.querySelector('[data-term]')).toBeNull();
+    expect(document.body).toHaveTextContent('A sharp raises a note; see the staff.');
   });
 });
 

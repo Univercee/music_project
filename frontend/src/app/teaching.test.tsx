@@ -16,7 +16,7 @@ import { renderWithMusic } from '@/test/harness';
 
 import { createStore } from './store';
 
-function signedIn(roles: Role[] = ['student', 'teacher']) {
+function signedIn(role: Role = 'teacher') {
   const store = createStore(undefined);
   store.dispatch(
     sessionStarted({
@@ -27,7 +27,7 @@ function signedIn(roles: Role[] = ['student', 'teacher']) {
         email: 'me@example.com',
         displayName: 'Me',
         locale: 'en',
-        roles,
+        role,
         permissions: [],
         settings: {},
       },
@@ -173,7 +173,7 @@ describe('an invitation link', () => {
       { initialEntries: ['/join/abcdefgh2345'] },
     );
     render(
-      <Provider store={signedIn(['student'])}>
+      <Provider store={signedIn('student')}>
         <RouterProvider router={router} />
       </Provider>,
     );
@@ -220,7 +220,7 @@ describe('my teachers', () => {
   function show(teachers: Teacher[], routes: Record<string, Route> = {}) {
     const calls = serve({ 'GET /me/teachers': teachers, ...routes });
     render(
-      <Provider store={signedIn(['student'])}>
+      <Provider store={signedIn('student')}>
         <MyTeachers />
       </Provider>,
     );
@@ -321,7 +321,7 @@ describe('the hub of a student', () => {
     serve({ 'GET /catalog': { items: [], nextCursor: null }, 'GET /catalog/shared': items });
     const router = createMemoryRouter([{ path: '/', element: <HubPage /> }]);
     renderWithMusic(
-      <Provider store={signedIn(['student'])}>
+      <Provider store={signedIn('student')}>
         <RouterProvider router={router} />
       </Provider>,
     );

@@ -20,7 +20,7 @@ export function AttemptLine({ attempt, to }: { attempt: AttemptSummary; to: stri
     >
       <span className="min-w-0 flex-1">
         <span className="block font-medium">
-          <RichText text={attempt.title} />
+          <RichText text={attempt.title} hints="hover" />
         </span>
         <span className="block text-xs text-muted">
           {[t(`kind.${attempt.kind}`), date.format(new Date(attempt.finishedAt))].join(' · ')}

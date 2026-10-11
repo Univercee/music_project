@@ -49,7 +49,10 @@ class UserOut(CamelModel):
     email: str
     display_name: str
     locale: str
-    roles: list[Role]
+    role: Role = Field(description="The one role of the account: which interface it gets")
+    roles: list[Role] = Field(
+        deprecated=True, description="The role as a list; use `role`. Kept for one release"
+    )
     permissions: list[Permission] = Field(
         description="What this account may decide as an admin. Root holds every permission"
     )
@@ -81,7 +84,7 @@ class AccountOut(CamelModel):
     id: uuid.UUID
     email: str
     display_name: str
-    roles: list[Role]
+    role: Role
     permissions: list[Permission]
     created_at: datetime
     email_verified: bool
@@ -94,9 +97,9 @@ class AccountPageOut(CamelModel):
     next_cursor: str | None = None
 
 
-class RolesIn(CamelModel):
-    roles: list[Literal["student", "teacher", "admin"]] = Field(
-        min_length=1, description="The full set of roles. `root` can be neither given nor taken"
+class RoleIn(CamelModel):
+    role: Literal["student", "teacher", "admin"] = Field(
+        description="The role the account has from now on. `root` can be neither given nor taken"
     )
 
 
