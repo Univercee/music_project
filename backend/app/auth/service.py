@@ -14,6 +14,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import handles
+from app.auth.hooks import role_hooks
 from app.auth.mail import verification_mail
 from app.auth.models import (
     OFFICIAL_USER_ID,
@@ -393,17 +394,6 @@ class AuthService:
         if role != ROLE_ADMIN:
             user.permission_rows = []
 
-    async def become_teacher(self, user: User) -> User:
-        """What choosing "teacher" at registration does, for a student who chose otherwise."""
-        if user.role == ROLE_TEACHER:
-            return user
-        if user.role != ROLE_STUDENT:
-            # An admin who became a teacher would stop being an admin: that is root's call.
-            raise ConflictError("only a student can become a teacher", code="not_a_student")
-        self.assign_role(user, ROLE_TEACHER)
-        await self._session.commit()
-        return user
-
     async def set_role_by_email(self, email: str, role: str) -> User:
         """For operators with access to the server (scripts/roles.py)."""
         if role not in ASSIGNABLE_ROLES:
@@ -411,7 +401,7 @@ class AuthService:
         user = await self.require_by_email(email)
         if user.role == ROLE_ROOT:
             raise ValueError("the root account keeps its role")
-        self.assign_role(user, role)
+        await self.change_role(user, role)
         await self._session.commit()
         return user
 
@@ -420,9 +410,20 @@ class AuthService:
         if role not in ASSIGNABLE_ROLES:
             raise ForbiddenError("this role cannot be given", code="role_not_assignable")
         user = await self._managed(user_id)
-        self.assign_role(user, role)
+        await self.change_role(user, role)
         await self._session.commit()
         return user
+
+    async def change_role(self, user: User, role: str) -> None:
+        """Give an existing account another role, and let what it held because of the
+        one it had go with it (see `auth.hooks`). Does not commit."""
+        previous = user.role
+        self.assign_role(user, role)
+        if previous == role:
+            return
+        await self._session.flush()
+        for hook in role_hooks():
+            await hook(self._session, user.id, previous, role)
 
     async def set_permissions(
         self, user_id: uuid.UUID, permissions: Iterable[str], granted_by: uuid.UUID

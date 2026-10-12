@@ -1,34 +1,39 @@
 import { useTranslation } from 'react-i18next';
 
-import type { Publication, PublicationIn } from '@/shared/api/types';
-import { Button } from '@/shared/ui/Button';
-import { Alert, Card } from '@/shared/ui/primitives';
+import type { Publication } from '@/shared/api/types';
+import { Alert } from '@/shared/ui/primitives';
+
+/** What the author chooses here: who sees it, and whether it is withdrawn. */
+export interface PublicationChoice {
+  visibility: Publication['visibility'];
+  archived: boolean;
+}
 
 interface PublicationPanelProps {
+  /** As the server has it: what everybody else sees right now. */
   publication: Publication;
-  /** Ask the server to change what is given; resolves when it has answered. */
-  onChange: (change: PublicationIn) => Promise<{ error?: unknown } | unknown>;
-  busy: boolean;
-  failed: boolean;
+  /** As the author has set it on screen. It is theirs to save or to drop. */
+  value: PublicationChoice;
+  onChange: (value: PublicationChoice) => void;
+  disabled?: boolean;
 }
+
+const VISIBILITIES = ['private', 'public'] as const;
 
 /**
  * Who can see a course or a standalone lesson: private or public, in the hub or
- * withdrawn from it. Only the author sees and uses this.
+ * withdrawn from it. It only holds a choice: nothing is sent from here, see
+ * `SharingForm`.
  */
-export function PublicationPanel({ publication, onChange, busy, failed }: PublicationPanelProps) {
+export function PublicationPanel({ publication, value, onChange, disabled }: PublicationPanelProps) {
   const { t } = useTranslation('admin');
-  const isPublic = publication.visibility === 'public';
 
   return (
-    <Card className="space-y-3" aria-label={t('publication.title')} role="region">
-      <h2 className="text-lg font-semibold">{t('publication.title')}</h2>
-      <p>
-        <span className="font-medium" data-testid="visibility">
-          {t(isPublic ? 'publication.public' : 'publication.private')}
-        </span>
-        <span className="block text-sm text-muted">
-          {t(isPublic ? 'publication.publicHint' : 'publication.privateHint')}
+    <div className="space-y-3">
+      <p className="text-sm text-muted">
+        {t('publication.now')}{' '}
+        <span className="font-medium text-ink" data-testid="visibility">
+          {t(`publication.${publication.visibility}`)}
         </span>
       </p>
 
@@ -51,27 +56,35 @@ export function PublicationPanel({ publication, onChange, busy, failed }: Public
         </Alert>
       ) : null}
 
-      <div className="flex flex-wrap gap-2">
-        <Button
-          variant={isPublic ? 'secondary' : 'primary'}
-          disabled={busy}
-          onClick={() => void onChange({ visibility: isPublic ? 'private' : 'public' })}
-        >
-          {t(isPublic ? 'publication.makePrivate' : 'publication.makePublic')}
-        </Button>
-        <Button
-          variant="secondary"
-          disabled={busy}
-          onClick={() => void onChange({ archived: !publication.archived })}
-        >
-          {t(publication.archived ? 'publication.unarchive' : 'publication.archive')}
-        </Button>
-      </div>
-      {failed ? (
-        <Alert tone="bad" live>
-          {t('publication.failed')}
-        </Alert>
-      ) : null}
-    </Card>
+      <fieldset disabled={disabled} className="space-y-2">
+        <legend className="mb-2 text-sm font-medium">{t('publication.choose')}</legend>
+        {VISIBILITIES.map((visibility) => (
+          <label key={visibility} className="flex items-start gap-3">
+            <input
+              type="radio"
+              name="visibility"
+              checked={value.visibility === visibility}
+              onChange={() => onChange({ ...value, visibility })}
+              className="mt-1 size-4 accent-brand"
+            />
+            <span>
+              <span className="font-medium">{t(`publication.${visibility}`)}</span>
+              <span className="block text-sm text-muted">
+                {t(`publication.${visibility}Hint`)}
+              </span>
+            </span>
+          </label>
+        ))}
+        <label className="flex items-center gap-3 pt-1">
+          <input
+            type="checkbox"
+            checked={value.archived}
+            onChange={(event) => onChange({ ...value, archived: event.target.checked })}
+            className="size-4 accent-brand"
+          />
+          <span>{t('publication.archiveLabel')}</span>
+        </label>
+      </fieldset>
+    </div>
   );
 }

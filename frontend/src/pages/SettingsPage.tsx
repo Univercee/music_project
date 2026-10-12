@@ -10,14 +10,12 @@ import {
   volumeChanged,
 } from '@/features/settings/settingsSlice';
 import { MyTeachers } from '@/features/teaching/MyTeachers';
-import { LEARNERS } from '@/shared/lib/roles';
+import { STUDENTS } from '@/shared/lib/roles';
 import type { NoteNaming } from '@/music/i18n/format';
 import { useMusicFormatter } from '@/music/i18n/MusicI18n';
-import { useBecomeTeacherMutation } from '@/shared/api/endpoints';
 import { selectUser } from '@/shared/api/sessionSlice';
 import { useAppDispatch } from '@/shared/lib/hooks';
-import { Button } from '@/shared/ui/Button';
-import { Alert, Card, PageTitle, Toggle } from '@/shared/ui/primitives';
+import { Card, PageTitle, Toggle } from '@/shared/ui/primitives';
 
 const NAMING_OPTIONS: (NoteNaming | 'auto')[] = ['auto', 'letters', 'solfege'];
 
@@ -27,7 +25,6 @@ export function SettingsPage() {
   const settings = useSelector(selectSettings);
   const user = useSelector(selectUser);
   const formatter = useMusicFormatter();
-  const [becomeTeacher, teacherState] = useBecomeTeacherMutation();
 
   return (
     <>
@@ -45,29 +42,11 @@ export function SettingsPage() {
             <p className="text-sm text-muted">
               {t('settings.account.handle', { handle: user.handle })}
             </p>
-            {/* The one change of role an account makes by itself. */}
-            {user.role !== 'student' ? null : (
-              <>
-                <p className="text-sm text-muted">{t('settings.account.teacherHelp')}</p>
-                <Button
-                  variant="secondary"
-                  disabled={teacherState.isLoading}
-                  onClick={() => void becomeTeacher()}
-                >
-                  {t('settings.account.becomeTeacher')}
-                </Button>
-                {teacherState.isError ? (
-                  <Alert tone="bad" live>
-                    {t('errors.unknown')}
-                  </Alert>
-                ) : null}
-              </>
-            )}
           </Card>
         ) : null}
 
-        {/* Teachers of one's own are for those who learn. */}
-        {user && LEARNERS.includes(user.role) ? <MyTeachers /> : null}
+        {/* Only a student has teachers of their own. */}
+        {user && STUDENTS.includes(user.role) ? <MyTeachers /> : null}
 
         <Card className="space-y-3">
           <h2 className="text-lg font-semibold">{t('settings.language')}</h2>

@@ -160,13 +160,13 @@
     "course_not_found": "There is no such course.",
     "limit_reached": "You have reached the number of courses or lessons one author can have.",
     "teacher_required": "This is for teachers.",
+    "student_required": "This is for students.",
     "admin_required": "This is for administrators.",
     "already_blocked": "This is blocked already.",
     "own_account": "You cannot report yourself.",
     "case_closed": "This case is decided already.",
     "not_blocked": "This is not blocked.",
     "invite_not_found": "This invitation does not work. Ask your teacher for a new one.",
-    "own_invite": "This is your own invitation.",
     "too_many_invites": "Revoke an invitation before making another.",
     "not_your_student": "Access can be given to your own students only.",
     "link_not_found": "You are not connected any more.",
@@ -208,9 +208,7 @@
     "account": {
       "title": "Account",
       "role": "Your role: {{role}}",
-      "handle": "Your name in addresses: {{handle}}. It cannot be changed.",
-      "becomeTeacher": "Become a teacher",
-      "teacherHelp": "Teachers create their own lessons and courses and have students. You go on learning as before."
+      "handle": "Your name in addresses: {{handle}}. It cannot be changed."
     },
     "terms": {
       "title": "Terms",

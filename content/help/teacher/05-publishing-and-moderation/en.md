@@ -2,11 +2,11 @@
 
 ## Publishing
 
-For a course or a lesson to appear in the hub, open it in the studio and press "Make public" under "Who can see it". From then on every user sees it and can take it.
+For a course or a lesson to appear in the hub, open it in the studio choose "Public" under "Who can see it" and press "Save access". From then on every user sees it and can take it.
 
 - A public course is one card in the hub; its lessons are not listed separately.
 - You can make the material private again at any time. Students' progress is kept, but only those you gave access to can open it.
-- "Archive" withdraws the material without deleting it.
+- Ticking "Archive" (and pressing "Save access") withdraws the material without deleting it.
 
 Remember: everything you save in public material is seen by students at once.
 

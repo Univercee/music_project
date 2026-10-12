@@ -633,31 +633,30 @@ describe('the link in the confirmation mail', () => {
   });
 });
 
-describe('becoming a teacher later', () => {
+describe('the role in the settings', () => {
   function open(who: Who) {
-    const store = signedIn(who);
+    const calls = serve({ 'GET /me/teachers': [] });
     renderWithMusic(
-      <Provider store={store}>
+      <Provider store={signedIn(who)}>
         <SettingsPage />
       </Provider>,
     );
-    return { store, user: userEvent.setup() };
+    return calls;
   }
 
-  it('is one button for a student, and changes the role', async () => {
-    serve({ 'POST /users/me/teacher': ACCOUNTS.teacher });
-    const { store, user } = open('student');
+  it('is said, and is not the account\'s to change', async () => {
+    open('student');
     expect(screen.getByText('Your role: Student')).toBeVisible();
-
-    await user.click(screen.getByRole('button', { name: 'Become a teacher' }));
-    expect(await screen.findByText('Your role: Teacher')).toBeVisible();
-    expect(selectRole(store.getState())).toBe('teacher');
-    expect(screen.queryByRole('button', { name: 'Become a teacher' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /teacher/i })).not.toBeInTheDocument();
+    // A student has teachers of their own.
+    expect(await screen.findByRole('region', { name: 'My teachers' })).toBeVisible();
   });
 
-  it('is not offered to someone who already is one', () => {
-    open('teacher');
-    expect(screen.queryByRole('button', { name: 'Become a teacher' })).not.toBeInTheDocument();
+  it('gives a teacher no teachers of their own', () => {
+    const calls = open('teacher');
+    expect(screen.getByText('Your role: Teacher')).toBeVisible();
+    expect(screen.queryByRole('region', { name: 'My teachers' })).not.toBeInTheDocument();
+    expect(calls.map((call) => call.key)).not.toContain('GET /me/teachers');
   });
 });
 

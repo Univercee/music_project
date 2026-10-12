@@ -9,17 +9,12 @@ from pydantic import Field
 from app.core.schema import CamelModel
 
 
-class InviteIn(CamelModel):
-    expires_in_days: int | None = Field(
-        default=30, ge=1, le=365, description="How long the code works; null for no limit"
-    )
-
-
 class InviteOut(CamelModel):
+    """An invitation that can still be used: by one student, once."""
+
     code: str
     created_at: datetime
-    expires_at: datetime | None
-    uses: int = Field(description="How many accounts have joined through it")
+    expires_at: datetime = Field(description="A week after it was made")
 
 
 class PersonOut(CamelModel):
@@ -31,7 +26,6 @@ class InvitePreviewOut(CamelModel):
     """What an invitation says to the signed-in account that opened it."""
 
     teacher: PersonOut
-    own: bool = Field(description="The invitation is the asker's own")
     joined: bool = Field(description="The asker is this teacher's student already")
 
 

@@ -86,7 +86,7 @@ test('a teacher writes music on a staff and builds exercises in forms, with a pr
   await expect(preview.getByRole('radio', { name: /quarter note/ })).toBeChecked();
 
   // --- saved, it is what a learner gets
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByText('Saved. Learners see the new version now.')).toBeVisible();
   const saved = (await (
     await request.get(authoringOf(lesson), { headers: teacher })

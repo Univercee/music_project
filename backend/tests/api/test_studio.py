@@ -401,7 +401,6 @@ async def test_nobody_but_the_author_edits_a_course(
     assert (await client.get(f"{STUDIO}/colleague/my-course", headers=colleague)).status_code == 404
 
     # Root holds every permission there is, and editing the work of others is not one.
-    await client.post(f"{API}/users/me/teacher", headers=root)
     assert (await client.get(EDITOR, headers=root)).status_code == 403
     hide = await client.put(f"{EDITOR}/publication", headers=root, json={"archived": True})
     assert hide.status_code == 403

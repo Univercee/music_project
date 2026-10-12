@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ProjectMusic API",
-    "version": "0.9.0"
+    "version": "0.10.0"
   },
   "paths": {
     "/api/v1/auth/register": {
@@ -746,83 +746,6 @@
           },
           "required": true
         },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserOut"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
-      }
-    },
-    "/api/v1/users/me/teacher": {
-      "post": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Become Teacher",
-        "description": "Become a teacher instead of a student: the choice registration offers, made later.",
-        "operationId": "become_teacher",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -5554,18 +5477,8 @@
           "teaching"
         ],
         "summary": "Create Invite",
-        "description": "Make an invitation. Anyone who opens its link while signed in becomes a student.",
+        "description": "Make an invitation for one student: the first to accept it becomes the\nteacher's student and the link stops working. It works for a week.",
         "operationId": "create_invite",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/InviteIn"
-              }
-            }
-          },
-          "required": true
-        },
         "responses": {
           "201": {
             "description": "Successful Response",
@@ -5641,7 +5554,7 @@
           "teaching"
         ],
         "summary": "Revoke Invite",
-        "description": "Stop a code from working. Students who already joined through it stay.",
+        "description": "Stop a code that nobody has used yet from working.",
         "operationId": "revoke_invite",
         "security": [
           {
@@ -6746,7 +6659,7 @@
           "submissions"
         ],
         "summary": "Send Attempt",
-        "description": "Send a finished test of public content to some of the asker's own teachers.\n\nResults of private content are not sent this way: they go to its author when\nthe test is finished.",
+        "description": "Send a finished test of public content to some of the asker's own teachers.\n\nFor students: nobody else has teachers.\n\nResults of private content are not sent this way: they go to its author when\nthe test is finished.",
         "operationId": "send_attempt",
         "security": [
           {
@@ -9965,28 +9878,6 @@
         ],
         "title": "InboxPageOut"
       },
-      "InviteIn": {
-        "properties": {
-          "expiresInDays": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "maximum": 365.0,
-                "minimum": 1.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Expiresindays",
-            "description": "How long the code works; null for no limit",
-            "default": 30
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "title": "InviteIn"
-      },
       "InviteOut": {
         "properties": {
           "code": {
@@ -9999,21 +9890,10 @@
             "title": "Createdat"
           },
           "expiresAt": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Expiresat"
-          },
-          "uses": {
-            "type": "integer",
-            "title": "Uses",
-            "description": "How many accounts have joined through it"
+            "type": "string",
+            "format": "date-time",
+            "title": "Expiresat",
+            "description": "A week after it was made"
           }
         },
         "additionalProperties": false,
@@ -10021,20 +9901,15 @@
         "required": [
           "code",
           "createdAt",
-          "expiresAt",
-          "uses"
+          "expiresAt"
         ],
-        "title": "InviteOut"
+        "title": "InviteOut",
+        "description": "An invitation that can still be used: by one student, once."
       },
       "InvitePreviewOut": {
         "properties": {
           "teacher": {
             "$ref": "#/components/schemas/PersonOut"
-          },
-          "own": {
-            "type": "boolean",
-            "title": "Own",
-            "description": "The invitation is the asker's own"
           },
           "joined": {
             "type": "boolean",
@@ -10046,7 +9921,6 @@
         "type": "object",
         "required": [
           "teacher",
-          "own",
           "joined"
         ],
         "title": "InvitePreviewOut",
@@ -11400,7 +11274,7 @@
               "teacher"
             ],
             "title": "Role",
-            "description": "A teacher can do everything a student can, and author",
+            "description": "A student learns and can have teachers; a teacher writes courses and has students. Neither is also the other, and the choice is not the account's to change afterwards",
             "default": "student"
           }
         },

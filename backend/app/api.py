@@ -9,6 +9,7 @@ from sqlalchemy import text
 from app.attempts.hooks import on_finished
 from app.attempts.router import router as attempts_router
 from app.auth.access_router import router as access_router
+from app.auth.hooks import on_role_changed
 from app.auth.router import router as auth_router
 from app.authoring.router import router as authoring_router
 from app.content.router import router as content_router
@@ -21,6 +22,7 @@ from app.submissions.router import router as submissions_router
 from app.submissions.service import send_to_author
 from app.teaching.router import router as teaching_router
 from app.teaching.router import teacher_router
+from app.teaching.service import links_follow_the_role
 
 api_router = APIRouter(prefix="/api/v1")
 api_router.include_router(auth_router)
@@ -38,6 +40,8 @@ api_router.include_router(help_router)
 
 # A finished test of private content goes to its author: see submissions.service.
 on_finished(send_to_author)
+# A teacher has students and a student has teachers; neither keeps them in another role.
+on_role_changed(links_follow_the_role)
 
 
 class Health(BaseModel):

@@ -400,9 +400,8 @@ describe('a blocked course in its author\'s studio', () => {
           moderationState: 'blocked',
           moderationNote: 'Remove chapter 2',
         }}
-        onChange={() => Promise.resolve({})}
-        busy={false}
-        failed={false}
+        value={{ visibility: 'public', archived: false }}
+        onChange={() => undefined}
       />,
     );
     expect(screen.getByText('Reason: Remove chapter 2')).toBeVisible();

@@ -2,11 +2,12 @@
 
 ## Invitations
 
-On the **"Students"** page press "New invitation" and send the link to a student. Whoever opens it while signed in to their account and presses "Join" becomes your student.
+On the **"Students"** page press "New invitation" and send the link to a student. The student opens it while signed in to their account, presses "Join" and becomes your student.
 
-- One link works for many students: you can give it to a whole class.
-- A link has an expiry date. A revoked or expired link stops working; those who already joined stay.
-- Next to the link you can see how many people have used it.
+- **One link, one student.** A link works once: after the first student has accepted it, it stops working and leaves the list. Make one for each student.
+- A link works for **a week** from the day it was made; its last day is written next to it.
+- A link nobody has used can be revoked. Revoking a link removes none of your students.
+- Only a student can join: a teacher's account cannot be anybody's student.
 
 The list of students shows the name, the e-mail address and the date of joining. "Remove" ends the link: the student loses access to everything you shared with them. A student can leave too.
 
@@ -20,7 +21,7 @@ Everything new in the studio is **private**. In "Who can see it" on the page of 
 
 ## Access to private material
 
-A private course or lesson has the block "Students with access": tick the students who should have it. A change is saved at once.
+Under "Who can see it" a private course or lesson has the list "Students with access": tick the students who should have it and press **"Save access"**. Nothing changes for anybody until you save; "Cancel" puts everything back. The choice of private, public or archived is applied the same way.
 
 - Access can be given to your own students only.
 - Access to a course opens all its lessons; a lesson inside a course is not given separately.

@@ -5,13 +5,22 @@ import { Provider } from 'react-redux';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { SharingForm } from '@/features/studio/SharingForm';
 import { AccessPanel } from '@/features/teaching/AccessPanel';
 import { MyTeachers } from '@/features/teaching/MyTeachers';
 import { inviteLink } from '@/features/teaching/StudentsPanel';
 import { HubPage } from '@/pages/HubPage';
 import { JoinPage, TeachingPage } from '@/pages/TeachingPages';
 import { sessionStarted } from '@/shared/api/sessionSlice';
-import type { CatalogItem, Invite, Role, Student, Teacher } from '@/shared/api/types';
+import type {
+  CatalogItem,
+  Invite,
+  Publication,
+  PublicationIn,
+  Role,
+  Student,
+  Teacher,
+} from '@/shared/api/types';
 import { renderWithMusic } from '@/test/harness';
 
 import { createStore } from './store';
@@ -66,8 +75,7 @@ const refuse = (status: number, code: string) =>
 const invite: Invite = {
   code: 'abcdefgh2345',
   createdAt: '2026-01-01T00:00:00Z',
-  expiresAt: '2026-01-31T00:00:00Z',
-  uses: 2,
+  expiresAt: '2026-01-08T12:00:00Z',
 };
 const anna: Student = {
   id: 's1',
@@ -97,12 +105,13 @@ describe('the students page', () => {
     return { calls, user: userEvent.setup() };
   }
 
-  it('shows each invitation as a link to send, with how it has been used', async () => {
+  it('shows each invitation as a link to send to one student, with its last day', async () => {
     show();
     const invitations = within(await screen.findByRole('region', { name: 'Invitations' }));
     expect(invitations.getByRole('textbox')).toHaveValue(inviteLink(invite.code));
     expect(invitations.getByRole('textbox')).toHaveValue('http://localhost:3000/join/abcdefgh2345');
-    expect(invitations.getByText(/used by 2 people · works until/)).toBeVisible();
+    expect(invitations.getByText(/for one student · works until Jan 8, 2026/)).toBeVisible();
+    expect(screen.getByText(/It works once/)).toBeVisible();
   });
 
   it('makes a new invitation and revokes one', async () => {
@@ -184,7 +193,7 @@ describe('an invitation link', () => {
 
   it('says whose it is and joins on request', async () => {
     const { calls, user } = open({
-      'GET /invites/abcdefgh2345': { teacher, own: false, joined: false },
+      'GET /invites/abcdefgh2345': { teacher, joined: false },
       'POST /invites/abcdefgh2345/accept': { ...teacher, since: '2026-01-01T00:00:00Z' },
     });
     expect(await screen.findByText('Vera invites you to become their student.')).toBeVisible();
@@ -194,21 +203,18 @@ describe('an invitation link', () => {
     await user.click(screen.getByRole('button', { name: 'Join' }));
     expect(await screen.findByText('You are a student of Vera.')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Join' })).not.toBeInTheDocument();
+    // The invitation is spent now: the page does not ask about it again.
+    expect(calls.filter((call) => call.key === 'GET /invites/abcdefgh2345')).toHaveLength(1);
+    expect(screen.queryByText(/This invitation does not work/)).not.toBeInTheDocument();
   });
 
   it('has nothing to do for someone who has already joined', async () => {
-    open({ 'GET /invites/abcdefgh2345': { teacher, own: false, joined: true } });
+    open({ 'GET /invites/abcdefgh2345': { teacher, joined: true } });
     expect(await screen.findByText('You are a student of Vera.')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Join' })).not.toBeInTheDocument();
   });
 
-  it('tells a teacher that the invitation is their own', async () => {
-    open({ 'GET /invites/abcdefgh2345': { teacher, own: true, joined: false } });
-    expect(await screen.findByText(/This is your own invitation/)).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Join' })).not.toBeInTheDocument();
-  });
-
-  it('says that it does not work when it was revoked or has expired', async () => {
+  it('says that it does not work when it was used, revoked or has expired', async () => {
     open({ 'GET /invites/abcdefgh2345': refuse(404, 'invite_not_found') });
     expect(await screen.findByText(/This invitation does not work/)).toBeVisible();
     expect(screen.getByRole('link', { name: 'To the hub' })).toHaveAttribute('href', '/');
@@ -243,64 +249,171 @@ describe('my teachers', () => {
   });
 });
 
+describe('the students with access', () => {
+  it('are ticked on screen, and the ticks are handed to whoever saves them', async () => {
+    const onChange = vi.fn();
+    render(<AccessPanel students={[anna, boris]} value={['s2']} onChange={onChange} />);
+    const user = userEvent.setup();
+    expect(screen.getByRole('checkbox', { name: /Anna/ })).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /Boris/ })).toBeChecked();
+    await user.click(screen.getByRole('checkbox', { name: /Anna/ }));
+    await user.click(screen.getByRole('checkbox', { name: /Boris/ }));
+    expect(onChange.mock.calls).toEqual([[['s2', 's1']], [[]]]);
+  });
+
+  it('points to the students page when there is nobody to share with', () => {
+    render(<AccessPanel students={[]} value={[]} onChange={() => undefined} />);
+    expect(screen.getByText(/You have no students yet/)).toBeVisible();
+  });
+});
+
 describe('sharing a private lesson', () => {
-  function show(granted: string[], routes: Record<string, Route> = {}, students = [anna, boris]) {
+  const PRIVATE: Publication = { visibility: 'private', archived: false, moderationState: 'ok' };
+
+  /** The form over a server that keeps what it is sent, as the page around it does. */
+  function show(granted: string[], routes: Record<string, Route> = {}, start = PRIVATE) {
+    let publication = start;
+    const order: string[] = [];
+    let access = { studentIds: granted };
     const calls = serve({
-      'GET /teaching/students': students,
-      'GET /teaching/grants/me/-/solo': { studentIds: granted },
+      'GET /teaching/students': [anna, boris],
+      'GET /teaching/grants/me/-/solo': () => access,
+      'PUT /teaching/grants/me/-/solo': (body: unknown) => {
+        order.push('access');
+        access = body as typeof access;
+        return access;
+      },
       ...routes,
     });
-    render(
-      <Provider store={signedIn()}>
-        <AccessPanel kind="lesson" id="me/-/solo" />
-      </Provider>,
+    const publish = vi.fn((change: PublicationIn) => {
+      order.push('publication');
+      publication = { ...publication, ...(change as Partial<Publication>) };
+      view.rerender(form());
+      return Promise.resolve({ data: publication });
+    });
+    const form = () => (
+      <Provider store={store}>
+        <SharingForm kind="lesson" id="me/-/solo" publication={publication} publish={publish} />
+      </Provider>
     );
-    return { calls, user: userEvent.setup() };
+    const store = signedIn();
+    const view = render(form());
+    const sent = () => calls.filter((call) => call.key.startsWith('PUT'));
+    return { order, sent, publish, user: userEvent.setup() };
   }
+  const save = () => screen.getByRole('button', { name: 'Save access' });
 
-  it('shows which students have access', async () => {
+  it('shows which students have access, with nothing to save', async () => {
     show(['s2']);
     expect(await screen.findByRole('checkbox', { name: /Anna/ })).not.toBeChecked();
     expect(screen.getByRole('checkbox', { name: /Boris/ })).toBeChecked();
+    expect(save()).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
   });
 
-  it('sends the whole new set when a box is ticked', async () => {
-    const { calls, user } = show(['s2'], {
-      'PUT /teaching/grants/me/-/solo': (body: unknown) => body,
-    });
+  it('sends nothing when a box is ticked, and the whole set on saving', async () => {
+    const { sent, publish, user } = show(['s2']);
     await user.click(await screen.findByRole('checkbox', { name: /Anna/ }));
-    await waitFor(() =>
-      expect(calls).toContainEqual({
-        key: 'PUT /teaching/grants/me/-/solo',
-        body: { studentIds: ['s2', 's1'] },
-      }),
-    );
+    expect(screen.getByText('There are unsaved changes.')).toBeVisible();
+    expect(sent()).toEqual([]);
+
+    await user.click(save());
+    expect(await screen.findByText('Saved.')).toBeVisible();
+    expect(sent()).toEqual([
+      { key: 'PUT /teaching/grants/me/-/solo', body: { studentIds: ['s2', 's1'] } },
+    ]);
+    // Who sees it was not touched, so it was not sent.
+    expect(publish).not.toHaveBeenCalled();
+    expect(save()).toBeDisabled();
   });
 
-  it('takes access away by unticking', async () => {
-    const { calls, user } = show(['s1', 's2'], {
-      'PUT /teaching/grants/me/-/solo': (body: unknown) => body,
-    });
+  it('takes access away by unticking and saving', async () => {
+    const { sent, user } = show(['s1', 's2']);
     await user.click(await screen.findByRole('checkbox', { name: /Boris/ }));
+    await user.click(save());
     await waitFor(() =>
-      expect(calls).toContainEqual({
-        key: 'PUT /teaching/grants/me/-/solo',
-        body: { studentIds: ['s1'] },
-      }),
+      expect(sent()).toEqual([
+        { key: 'PUT /teaching/grants/me/-/solo', body: { studentIds: ['s1'] } },
+      ]),
     );
   });
 
-  it('points to the students page when there is nobody to share with', async () => {
-    show([], {}, []);
-    expect(await screen.findByText(/You have no students yet/)).toBeVisible();
+  it('drops what was not saved', async () => {
+    const { sent, publish, user } = show(['s2']);
+    await user.click(await screen.findByRole('checkbox', { name: /Anna/ }));
+    await user.click(screen.getByRole('radio', { name: /Public/ }));
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.getByRole('radio', { name: /Private/ })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /Anna/ })).not.toBeChecked();
+    expect(save()).toBeDisabled();
+    expect(sent()).toEqual([]);
+    expect(publish).not.toHaveBeenCalled();
   });
 
-  it('reports a refusal', async () => {
+  it('has nothing to save when a change is undone by hand', async () => {
+    const { user } = show(['s2']);
+    await user.click(await screen.findByRole('checkbox', { name: /Anna/ }));
+    expect(save()).toBeEnabled();
+    await user.click(screen.getByRole('checkbox', { name: /Anna/ }));
+    expect(save()).toBeDisabled();
+  });
+
+  it('saves who sees it and who has access together, in that order', async () => {
+    const { order, sent, publish, user } = show([], {}, { ...PRIVATE, visibility: 'public' });
+    expect(screen.getByTestId('visibility')).toHaveTextContent('Public');
+    // What is public is open to everyone: there is nobody to choose.
+    expect(screen.queryByRole('region', { name: 'Students with access' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('radio', { name: /Private/ }));
+    await user.click(await screen.findByRole('checkbox', { name: /Anna/ }));
+    // Still public for everybody else.
+    expect(screen.getByTestId('visibility')).toHaveTextContent('Public');
+    expect(publish).not.toHaveBeenCalled();
+
+    await user.click(save());
+    await waitFor(() => expect(sent()).toHaveLength(1));
+    expect(publish.mock.calls).toEqual([[{ visibility: 'private' }]]);
+    expect(sent()[0]).toEqual({
+      key: 'PUT /teaching/grants/me/-/solo',
+      body: { studentIds: ['s1'] },
+    });
+    // Private first: access is given to what is private.
+    expect(order).toEqual(['publication', 'access']);
+    expect(screen.getByTestId('visibility')).toHaveTextContent('Private');
+  });
+
+  it('makes it public without sending the ticks that no longer matter', async () => {
+    const { sent, publish, user } = show(['s2']);
+    await user.click(await screen.findByRole('checkbox', { name: /Anna/ }));
+    await user.click(screen.getByRole('radio', { name: /Public/ }));
+    await user.click(screen.getByRole('checkbox', { name: /Archive/ }));
+    await user.click(save());
+    await waitFor(() =>
+      expect(publish.mock.calls).toEqual([[{ visibility: 'public', archived: true }]]),
+    );
+    expect(sent()).toEqual([]);
+  });
+
+  it('reports a refusal and keeps what was set', async () => {
     const { user } = show([], {
       'PUT /teaching/grants/me/-/solo': refuse(422, 'not_your_student'),
     });
     await user.click(await screen.findByRole('checkbox', { name: /Anna/ }));
+    await user.click(save());
     expect(await screen.findByText('Access can be given to your own students only.')).toBeVisible();
+    expect(screen.getByRole('checkbox', { name: /Anna/ })).toBeChecked();
+    expect(save()).toBeEnabled();
+  });
+
+  it('does not touch access when who sees it could not be changed', async () => {
+    const { sent, publish, user } = show(['s2']);
+    publish.mockImplementationOnce(() => Promise.resolve({ error: { status: 409 } }) as never);
+    await user.click(await screen.findByRole('checkbox', { name: /Anna/ }));
+    await user.click(screen.getByRole('checkbox', { name: /Archive/ }));
+    await user.click(save());
+    expect(await screen.findByText('Could not change this. Try again.')).toBeVisible();
+    expect(sent()).toEqual([]);
   });
 });
 

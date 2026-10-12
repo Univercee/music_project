@@ -69,7 +69,7 @@ test('the author writes a lesson; learners do not see it while it is hidden', as
   await tree.getByRole('link', { name: '+ Add a lesson' }).first().click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('New lesson in');
 
-  const save = page.getByRole('button', { name: 'Save' });
+  const save = page.getByRole('button', { name: 'Save', exact: true });
   const state = page.getByTestId('draft-state');
   // Nobody types an identifier: the lesson will be named after its title.
   await expect(page.getByLabel('Id', { exact: true })).toHaveCount(0);
@@ -191,7 +191,7 @@ test('a teacher publishes a lesson of their own and a learner takes it from the 
   await expect(page.getByLabel('Title (RU)')).toHaveCount(0);
   await page.getByRole('button', { name: /^Step 1\./ }).click();
   await page.getByLabel('Text (EN)').fill('A **triad** has three notes.');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByText('Saved. Learners see the new version now.')).toBeVisible();
   // Its address: the teacher's handle, "-" where a course would be, and a name made
   // from the title. The handle was made from the teacher's name when they registered.
@@ -207,8 +207,16 @@ test('a teacher publishes a lesson of their own and a learner takes it from the 
   await learner.goto(`/${lesson}`);
   await expect(learner.getByText('There is no such lesson.')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Make public' }).click();
+  // Choosing is not publishing: nothing changes for anybody until it is saved.
+  const sharing = page.getByRole('region', { name: 'Who can see it' });
+  await sharing.getByRole('radio', { name: /Public/ }).check();
+  await expect(sharing.getByText('There are unsaved changes.')).toBeVisible();
+  await expect(page.getByTestId('visibility')).toHaveText('Private');
+  await learner.reload();
+  await expect(learner.getByText('There is no such lesson.')).toBeVisible();
+  await sharing.getByRole('button', { name: 'Save access' }).click();
   await expect(page.getByTestId('visibility')).toHaveText('Public');
+  await expect(sharing.getByText('Saved.', { exact: true })).toBeVisible();
 
   // Now it is a card of its own in the hub, and opens at once: no course order to wait for.
   await learner.goto('/');
@@ -228,7 +236,8 @@ test('a teacher publishes a lesson of their own and a learner takes it from the 
   expect(foreign.status()).toBe(403);
 
   // Withdrawn by its author, it disappears from the hub again.
-  await page.getByRole('button', { name: 'Archive' }).click();
+  await sharing.getByRole('checkbox', { name: /Archive/ }).check();
+  await sharing.getByRole('button', { name: 'Save access' }).click();
   await expect(page.getByText(/Withdrawn: nobody but you sees it/)).toBeVisible();
   await learner.goto('/');
   await expect(learner.getByRole('heading', { level: 1, name: 'Hub' })).toBeVisible();
@@ -260,7 +269,7 @@ test('a teacher starts a course of their own', async ({ page, request }) => {
   // A topic is added from the course structure.
   await page.getByRole('link', { name: '+ Add a topic' }).click();
   await page.getByLabel('Title (EN)').fill('First topic');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByText('Saved. Learners see the new version now.')).toBeVisible();
   await expect(page).toHaveURL(/\/harmony-[^/]+\/topics\/first-topic$/);
   const tree = page.getByRole('navigation', { name: 'Course structure' });

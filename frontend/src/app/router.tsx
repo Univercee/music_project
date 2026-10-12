@@ -1,7 +1,7 @@
 import { createBrowserRouter } from 'react-router';
 
 import { RequireAnonymous, RequireAuth, RequireRole } from '@/features/auth/RequireAuth';
-import { LEARNERS, MODERATORS } from '@/shared/lib/roles';
+import { LEARNERS, MODERATORS, STUDENTS } from '@/shared/lib/roles';
 import { LoginPage, NotFoundPage, RegisterPage, VerifyEmailPage } from '@/pages/AuthPages';
 import { CourseMapPage } from '@/pages/CourseMapPage';
 import { HubPage } from '@/pages/HubPage';
@@ -54,14 +54,20 @@ export const router = createBrowserRouter([
             lazy: async () => ({ Component: (await lessonPages()).TopicCheckPage }),
           },
           {
-            // What only those who learn have: teachers of their own, and a history of results.
-            element: <RequireRole roles={LEARNERS} />,
+            // Only a student has teachers of their own.
+            element: <RequireRole roles={STUDENTS} />,
             children: [
               {
                 // Where an invitation link leads.
                 path: '/join/:code',
                 lazy: async () => ({ Component: (await teachingPages()).JoinPage }),
               },
+            ],
+          },
+          {
+            // What those who take lessons and tests have: a history of results.
+            element: <RequireRole roles={LEARNERS} />,
+            children: [
               {
                 path: '/history',
                 lazy: async () => ({ Component: (await historyPages()).HistoryPage }),

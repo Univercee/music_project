@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import {
   createLessonViaApi,
   openSettings,
+  register,
   registerViaApi,
   signIn,
   uniqueEmail,
@@ -31,6 +32,15 @@ test('a teacher invites a student and shares a private lesson with them', async 
   await page.getByRole('button', { name: 'New invitation' }).click();
   const link = await page.getByRole('textbox', { name: 'Invitations' }).inputValue();
   expect(link).toMatch(/\/join\/[a-z0-9]{12}$/);
+  const invitations = page.getByRole('region', { name: 'Invitations' });
+  await expect(invitations.getByText(/for one student · works until/)).toBeVisible();
+  // A teacher is nobody's student: the link is not for them, and they have no teachers.
+  await page.goto(new URL(link).pathname);
+  await expect(page).toHaveURL(/\/studio$/);
+  await openSettings(page);
+  await expect(page.getByText('Your role: Teacher')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'My teachers' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Students' }).click();
 
   // --- the student opens the link and joins
   const context = await browser.newContext();
@@ -46,14 +56,29 @@ test('a teacher invites a student and shares a private lesson with them', async 
   await student.goto(`/${lesson}`);
   await expect(student.getByText('There is no such lesson.')).toBeVisible();
 
-  // --- the teacher sees the student and gives them access
+  // --- the invitation is spent: it is gone from the teacher's list and opens nothing again
   await page.reload();
   await expect(
     page.getByRole('region', { name: 'Your students' }).getByText(studentEmail),
   ).toBeVisible();
+  await expect(invitations.getByText('No invitation is active.')).toBeVisible();
+  const second = await browser.newContext();
+  const late = await second.newPage();
+  await register(late);
+  await late.goto(new URL(link).pathname);
+  await expect(late.getByText(/This invitation does not work/)).toBeVisible();
+  await second.close();
+
+  // --- the teacher gives the student access: ticked is not given until it is saved
   await page.goto(`/studio/${lesson}`);
   const access = page.getByRole('region', { name: 'Students with access' });
-  await access.getByRole('checkbox').click();
+  await access.getByRole('checkbox').check();
+  await student.reload();
+  await expect(student.getByText('There is no such lesson.')).toBeVisible();
+  const sharing = page.getByRole('region', { name: 'Who can see it' });
+  await sharing.getByRole('button', { name: 'Save access' }).click();
+  await expect(sharing.getByText('Saved.', { exact: true })).toBeVisible();
+  await page.reload();
   await expect(access.getByRole('checkbox')).toBeChecked();
 
   // --- the student finds it among what was shared, and opens it

@@ -67,7 +67,7 @@ async def take(
 
 
 async def join(client: httpx.AsyncClient, teacher: Headers, student: Headers) -> None:
-    code = (await client.post(f"{API}/teaching/invites", headers=teacher, json={})).json()["code"]
+    code = (await client.post(f"{API}/teaching/invites", headers=teacher)).json()["code"]
     assert (await client.post(f"{API}/invites/{code}/accept", headers=student)).status_code == 200
 
 
@@ -366,6 +366,21 @@ async def test_a_result_is_sent_to_ones_own_teachers_only(
     # Nothing was sent to anyone, the teacher who is theirs included.
     assert (await inbox(client, teacher))["items"] == []
     assert (await client.post(url, headers=auth, json={"teacherIds": []})).status_code == 422
+
+
+async def test_only_a_student_sends_results(
+    app: FastAPI, client: httpx.AsyncClient, teacher: Headers, colleague: Headers
+) -> None:
+    """A teacher can take a public test, and has no teachers to send it to."""
+    attempt = await take(app, client, colleague, LESSON_1)
+    refused = await client.post(
+        f"{API}/attempts/{attempt['id']}/submissions",
+        headers=colleague,
+        json={"teacherIds": [await me(client, teacher)]},
+    )
+    assert refused.status_code == 403
+    assert refused.json()["error"]["code"] == "student_required"
+    assert (await inbox(client, teacher))["items"] == []
 
 
 async def test_only_ones_own_finished_test_can_be_sent(

@@ -236,25 +236,35 @@ describe('the studio', () => {
 
 describe('who can see it', () => {
   function panel(publication: Publication) {
-    const onChange = vi.fn(() => Promise.resolve({}));
-    render(<PublicationPanel publication={publication} onChange={onChange} busy={false} failed={false} />);
+    const onChange = vi.fn();
+    render(
+      <PublicationPanel
+        publication={publication}
+        value={{ visibility: publication.visibility, archived: publication.archived }}
+        onChange={onChange}
+      />,
+    );
     return { onChange, user: userEvent.setup() };
   }
 
-  it('starts private and can be made public', async () => {
+  it('starts private and offers to make it public', async () => {
     const { onChange, user } = panel(PRIVATE);
     expect(screen.getByTestId('visibility')).toHaveTextContent('Private');
+    expect(screen.getByRole('radio', { name: /Private/ })).toBeChecked();
     expect(screen.getByText(/Only you and the students you give access to/)).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Make public' }));
-    expect(onChange).toHaveBeenCalledWith({ visibility: 'public' });
+    await user.click(screen.getByRole('radio', { name: /Public/ }));
+    expect(onChange).toHaveBeenCalledWith({ visibility: 'public', archived: false });
   });
 
   it('can be made private again, or withdrawn', async () => {
     const { onChange, user } = panel(PUBLIC);
     expect(screen.getByText(/Listed in the hub/)).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Make private' }));
-    await user.click(screen.getByRole('button', { name: 'Archive' }));
-    expect(onChange.mock.calls).toEqual([[{ visibility: 'private' }], [{ archived: true }]]);
+    await user.click(screen.getByRole('radio', { name: /Private/ }));
+    await user.click(screen.getByRole('checkbox', { name: /Archive/ }));
+    expect(onChange.mock.calls).toEqual([
+      [{ visibility: 'private', archived: false }],
+      [{ visibility: 'public', archived: true }],
+    ]);
   });
 
   it('says what an archive and a block mean', async () => {
@@ -262,11 +272,11 @@ describe('who can see it', () => {
     expect(screen.getByText(/Withdrawn: nobody but you sees it/)).toBeVisible();
     expect(screen.getByText('Blocked by a moderator')).toBeVisible();
     expect(screen.getByText(/You can still edit it/)).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Bring back' }));
-    expect(onChange).toHaveBeenCalledWith({ archived: false });
+    await user.click(screen.getByRole('checkbox', { name: /Archive/ }));
+    expect(onChange).toHaveBeenCalledWith({ visibility: 'public', archived: false });
   });
 
-  it('is changed on the course page and shown as the server has it', async () => {
+  it('is changed on the course page when saved, and shown as the server has it', async () => {
     const tree = (publication: Publication): ContentTree => ({
       id: 'teacher/c1',
       publication,
@@ -284,10 +294,16 @@ describe('who can see it', () => {
         current = { ...current, ...(body as Partial<Publication>) };
         return current;
       },
+      'GET /teaching/students': [],
+      'GET /teaching/grants/teacher/c1': { studentIds: [] },
     });
     const { user } = show('/studio/teacher/c1');
 
-    await user.click(await screen.findByRole('button', { name: 'Make public' }));
+    await user.click(await screen.findByRole('radio', { name: /Public/ }));
+    // Chosen, not done: the server has heard nothing yet.
+    expect(screen.getByTestId('visibility')).toHaveTextContent('Private');
+    expect(calls.some((call) => call.key.startsWith('PUT'))).toBe(false);
+    await user.click(screen.getByRole('button', { name: 'Save access' }));
     await waitFor(() => expect(screen.getByTestId('visibility')).toHaveTextContent('Public'));
     expect(calls.find((call) => call.key.startsWith('PUT'))).toEqual({
       key: 'PUT /authoring/teacher/c1/publication',

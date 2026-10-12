@@ -3,16 +3,14 @@
   "subtitle": "People who learn with you. You can share your private courses and lessons with them.",
   "invites": {
     "title": "Invitations",
-    "help": "Send the link to a student. Whoever opens it while signed in becomes your student.",
+    "help": "Send the link to one student. It works once: the first student who accepts it becomes yours, and the link stops working. It expires in a week.",
     "create": "New invitation",
     "none": "No invitation is active.",
     "copy": "Copy the link",
     "copied": "Copied",
     "revoke": "Revoke",
-    "uses_one": "used by {{count}} person",
-    "uses_other": "used by {{count}} people",
-    "expires": "works until {{date}}",
-    "noExpiry": "does not expire"
+    "once": "for one student",
+    "expires": "works until {{date}}"
   },
   "students": {
     "title": "Your students",
@@ -27,7 +25,6 @@
     "what": "Your teacher can share private lessons with you, and you can send them your results.",
     "accept": "Join",
     "joined": "You are a student of {{name}}.",
-    "own": "This is your own invitation: send the link to a student.",
     "toHub": "To the hub"
   },
   "teachers": {
@@ -38,9 +35,8 @@
   },
   "access": {
     "title": "Students with access",
-    "help": "It is private: only you and the students ticked here can open it.",
-    "none": "You have no students yet. Invite them on the Students page.",
-    "saved": "Saved."
+    "help": "Only you and the students ticked here can open it. Nothing changes until you save.",
+    "none": "You have no students yet. Invite them on the Students page."
   },
   "tabs": {
     "label": "Teaching",

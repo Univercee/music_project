@@ -762,28 +762,14 @@ async def test_a_role_cannot_be_claimed_through_the_profile(
     assert (await me(client, auth))["role"] == "student"
 
 
-async def test_a_student_can_become_a_teacher_later(
+async def test_the_role_is_not_the_accounts_to_change(
     client: httpx.AsyncClient, auth: Headers
 ) -> None:
-    upgraded = await client.post(f"{API}/users/me/teacher", headers=auth)
-    assert upgraded.json()["role"] == "teacher"
-    # Doing it twice changes nothing.
-    again = await client.post(f"{API}/users/me/teacher", headers=auth)
-    assert again.json()["role"] == "teacher"
-
-
-async def test_only_a_student_becomes_a_teacher_by_themselves(
-    client: httpx.AsyncClient, root: Headers, auth: Headers
-) -> None:
-    learner = await account(client, root, LEARNER_EMAIL)
-    await client.put(
-        f"{API}/access/users/{learner['id']}/role", headers=root, json={"role": "admin"}
-    )
-    # It would cost the admin their role: that is root's decision, not a button's.
-    refused = await client.post(f"{API}/users/me/teacher", headers=auth)
-    assert refused.status_code == 409 and refused.json()["error"]["code"] == "not_a_student"
-    assert (await me(client, auth))["role"] == "admin"
-    assert (await client.post(f"{API}/users/me/teacher", headers=root)).status_code == 409
+    """A student stays a student: there is no way to make oneself a teacher."""
+    gone = await client.post(f"{API}/users/me/teacher", headers=auth)
+    assert gone.status_code in (404, 405)
+    assert (await me(client, auth))["role"] == "student"
+    assert (await client.get(f"{API}/authoring", headers=auth)).status_code == 403
 
 
 # ------------------------------------------------------------------------- the root
@@ -995,7 +981,7 @@ async def test_a_new_role_replaces_the_old_one(
     learner = await account(client, root, LEARNER_EMAIL)
     role_url = f"{API}/access/users/{learner['id']}/role"
 
-    await client.post(f"{API}/users/me/teacher", headers=auth)
+    assert (await client.put(role_url, headers=root, json={"role": "teacher"})).status_code == 200
     assert (await client.get(f"{API}/authoring", headers=auth)).status_code == 200
 
     # An admin is not a teacher as well: the studio closes with the change.

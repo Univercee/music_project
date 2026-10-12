@@ -201,9 +201,3 @@ async def get_me(user: CurrentUser) -> User:
 @router.patch("/users/me", response_model=UserOut)
 async def update_me(patch: UserPatch, user: CurrentUser, service: AuthServiceDep) -> User:
     return await service.update_user(user, patch)
-
-
-@router.post("/users/me/teacher", response_model=UserOut)
-async def become_teacher(user: CurrentUser, service: AuthServiceDep) -> User:
-    """Become a teacher instead of a student: the choice registration offers, made later."""
-    return await service.become_teacher(user)

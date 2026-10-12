@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
 
 import {
   useGetAttemptSubmissionsQuery,
@@ -7,6 +8,7 @@ import {
   useSendAttemptMutation,
 } from '@/shared/api/endpoints';
 import { errorCode } from '@/shared/api/errors';
+import { selectRole } from '@/shared/api/sessionSlice';
 import { Button } from '@/shared/ui/Button';
 import { Alert, Card } from '@/shared/ui/primitives';
 
@@ -14,12 +16,14 @@ import { Alert, Card } from '@/shared/ui/primitives';
  * Where a finished test went, and the way to send it on.
  *
  * A test of private content went to its author by itself. One of public content
- * is the learner's to send: to any of their teachers, each at most once.
+ * is the student's to send: to any of their teachers, each at most once. Nobody
+ * but a student has teachers, so nobody else is shown this.
  */
 export function SubmissionPanel({ attemptId }: { attemptId: string }) {
   const { t } = useTranslation(['history', 'common']);
-  const submissions = useGetAttemptSubmissionsQuery(attemptId);
-  const teachers = useListMyTeachersQuery();
+  const student = useSelector(selectRole) === 'student';
+  const submissions = useGetAttemptSubmissionsQuery(attemptId, { skip: !student });
+  const teachers = useListMyTeachersQuery(undefined, { skip: !student });
   const [send, sending] = useSendAttemptMutation();
   const [chosen, setChosen] = useState<string[]>([]);
   const data = submissions.data;

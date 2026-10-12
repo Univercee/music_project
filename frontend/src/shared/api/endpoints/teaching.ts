@@ -26,16 +26,17 @@ export const teachingApi = baseApi.injectEndpoints({
       providesTags: ['Teaching'],
     }),
     createInvite: build.mutation<Invite, void>({
-      query: () => ({ url: '/teaching/invites', method: 'POST', body: {} }),
+      query: () => ({ url: '/teaching/invites', method: 'POST' }),
       invalidatesTags: ['Teaching'],
     }),
     revokeInvite: build.mutation<void, string>({
       query: (code) => ({ url: `/teaching/invites/${code}`, method: 'DELETE' }),
       invalidatesTags: ['Teaching'],
     }),
+    // Not tagged: accepting an invitation spends it, and asking again what it says
+    // would find nothing where the page should say "you have joined".
     previewInvite: build.query<InvitePreview, string>({
       query: (code) => `/invites/${code}`,
-      providesTags: ['Teaching'],
     }),
     acceptInvite: build.mutation<Teacher, string>({
       query: (code) => ({ url: `/invites/${code}/accept`, method: 'POST' }),

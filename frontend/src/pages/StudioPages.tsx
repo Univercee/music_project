@@ -29,8 +29,7 @@ import {
   studioOf,
   useCourseAddress,
 } from '@/shared/lib/address';
-import { PublicationPanel } from '@/features/studio/PublicationPanel';
-import { AccessPanel } from '@/features/teaching/AccessPanel';
+import { SharingForm } from '@/features/studio/SharingForm';
 import {
   useCreateCourseMutation,
   useCreateLessonMutation,
@@ -369,18 +368,17 @@ export function CoursePage() {
   const titles = useTitles();
   const { data, isError, refetch } = useGetCourseDraftQuery(courseId);
   const [save] = useSaveCourseMutation();
-  const [publish, publishing] = usePublishCourseMutation();
+  const [publish] = usePublishCourseMutation();
   if (!data) return <Loading failed={isError} />;
 
   return (
     <div className="space-y-6">
-      <PublicationPanel
+      <SharingForm
+        kind="course"
+        id={courseId}
         publication={tree.publication}
-        onChange={(body) => publish({ id: courseId, body })}
-        busy={publishing.isLoading}
-        failed={publishing.isError}
+        publish={(body) => publish({ id: courseId, body })}
       />
-      {tree.publication.visibility === 'private' ? <AccessPanel kind="course" id={courseId} /> : null}
       <EditorFrame
         heading={t('tree.course')}
         source={data.course}
@@ -535,7 +533,7 @@ export function StandaloneLessonPage() {
   const templates = useGetEditorTemplatesQuery(data?.locales ?? [], { skip: !data });
   const tools = useExerciseTools();
   const [save] = useSaveStandaloneLessonMutation();
-  const [publish, publishing] = usePublishLessonMutation();
+  const [publish] = usePublishLessonMutation();
   const created = useCreationReport(Boolean(data));
 
   const env = useMemo(
@@ -564,15 +562,12 @@ export function StandaloneLessonPage() {
     <EditorEnvProvider value={env}>
       <BackToStudio />
       <div className="space-y-6">
-        <PublicationPanel
+        <SharingForm
+          kind="lesson"
+          id={lessonId}
           publication={data.publication}
-          onChange={(body) => publish({ id: lessonId, body })}
-          busy={publishing.isLoading}
-          failed={publishing.isError}
+          publish={(body) => publish({ id: lessonId, body })}
         />
-        {data.publication.visibility === 'private' ? (
-          <AccessPanel kind="lesson" id={lessonId} />
-        ) : null}
         <EditorFrame
           key={lessonId}
           heading={title}

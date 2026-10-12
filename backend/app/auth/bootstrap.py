@@ -62,6 +62,7 @@ async def _ensure_root(session: AsyncSession, service: AuthService, settings: Se
             "FML_ROOT_PASSWORD so that one can be created"
         )
     user = await service.find_by_email(settings.root_email)
+    registered = user is not None
     if user is None:
         user = User(
             email=settings.root_email.lower(),
@@ -80,7 +81,11 @@ async def _ensure_root(session: AsyncSession, service: AuthService, settings: Se
             user.handle = await handles.suggest(session, user.display_name)
     user.password_hash = await hash_password_async(settings.root_password)
     user.email_verified_at = None
-    service.assign_role(user, ROLE_ROOT)
+    if registered:
+        # Whatever it was before (a teacher with students, say), it is not that any more.
+        await service.change_role(user, ROLE_ROOT)
+    else:
+        service.assign_role(user, ROLE_ROOT)
     await session.flush()
     await service.send_verification(user)
     return True

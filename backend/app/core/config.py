@@ -64,6 +64,8 @@ class Settings(BaseSettings):
     email_resend_seconds: int = 60
     # How often a process removes registrations whose link expired unopened. 0: never.
     registration_cleanup_minutes: int = 60
+    # How long a teacher's invitation works, if nobody uses it before.
+    invite_ttl_days: int = 7
 
     # The seed: imported into the database when it holds no content yet.
     content_dir: Path = Path(__file__).resolve().parents[3] / "content"

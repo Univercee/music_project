@@ -929,7 +929,8 @@ async def test_ids_become_addresses_and_everything_that_refers_to_them_follows(
     engine, migrate = scratch
     await with_typed_ids(engine, migrate, bundle.documents)
     assert await every_id(engine) == TYPED
-    await migrate("head")
+    # Not further: 0014 removes access that no teacher-student link stands behind.
+    await migrate(ADDRESSES)
 
     course = "projectmusic/solfeggio-basics"
     topic, lesson = f"{course}/notation-basics", f"{course}/notes-on-the-staff"
@@ -980,7 +981,8 @@ async def test_addresses_can_be_taken_back(
 ) -> None:
     engine, migrate = scratch
     await with_typed_ids(engine, migrate, bundle.documents)
-    await migrate("head")
+    # Not further: 0014 removes access that no teacher-student link stands behind.
+    await migrate(ADDRESSES)
     await migrate(f"-{TYPED_IDS}")
     assert await every_id(engine) == TYPED
     assert "handle" not in await columns(engine, "users")
@@ -1092,3 +1094,132 @@ async def test_the_previous_release_gets_a_handle_for_every_account_back(
     assert len(set(made)) == 2
     await migrate("head")
     assert (await handles_by_email(engine))["waiting@example.com"] is None
+
+
+# --------------------------------- 0014: invitations work once; the roles do not overlap
+
+HANDLE_WITH_PASSWORD = "0013"
+
+
+async def person(engine: AsyncEngine, name: str, role: str) -> uuid.UUID:
+    key = uuid.uuid4()
+    async with engine.begin() as connection:
+        await connection.execute(
+            text(
+                "INSERT INTO users (id, email, password_hash, display_name, locale, settings, "
+                "created_at, role, handle) VALUES (:id, :email, 'x', 'A', 'en', '{}', now(), "
+                ":role, :handle)"
+            ),
+            {"id": key, "email": f"{name}@example.com", "role": role, "handle": name},
+        )
+    return key
+
+
+async def test_invitations_get_a_week_and_links_follow_the_roles(
+    scratch: tuple[AsyncEngine, Migrate],
+) -> None:
+    engine, migrate = scratch
+    await migrate(HANDLE_WITH_PASSWORD)
+    teacher = await person(engine, "teacher", "teacher")
+    colleague = await person(engine, "colleague", "teacher")
+    former = await person(engine, "former", "student")
+    student = await person(engine, "student", "student")
+    async with engine.begin() as connection:
+        for code, owner, days in (
+            ("forever", teacher, None),
+            ("month", teacher, 30),
+            ("day", teacher, 1),
+            ("orphan", former, 30),
+        ):
+            await connection.execute(
+                text(
+                    "INSERT INTO teacher_invites (code, teacher_id, created_at, expires_at, uses) "
+                    "VALUES (:code, :owner, now(), now() + make_interval(days => :days), 0)"
+                ),
+                {"code": code, "owner": owner, "days": days},
+            )
+        for one, other in (
+            (teacher, student),  # as it should be
+            (teacher, colleague),  # a teacher who joined a colleague
+            (former, student),  # of somebody who is a teacher no longer
+        ):
+            await connection.execute(
+                text(
+                    "INSERT INTO teacher_students (teacher_id, student_id, created_at) "
+                    "VALUES (:one, :other, now())"
+                ),
+                {"one": one, "other": other},
+            )
+        for course, owner in (("teacher/kept", teacher), ("former/lost", former)):
+            await connection.execute(
+                text(
+                    "INSERT INTO courses (id, owner_id, visibility, archived, moderation_state, "
+                    "body, texts, summary, search_text, version, created_at, updated_at) VALUES "
+                    "(:id, :owner, 'private', false, 'ok', '{}', '{}', '{}', '', 1, now(), now())"
+                ),
+                {"id": course, "owner": owner},
+            )
+        for course, reader in (
+            ("teacher/kept", student),
+            ("teacher/kept", colleague),
+            ("former/lost", student),
+        ):
+            await connection.execute(
+                text(
+                    "INSERT INTO access_grants (id, course_id, student_id, created_at) "
+                    "VALUES (:id, :course, :reader, now())"
+                ),
+                {"id": uuid.uuid4(), "course": course, "reader": reader},
+            )
+
+    await migrate("head")
+    async with engine.connect() as connection:
+        invites = {
+            row[0]: (row[1], row[2])
+            for row in await connection.execute(
+                text(
+                    "SELECT code, round(extract(epoch FROM expires_at - created_at) / 86400), "
+                    "revoked_at IS NOT NULL FROM teacher_invites"
+                )
+            )
+        }
+        linked = {
+            (row[0], row[1])
+            for row in await connection.execute(
+                text("SELECT teacher_id, student_id FROM teacher_students")
+            )
+        }
+        granted = {
+            (row[0], row[1])
+            for row in await connection.execute(
+                text("SELECT course_id, student_id FROM access_grants")
+            )
+        }
+    # No invitation outlives a week; a shorter one keeps its day.
+    assert invites == {
+        "forever": (7, False),
+        "month": (7, False),
+        "day": (1, False),
+        "orphan": (7, True),
+    }
+    assert linked == {(teacher, student)}
+    assert granted == {("teacher/kept", student)}
+    with pytest.raises(IntegrityError, match="expires_at"):
+        async with engine.begin() as connection:
+            await connection.execute(
+                text(
+                    "INSERT INTO teacher_invites (code, teacher_id, created_at, uses) "
+                    "VALUES ('none', :owner, now(), 0)"
+                ),
+                {"owner": teacher},
+            )
+    # The release before can have its optional column back.
+    await migrate(f"-{HANDLE_WITH_PASSWORD}")
+    async with engine.begin() as connection:
+        await connection.execute(
+            text(
+                "INSERT INTO teacher_invites (code, teacher_id, created_at, uses) "
+                "VALUES ('none', :owner, now(), 0)"
+            ),
+            {"owner": teacher},
+        )

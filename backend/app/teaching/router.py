@@ -16,11 +16,10 @@ from app.content.address import (
     standalone_address,
 )
 from app.content.catalog_store import COURSE, LESSON
-from app.core.authz import ROLE_TEACHER
+from app.core.authz import ROLE_STUDENT, ROLE_TEACHER
 from app.teaching.schemas import (
     GrantsIn,
     GrantsOut,
-    InviteIn,
     InviteOut,
     InvitePreviewOut,
     StudentOut,
@@ -32,16 +31,18 @@ from app.teaching.service import TeachingDep
 teacher_router = APIRouter(
     prefix="/teaching", tags=["teaching"], dependencies=[Depends(require_role(ROLE_TEACHER))]
 )
-# What anyone signed in does: accept an invitation, see and leave their teachers.
-router = APIRouter(tags=["teaching"])
+# What a student does: accept an invitation, see and leave their teachers. A teacher is
+# nobody's student, and neither is an admin: the roles do not overlap.
+router = APIRouter(tags=["teaching"], dependencies=[Depends(require_role(ROLE_STUDENT))])
 
 Code = Annotated[str, Path(min_length=4, max_length=32, pattern=r"^[A-Za-z0-9]+$")]
 
 
 @teacher_router.post("/invites", response_model=InviteOut, status_code=status.HTTP_201_CREATED)
-async def create_invite(data: InviteIn, user: CurrentUser, service: TeachingDep) -> InviteOut:
-    """Make an invitation. Anyone who opens its link while signed in becomes a student."""
-    return await service.create_invite(user.id, data.expires_in_days)
+async def create_invite(user: CurrentUser, service: TeachingDep) -> InviteOut:
+    """Make an invitation for one student: the first to accept it becomes the
+    teacher's student and the link stops working. It works for a week."""
+    return await service.create_invite(user.id)
 
 
 @teacher_router.get("/invites", response_model=list[InviteOut])
@@ -51,7 +52,7 @@ async def list_invites(user: CurrentUser, service: TeachingDep) -> list[InviteOu
 
 @teacher_router.delete("/invites/{code}", status_code=status.HTTP_204_NO_CONTENT)
 async def revoke_invite(code: Code, user: CurrentUser, service: TeachingDep) -> None:
-    """Stop a code from working. Students who already joined through it stay."""
+    """Stop a code that nobody has used yet from working."""
     await service.revoke_invite(user.id, code)
 
 

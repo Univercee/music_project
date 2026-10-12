@@ -12,12 +12,20 @@ from sqlalchemy import delete, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth.deps import SettingsDep
 from app.auth.models import User
 from app.content.access import require_edit
 from app.content.catalog_store import COURSE
-from app.content.grants import granted_students, revoke_between, set_grants
+from app.content.grants import (
+    granted_students,
+    revoke_between,
+    revoke_by_owner,
+    revoke_from_student,
+    set_grants,
+)
 from app.content.reader import ContentReader, ReaderDep
-from app.core.authz import Subject
+from app.core.authz import ROLE_STUDENT, ROLE_TEACHER, Subject
+from app.core.config import Settings
 from app.core.db import SessionDep, utcnow
 from app.core.errors import ConflictError, NotFoundError, UnprocessableError
 from app.teaching.models import TeacherInvite, TeacherStudent
@@ -45,18 +53,29 @@ def _invite_out(invite: TeacherInvite) -> InviteOut:
         code=invite.code,
         created_at=invite.created_at,
         expires_at=invite.expires_at,
-        uses=invite.uses,
+    )
+
+
+def _works(now: object) -> tuple[object, ...]:
+    """Conditions of an invitation that can be used right now: not revoked, not used
+    by anybody yet, not expired."""
+    return (
+        TeacherInvite.revoked_at.is_(None),
+        TeacherInvite.uses == 0,
+        TeacherInvite.expires_at > now,
     )
 
 
 class TeachingService:
-    def __init__(self, session: AsyncSession, reader: ContentReader) -> None:
+    def __init__(self, session: AsyncSession, reader: ContentReader, settings: Settings) -> None:
         self._session = session
         self._reader = reader
+        self._settings = settings
 
     # ------------------------------------------------------------------ invitations
 
-    async def create_invite(self, teacher_id: uuid.UUID, expires_in_days: int | None) -> InviteOut:
+    async def create_invite(self, teacher_id: uuid.UUID) -> InviteOut:
+        """Make an invitation for one student. It works for a week."""
         if len(await self._active_invites(teacher_id)) >= MAX_ACTIVE_INVITES:
             raise ConflictError(
                 "revoke an invitation before making another", code="too_many_invites"
@@ -66,7 +85,7 @@ class TeachingService:
             code=new_code(),
             teacher_id=teacher_id,
             created_at=now,
-            expires_at=now + timedelta(days=expires_in_days) if expires_in_days else None,
+            expires_at=now + timedelta(days=self._settings.invite_ttl_days),
         )
         self._session.add(invite)
         await self._session.commit()
@@ -80,23 +99,20 @@ class TeachingService:
         now = utcnow()
         rows = await self._session.scalars(
             select(TeacherInvite)
-            .where(
-                TeacherInvite.teacher_id == teacher_id,
-                TeacherInvite.revoked_at.is_(None),
-                TeacherInvite.expires_at.is_(None) | (TeacherInvite.expires_at > now),
-            )
+            .where(TeacherInvite.teacher_id == teacher_id, *_works(now))  # type: ignore[arg-type]
             .order_by(TeacherInvite.created_at.desc(), TeacherInvite.code)
         )
         return list(rows)
 
     async def revoke_invite(self, teacher_id: uuid.UUID, code: str) -> None:
-        """Stop a code from working. Those who joined through it stay students."""
+        """Stop a code that nobody has used from working."""
         revoked = await self._session.execute(
             update(TeacherInvite)
             .where(
                 TeacherInvite.code == code,
                 TeacherInvite.teacher_id == teacher_id,
                 TeacherInvite.revoked_at.is_(None),
+                TeacherInvite.uses == 0,
             )
             .values(revoked_at=utcnow())
             .returning(TeacherInvite.code)
@@ -106,18 +122,16 @@ class TeachingService:
         await self._session.commit()
 
     async def _usable(self, code: str) -> TeacherInvite:
-        """An invitation that works right now. One that is revoked, expired or never
-        existed gets the same answer."""
-        invite = await self._session.get(TeacherInvite, code.strip().lower())
-        now = utcnow()
-        if (
-            invite is None
-            or invite.revoked_at is not None
-            or (invite.expires_at is not None and invite.expires_at <= now)
-        ):
-            raise NotFoundError(
-                "this invitation does not work: ask for a new one", code="invite_not_found"
+        """An invitation that works right now. One that is revoked, expired, used
+        already or never existed gets the same answer."""
+        invite: TeacherInvite | None = await self._session.scalar(
+            select(TeacherInvite).where(
+                TeacherInvite.code == code.strip().lower(),
+                *_works(utcnow()),  # type: ignore[arg-type]
             )
+        )
+        if invite is None:
+            raise _no_invite()
         return invite
 
     async def preview(self, viewer_id: uuid.UUID, code: str) -> InvitePreviewOut:
@@ -127,25 +141,37 @@ class TeachingService:
             raise NotFoundError("not found", code="invite_not_found")
         return InvitePreviewOut(
             teacher=PersonOut(id=teacher.id, name=teacher.display_name),
-            own=teacher.id == viewer_id,
             joined=await self._linked(teacher.id, viewer_id),
         )
 
     async def accept(self, student_id: uuid.UUID, code: str) -> TeacherOut:
-        """Become the student of whoever made the invitation. Doing it twice changes nothing."""
+        """Become the student of whoever made the invitation, which is then spent.
+
+        One invitation, one student: of two who open the same link, the first
+        joins and the second is told it does not work. A student of that teacher
+        already is told so, and the invitation is left for somebody else.
+        """
         invite = await self._usable(code)
-        if invite.teacher_id == student_id:
-            raise ConflictError("this is your own invitation", code="own_invite")
-        inserted = await self._session.execute(
-            insert(TeacherStudent)
-            .values(teacher_id=invite.teacher_id, student_id=student_id, created_at=utcnow())
-            .on_conflict_do_nothing()
-            .returning(TeacherStudent.created_at)
-        )
-        if inserted.first() is not None:
-            invite.uses += 1
-        await self._session.commit()
-        [teacher] = [t for t in await self.teachers(student_id) if t.id == invite.teacher_id]
+        teacher_id = invite.teacher_id
+        if not await self._linked(teacher_id, student_id):
+            now = utcnow()
+            # Spent in one statement: two students racing for it cannot both win.
+            spent = await self._session.scalar(
+                update(TeacherInvite)
+                .where(TeacherInvite.code == invite.code, *_works(now))  # type: ignore[arg-type]
+                .values(uses=1)
+                .returning(TeacherInvite.code)
+            )
+            if spent is None:
+                await self._session.rollback()
+                raise _no_invite()
+            await self._session.execute(
+                insert(TeacherStudent)
+                .values(teacher_id=teacher_id, student_id=student_id, created_at=now)
+                .on_conflict_do_nothing()
+            )
+            await self._session.commit()
+        [teacher] = [t for t in await self.teachers(student_id) if t.id == teacher_id]
         return teacher
 
     # ------------------------------------------------------------------------ links
@@ -223,8 +249,39 @@ class TeachingService:
         return GrantsOut(student_ids=await granted_students(self._session, kind, key))
 
 
-def get_teaching_service(session: SessionDep, reader: ReaderDep) -> TeachingService:
-    return TeachingService(session, reader)
+def _no_invite() -> NotFoundError:
+    return NotFoundError(
+        "this invitation does not work: ask for a new one", code="invite_not_found"
+    )
+
+
+async def links_follow_the_role(
+    session: AsyncSession, user_id: uuid.UUID, previous: str, role: str
+) -> None:
+    """A hook for `auth.hooks`: what an account held as a student or as a teacher
+    ends when it stops being one. The caller commits.
+
+    No longer a student: it has no teachers, and nothing is shared with it. No
+    longer a teacher: it has no students, nothing of its own is shared with
+    anybody, and its invitations stop working.
+    """
+    if previous == ROLE_STUDENT and role != ROLE_STUDENT:
+        await session.execute(delete(TeacherStudent).where(TeacherStudent.student_id == user_id))
+        await revoke_from_student(session, user_id)
+    if previous == ROLE_TEACHER and role != ROLE_TEACHER:
+        await session.execute(delete(TeacherStudent).where(TeacherStudent.teacher_id == user_id))
+        await revoke_by_owner(session, user_id)
+        await session.execute(
+            update(TeacherInvite)
+            .where(TeacherInvite.teacher_id == user_id, TeacherInvite.revoked_at.is_(None))
+            .values(revoked_at=utcnow())
+        )
+
+
+def get_teaching_service(
+    session: SessionDep, reader: ReaderDep, settings: SettingsDep
+) -> TeachingService:
+    return TeachingService(session, reader, settings)
 
 
 TeachingDep = Annotated[TeachingService, Depends(get_teaching_service)]

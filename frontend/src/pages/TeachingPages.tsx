@@ -91,9 +91,10 @@ export function JoinPage() {
   const { code = '' } = useParams();
   const preview = usePreviewInviteQuery(code);
   const [accept, accepting] = useAcceptInviteMutation();
-  const failure = preview.error ?? accepting.error;
-  const name = preview.data?.teacher.name ?? '';
+  const name = preview.data?.teacher.name ?? accepting.data?.name ?? '';
   const joined = preview.data?.joined || accepting.isSuccess;
+  // Once joined, the invitation is spent and no longer answers: that is not a failure.
+  const failure = joined ? undefined : (preview.error ?? accepting.error);
 
   return (
     <Card className="mx-auto max-w-md space-y-4">
@@ -106,8 +107,6 @@ export function JoinPage() {
         </Alert>
       ) : !preview.data ? (
         <Spinner label={t('common:loading')} />
-      ) : preview.data.own ? (
-        <Alert>{t('join.own')}</Alert>
       ) : joined ? (
         <Alert tone="ok" live>
           {t('join.joined', { name })}

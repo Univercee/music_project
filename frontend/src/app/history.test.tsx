@@ -48,7 +48,12 @@ function serve(routes: Record<string, Route>) {
 const refuse = (status: number, code: string) =>
   Response.json({ error: { code, message: code } }, { status });
 
-function show(path: string, routes: Record<string, Route>) {
+function show(
+  path: string,
+  routes: Record<string, Route>,
+  // Results are sent by students and received by teachers.
+  role: 'student' | 'teacher' = path.startsWith('/teaching') ? 'teacher' : 'student',
+) {
   const calls = serve(routes);
   const store = createStore(undefined);
   store.dispatch(
@@ -61,7 +66,7 @@ function show(path: string, routes: Record<string, Route>) {
         displayName: 'Me',
         handle: 'me',
         locale: 'en',
-        role: 'teacher',
+        role,
         permissions: [],
         settings: {},
       },
@@ -309,6 +314,13 @@ describe('sending a result', () => {
     show('/panel/x', { 'GET /attempts/a1/submissions': nowhere, 'GET /me/teachers': [] });
     expect(await screen.findByText(/You have no teachers yet/)).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Send' })).not.toBeInTheDocument();
+  });
+
+  it('is not shown to a teacher, who has no teachers to send anything to', async () => {
+    const { calls } = show('/panel/x', {}, 'teacher');
+    await Promise.resolve();
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+    expect(calls).toEqual([]);
   });
 
   it('is absent when there is nothing to send and nothing was sent', async () => {

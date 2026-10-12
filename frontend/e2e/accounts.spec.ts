@@ -96,14 +96,22 @@ test('registering an address again neither tells that it is taken nor changes it
   expect([me.role, me.displayName]).toEqual(['student', 'Test Learner']);
 });
 
-test('a student can become a teacher later', async ({ page }) => {
-  await register(page);
+test('a student stays a student: the role is chosen once, at registration', async ({
+  page,
+  request,
+}) => {
+  const email = uniqueEmail();
+  await register(page, email);
   await openSettings(page);
   await expect(page.getByText('Your role: Student', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Become a teacher' }).click();
-  await expect(page.getByText('Your role: Teacher')).toBeVisible();
-  await page.reload();
-  await expect(page.getByText('Your role: Teacher')).toBeVisible();
+  await expect(page.getByRole('button', { name: /teacher/i })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'My teachers' })).toBeVisible();
+  // Not through the API either.
+  const student = await signInViaApi(request, email);
+  const asked = await request.post(`${API}/users/me/teacher`, { headers: student });
+  expect([404, 405]).toContain(asked.status());
+  await page.goto('/studio');
+  await expect(page).toHaveURL(/\/$/);
 });
 
 test('root gives an account the admin role and decides what it may do', async ({

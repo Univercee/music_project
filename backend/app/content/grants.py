@@ -7,8 +7,9 @@ own students) is decided where grants are handed out, in the teaching module;
 here they are only stored and looked up.
 
 A grant counts while the author is a teacher. Opening private work to others is
-something only a teacher does; an author who is one no longer cannot share, and
-what they shared before stops being open until they are a teacher again.
+something only a teacher does. An author who stops being one loses their students,
+and the grants with them (`teaching.links_follow_the_role`); the check here is the
+same rule, held where access is decided, whatever happened to the rows.
 """
 
 from __future__ import annotations
@@ -128,6 +129,22 @@ async def set_grants(
                 granted_by=granted_by,
             )
         )
+
+
+async def revoke_from_student(session: AsyncSession, student_id: uuid.UUID) -> None:
+    """Take back everything anybody shared with one account. The caller commits."""
+    await session.execute(delete(AccessGrant).where(AccessGrant.student_id == student_id))
+
+
+async def revoke_by_owner(session: AsyncSession, owner_id: uuid.UUID) -> None:
+    """Take back everything one author shared with anybody. The caller commits."""
+    courses = select(CourseRow.id).where(CourseRow.owner_id == owner_id)
+    lessons = select(LessonRow.id).where(LessonRow.owner_id == owner_id)
+    await session.execute(
+        delete(AccessGrant).where(
+            AccessGrant.course_id.in_(courses) | AccessGrant.lesson_id.in_(lessons)
+        )
+    )
 
 
 async def revoke_between(session: AsyncSession, owner_id: uuid.UUID, student_id: uuid.UUID) -> None:

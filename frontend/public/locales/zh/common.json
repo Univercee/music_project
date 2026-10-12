@@ -156,13 +156,13 @@
     "course_not_found": "没有这门课程。",
     "limit_reached": "已达到一位作者可拥有的课程或课时数量上限。",
     "teacher_required": "仅教师可用。",
+    "student_required": "仅学生可用。",
     "admin_required": "仅管理员可用。",
     "already_blocked": "已经被封禁。",
     "own_account": "不能举报自己。",
     "case_closed": "该案件已有决定。",
     "not_blocked": "当前没有被封禁。",
     "invite_not_found": "邀请无效，请向老师索取新的邀请。",
-    "own_invite": "这是您自己的邀请。",
     "too_many_invites": "请先撤销一个邀请，再创建新的。",
     "not_your_student": "只能授权给自己的学生。",
     "link_not_found": "你们已不再关联。",
@@ -202,9 +202,7 @@
     "account": {
       "title": "账号",
       "role": "您的角色：{{role}}",
-      "handle": "您在地址中的名称：{{handle}}。不能更改。",
-      "becomeTeacher": "成为教师",
-      "teacherHelp": "教师可以创建自己的课程并带学生。您仍可像以前一样学习。"
+      "handle": "您在地址中的名称：{{handle}}。不能更改。"
     },
     "terms": {
       "title": "术语",

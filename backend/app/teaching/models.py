@@ -10,8 +10,8 @@ from app.core.db import Base, utcnow
 
 
 class TeacherInvite(Base):
-    """An invitation to become a teacher's student. Whoever has the code can use it,
-    any number of times, until it is revoked or expires."""
+    """An invitation to become a teacher's student. It works once: for the first
+    student who accepts it, within a week of being made, unless it is revoked first."""
 
     __tablename__ = "teacher_invites"
 
@@ -20,8 +20,10 @@ class TeacherInvite(Base):
         ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
-    expires_at: Mapped[datetime | None] = mapped_column(default=None)
+    expires_at: Mapped[datetime]
     revoked_at: Mapped[datetime | None] = mapped_column(default=None)
+    # 0 until somebody joins through it, 1 from then on: it works once. (A count, and
+    # called so, because the release before this one let a code be used many times.)
     uses: Mapped[int] = mapped_column(default=0)
 
 

@@ -21,7 +21,10 @@ class RegisterIn(CamelModel):
     display_name: str = Field(min_length=1, max_length=80)
     locale: str = Field(default="en", max_length=16)
     role: Literal["student", "teacher"] = Field(
-        default="student", description="A teacher can do everything a student can, and author"
+        default="student",
+        description="A student learns and can have teachers; a teacher writes courses and "
+        "has students. Neither is also the other, and the choice is not the account's to "
+        "change afterwards",
     )
 
 

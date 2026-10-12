@@ -48,12 +48,7 @@ function InviteRow({ invite }: { invite: Invite }) {
         className="h-10 w-full rounded-lg border border-line bg-sunken px-3 text-sm"
       />
       <p className="text-xs text-muted">
-        {[
-          t('invites.uses', { count: invite.uses }),
-          invite.expiresAt
-            ? t('invites.expires', { date: date(invite.expiresAt) })
-            : t('invites.noExpiry'),
-        ].join(' · ')}
+        {[t('invites.once'), t('invites.expires', { date: date(invite.expiresAt) })].join(' · ')}
       </p>
       <div className="flex gap-2">
         <Button variant="secondary" size="sm" onClick={() => void copy()}>
@@ -72,7 +67,7 @@ function InviteRow({ invite }: { invite: Invite }) {
   );
 }
 
-/** A teacher's invitations and the students who joined through them. */
+/** A teacher's invitations, each for one student, and the students who joined. */
 export function StudentsPanel() {
   const { t } = useTranslation(['teaching', 'common']);
   const date = useDate();

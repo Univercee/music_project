@@ -188,26 +188,6 @@ export interface paths {
         patch: operations["update_me"];
         trace?: never;
     };
-    "/api/v1/users/me/teacher": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Become Teacher
-         * @description Become a teacher instead of a student: the choice registration offers, made later.
-         */
-        post: operations["become_teacher"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/access/users": {
         parameters: {
             query?: never;
@@ -936,7 +916,8 @@ export interface paths {
         put?: never;
         /**
          * Create Invite
-         * @description Make an invitation. Anyone who opens its link while signed in becomes a student.
+         * @description Make an invitation for one student: the first to accept it becomes the
+         *     teacher's student and the link stops working. It works for a week.
          */
         post: operations["create_invite"];
         delete?: never;
@@ -957,7 +938,7 @@ export interface paths {
         post?: never;
         /**
          * Revoke Invite
-         * @description Stop a code from working. Students who already joined through it stay.
+         * @description Stop a code that nobody has used yet from working.
          */
         delete: operations["revoke_invite"];
         options?: never;
@@ -1143,6 +1124,8 @@ export interface paths {
         /**
          * Send Attempt
          * @description Send a finished test of public content to some of the asker's own teachers.
+         *
+         *     For students: nobody else has teachers.
          *
          *     Results of private content are not sent this way: they go to its author when
          *     the test is finished.
@@ -2160,16 +2143,10 @@ export interface components {
              */
             unreviewed: number;
         };
-        /** InviteIn */
-        InviteIn: {
-            /**
-             * Expiresindays
-             * @description How long the code works; null for no limit
-             * @default 30
-             */
-            expiresInDays: number | null;
-        };
-        /** InviteOut */
+        /**
+         * InviteOut
+         * @description An invitation that can still be used: by one student, once.
+         */
         InviteOut: {
             /** Code */
             code: string;
@@ -2178,13 +2155,12 @@ export interface components {
              * Format: date-time
              */
             createdAt: string;
-            /** Expiresat */
-            expiresAt: string | null;
             /**
-             * Uses
-             * @description How many accounts have joined through it
+             * Expiresat
+             * Format: date-time
+             * @description A week after it was made
              */
-            uses: number;
+            expiresAt: string;
         };
         /**
          * InvitePreviewOut
@@ -2192,11 +2168,6 @@ export interface components {
          */
         InvitePreviewOut: {
             teacher: components["schemas"]["PersonOut"];
-            /**
-             * Own
-             * @description The invitation is the asker's own
-             */
-            own: boolean;
             /**
              * Joined
              * @description The asker is this teacher's student already
@@ -2709,7 +2680,7 @@ export interface components {
             locale: string;
             /**
              * Role
-             * @description A teacher can do everything a student can, and author
+             * @description A student learns and can have teachers; a teacher writes courses and has students. Neither is also the other, and the choice is not the account's to change afterwards
              * @default student
              * @enum {string}
              */
@@ -4873,71 +4844,6 @@ export interface operations {
                 "application/json": components["schemas"]["UserPatch"];
             };
         };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserOut"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    become_teacher: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
@@ -7983,11 +7889,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["InviteIn"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             201: {

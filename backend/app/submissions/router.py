@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, Query
 
 from app.auth.deps import CurrentUser, require_role
 from app.auth.models import User
-from app.core.authz import ROLE_TEACHER
+from app.core.authz import ROLE_STUDENT, ROLE_TEACHER
 from app.submissions.schemas import (
     AttemptSubmissionsOut,
     InboxDetailOut,
@@ -45,11 +45,17 @@ async def get_attempt_submissions(
     return await service.of_attempt(user.id, attempt_id)
 
 
-@router.post("/attempts/{attempt_id}/submissions", response_model=AttemptSubmissionsOut)
+@router.post(
+    "/attempts/{attempt_id}/submissions",
+    response_model=AttemptSubmissionsOut,
+    dependencies=[Depends(require_role(ROLE_STUDENT))],
+)
 async def send_attempt(
     attempt_id: uuid.UUID, data: SendIn, user: CurrentUser, service: SubmissionDep
 ) -> AttemptSubmissionsOut:
     """Send a finished test of public content to some of the asker's own teachers.
+
+    For students: nobody else has teachers.
 
     Results of private content are not sent this way: they go to its author when
     the test is finished.

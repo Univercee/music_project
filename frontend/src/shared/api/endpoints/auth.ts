@@ -84,16 +84,6 @@ export const authApi = baseApi.injectEndpoints({
       },
     }),
 
-    becomeTeacher: build.mutation<UserOut, void>({
-      query: () => ({ url: '/users/me/teacher', method: 'POST' }),
-      async onQueryStarted(_, { dispatch, queryFulfilled }) {
-        try {
-          dispatch(userUpdated((await queryFulfilled).data));
-        } catch {
-          // Shown where the button is.
-        }
-      },
-    }),
   }),
 });
 
@@ -103,7 +93,6 @@ export const {
   useVerificationQuery,
   useVerifyEmailMutation,
   useResendVerificationMutation,
-  useBecomeTeacherMutation,
   useLoginMutation,
   useLogoutMutation,
   useUpdateMeMutation,
