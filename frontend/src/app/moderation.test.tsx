@@ -219,7 +219,14 @@ describe('deciding cases', () => {
 
   it('shows what a case is about, who reported it and why', async () => {
     show({ 'GET /moderation/cases': cases(aCase()) });
-    const card = within((await screen.findByRole('heading', { name: /Harmony/ })).closest('li')!);
+    // One row of the table of cases, named by what the case is about.
+    const card = within((await screen.findByRole('rowheader', { name: /Harmony/ })).closest('tr')!);
+    expect(
+      within(screen.getByRole('table', { name: 'Cases' }))
+        .getAllByRole('columnheader')
+        .map((header) => header.textContent),
+    ).toEqual(['What it is about', 'Reason', 'Reported', 'Decision']);
+    expect(card.getByText('Waiting')).toBeVisible();
     expect(card.getByText('Course')).toBeVisible();
     expect(card.getByText('by Anna')).toBeVisible();
     expect(card.getByText('Copied material')).toBeVisible();
@@ -307,7 +314,7 @@ describe('deciding cases', () => {
         }),
       ),
     });
-    const card = within((await screen.findByRole('heading', { name: /Carl/ })).closest('li')!);
+    const card = within((await screen.findByRole('rowheader', { name: /Carl/ })).closest('tr')!);
     expect(card.getByText('carl@example.com')).toBeVisible();
     expect(card.queryByRole('link', { name: 'Open it' })).not.toBeInTheDocument();
   });
@@ -340,7 +347,21 @@ describe('users in moderation', () => {
   }
 
   const row = async (name: string) =>
-    within((await screen.findByRole('heading', { name })).closest('li')!);
+    within((await screen.findByRole('rowheader', { name })).closest('tr')!);
+
+  it('are listed in a table: who they are, their role and what holds them back', async () => {
+    show([aUser()]);
+    const table = within(await screen.findByRole('table', { name: 'Users' }));
+    expect(table.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
+      'Account',
+      'E-mail',
+      'Role',
+      'State',
+      'Action',
+    ]);
+    const carl = await row('Carl');
+    expect(carl.getByText('no restrictions')).toBeVisible();
+  });
 
   it('can be reported by any admin', async () => {
     const { calls, user } = show([aUser()]);

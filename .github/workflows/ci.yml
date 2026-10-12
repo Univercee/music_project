@@ -177,6 +177,8 @@ jobs:
         env:
           CI: "true"
           E2E_BASE_URL: http://localhost:8090
+          # The tests make admins the way an operator does: by a command on the server.
+          E2E_STACK: ${{ env.STACK }}
 
       - name: Logs
         if: failure()

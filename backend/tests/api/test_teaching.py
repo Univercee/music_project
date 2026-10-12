@@ -449,7 +449,7 @@ def test_the_roles_are_kept_apart_by_a_hook_of_this_module() -> None:
 
 
 async def test_a_student_given_another_role_has_no_teachers_any_more(
-    app: FastAPI, client: httpx.AsyncClient, teacher: Headers, auth: Headers, root: Headers
+    app: FastAPI, client: httpx.AsyncClient, teacher: Headers, auth: Headers, settings: Settings
 ) -> None:
     await private_course(client, teacher)
     await join(client, teacher, auth)
@@ -457,8 +457,7 @@ async def test_a_student_given_another_role_has_no_teachers_any_more(
     await share(client, teacher, MY_COURSE, student)
     assert (await client.get(f"{API}/content/{MY_COURSE}", headers=auth)).status_code == 200
 
-    role_url = f"{API}/access/users/{student}/role"
-    assert (await client.put(role_url, headers=root, json={"role": "teacher"})).status_code == 200
+    await set_role(settings, "anna@example.com", "teacher")
     # A teacher now: nobody's student, and what was open to the student is not theirs.
     assert await links(app) == [] and await grants(app) == 0
     assert (await client.get(f"{API}/teaching/students", headers=teacher)).json() == []
@@ -468,7 +467,7 @@ async def test_a_student_given_another_role_has_no_teachers_any_more(
     assert (await share(client, auth, MY_COURSE, student)).status_code == 404
 
     # A student again starts with no teachers: what ended does not come back by itself.
-    assert (await client.put(role_url, headers=root, json={"role": "student"})).status_code == 200
+    await set_role(settings, "anna@example.com", "student")
     assert (await client.get(f"{API}/me/teachers", headers=auth)).json() == []
     assert (await client.get(f"{API}/content/{MY_COURSE}", headers=auth)).status_code == 404
 

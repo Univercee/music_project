@@ -6,6 +6,7 @@ import {
   createLessonViaApi,
   registerViaApi,
   ROOT,
+  setRoleOnServer,
   signIn,
   signInViaApi,
   uniqueEmail,
@@ -28,18 +29,14 @@ async function publishLesson(request: APIRequestContext, teacher: Headers, title
   return lesson;
 }
 
-/** An admin made by root, with exactly the given permissions. */
+/** An admin made on the server, with exactly the permissions root then gives it. */
 async function makeAdmin(request: APIRequestContext, permissions: string[]): Promise<string> {
   const email = uniqueEmail();
   const headers = await registerViaApi(request, email);
   const me = (await (await request.get(`${API}/users/me`, { headers })).json()) as { id: string };
-  const root = await signInViaApi(request, ROOT.email, ROOT.password);
-  const role = await request.put(`${API}/access/users/${me.id}/role`, {
-    headers: root,
-    data: { role: 'admin' },
-  });
-  expect(role.ok()).toBe(true);
+  setRoleOnServer(email, 'admin');
   if (permissions.length > 0) {
+    const root = await signInViaApi(request, ROOT.email, ROOT.password);
     const granted = await request.put(`${API}/access/users/${me.id}/permissions`, {
       headers: root,
       data: { permissions },
@@ -74,10 +71,18 @@ test('an admin reports a lesson, a moderator blocks it, and the block is lifted'
   await expect(page.getByText('Sent to moderation.')).toBeVisible();
 
   await page.getByRole('link', { name: 'Moderation' }).click();
-  const card = page.getByRole('listitem').filter({ hasText: title });
+  // The cases are a table; a case is its row, with what can be done about it under it.
+  const waiting = page.getByRole('table', { name: 'Cases' });
+  await expect(waiting.getByRole('columnheader')).toHaveText([
+    'What it is about',
+    'Reason',
+    'Reported',
+    'Decision',
+  ]);
+  const card = waiting.getByRole('row').filter({ hasText: title });
   await expect(card).toContainText('Looks copied');
-  await expect(card.getByText(/deciding cases of this kind takes a permission/)).toBeVisible();
-  await expect(card.getByRole('button', { name: 'Block' })).toHaveCount(0);
+  await expect(waiting.getByText(/deciding cases of this kind takes a permission/)).toBeVisible();
+  await expect(waiting.getByRole('button', { name: 'Block' })).toHaveCount(0);
   // Reported is not decided: learners still have the lesson.
   expect(await visible()).toBe(200);
 
@@ -86,13 +91,15 @@ test('an admin reports a lesson, a moderator blocks it, and the block is lifted'
   const moderator = await context.newPage();
   await signIn(moderator, moderatorEmail);
   await moderator.getByRole('link', { name: 'Moderation' }).click();
-  const open = moderator.getByRole('listitem').filter({ hasText: title });
+  const cases = moderator.getByRole('table', { name: 'Cases' });
+  // The decision is in the row right under the case it is about.
+  const open = cases.locator('tr', { hasText: title }).locator('+ tr');
   await open.getByLabel('Note for the user or author').fill('Remove the copied part');
   await open.getByRole('button', { name: 'Block' }).click();
   // Decided cases leave the list of those waiting.
-  await expect(moderator.getByRole('listitem').filter({ hasText: title })).toHaveCount(0);
+  await expect(cases.getByRole('row').filter({ hasText: title })).toHaveCount(0);
   await moderator.getByRole('tab', { name: 'Decided' }).click();
-  const decided = moderator.getByRole('listitem').filter({ hasText: title });
+  const decided = cases.getByRole('row').filter({ hasText: title });
   await expect(decided).toContainText('Blocked');
   await expect(decided).toContainText('Remove the copied part');
 
@@ -148,13 +155,16 @@ test('a blocked user is signed out and cannot come back until the block is lifte
   await signIn(page, adminEmail);
   await page.getByRole('link', { name: 'Moderation' }).click();
   await page.getByLabel('Name or e-mail').fill(email);
-  const row = page.getByRole('listitem').filter({ hasText: email });
+  const row = page.getByRole('table', { name: 'Users' }).getByRole('row').filter({ hasText: email });
   await row.getByRole('button', { name: 'Send to moderation' }).click();
   await row.getByLabel('Why it should be looked at').fill('Abusive messages');
   await row.getByRole('button', { name: 'Send', exact: true }).click();
   await expect(row.getByText('Under review')).toBeVisible();
 
-  const card = page.getByRole('listitem').filter({ hasText: 'Abusive messages' }).first();
+  const card = page
+    .getByRole('table', { name: 'Cases' })
+    .locator('tr', { hasText: 'Abusive messages' })
+    .locator('+ tr');
   await card.getByRole('button', { name: 'Block' }).click();
   await expect(row.getByText('Blocked', { exact: true })).toBeVisible();
 

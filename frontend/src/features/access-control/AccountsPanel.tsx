@@ -1,18 +1,20 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import {
-  useListAccountsQuery,
-  useSetAccountPermissionsMutation,
-  useSetAccountRoleMutation,
-} from '@/shared/api/endpoints';
+import { useListAccountsQuery, useSetAccountPermissionsMutation } from '@/shared/api/endpoints';
 import { errorCode } from '@/shared/api/errors';
 import type { AccountOut, Permission, Role } from '@/shared/api/types';
-import { Button } from '@/shared/ui/Button';
-import { Alert, Badge as Chip, Card, SearchField, Spinner } from '@/shared/ui/primitives';
+import { Pager } from '@/shared/ui/Pager';
+import {
+  Alert,
+  Badge,
+  Card,
+  SearchField,
+  Spinner,
+  Table,
+  type TableColumn,
+} from '@/shared/ui/primitives';
 
-/** Roles root can give. The root role itself belongs to one account for good. */
-export const ASSIGNABLE_ROLES: Exclude<Role, 'root'>[] = ['student', 'teacher', 'admin'];
 /** What an admin may be allowed to decide, beyond handing things over for moderation. */
 export const PERMISSIONS: Permission[] = [
   'moderation.users.decide',
@@ -21,15 +23,18 @@ export const PERMISSIONS: Permission[] = [
 ];
 
 const ROLE_FILTERS: (Role | 'all')[] = ['all', 'student', 'teacher', 'admin'];
+const ROLE_TONES = { student: 'neutral', teacher: 'ok', admin: 'warn', root: 'bad' } as const;
 
 function toggled<T>(list: T[], value: T, on: boolean): T[] {
   return on ? [...new Set([...list, value])] : list.filter((item) => item !== value);
 }
 
 /**
- * The accounts of the installation, for the root account: which role each has (one,
- * and so which interface) and what each admin may decide. Every change is sent at once and takes effect on the
- * very next request of that account.
+ * The accounts of the installation, for the root account: a table of who there is,
+ * which role each has and what each admin may decide. A role is read here, not set:
+ * it is chosen at registration, and nobody changes it through the application. A
+ * permission is sent as soon as it is ticked and takes effect on the very next
+ * request of that admin.
  */
 export function AccountsPanel() {
   const { t } = useTranslation('access');
@@ -44,6 +49,36 @@ export function AccountsPanel() {
   });
 
   const restart = () => setCursors([]);
+
+  const columns: TableColumn<AccountOut>[] = [
+    {
+      id: 'account',
+      header: t('columns.account'),
+      primary: true,
+      cell: (account) => (
+        <>
+          <span className="block">{account.displayName}</span>
+          {account.handle ? (
+            <span className="block text-xs font-normal text-muted">@{account.handle}</span>
+          ) : null}
+        </>
+      ),
+    },
+    { id: 'email', header: t('columns.email'), cell: (account) => account.email },
+    {
+      id: 'role',
+      header: t('columns.role'),
+      cell: (account) => (
+        <Badge tone={ROLE_TONES[account.role]}>{t(`common:roles.${account.role}`)}</Badge>
+      ),
+    },
+    { id: 'state', header: t('columns.state'), cell: (account) => <State account={account} /> },
+    {
+      id: 'permissions',
+      header: t('columns.permissions'),
+      cell: (account) => <Permissions account={account} />,
+    },
+  ];
 
   return (
     <div className="space-y-4">
@@ -79,112 +114,83 @@ export function AccountsPanel() {
 
       {query.isLoading ? <Spinner label={t('common:loading')} /> : null}
       {query.isError ? <Alert tone="bad">{t('common:errors.loadFailed')}</Alert> : null}
-      {query.data?.items.length === 0 ? <Alert>{t('nobody')}</Alert> : null}
+      {query.data ? (
+        <Table
+          caption={t('table')}
+          columns={columns}
+          rows={query.data.items}
+          rowKey={(account) => account.id}
+          empty={t('nobody')}
+        />
+      ) : null}
 
-      <ul className="space-y-3">
-        {query.data?.items.map((account) => <AccountRow key={account.id} account={account} />)}
-      </ul>
-
-      <div className="flex justify-between">
-        <Button
-          variant="secondary"
-          disabled={cursors.length === 0}
-          onClick={() => setCursors(cursors.slice(0, -1))}
-        >
-          {t('previous')}
-        </Button>
-        <Button
-          variant="secondary"
-          disabled={!query.data?.nextCursor}
-          onClick={() => query.data?.nextCursor && setCursors([...cursors, query.data.nextCursor])}
-        >
-          {t('next')}
-        </Button>
-      </div>
+      <Pager
+        cursors={cursors}
+        next={query.data?.nextCursor}
+        onChange={setCursors}
+        labels={{ previous: t('previous'), next: t('next') }}
+      />
     </div>
   );
 }
 
-function AccountRow({ account }: { account: AccountOut }) {
+/** What stands in the way of the account, if anything does. */
+function State({ account }: { account: AccountOut }) {
   const { t } = useTranslation('access');
-  const [setRole, roleState] = useSetAccountRoleMutation();
-  const [setPermissions, permissionsState] = useSetAccountPermissionsMutation();
-  const isRoot = account.role === 'root';
-  const isAdmin = account.role === 'admin';
-  const busy = roleState.isLoading || permissionsState.isLoading;
-  const failure = roleState.error ?? permissionsState.error;
-
+  const marks = [
+    account.emailVerified ? null : 'unverified',
+    account.disabled ? 'disabled' : null,
+    account.blocked ? 'blocked' : null,
+  ].filter((mark) => mark !== null);
+  if (marks.length === 0) return <span className="text-muted">{t('state.ok')}</span>;
   return (
-    <li>
-      <Card className="space-y-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-          <h2 className="font-semibold">{account.displayName}</h2>
-          <span className="text-sm text-muted">{account.email}</span>
-        </div>
-        <p className="flex flex-wrap gap-2 text-xs">
-          {account.emailVerified ? null : <Badge>{t('state.unverified')}</Badge>}
-          {account.disabled ? <Badge>{t('state.disabled')}</Badge> : null}
-          {account.blocked ? <Badge>{t('state.blocked')}</Badge> : null}
-        </p>
-
-        {isRoot ? (
-          <p className="text-sm text-muted">{t('rootNote')}</p>
-        ) : (
-          <>
-            {/* One role, so one choice: taking a role means giving another. */}
-            <fieldset disabled={busy} className="flex flex-wrap gap-x-5 gap-y-2">
-              <legend className="mb-1 text-sm font-medium">{t('role')}</legend>
-              {ASSIGNABLE_ROLES.map((role) => (
-                <label key={role} className="flex items-center gap-2">
-                  <input
-                    type="radio"
-                    name={`role-${account.id}`}
-                    checked={account.role === role}
-                    onChange={() => void setRole({ id: account.id, role })}
-                    className="size-4 accent-brand"
-                  />
-                  {t(`common:roles.${role}`)}
-                </label>
-              ))}
-            </fieldset>
-
-            {isAdmin ? (
-              <fieldset disabled={busy} className="space-y-2">
-                <legend className="mb-1 text-sm font-medium">{t('permissions.title')}</legend>
-                <p className="text-sm text-muted">{t('permissions.help')}</p>
-                {PERMISSIONS.map((permission) => (
-                  <label key={permission} className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={account.permissions.includes(permission)}
-                      onChange={(event) =>
-                        void setPermissions({
-                          id: account.id,
-                          permissions: toggled(account.permissions, permission, event.target.checked),
-                        })
-                      }
-                      className="size-4 accent-brand"
-                    />
-                    {t(`permissions.${permission.replaceAll('.', '_')}`)}
-                  </label>
-                ))}
-              </fieldset>
-            ) : null}
-          </>
-        )}
-
-        {failure ? (
-          <Alert tone="bad" live>
-            {t(`common:errors.${errorCode(failure) ?? 'unknown'}`, {
-              defaultValue: t('common:errors.unknown'),
-            })}
-          </Alert>
-        ) : null}
-      </Card>
-    </li>
+    <span className="flex flex-wrap gap-1">
+      {marks.map((mark) => (
+        <Badge key={mark} tone={mark === 'blocked' ? 'bad' : 'warn'}>
+          {t(`state.${mark}`)}
+        </Badge>
+      ))}
+    </span>
   );
 }
 
-function Badge({ children }: { children: string }) {
-  return <Chip tone="warn">{children}</Chip>;
+/** The permissions of an admin, to tick; for anybody else, why there are none to set. */
+function Permissions({ account }: { account: AccountOut }) {
+  const { t } = useTranslation('access');
+  const [setPermissions, state] = useSetAccountPermissionsMutation();
+  if (account.role === 'root') return <span className="text-muted">{t('rootNote')}</span>;
+  if (account.role !== 'admin') return <span className="text-muted">{t('permissions.none')}</span>;
+
+  return (
+    <>
+      <fieldset disabled={state.isLoading} className="space-y-1">
+        <legend className="sr-only">
+          {t('permissions.of', { name: account.displayName })}
+        </legend>
+        {PERMISSIONS.map((permission) => (
+          <label key={permission} className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={account.permissions.includes(permission)}
+              onChange={(event) =>
+                void setPermissions({
+                  id: account.id,
+                  permissions: toggled(account.permissions, permission, event.target.checked),
+                })
+              }
+              className="size-4 accent-brand"
+            />
+            {t(`permissions.${permission.replaceAll('.', '_')}`)}
+          </label>
+        ))}
+      </fieldset>
+      {state.error ? (
+        <Alert tone="bad" live className="mt-2">
+          {t(`common:errors.${errorCode(state.error) ?? 'unknown'}`, {
+            defaultValue: t('common:errors.unknown'),
+          })}
+        </Alert>
+      ) : null}
+    </>
+  );
 }

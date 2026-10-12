@@ -8,6 +8,7 @@ import {
   Alert as KitAlert,
   Card as KitCard,
   Chip,
+  DataTable,
   Progress,
   SearchField as KitSearchField,
   Select as KitSelect,
@@ -16,6 +17,8 @@ import {
   Toggle as KitToggle,
   type AlertTone,
   type ChipTone,
+  type DataColumn,
+  type DataTableProps,
   type IconName,
   type SelectProps,
 } from '@fml/ui';
@@ -87,6 +90,14 @@ export function Toggle(props: ComponentProps<typeof KitToggle>) {
 /** One choice from a short list, in a list drawn by the kit (not the system's). */
 export function Select<Value extends string>(props: SelectProps<Value>) {
   return <KitSelect {...props} />;
+}
+
+/** A column of a `Table`: its header, and what it shows of a row. */
+export type TableColumn<Row> = DataColumn<Row>;
+
+/** Records in rows, their fields in columns: lists that are compared and scanned. */
+export function Table<Row>(props: DataTableProps<Row>) {
+  return <DataTable {...props} />;
 }
 
 export function PageTitle({ children, subtitle }: { children: ReactNode; subtitle?: ReactNode }) {

@@ -704,60 +704,49 @@ describe('managing accounts', () => {
     return { calls, user: userEvent.setup() };
   }
 
-  const card = async (name: string) =>
-    within((await screen.findByRole('heading', { name })).closest('li')!);
+  const rowOf = async (name: string) =>
+    within((await screen.findByRole('rowheader', { name: new RegExp(name) })).closest('tr')!);
 
-  it('shows every account with its one role and its state', async () => {
+  it('lists every account in a table, with its role and its state', async () => {
     open();
-    const annaCard = await card('Anna');
-    expect(annaCard.getAllByRole('radio').map((radio) => (radio as HTMLInputElement).checked)).toEqual([true, false, false]);
-    expect(annaCard.getByRole('radio', { name: 'Student' })).toBeChecked();
-    const borisCard = await card('Boris');
-    expect(borisCard.getByRole('radio', { name: 'Administrator' })).toBeChecked();
-    expect(borisCard.getByRole('radio', { name: 'Student' })).not.toBeChecked();
-    expect(borisCard.getByText('e-mail not confirmed')).toBeVisible();
+    const table = within(await screen.findByRole('table', { name: 'Accounts' }));
+    expect(table.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
+      'Account',
+      'E-mail',
+      'Role',
+      'State',
+      'May decide',
+    ]);
+    expect(table.getAllByRole('rowheader')).toHaveLength(3);
+    const annaRow = await rowOf('Anna');
+    expect(annaRow.getByText('@x-account')).toBeVisible();
+    expect(annaRow.getByText('anna@example.com')).toBeVisible();
+    expect(annaRow.getByText('Student')).toBeVisible();
+    expect(annaRow.getByText('active')).toBeVisible();
+    const borisRow = await rowOf('Boris');
+    expect(borisRow.getByText('Administrator')).toBeVisible();
+    expect(borisRow.getByText('e-mail not confirmed')).toBeVisible();
   });
 
-  it('sends the one new role when another is chosen', async () => {
-    const { calls, user } = open({ 'PUT /access/users/anna/role': { ...anna, role: 'admin' } });
-    await user.click((await card('Anna')).getByRole('radio', { name: 'Administrator' }));
-    await waitFor(() =>
-      expect(calls).toContainEqual({ key: 'PUT /access/users/anna/role', body: { role: 'admin' } }),
-    );
-  });
-
-  it('shows a change at once, before the server has answered', async () => {
-    const { user } = open({ 'PUT /access/users/anna/role': () => new Promise(() => undefined) });
-    const annaCard = await card('Anna');
-    await user.click(annaCard.getByRole('radio', { name: 'Administrator' }));
-    await waitFor(() => expect(annaCard.getByRole('radio', { name: 'Administrator' })).toBeChecked());
-    // The role it had is no longer its role: there is one.
-    expect(annaCard.getByRole('radio', { name: 'Student' })).not.toBeChecked();
-    // Becoming an admin brings the permissions into view, none of them granted.
-    expect(annaCard.getByRole('checkbox', { name: 'Edit the documentation' })).not.toBeChecked();
-  });
-
-  it('takes the permissions out of sight with the admin role', async () => {
-    const { user } = open({ 'PUT /access/users/boris/role': () => new Promise(() => undefined) });
-    const borisCard = await card('Boris');
-    expect(borisCard.getByRole('checkbox', { name: 'Edit the documentation' })).toBeChecked();
-    await user.click(borisCard.getByRole('radio', { name: 'Teacher' }));
-    await waitFor(() => expect(borisCard.queryByRole('checkbox')).not.toBeInTheDocument());
-  });
-
-  it('offers the roles an account can be given, and root is not one of them', async () => {
-    open();
-    const annaCard = await card('Anna');
-    expect(annaCard.getAllByRole('radio').map((radio) => radio.parentElement?.textContent)).toEqual(['Student', 'Teacher', 'Administrator']);
+  it('shows a role and offers no way to change it', async () => {
+    const { calls } = open();
+    await rowOf('Anna');
+    // Chosen at registration; nobody sets it through the application, root included.
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+    expect(within(screen.getByRole('table')).queryByRole('combobox')).not.toBeInTheDocument();
+    expect(calls.some((call) => call.key.includes('/role'))).toBe(false);
   });
 
   it('offers permissions for admins only', async () => {
     const { calls, user } = open({ 'PUT /access/users/boris/permissions': boris });
-    expect((await card('Anna')).queryByText('What this administrator may decide')).not.toBeInTheDocument();
+    const annaRow = await rowOf('Anna');
+    expect(annaRow.queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(annaRow.getByText('nothing: not an administrator')).toBeVisible();
 
-    const borisCard = await card('Boris');
-    expect(borisCard.getByRole('checkbox', { name: 'Edit the documentation' })).toBeChecked();
-    await user.click(borisCard.getByRole('checkbox', { name: 'Block and unblock users' }));
+    const borisRow = await rowOf('Boris');
+    expect(borisRow.getByRole('group', { name: 'What Boris may decide' })).toBeVisible();
+    expect(borisRow.getByRole('checkbox', { name: 'Edit the documentation' })).toBeChecked();
+    await user.click(borisRow.getByRole('checkbox', { name: 'Block and unblock users' }));
     await waitFor(() =>
       expect(calls).toContainEqual({
         key: 'PUT /access/users/boris/permissions',
@@ -766,28 +755,47 @@ describe('managing accounts', () => {
     );
   });
 
+  it('shows a permission as given at once, before the server has answered', async () => {
+    const { user } = open({
+      'PUT /access/users/boris/permissions': () => new Promise(() => undefined),
+    });
+    const borisRow = await rowOf('Boris');
+    await user.click(borisRow.getByRole('checkbox', { name: 'Block and unblock users' }));
+    await waitFor(() =>
+      expect(borisRow.getByRole('checkbox', { name: 'Block and unblock users' })).toBeChecked(),
+    );
+  });
+
   it('shows the root account as it is, with nothing to change', async () => {
     open();
-    const rootCard = await card('Root');
-    expect(rootCard.getByText(/holds every permission and cannot be changed/)).toBeVisible();
-    expect(rootCard.queryByRole('checkbox')).not.toBeInTheDocument();
-    expect(rootCard.queryByRole('radio')).not.toBeInTheDocument();
+    const rootRow = await rowOf('Root');
+    expect(rootRow.getByText(/this is the root account/)).toBeVisible();
+    expect(rootRow.queryByRole('checkbox')).not.toBeInTheDocument();
+  });
+
+  it('says so when no account matches', async () => {
+    open({ 'GET /access/users': { items: [], nextCursor: null } });
+    expect(await screen.findByRole('cell', { name: 'No accounts match.' })).toBeVisible();
+  });
+
+  it('reports a refusal and takes the change back', async () => {
+    const { user } = open({
+      'PUT /access/users/boris/permissions': refuse(403, 'root_required'),
+    });
+    await user.click(
+      (await rowOf('Boris')).getByRole('checkbox', { name: 'Block and unblock users' }),
+    );
+    expect(await screen.findByText('Only the root account can do this.')).toBeVisible();
+    expect(
+      (await rowOf('Boris')).getByRole('checkbox', { name: 'Block and unblock users' }),
+    ).not.toBeChecked();
   });
 
   it('searches and filters on the server', async () => {
     const { calls, user } = open();
-    await card('Anna');
+    await rowOf('Anna');
     await user.type(screen.getByLabelText('Name or e-mail'), 'bo');
     await user.selectOptions(screen.getByLabelText('Role'), 'admin');
     await waitFor(() => expect(calls.at(-1)!.key).toBe('GET /access/users?q=bo&role=admin'));
-  });
-
-  it('reports a refusal', async () => {
-    const { user } = open({ 'PUT /access/users/anna/role': refuse(403, 'root_required') });
-    await user.click((await card('Anna')).getByRole('radio', { name: 'Teacher' }));
-    expect(await screen.findByText('Only the root account can do this.')).toBeVisible();
-    // The change was shown at once and is taken back.
-    expect((await card('Anna')).getByRole('radio', { name: 'Teacher' })).not.toBeChecked();
-    expect((await card('Anna')).getByRole('radio', { name: 'Student' })).toBeChecked();
   });
 });

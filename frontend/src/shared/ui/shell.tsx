@@ -6,7 +6,7 @@
 import { deviceForWidth, type Device } from '@fml/ui';
 import { useEffect, useState } from 'react';
 
-export { BottomTabBar, Icon, IconButton, TopBar, type Device, type IconName, type TabItem, type TopBarLink } from '@fml/ui';
+export { BottomTabBar, Icon, IconButton, SideNav, TopBar, type Device, type IconName, type SideNavItem, type TabItem, type TopBarLink } from '@fml/ui';
 
 /**
  * The device the window is, by the kit's breakpoints. For the few places where a

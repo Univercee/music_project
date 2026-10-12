@@ -44,6 +44,9 @@ export const Tablet: Story = { globals: { device: 'tablet' } };
 
 export const Mobile: Story = { globals: { device: 'mobile' } };
 
+/** No links of its own: the sections are in a SideNav beside the page, and the bar names the current one. */
+export const WithoutLinks: Story = { args: { links: [], activeId: '', title: 'Модерация', pitch: undefined } };
+
 /** The application's own controls go before the avatar. */
 export const WithActions: Story = { args: { pitch: undefined, actions: <Chip tone="neutral">RU</Chip> } };
 

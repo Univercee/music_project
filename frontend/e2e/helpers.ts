@@ -4,6 +4,9 @@
  * The API never sends solutions, so the tests work the answers out from what a
  * learner is shown or played: the note on the staff, the notes of the melody.
  */
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
 import { expect, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 
 export const API = '/api/v1';
@@ -14,6 +17,25 @@ export const ROOT = { email: 'root@example.com', password: 'e2e root password' }
 export const AUTHOR = { email: 'official@example.com', password: 'e2e official password' };
 /** Mailpit, which catches the mail of the stack (docker-compose.e2e.yml). */
 export const MAIL = process.env.E2E_MAIL_URL ?? 'http://localhost:8026';
+/** The command that addresses the stack under test, as README.md starts it. */
+const STACK =
+  process.env.E2E_STACK ??
+  'docker compose -p fml-e2e --env-file .env.e2e -f docker-compose.prod.yml -f docker-compose.e2e.yml';
+const REPOSITORY = fileURLToPath(new URL('../..', import.meta.url));
+
+/**
+ * Give an account another role the only way there is: from the server, as whoever
+ * operates the installation does (`scripts.roles`). Nobody changes a role through
+ * the application, root included, so the tests cannot either.
+ */
+export function setRoleOnServer(email: string, role: 'student' | 'teacher' | 'admin'): void {
+  const [command, ...stack] = STACK.split(/\s+/);
+  execFileSync(
+    command!,
+    [...stack, 'exec', '-T', 'backend', 'python', '-m', 'scripts.roles', 'set', email, role],
+    { cwd: REPOSITORY, stdio: 'pipe' },
+  );
+}
 
 export interface Exercise {
   type: string;

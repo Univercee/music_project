@@ -254,3 +254,56 @@ describe('a phone', () => {
     expect(screen.queryAllByRole('navigation')).toHaveLength(0);
   });
 });
+
+describe('the interface of those who work in tables', () => {
+  const bar = () => within(screen.getByRole('banner'));
+  const side = () => within(screen.getByRole('navigation', { name: 'Main navigation' }));
+
+  it.each<[Role, string[]]>([
+    ['admin', ['Moderation', 'Hub', 'Glossary', 'Help']],
+    ['root', ['Access', 'Moderation', 'Hub', 'Help']],
+  ])('lists the sections of %s down the side of the page, not in the bar', (role, sections) => {
+    width(1440);
+    renderShell(role, '/help');
+    expect(names(side().getAllByRole('link'))).toEqual(sections);
+    expect(side().getByRole('link', { name: 'Help' })).toHaveAttribute('aria-current', 'page');
+    // The bar keeps the product, the role and the account, and no links of its own.
+    expect(bar().queryByRole('navigation')).not.toBeInTheDocument();
+    expect(bar().queryByRole('link')).not.toBeInTheDocument();
+    expect(bar().getByRole('button', { name: 'Account' })).toBeInTheDocument();
+    expect(screen.getByRole('complementary')).toContainElement(
+      screen.getByRole('navigation', { name: 'Main navigation' }),
+    );
+  });
+
+  it('takes the reader where a section is', async () => {
+    width(1440);
+    renderShell('admin', '/help');
+    await userEvent.click(side().getByRole('link', { name: 'Hub' }));
+    expect(await screen.findByText('The hub')).toBeInTheDocument();
+    expect(side().getByRole('link', { name: 'Hub' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('has room for every section on a tablet too: nothing is left for a menu', () => {
+    width(800);
+    renderShell('root');
+    expect(side().getAllByRole('link')).toHaveLength(4);
+    expect(screen.queryByRole('button', { name: 'More' })).not.toBeInTheDocument();
+  });
+
+  it('gives way to the tabs at the bottom on a phone', () => {
+    width(390);
+    renderShell('admin');
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+    // As for everybody on a phone: the bar's own (unseen) links, and the tabs under the thumb.
+    const tabs = within(screen.getAllByRole('navigation', { name: 'Main navigation' }).at(-1)!);
+    expect(names(tabs.getAllByRole('link'))).toEqual(['Moderation', 'Hub', 'Glossary', 'Help']);
+  });
+
+  it.each<Role>(['student', 'teacher'])('is not the interface of a %s', (role) => {
+    width(1440);
+    renderShell(role);
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+    expect(bar().getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
+  });
+});

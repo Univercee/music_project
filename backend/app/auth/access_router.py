@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, Query
 from app.auth import policy
 from app.auth.deps import AuthServiceDep, CurrentUser, SubjectDep
 from app.auth.models import User
-from app.auth.schemas import AccountOut, AccountPageOut, PermissionsIn, Role, RoleIn
+from app.auth.schemas import AccountOut, AccountPageOut, PermissionsIn, Role
 from app.core.authz import Subject, authorize
 
 
@@ -53,12 +53,6 @@ async def list_accounts(
 ) -> AccountPageOut:
     users, next_cursor = await service.list_accounts(query=q, role=role, cursor=cursor, limit=limit)
     return AccountPageOut(items=[_account(user) for user in users], next_cursor=next_cursor)
-
-
-@router.put("/users/{user_id}/role", response_model=AccountOut)
-async def set_account_role(user_id: uuid.UUID, data: RoleIn, service: AuthServiceDep) -> AccountOut:
-    """Give an account another role. Whoever stops being an admin loses the permissions too."""
-    return _account(await service.set_role(user_id, data.role))
 
 
 @router.put("/users/{user_id}/permissions", response_model=AccountOut)

@@ -5,6 +5,7 @@ import { BottomTabBar } from '../components/BottomTabBar';
 import { Button, type ButtonVariant } from '../components/Button';
 import { Card } from '../components/Card';
 import { Chip } from '../components/Chip';
+import { DataTable } from '../components/DataTable';
 import type { IconName } from '../components/Icon';
 import { IconButton, type IconButtonVariant } from '../components/IconButton';
 import { LessonCard } from '../components/LessonCard';
@@ -14,6 +15,7 @@ import { ScaleDegree } from '../components/ScaleDegree';
 import { SearchField } from '../components/SearchField';
 import { SegmentedControl } from '../components/SegmentedControl';
 import { Select } from '../components/Select';
+import { SideNav } from '../components/SideNav';
 import { Spinner } from '../components/Spinner';
 import { TextField } from '../components/TextField';
 import { ToolTile } from '../components/ToolTile';
@@ -21,7 +23,7 @@ import { TopBar } from '../components/TopBar';
 import { Toggle } from '../components/Toggle';
 import { Tuner } from '../components/Tuner';
 
-import { DEGREES, LINKS, MODES, TABS, type Mode } from './data';
+import { DEGREES, LINKS, MODES, PEOPLE, SIDE_ITEMS, TABS, type Mode } from './data';
 import { Block, Sample, Section } from './Layout';
 import styles from './showcase.module.css';
 
@@ -202,6 +204,27 @@ export function Components() {
         <div className={`${styles.frame} ${styles.phone}`}>
           <BottomTabBar label="Разделы" items={TABS} activeId={section} onSelect={setSection} />
         </div>
+      </Block>
+
+      <Block title="SideNav" note="Боковая навигация рабочих интерфейсов (администратор, root): Desktop и Tablet. На телефоне её заменяет BottomTabBar." usage={'<SideNav items={items} activeId={id} onSelect={go} heading="Администратор" />'}>
+        <div className={`${styles.frame} ${styles.side}`}>
+          <SideNav label="Панель" heading="Администратор" items={SIDE_ITEMS} activeId={section === 'scales' ? 'scales' : 'overview'} onSelect={setSection} />
+        </div>
+      </Block>
+
+      <Block wide title="DataTable" note="Записи в строках, поля в столбцах. Шире своего места — прокручивается внутри рамки; под строкой можно показать подробности." usage={'<DataTable caption="Учётные записи" columns={columns} rows={rows} rowKey={(row) => row.id} />'}>
+        <DataTable
+          caption="Учётные записи"
+          rows={PEOPLE}
+          rowKey={(row) => row.email}
+          detail={(row) => (row.note ? <span className={styles.muted}>{row.note}</span> : null)}
+          columns={[
+            { id: 'name', header: 'Учётная запись', primary: true, cell: (row) => row.name },
+            { id: 'email', header: 'Почта', cell: (row) => row.email },
+            { id: 'role', header: 'Роль', cell: (row) => <Chip tone={row.role === 'Администратор' ? 'warning' : 'locked'}>{row.role}</Chip> },
+            { id: 'lessons', header: 'Уроков', align: 'end', width: '8rem', cell: (row) => row.lessons },
+          ]}
+        />
       </Block>
 
       <Block title="Card" note="Поверхность: белая, утопленная и тёмная акцентная." usage={'<Card tone="sunken">…</Card>'}>

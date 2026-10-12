@@ -15,6 +15,7 @@ from app.auth.models import RefreshToken, User
 from app.content.catalog_store import CourseRow
 from app.core.db import Database
 from app.moderation.models import ModerationCase
+from scripts.roles import set_role
 from tests.conftest import (
     COURSE,
     LEARNER_EMAIL,
@@ -50,8 +51,8 @@ async def make_admin(
     async with new_client(app) as browser:
         headers = await register(browser, email)
     key = await account_id(client, headers)
-    role = await client.put(f"{API}/access/users/{key}/role", headers=root, json={"role": "admin"})
-    assert role.status_code == 200, role.text
+    # Nobody is made an admin through the application: that is done on the server.
+    await set_role(app.state.settings, email, "admin")
     if permissions:
         granted = await client.put(
             f"{API}/access/users/{key}/permissions",

@@ -949,21 +949,19 @@ async def test_without_credentials_the_official_account_cannot_be_used(
 # ------------------------------------------------------ what root manages, and only root
 
 
-async def test_only_root_manages_roles_and_permissions(
+async def test_only_root_manages_permissions(
     client: httpx.AsyncClient, app: FastAPI, root: Headers, auth: Headers, settings: Settings
 ) -> None:
     learner = await account(client, root, LEARNER_EMAIL)
-    role_url = f"{API}/access/users/{learner['id']}/role"
     permissions_url = f"{API}/access/users/{learner['id']}/permissions"
 
     # Make the learner an ordinary admin: still not allowed to manage anyone.
-    promoted = await client.put(role_url, headers=root, json={"role": "admin"})
-    assert promoted.json()["role"] == "admin"
-    assert "roles" not in promoted.json()
-    assert promoted.json()["permissions"] == []
+    await set_role(settings, LEARNER_EMAIL, "admin")
+    promoted = await account(client, root, LEARNER_EMAIL)
+    assert promoted["role"] == "admin" and "roles" not in promoted
+    assert promoted["permissions"] == []
     for method, url, body in [
         ("GET", f"{API}/access/users", None),
-        ("PUT", role_url, {"role": "teacher"}),
         ("PUT", permissions_url, {"permissions": ["help.edit"]}),
     ]:
         refused = await client.request(method, url, headers=auth, json=body)
@@ -975,41 +973,45 @@ async def test_only_root_manages_roles_and_permissions(
     assert (await me(client, auth))["role"] == "admin"
 
 
-async def test_a_new_role_replaces_the_old_one(
-    client: httpx.AsyncClient, app: FastAPI, root: Headers, auth: Headers
+async def test_nobody_changes_a_role_through_the_application(
+    client: httpx.AsyncClient, root: Headers, auth: Headers
 ) -> None:
+    """Not root either: a role is chosen at registration, and after that it is set
+    from the server (scripts/roles.py), by whoever operates the installation."""
     learner = await account(client, root, LEARNER_EMAIL)
-    role_url = f"{API}/access/users/{learner['id']}/role"
+    for path, body in (("role", {"role": "admin"}), ("roles", {"roles": ["admin"]})):
+        for who in (root, auth):
+            gone = await client.put(
+                f"{API}/access/users/{learner['id']}/{path}", headers=who, json=body
+            )
+            assert gone.status_code in (404, 405), path
+    assert (await account(client, root, LEARNER_EMAIL))["role"] == "student"
+    assert (await me(client, auth))["role"] == "student"
 
-    assert (await client.put(role_url, headers=root, json={"role": "teacher"})).status_code == 200
+
+async def test_a_new_role_replaces_the_old_one(
+    client: httpx.AsyncClient, app: FastAPI, auth: Headers, settings: Settings
+) -> None:
+    await set_role(settings, LEARNER_EMAIL, "teacher")
     assert (await client.get(f"{API}/authoring", headers=auth)).status_code == 200
 
     # An admin is not a teacher as well: the studio closes with the change.
-    assert (await client.put(role_url, headers=root, json={"role": "admin"})).status_code == 200
+    await set_role(settings, LEARNER_EMAIL, "admin")
     closed = await client.get(f"{API}/authoring", headers=auth)
     assert closed.status_code == 403 and closed.json()["error"]["code"] == "teacher_required"
     assert (await client.get(f"{API}/moderation/cases", headers=auth)).status_code == 200
 
     # And back: a teacher does not moderate.
-    assert (await client.put(role_url, headers=root, json={"role": "teacher"})).status_code == 200
+    await set_role(settings, LEARNER_EMAIL, "teacher")
     assert (await client.get(f"{API}/moderation/cases", headers=auth)).status_code == 403
     assert (await client.get(f"{API}/authoring", headers=auth)).status_code == 200
 
-    # The set of roles of the previous release is not accepted any more.
-    old = await client.put(
-        f"{API}/access/users/{learner['id']}/roles", headers=root, json={"roles": ["student"]}
-    )
-    assert old.status_code in (404, 405)
-    several = await client.put(role_url, headers=root, json={"role": ["teacher", "admin"]})
-    assert several.status_code == 422
-
 
 async def test_root_decides_what_each_admin_may_do(
-    client: httpx.AsyncClient, root: Headers, auth: Headers
+    client: httpx.AsyncClient, root: Headers, auth: Headers, settings: Settings
 ) -> None:
     learner = await account(client, root, LEARNER_EMAIL)
     permissions_url = f"{API}/access/users/{learner['id']}/permissions"
-    role_url = f"{API}/access/users/{learner['id']}/role"
 
     # Permissions are attributes of admins: a student cannot hold any.
     early = await client.put(
@@ -1017,7 +1019,7 @@ async def test_root_decides_what_each_admin_may_do(
     )
     assert early.status_code == 409 and early.json()["error"]["code"] == "not_an_admin"
 
-    await client.put(role_url, headers=root, json={"role": "admin"})
+    await set_role(settings, LEARNER_EMAIL, "admin")
     granted = await client.put(
         permissions_url, headers=root, json={"permissions": ["moderation.users.decide"]}
     )
@@ -1028,32 +1030,28 @@ async def test_root_decides_what_each_admin_may_do(
     assert unknown.status_code == 422
 
     # Taking the admin role away takes the permissions with it, for good.
-    await client.put(role_url, headers=root, json={"role": "student"})
+    await set_role(settings, LEARNER_EMAIL, "student")
     assert (await me(client, auth))["permissions"] == []
-    restored = await client.put(role_url, headers=root, json={"role": "admin"})
-    assert restored.json()["permissions"] == []
+    await set_role(settings, LEARNER_EMAIL, "admin")
+    assert (await account(client, root, LEARNER_EMAIL))["permissions"] == []
 
 
 async def test_the_root_role_can_be_neither_given_nor_taken(
-    client: httpx.AsyncClient, root: Headers, auth: Headers
+    client: httpx.AsyncClient, root: Headers, auth: Headers, settings: Settings
 ) -> None:
-    learner = await account(client, root, LEARNER_EMAIL)
-    given = await client.put(
-        f"{API}/access/users/{learner['id']}/role", headers=root, json={"role": "root"}
-    )
-    assert given.status_code == 422
+    with pytest.raises(ValueError, match="cannot be given or taken"):
+        await set_role(settings, LEARNER_EMAIL, "root")
+    with pytest.raises(ValueError, match="keeps its role"):
+        await set_role(settings, ROOT_EMAIL, "student")
 
     itself = await account(client, root, ROOT_EMAIL)
-    for path, body in [
-        ("role", {"role": "student"}),
-        ("permissions", {"permissions": []}),
-    ]:
-        taken = await client.put(
-            f"{API}/access/users/{itself['id']}/{path}", headers=root, json=body
-        )
-        assert taken.status_code == 403
-        assert taken.json()["error"]["code"] == "root_immutable"
+    taken = await client.put(
+        f"{API}/access/users/{itself['id']}/permissions", headers=root, json={"permissions": []}
+    )
+    assert taken.status_code == 403
+    assert taken.json()["error"]["code"] == "root_immutable"
     assert (await me(client, root))["role"] == "root"
+    assert (await me(client, auth))["role"] == "student"
 
 
 async def test_accounts_can_be_searched_filtered_and_paged(

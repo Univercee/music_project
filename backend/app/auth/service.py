@@ -395,21 +395,14 @@ class AuthService:
             user.permission_rows = []
 
     async def set_role_by_email(self, email: str, role: str) -> User:
-        """For operators with access to the server (scripts/roles.py)."""
+        """For operators with access to the server (scripts/roles.py): the only way a
+        role changes after registration. Nobody changes one through the application,
+        root included."""
         if role not in ASSIGNABLE_ROLES:
             raise ValueError(f"the role {role!r} cannot be given or taken")
         user = await self.require_by_email(email)
         if user.role == ROLE_ROOT:
             raise ValueError("the root account keeps its role")
-        await self.change_role(user, role)
-        await self._session.commit()
-        return user
-
-    async def set_role(self, user_id: uuid.UUID, role: str) -> User:
-        """Root's decision about another account. The root account itself is never changed."""
-        if role not in ASSIGNABLE_ROLES:
-            raise ForbiddenError("this role cannot be given", code="role_not_assignable")
-        user = await self._managed(user_id)
         await self.change_role(user, role)
         await self._session.commit()
         return user

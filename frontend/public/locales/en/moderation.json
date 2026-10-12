@@ -12,6 +12,13 @@
     "title": "Cases",
     "open": "Waiting for a decision",
     "resolved": "Decided",
+    "waiting": "Waiting",
+    "columns": {
+      "target": "What it is about",
+      "reason": "Reason",
+      "reported": "Reported",
+      "outcome": "Decision"
+    },
     "none": "No cases here.",
     "previous": "Previous",
     "next": "Next"
@@ -41,6 +48,14 @@
   "users": {
     "title": "Users",
     "search": "Name or e-mail",
+    "columns": {
+      "account": "Account",
+      "email": "E-mail",
+      "role": "Role",
+      "state": "State",
+      "action": "Action"
+    },
+    "fine": "no restrictions",
     "none": "No users match.",
     "blocked": "Blocked",
     "underReview": "Under review",

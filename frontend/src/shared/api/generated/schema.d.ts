@@ -205,26 +205,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/access/users/{user_id}/role": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Set Account Role
-         * @description Give an account another role. Whoever stops being an admin loses the permissions too.
-         */
-        put: operations["set_account_role"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/access/users/{user_id}/permissions": {
         parameters: {
             query?: never;
@@ -2766,15 +2746,6 @@ export interface components {
              */
             rest: boolean;
         };
-        /** RoleIn */
-        RoleIn: {
-            /**
-             * Role
-             * @description The role the account has from now on. `root` can be neither given nor taken
-             * @enum {string}
-             */
-            role: "student" | "teacher" | "admin";
-        };
         /** SaveCourseIn */
         SaveCourseIn: {
             /**
@@ -4923,77 +4894,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccountPageOut"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    set_account_role: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                user_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RoleIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AccountOut"];
                 };
             };
             /** @description Unauthorized */

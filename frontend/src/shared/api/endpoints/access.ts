@@ -1,4 +1,4 @@
-/** The role and the permissions of accounts (root only). */
+/** The accounts of the installation and the permissions of its admins (root only). */
 import { baseApi } from '../baseApi';
 import type {
   AccountOut,
@@ -46,15 +46,8 @@ export const accessApi = baseApi.injectEndpoints({
       query: (params) => ({ url: '/access/users', params }),
       providesTags: ['Accounts'],
     }),
-    // Both show the change at once in every list on screen and take it back if the
+    // Shows the change at once in every list on screen and takes it back if the
     // server refuses; the lists are then read again, which settles filters and paging.
-    setAccountRole: build.mutation<AccountOut, { id: string; role: Exclude<Role, 'root'> }>({
-      query: ({ id, role }) => ({ url: `/access/users/${id}/role`, method: 'PUT', body: { role } }),
-      invalidatesTags: ['Accounts'],
-      // Whoever stops being an admin loses the permissions with the role.
-      onQueryStarted: ({ id, role }, lifecycle) =>
-        patchAccount(id, { role, ...(role === 'admin' ? {} : { permissions: [] }) }, lifecycle),
-    }),
     setAccountPermissions: build.mutation<AccountOut, { id: string; permissions: Permission[] }>({
       query: ({ id, permissions }) => ({
         url: `/access/users/${id}/permissions`,
@@ -69,6 +62,5 @@ export const accessApi = baseApi.injectEndpoints({
 
 export const {
   useListAccountsQuery,
-  useSetAccountRoleMutation,
   useSetAccountPermissionsMutation,
 } = accessApi;

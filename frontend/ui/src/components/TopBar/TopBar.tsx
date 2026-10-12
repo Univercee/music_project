@@ -21,6 +21,11 @@ export interface TopBarProps {
   onNavigate?: (id: string) => void;
   /** Name of the navigation landmark. */
   navLabel?: string;
+  /**
+   * The section the page is in, for a bar without links of its own: where the
+   * navigation is beside the page (SideNav), a phone still reads the title here.
+   */
+  title?: string;
   /** A small label after the brand, such as a version. */
   badge?: ReactNode;
   /** The reference pitch, shown on desktop: "A4 = 440 Hz". */
@@ -54,6 +59,7 @@ export function TopBar({
   activeId,
   onNavigate,
   navLabel = 'Main',
+  title,
   badge,
   pitch,
   actions,
@@ -80,7 +86,7 @@ export function TopBar({
           <Icon name="library" size={18} />
         </span>
         <span className={styles.sectionText}>
-          <span className={styles.sectionTitle}>{current?.label ?? brand}</span>
+          <span className={styles.sectionTitle}>{current?.label ?? title ?? brand}</span>
           <span className={styles.sectionBrand}>{brand}</span>
         </span>
       </div>

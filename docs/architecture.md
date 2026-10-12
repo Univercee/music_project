@@ -158,8 +158,8 @@ app             store, роутер, i18n, связывание слоёв
 | Файл | Что даёт приложению | Компоненты кита |
 |---|---|---|
 | `Button.tsx` | `Button` (`primary`, `secondary`, `ghost`, `sound`), `linkButton()` — классы ссылки-действия | `Button` |
-| `primitives.tsx` | `Card`, `Alert`, `Badge`, `Spinner`, `ProgressBar`, `TextField`, `SearchField`, `Select`, `PageTitle` | `Card`, `Alert`, `Chip`, `Spinner`, `Progress`, `TextField`, `SearchField`, `Select` |
-| `shell.tsx` | `TopBar`, `BottomTabBar`, `Icon`, `useDevice()` | одноимённые |
+| `primitives.tsx` | `Card`, `Alert`, `Badge`, `Spinner`, `ProgressBar`, `TextField`, `SearchField`, `Select`, `Table`, `PageTitle` | `Card`, `Alert`, `Chip`, `Spinner`, `Progress`, `TextField`, `SearchField`, `Select`, `DataTable` |
+| `shell.tsx` | `TopBar`, `BottomTabBar`, `SideNav`, `Icon`, `useDevice()` | одноимённые |
 
 Имена и варианты в `shared/ui` — словарь приложения («вторичное действие», «плохо»), а не
 кита: страницы не меняются, когда меняется кит. Правило ESLint запрещает импорт `@fml/ui`
@@ -175,6 +175,14 @@ Tailwind (`bg-brand`, `text-muted`, …) в `src/index.css` ссылаются �
 - меню аккаунта (аватар) содержит то, что относится к аккаунту: настройки, язык, выход.
   Настройки поэтому не раздел и во вкладках не стоят;
 - у гостя блока аккаунта нет вовсе: в шапке только название и выбор языка.
+
+Где стоят разделы на desktop и планшете, решает роль (`navigation` в `shared/lib/roles.ts`):
+`bar` — в шапке, как описано выше; `side` — в боковой панели (`SideNav`), шапка тогда без
+ссылок, а страница широкая. Сбоку они у администратора и root: их страницы — таблицы
+(`Table` из `shared/ui`: учётные записи, дела, пользователи), и ширина шапки нужна им.
+На телефоне у всех ролей разделы внизу. Перевести роль на другой вид — одно слово в
+`INTERFACES`; новый компонент сначала появляется в ките с историей в Storybook и блоком
+на витрине (это проверяют тесты кита), и только потом — в `shared/ui`.
 
 Оба меню — панель `app/HeaderMenu.tsx`; открыто не больше одного. Новый раздел — одна запись
 в `sectionsFor`. Язык выбирается компонентом кита `Select` (свой список вместо системного),

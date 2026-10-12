@@ -6,52 +6,58 @@ import { useLiftBlockMutation, useListReportableUsersQuery } from '@/shared/api/
 import { selectCan } from '@/shared/api/sessionSlice';
 import type { ModeratedUser } from '@/shared/api/types';
 import { Button } from '@/shared/ui/Button';
-import { Alert, Card, SearchField, Spinner } from '@/shared/ui/primitives';
+import {
+  Alert,
+  Badge,
+  SearchField,
+  Spinner,
+  Table,
+  type TableColumn,
+} from '@/shared/ui/primitives';
 
 import { ReportButton } from './ReportButton';
 
-function UserRow({ user }: { user: ModeratedUser }) {
+/** Whether anything holds the account back, and why. */
+function State({ user }: { user: ModeratedUser }) {
+  const { t } = useTranslation('moderation');
+  if (user.blocked) {
+    return (
+      <>
+        <Badge tone="bad" icon="blocked">
+          {t('users.blocked')}
+        </Badge>
+        {user.blockedReason ? <span className="mt-1 block">{user.blockedReason}</span> : null}
+      </>
+    );
+  }
+  if (user.openCase) return <Badge tone="warn">{t('users.underReview')}</Badge>;
+  return <span className="text-muted">{t('users.fine')}</span>;
+}
+
+/** What the signed-in admin can do about the account: report it, or lift its block. */
+function Action({ user }: { user: ModeratedUser }) {
   const { t } = useTranslation(['moderation', 'common']);
   const mayDecide = useSelector(selectCan('moderation.users.decide'));
   const [lift, lifting] = useLiftBlockMutation();
-
+  if (user.openCase && !user.blocked) return null;
+  if (!user.blocked) return <ReportButton kind="user" id={user.id} />;
+  if (!mayDecide) return null;
   return (
-    <Card className="space-y-2">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <h3 className="font-semibold">{user.displayName}</h3>
-        <span className="text-sm text-muted">{user.email}</span>
-      </div>
-      <p className="text-xs text-muted">
-        {t(`common:roles.${user.role}`, { defaultValue: user.role })}
-      </p>
-      {user.blocked ? (
-        <Alert tone="bad" title={t('users.blocked')}>
-          {user.blockedReason}
-        </Alert>
-      ) : null}
-
-      {user.blocked ? (
-        mayDecide ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={lifting.isLoading}
-            onClick={() => void lift({ kind: 'user', id: user.id })}
-          >
-            {t('users.lift')}
-          </Button>
-        ) : null
-      ) : user.openCase ? (
-        <p className="text-sm text-muted">{t('users.underReview')}</p>
-      ) : (
-        <ReportButton kind="user" id={user.id} />
-      )}
+    <>
+      <Button
+        variant="secondary"
+        size="sm"
+        disabled={lifting.isLoading}
+        onClick={() => void lift({ kind: 'user', id: user.id })}
+      >
+        {t('users.lift')}
+      </Button>
       {lifting.isError ? (
-        <Alert tone="bad" live>
+        <Alert tone="bad" live className="mt-2">
           {t('common:errors.unknown')}
         </Alert>
       ) : null}
-    </Card>
+    </>
   );
 }
 
@@ -60,6 +66,23 @@ export function UsersPanel() {
   const { t } = useTranslation(['moderation', 'common']);
   const [search, setSearch] = useState('');
   const users = useListReportableUsersQuery({ q: search.trim() || undefined });
+
+  const columns: TableColumn<ModeratedUser>[] = [
+    { id: 'account', header: t('users.columns.account'), primary: true, cell: (user) => user.displayName },
+    { id: 'email', header: t('users.columns.email'), cell: (user) => user.email },
+    {
+      id: 'role',
+      header: t('users.columns.role'),
+      cell: (user) => t(`common:roles.${user.role}`, { defaultValue: user.role }),
+    },
+    { id: 'state', header: t('users.columns.state'), cell: (user) => <State user={user} /> },
+    {
+      id: 'action',
+      header: t('users.columns.action'),
+      width: '18rem',
+      cell: (user) => <Action user={user} />,
+    },
+  ];
 
   return (
     <section aria-label={t('users.title')} className="space-y-4">
@@ -73,14 +96,15 @@ export function UsersPanel() {
       />
       {users.isError ? <Alert tone="bad">{t('common:errors.loadFailed')}</Alert> : null}
       {!users.data && !users.isError ? <Spinner label={t('common:loading')} /> : null}
-      {users.data?.items.length === 0 ? <p className="text-muted">{t('users.none')}</p> : null}
-      <ul className="space-y-3">
-        {users.data?.items.map((user) => (
-          <li key={user.id}>
-            <UserRow user={user} />
-          </li>
-        ))}
-      </ul>
+      {users.data ? (
+        <Table
+          caption={t('users.title')}
+          columns={columns}
+          rows={users.data.items}
+          rowKey={(user) => user.id}
+          empty={t('users.none')}
+        />
+      ) : null}
     </section>
   );
 }

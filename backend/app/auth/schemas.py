@@ -154,11 +154,5 @@ class AccountPageOut(CamelModel):
     next_cursor: str | None = None
 
 
-class RoleIn(CamelModel):
-    role: Literal["student", "teacher", "admin"] = Field(
-        description="The role the account has from now on. `root` can be neither given nor taken"
-    )
-
-
 class PermissionsIn(CamelModel):
     permissions: list[Permission] = Field(description="The full set of attributes of this admin")

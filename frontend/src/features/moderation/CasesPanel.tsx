@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { pageOf } from '@/shared/lib/address';
 import { Link } from 'react-router';
 
 import { useDecideCaseMutation, useListCasesQuery } from '@/shared/api/endpoints';
 import { errorCode } from '@/shared/api/errors';
 import type { ModerationCase } from '@/shared/api/types';
+import { pageOf } from '@/shared/lib/address';
 import { cn } from '@/shared/lib/cn';
 import { Button } from '@/shared/ui/Button';
-import { Alert, Badge, Card, Spinner } from '@/shared/ui/primitives';
+import { Pager } from '@/shared/ui/Pager';
+import { Alert, Badge, Spinner, Table, type TableColumn } from '@/shared/ui/primitives';
 
 const STATUSES = ['open', 'resolved'] as const;
 type Status = (typeof STATUSES)[number];
@@ -19,113 +20,147 @@ function hrefOf(target: ModerationCase['target']): string | null {
   return pageOf(target.id);
 }
 
-function CaseCard({ item }: { item: ModerationCase }) {
-  const { t, i18n } = useTranslation(['moderation', 'common']);
-  const [decide, state] = useDecideCaseMutation();
-  const [note, setNote] = useState('');
+function useDate() {
+  const { i18n } = useTranslation();
+  const format = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
+  return (iso: string) => format.format(new Date(iso));
+}
+
+/** What the case is about: a user, a course or a lesson, and whose it is. */
+function Target({ item }: { item: ModerationCase }) {
+  const { t } = useTranslation('moderation');
   const { target } = item;
   const href = hrefOf(target);
-  const code = state.error ? (errorCode(state.error) ?? 'unknown') : null;
-  const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
-
-  const send = (decision: 'block' | 'dismiss') =>
-    void decide({ id: item.id, decision, note: note.trim() || undefined });
-
+  const whose = target.email ?? (target.owner ? t('case.by', { name: target.owner.name }) : null);
   return (
-    <Card className="space-y-3">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="font-semibold">
-          <Badge tone="info" className="mr-2 align-middle">
-            {t(`kind.${target.kind}`)}
-          </Badge>
-          {target.exists ? target.label : `${target.id} (${t('case.gone')})`}
-          {target.blocked ? (
-            <Badge tone="bad" icon="blocked" className="ml-2 align-middle">
-              {t('case.blockedNow')}
-            </Badge>
-          ) : null}
-        </h3>
-        <span className="text-sm text-muted">
-          {target.email ?? (target.owner ? t('case.by', { name: target.owner.name }) : null)}
-        </span>
-      </div>
-
-      <p className="whitespace-pre-wrap">{item.reason}</p>
-      <p className="text-xs text-muted">
-        {[
-          item.submittedBy ? t('case.reported', { name: item.submittedBy.name }) : null,
-          date.format(new Date(item.createdAt)),
-        ]
-          .filter(Boolean)
-          .join(' · ')}
-      </p>
+    <>
+      <Badge tone="info" className="mr-2 align-middle">
+        {t(`kind.${target.kind}`)}
+      </Badge>
+      {target.exists ? target.label : `${target.id} (${t('case.gone')})`}
+      {target.blocked ? (
+        <Badge tone="bad" icon="blocked" className="ml-2 align-middle">
+          {t('case.blockedNow')}
+        </Badge>
+      ) : null}
+      {whose ? <span className="mt-1 block text-xs font-normal text-muted">{whose}</span> : null}
       {href ? (
-        <Link to={href} className="inline-block text-sm font-medium text-brand hover:underline">
+        <Link to={href} className="mt-1 inline-block text-sm font-medium text-brand hover:underline">
           {t('case.view')}
         </Link>
       ) : null}
+    </>
+  );
+}
 
-      {item.status === 'resolved' && item.decision ? (
-        <Alert tone={item.decision === 'block' ? 'bad' : 'info'} title={t(`decision.${item.decision}`)}>
-          {item.note ? <p>{item.note}</p> : null}
-          <p className="text-xs text-muted">
-            {[
-              item.decidedBy ? t('case.decided', { name: item.decidedBy.name }) : null,
-              item.decidedAt ? date.format(new Date(item.decidedAt)) : null,
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-          </p>
-        </Alert>
-      ) : null}
+/** How the case stands: waiting, or how it ended, by whom and with what note. */
+function Outcome({ item }: { item: ModerationCase }) {
+  const { t } = useTranslation('moderation');
+  const date = useDate();
+  if (item.status !== 'resolved' || !item.decision) {
+    return <Badge tone="warn">{t('cases.waiting')}</Badge>;
+  }
+  return (
+    <>
+      <Badge tone={item.decision === 'block' ? 'bad' : 'neutral'}>
+        {t(`decision.${item.decision}`)}
+      </Badge>
+      {item.note ? <span className="mt-1 block whitespace-pre-wrap">{item.note}</span> : null}
+      <span className="mt-1 block text-xs text-muted">
+        {[
+          item.decidedBy ? t('case.decided', { name: item.decidedBy.name }) : null,
+          item.decidedAt ? date(item.decidedAt) : null,
+        ]
+          .filter(Boolean)
+          .join(' · ')}
+      </span>
+    </>
+  );
+}
 
-      {item.status === 'open' && item.canDecide ? (
-        <div className="space-y-2">
-          <label className="block text-sm font-medium">
-            <span className="mb-1 block">{t('case.note')}</span>
-            <textarea
-              value={note}
-              onChange={(event) => setNote(event.target.value)}
-              rows={2}
-              maxLength={2000}
-              className="w-full rounded-lg border border-line bg-surface px-3 py-2 font-normal"
-            />
-          </label>
-          <div className="flex gap-2">
-            <Button size="sm" disabled={state.isLoading} onClick={() => send('block')}>
-              {t('case.block')}
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={state.isLoading}
-              onClick={() => send('dismiss')}
-            >
-              {t('case.dismiss')}
-            </Button>
-          </div>
-        </div>
-      ) : null}
-      {item.status === 'open' && !item.canDecide ? (
-        <p className="text-sm text-muted">{t('case.noPermission')}</p>
-      ) : null}
+/** Under an undecided case: the decision, for an admin who may take it. */
+function Decision({ item }: { item: ModerationCase }) {
+  const { t } = useTranslation(['moderation', 'common']);
+  const [decide, state] = useDecideCaseMutation();
+  const [note, setNote] = useState('');
+  const code = state.error ? (errorCode(state.error) ?? 'unknown') : null;
+  const send = (decision: 'block' | 'dismiss') =>
+    void decide({ id: item.id, decision, note: note.trim() || undefined });
+
+  if (!item.canDecide) return <p className="text-sm text-muted">{t('case.noPermission')}</p>;
+  return (
+    <div className="max-w-2xl space-y-2">
+      <label className="block text-sm font-medium">
+        <span className="mb-1 block">{t('case.note')}</span>
+        <textarea
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
+          rows={2}
+          maxLength={2000}
+          className="w-full rounded-lg border border-line bg-surface px-3 py-2 font-normal"
+        />
+      </label>
+      <div className="flex gap-2">
+        <Button size="sm" disabled={state.isLoading} onClick={() => send('block')}>
+          {t('case.block')}
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={state.isLoading}
+          onClick={() => send('dismiss')}
+        >
+          {t('case.dismiss')}
+        </Button>
+      </div>
       {code ? (
         <Alert tone="bad" live>
           {t(`common:errors.${code}`, { defaultValue: t('common:errors.unknown') })}
         </Alert>
       ) : null}
-    </Card>
+    </div>
   );
 }
 
-/** The cases, undecided ones first to hand. Decision buttons appear only where the
- * signed-in admin holds the permission for that kind of case. */
+/** The cases, undecided ones first to hand, a row each. The decision is under the row,
+ * and only where the signed-in admin holds the permission for that kind of case. */
 export function CasesPanel() {
   const { t } = useTranslation(['moderation', 'common']);
+  const date = useDate();
   const [status, setStatus] = useState<Status>('open');
   const [cursors, setCursors] = useState<string[]>([]);
   const cases = useListCasesQuery({ status, cursor: cursors.at(-1) });
-  const next = cases.data?.nextCursor;
+
+  const columns: TableColumn<ModerationCase>[] = [
+    {
+      id: 'target',
+      header: t('cases.columns.target'),
+      primary: true,
+      cell: (item) => <Target item={item} />,
+    },
+    {
+      id: 'reason',
+      header: t('cases.columns.reason'),
+      cell: (item) => <span className="whitespace-pre-wrap">{item.reason}</span>,
+    },
+    {
+      id: 'reported',
+      header: t('cases.columns.reported'),
+      cell: (item) => (
+        <>
+          {item.submittedBy ? (
+            <span className="block">{t('case.reported', { name: item.submittedBy.name })}</span>
+          ) : null}
+          <span className="block text-xs text-muted">{date(item.createdAt)}</span>
+        </>
+      ),
+    },
+    {
+      id: 'outcome',
+      header: t('cases.columns.outcome'),
+      cell: (item) => <Outcome item={item} />,
+    },
+  ];
 
   return (
     <section aria-label={t('cases.title')} className="space-y-4">
@@ -155,32 +190,22 @@ export function CasesPanel() {
 
       {cases.isError ? <Alert tone="bad">{t('common:errors.loadFailed')}</Alert> : null}
       {!cases.data && !cases.isError ? <Spinner label={t('common:loading')} /> : null}
-      {cases.data?.items.length === 0 ? <p className="text-muted">{t('cases.none')}</p> : null}
-      <ul className="space-y-3">
-        {cases.data?.items.map((item) => (
-          <li key={item.id}>
-            <CaseCard item={item} />
-          </li>
-        ))}
-      </ul>
-      {cursors.length > 0 || next ? (
-        <div className="flex justify-between">
-          <Button
-            variant="secondary"
-            disabled={cursors.length === 0}
-            onClick={() => setCursors(cursors.slice(0, -1))}
-          >
-            {t('cases.previous')}
-          </Button>
-          <Button
-            variant="secondary"
-            disabled={!next}
-            onClick={() => next && setCursors([...cursors, next])}
-          >
-            {t('cases.next')}
-          </Button>
-        </div>
+      {cases.data ? (
+        <Table
+          caption={t('cases.title')}
+          columns={columns}
+          rows={cases.data.items}
+          rowKey={(item) => item.id}
+          detail={(item) => (item.status === 'open' ? <Decision item={item} /> : null)}
+          empty={t('cases.none')}
+        />
       ) : null}
+      <Pager
+        cursors={cursors}
+        next={cases.data?.nextCursor}
+        onChange={setCursors}
+        labels={{ previous: t('cases.previous'), next: t('cases.next') }}
+      />
     </section>
   );
 }

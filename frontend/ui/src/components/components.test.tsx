@@ -11,6 +11,7 @@ import { BottomTabBar } from './BottomTabBar';
 import { Button, buttonClassName } from './Button';
 import { Card } from './Card';
 import { Chip } from './Chip';
+import { DataTable } from './DataTable';
 import { Icon, ICON_NAMES } from './Icon';
 import { IconButton } from './IconButton';
 import { LessonCard } from './LessonCard';
@@ -20,6 +21,7 @@ import { ScaleDegree } from './ScaleDegree';
 import { SearchField } from './SearchField';
 import { SegmentedControl } from './SegmentedControl';
 import { Select } from './Select';
+import { SideNav } from './SideNav';
 import { Spinner } from './Spinner';
 import { TextField } from './TextField';
 import { ToolTile } from './ToolTile';
@@ -29,7 +31,7 @@ import { needlePosition, Tuner } from './Tuner';
 
 describe('the public surface', () => {
   it('exports every component of the kit', () => {
-    const names = ['Select', 'Alert', 'Spinner', 'TextField', 'BottomTabBar', 'Button', 'Card', 'Chip', 'Icon', 'IconButton', 'LessonCard', 'Meter', 'Progress', 'ResonatorCard', 'ScaleDegree', 'SearchField', 'SegmentedControl', 'ToolTile', 'TopBar', 'Toggle', 'Tuner'];
+    const names = ['DataTable', 'SideNav', 'Select', 'Alert', 'Spinner', 'TextField', 'BottomTabBar', 'Button', 'Card', 'Chip', 'Icon', 'IconButton', 'LessonCard', 'Meter', 'Progress', 'ResonatorCard', 'ScaleDegree', 'SearchField', 'SegmentedControl', 'ToolTile', 'TopBar', 'Toggle', 'Tuner'];
     for (const name of names) expect(kit, name).toHaveProperty(name);
     expect(kit.DEVICES).toEqual(['desktop', 'tablet', 'mobile']);
   });
@@ -510,6 +512,86 @@ describe('TopBar', () => {
   it('leaves links alone when nobody handles navigation', () => {
     render(<TopBar brand="Kit" links={links} activeId="overview" />);
     expect(screen.getByRole('link', { name: 'Scales' })).toHaveAttribute('href', '#scales');
+  });
+});
+
+describe('TopBar without links', () => {
+  it('names the section it is given, for a page whose navigation is beside it', () => {
+    render(<TopBar brand="Kit" links={[]} activeId="" title="Moderation" />);
+    expect(screen.getByText('Moderation')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+  });
+});
+
+describe('SideNav', () => {
+  const items = [
+    { id: 'accounts', label: 'Accounts', icon: 'lock' as const },
+    { id: 'cases', label: 'Moderation', icon: 'verified' as const, badge: '3' },
+  ];
+
+  it('is a named navigation: a list of links, the current one marked', async () => {
+    const onSelect = vi.fn();
+    render(<SideNav label="Panel" heading="Administrator" footer="v1" items={items} activeId="cases" onSelect={onSelect} />);
+    const nav = within(screen.getByRole('navigation', { name: 'Panel' }));
+    expect(nav.getAllByRole('listitem')).toHaveLength(2);
+    expect(nav.getByRole('link', { name: /Moderation/ })).toHaveAttribute('aria-current', 'page');
+    expect(nav.getByRole('link', { name: 'Accounts' })).not.toHaveAttribute('aria-current');
+    expect(nav.getByText('Administrator')).toBeVisible();
+    expect(nav.getByText('3')).toBeVisible();
+    expect(nav.getByText('v1')).toBeVisible();
+    await userEvent.click(nav.getByRole('link', { name: 'Accounts' }));
+    expect(onSelect).toHaveBeenCalledWith('accounts');
+  });
+
+  it('leaves links to the browser when nobody handles them', () => {
+    render(<SideNav items={[{ ...items[0]!, href: '/access' }, items[1]!]} activeId="" />);
+    expect(screen.getByRole('link', { name: 'Accounts' })).toHaveAttribute('href', '/access');
+    expect(screen.getByRole('link', { name: /Moderation/ })).toHaveAttribute('href', '#cases');
+  });
+});
+
+describe('DataTable', () => {
+  interface Row {
+    id: string;
+    name: string;
+    email: string;
+    note?: string;
+  }
+  const rows: Row[] = [
+    { id: 'a', name: 'Anna', email: 'anna@example.com' },
+    { id: 'b', name: 'Boris', email: 'boris@example.com', note: 'Blocked for spam' },
+  ];
+  const columns = [
+    { id: 'name', header: 'Account', primary: true, cell: (row: Row) => row.name },
+    { id: 'email', header: 'E-mail', cell: (row: Row) => row.email },
+    { id: 'n', header: 'Count', align: 'end' as const, width: '6rem', cell: () => 1 },
+  ];
+
+  it('is a table with its name, column headers and a header for each row', () => {
+    render(<DataTable caption="Accounts" columns={columns} rows={rows} rowKey={(row) => row.id} />);
+    const table = within(screen.getByRole('table', { name: 'Accounts' }));
+    expect(table.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['Account', 'E-mail', 'Count']);
+    expect(table.getAllByRole('rowheader').map((cell) => cell.textContent)).toEqual(['Anna', 'Boris']);
+    expect(table.getByRole('row', { name: /Anna anna@example.com 1/ })).toBeInTheDocument();
+    expect(table.getByRole('columnheader', { name: 'Count' }).style.width).toBe('6rem');
+  });
+
+  it('scrolls inside a region that the keyboard can reach', () => {
+    render(<DataTable caption="Accounts" columns={columns} rows={rows} rowKey={(row) => row.id} />);
+    expect(screen.getByRole('region', { name: 'Accounts' })).toHaveAttribute('tabindex', '0');
+  });
+
+  it('puts what a row has more to say under it, across all columns', () => {
+    render(<DataTable caption="Accounts" columns={columns} rows={rows} rowKey={(row) => row.id} detail={(row) => row.note ?? null} />);
+    const detail = screen.getByText('Blocked for spam');
+    expect(detail).toHaveAttribute('colspan', '3');
+    // One row for Anna, two for Boris, and the header.
+    expect(screen.getAllByRole('row')).toHaveLength(4);
+  });
+
+  it('says so when there is nothing to list', () => {
+    render(<DataTable caption="Accounts" columns={columns} rows={[]} rowKey={(row: Row) => row.id} empty="Nobody matches." />);
+    expect(screen.getByRole('cell', { name: 'Nobody matches.' })).toHaveAttribute('colspan', '3');
   });
 });
 

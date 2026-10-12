@@ -18,16 +18,26 @@ interface RoleInterface {
   home: string;
   /** Its sections, most used first. */
   sections: readonly SectionId[];
+  /**
+   * Where the sections are listed on a desktop and a tablet: in the bar above the
+   * page, or down its side. Those who work in wide tables all day get the side:
+   * the bar's width is the tables'. A phone lists them at the bottom either way.
+   */
+  navigation: 'bar' | 'side';
 }
 
 export const INTERFACES: Record<RoleName, RoleInterface> = {
-  student: { home: '/', sections: ['hub', 'history', 'glossary', 'help'] },
-  teacher: { home: '/studio', sections: ['studio', 'students', 'hub', 'history', 'glossary', 'help'] },
-  admin: { home: '/moderation', sections: ['moderation', 'hub', 'glossary', 'help'] },
-  root: { home: '/access', sections: ['access', 'moderation', 'hub', 'help'] },
+  student: { home: '/', sections: ['hub', 'history', 'glossary', 'help'], navigation: 'bar' },
+  teacher: { home: '/studio', sections: ['studio', 'students', 'hub', 'history', 'glossary', 'help'], navigation: 'bar' },
+  admin: { home: '/moderation', sections: ['moderation', 'hub', 'glossary', 'help'], navigation: 'side' },
+  root: { home: '/access', sections: ['access', 'moderation', 'hub', 'help'], navigation: 'side' },
 };
 
 export const homeFor = (role: RoleName | undefined): string => (role ? INTERFACES[role].home : '/');
+
+/** Whether the role's sections are listed down the side of the page, not in the bar. */
+export const hasSideNavigation = (role: RoleName | undefined): boolean =>
+  role !== undefined && INTERFACES[role].navigation === 'side';
 
 /** Whether the role's interface has this section. */
 export const hasSection = (role: RoleName | undefined, section: SectionId): boolean =>

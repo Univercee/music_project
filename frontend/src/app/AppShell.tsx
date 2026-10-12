@@ -9,8 +9,9 @@ import { selectSessionStatus, selectUser } from '@/shared/api/sessionSlice';
 import { APP_NAME } from '@/shared/lib/brand';
 import { cn } from '@/shared/lib/cn';
 import { useOnline } from '@/shared/lib/hooks';
+import { hasSideNavigation } from '@/shared/lib/roles';
 import { Badge, Spinner } from '@/shared/ui/primitives';
-import { BottomTabBar, TopBar, useDevice } from '@/shared/ui/shell';
+import { BottomTabBar, SideNav, TopBar, useDevice } from '@/shared/ui/shell';
 
 import { HeaderMenu, MenuAction, MenuLink } from './HeaderMenu';
 import { activeSection, sectionsFor, splitSections } from './navigation';
@@ -25,6 +26,8 @@ const ROLE_TONES = { teacher: 'ok', admin: 'warn', root: 'bad' } as const;
  * Which sections there are depends on the account's role: each role has an interface
  * of its own (shared/lib/roles.ts). Within it, each thing has one place. The sections are in the bar (on a phone, in the tabs at
  * the bottom); those a device has no room for are in the "more" menu, and only they.
+ * The roles that work in tables (admin, root) have their sections down the side of
+ * the page instead of in the bar, and a wide page beside them.
  * What concerns the account (its settings, the language, signing out) is in the
  * account's menu, behind the avatar. A visitor who is not signed in has no account
  * block at all: the bar shows them the choice of language and nothing else.
@@ -50,8 +53,11 @@ export function AppShell() {
   // Which interface this is: the sections follow the account's one role.
   const role = signedIn ? user?.role : undefined;
   const sections = sectionsFor(role);
-  const { shown, more } = splitSections(sections, device);
   const active = activeSection(sections, pathname);
+  // Down the side there is room for every section: nothing is left for a menu.
+  const side = hasSideNavigation(role) && device !== 'mobile';
+  const { shown, more } = side ? { shown: sections, more: [] } : splitSections(sections, device);
+  const activeLabel = sections.find((section) => section.id === active)?.label;
   const go = (id: string) => {
     const section = sections.find((candidate) => candidate.id === id);
     if (section) void navigate(section.path);
@@ -68,7 +74,8 @@ export function AppShell() {
       <div ref={header} className="sticky top-0 z-20">
         <TopBar
           brand={APP_NAME}
-          links={sections.map((section) => ({ id: section.id, label: t(section.label), href: section.path }))}
+          links={side ? [] : sections.map((section) => ({ id: section.id, label: t(section.label), href: section.path }))}
+          title={side && activeLabel ? t(activeLabel) : undefined}
           activeId={active}
           onNavigate={go}
           navLabel={t('nav.main')}
@@ -130,19 +137,33 @@ export function AppShell() {
           </p>
         )}
       </div>
-      <main
-        id="main"
-        className={cn(
-          'mx-auto w-full flex-1 px-4 py-6 sm:px-6 sm:py-8',
-          wide ? 'max-w-7xl' : 'max-w-4xl',
-          // Room for the tab bar, which lies over the page.
-          device === 'mobile' && signedIn && 'pb-24',
-        )}
-      >
-        <Suspense fallback={<Spinner label="…" />}>
-          <Outlet />
-        </Suspense>
-      </main>
+      <div className="flex flex-1">
+        {side ? (
+          // Stays in view under the bar (64 px) while the page scrolls.
+          <aside className="sticky top-16 h-[calc(100dvh-4rem)] w-56 shrink-0 self-start overflow-y-auto lg:w-60">
+            <SideNav
+              label={t('nav.main')}
+              items={sections.map((section) => ({ id: section.id, label: t(section.label), icon: section.icon, href: section.path }))}
+              activeId={active}
+              onSelect={go}
+            />
+          </aside>
+        ) : null}
+        <main
+          id="main"
+          className={cn(
+            // min-w-0: a table wider than the page scrolls inside itself, not the page.
+            'mx-auto w-full min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8',
+            wide || side ? 'max-w-7xl' : 'max-w-4xl',
+            // Room for the tab bar, which lies over the page.
+            device === 'mobile' && signedIn && 'pb-24',
+          )}
+        >
+          <Suspense fallback={<Spinner label="…" />}>
+            <Outlet />
+          </Suspense>
+        </main>
+      </div>
       {device === 'mobile' && signedIn ? (
         <div className="fixed inset-x-0 bottom-0 z-20">
           <BottomTabBar

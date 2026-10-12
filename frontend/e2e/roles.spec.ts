@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { API, AUTHOR, registerViaApi, ROOT, signIn, signInViaApi, uniqueEmail } from './helpers';
+import { API, AUTHOR, registerViaApi, ROOT, setRoleOnServer, signIn, uniqueEmail } from './helpers';
 
 /** The sections the bar shows, in order. */
 const sections = (page: Page) =>
@@ -13,6 +13,7 @@ test('a student gets the interface for learning, and lands on the hub', async ({
 
   await expect(page).toHaveURL(/\/$/);
   await expect(sections(page)).toHaveText(['Hub', 'History', 'Glossary', 'Help']);
+  await expect(page.getByRole('complementary')).toHaveCount(0);
   // No label in the bar: this is the interface everybody knows.
   await expect(page.getByRole('banner').getByText('Student')).toHaveCount(0);
 
@@ -39,13 +40,7 @@ test('a teacher gets the studio first, and learns as well', async ({ page }) => 
 test('an admin gets moderation, and neither a studio nor a history', async ({ page, request }) => {
   const email = uniqueEmail();
   const headers = await registerViaApi(request, email, 'teacher');
-  const me = (await (await request.get(`${API}/users/me`, { headers })).json()) as { id: string };
-  const root = await signInViaApi(request, ROOT.email, ROOT.password);
-  const made = await request.put(`${API}/access/users/${me.id}/role`, {
-    headers: root,
-    data: { role: 'admin' },
-  });
-  expect(made.ok()).toBe(true);
+  setRoleOnServer(email, 'admin');
   // One role: the teacher this account was is gone, in the API as in the interface.
   expect((await request.get(`${API}/authoring`, { headers })).status()).toBe(403);
 
@@ -53,6 +48,9 @@ test('an admin gets moderation, and neither a studio nor a history', async ({ pa
   await expect(page).toHaveURL(/\/moderation$/);
   await expect(sections(page)).toHaveText(['Moderation', 'Hub', 'Glossary', 'Help']);
   await expect(page.getByRole('banner').getByText('Administrator')).toBeVisible();
+  // Those who work in tables have their sections down the side of the page, not in the bar.
+  await expect(page.getByRole('complementary').getByRole('link')).toHaveCount(4);
+  await expect(page.getByRole('banner').getByRole('link')).toHaveCount(0);
 
   for (const path of ['/studio', '/history', '/access']) {
     await page.goto(path);
@@ -69,6 +67,11 @@ test('root gets the accounts and moderation', async ({ page }) => {
   await expect(page).toHaveURL(/\/access$/);
   await expect(sections(page)).toHaveText(['Access', 'Moderation', 'Hub', 'Help']);
   await expect(page.getByRole('banner').getByText('Root')).toBeVisible();
+  await expect(page.getByRole('complementary').getByRole('link')).toHaveCount(4);
+  await expect(page.getByRole('banner').getByRole('link')).toHaveCount(0);
+  await expect(
+    page.getByRole('complementary').getByRole('link', { name: 'Access' }),
+  ).toHaveAttribute('aria-current', 'page');
 
   await page.goto('/studio');
   await expect(page).toHaveURL(/\/access$/);

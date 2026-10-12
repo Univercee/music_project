@@ -9,6 +9,7 @@ import {
   PASSWORD,
   register,
   registerViaApi,
+  setRoleOnServer,
   requestAccount,
   ROOT,
   signIn,
@@ -114,7 +115,7 @@ test('a student stays a student: the role is chosen once, at registration', asyn
   await expect(page).toHaveURL(/\/$/);
 });
 
-test('root gives an account the admin role and decides what it may do', async ({
+test('root reads the accounts in a table and decides what an admin may do, not who is one', async ({
   page,
   request,
 }) => {
@@ -122,6 +123,7 @@ test('root gives an account the admin role and decides what it may do', async ({
   const learner = await registerViaApi(request, email);
   const me = async () =>
     (await (await request.get(`${API}/users/me`, { headers: learner })).json()) as {
+      id: string;
       role: string;
       permissions: string[];
     };
@@ -129,26 +131,42 @@ test('root gives an account the admin role and decides what it may do', async ({
   await signIn(page, ROOT.email, ROOT.password);
   await page.getByRole('link', { name: 'Access' }).click();
   await page.getByLabel('Name or e-mail').fill(email);
-  const card = page.getByRole('listitem').filter({ hasText: email });
-  await expect(card.getByRole('radio', { name: 'Student' })).toBeChecked();
+  const accounts = page.getByRole('table', { name: 'Accounts' });
+  await expect(accounts.getByRole('columnheader')).toHaveText([
+    'Account',
+    'E-mail',
+    'Role',
+    'State',
+    'May decide',
+  ]);
+  const row = accounts.getByRole('row').filter({ hasText: email });
+  await expect(row).toContainText('Student');
+  await expect(row).toContainText('nothing: not an administrator');
+  // A role is read here, not set: there is nothing to choose it with...
+  await expect(page.getByRole('radio')).toHaveCount(0);
+  await expect(row.getByRole('checkbox')).toHaveCount(0);
+  // ...and nothing behind the page either.
+  const root = await signInViaApi(request, ROOT.email, ROOT.password);
+  const asked = await request.put(`${API}/access/users/${(await me()).id}/role`, {
+    headers: root,
+    data: { role: 'admin' },
+  });
+  expect([404, 405]).toContain(asked.status());
+  expect((await me()).role).toBe('student');
 
-  // An ordinary admin: the role, and no permission to decide anything.
-  // The boxes show what the server holds, so they change a moment after the click.
-  await card.getByRole('radio', { name: 'Administrator' }).click();
-  await expect(card.getByRole('radio', { name: 'Administrator' })).toBeChecked();
-  // One role: the account is no longer a student.
-  await expect(card.getByRole('radio', { name: 'Student' })).not.toBeChecked();
-  await expect(card.getByText('What this administrator may decide')).toBeVisible();
-  // The choice is shown at once; the server follows a moment later.
-  await expect.poll(async () => (await me()).role).toBe('admin');
+  // Whoever operates the installation makes the account an admin, from the server.
+  setRoleOnServer(email, 'admin');
+  await page.reload();
+  await page.getByLabel('Name or e-mail').fill(email);
+  await expect(row).toContainText('Administrator');
   expect((await me()).permissions).toEqual([]);
 
-  await card.getByRole('checkbox', { name: 'Block and unblock users' }).click();
+  // What the admin may decide is root's to say, and takes effect at once.
+  await row.getByRole('checkbox', { name: 'Block and unblock users' }).click();
   await expect.poll(async () => (await me()).permissions).toEqual(['moderation.users.decide']);
 
-  // Taking the role away takes the permission with it, without a new sign-in.
-  await card.getByRole('radio', { name: 'Student' }).click();
-  await expect.poll(async () => (await me()).role).toBe('student');
+  // Taking the role away, on the server again, takes the permission with it.
+  setRoleOnServer(email, 'student');
   expect((await me()).permissions).toEqual([]);
 });
 

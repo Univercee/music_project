@@ -1,22 +1,30 @@
 {
   "title": "权限",
-  "subtitle": "所有账号的身份，以及每位管理员可以决定的事项。修改立即生效。",
+  "subtitle": "所有账号及其身份，以及每位管理员可以决定的事项。身份在注册时选择，不能在这里修改；权限立即生效。",
   "search": "姓名或邮箱",
   "filter": "身份",
+  "table": "账号",
+  "columns": {
+    "account": "账号",
+    "email": "邮箱",
+    "role": "身份",
+    "state": "状态",
+    "permissions": "可以决定"
+  },
   "everyone": "全部",
   "nobody": "没有符合条件的账号。",
   "previous": "上一页",
   "next": "下一页",
-  "role": "角色",
-  "rootNote": "root 账号：拥有全部权限，不能在这里修改。",
+  "rootNote": "全部：这是 root 账号。",
   "state": {
+    "ok": "正常",
     "unverified": "邮箱未确认",
     "disabled": "已停用",
     "blocked": "已封禁"
   },
   "permissions": {
-    "title": "这位管理员可以决定的事项",
-    "help": "没有这些权限的管理员只能把用户和课程提交审核。",
+    "of": "{{name}} 可以决定的事项",
+    "none": "无：不是管理员",
     "moderation_users_decide": "封禁和解封用户",
     "moderation_content_decide": "封禁和解封课程与课时",
     "help_edit": "编辑帮助文档"

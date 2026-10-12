@@ -332,3 +332,9 @@
   align-items: center;
   gap: var(--hs-spacing-2);
 }
+
+/* The frame of a side navigation: as narrow and as tall as it is in an application. */
+.side {
+  width: 256px;
+  height: 300px;
+}
