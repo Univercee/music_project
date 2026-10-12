@@ -90,7 +90,7 @@
       "submit": "创建账号",
       "switchPrompt": "已有账号？",
       "switchLink": "登录",
-      "passwordLater": "打开邮件中的链接后再设置密码。"
+      "passwordLater": "打开邮件中的链接后，再设置密码和地址中的名称。"
     },
     "displayName": "你的名字",
     "email": "电子邮箱",
@@ -115,7 +115,7 @@
       "registerAgain": "重新注册",
       "password": {
         "title": "设置密码",
-        "intro": "完成这一步，账号就创建好了。",
+        "intro": "完成这一步，账号就创建好了：请选择地址中的名称并设置密码。",
         "repeat": "再次输入密码",
         "mismatch": "两次输入的密码不一致。",
         "submit": "保存并登录"
@@ -202,6 +202,7 @@
     "account": {
       "title": "账号",
       "role": "您的角色：{{role}}",
+      "handle": "您在地址中的名称：{{handle}}。不能更改。",
       "becomeTeacher": "成为教师",
       "teacherHelp": "教师可以创建自己的课程并带学生。您仍可像以前一样学习。"
     },

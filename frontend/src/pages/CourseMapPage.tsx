@@ -155,7 +155,9 @@ export function CourseMapPage() {
 
   if (course.isError || progress.isError) {
     // A course one may not see answers exactly like one that does not exist.
-    const missing = errorStatus(course.error ?? progress.error) === 404;
+    // So does an address that is not shaped like one (422): this route takes any two
+    // words, and "/Foo/Bar" is no more a course than one that was never made.
+    const missing = [404, 422].includes(errorStatus(course.error ?? progress.error) ?? 0);
     return (
       <>
         <BackToHub />

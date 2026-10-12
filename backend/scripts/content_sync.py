@@ -119,7 +119,7 @@ async def import_content(settings: Settings, root: Path) -> tuple[int, list[str]
     try:
         async with database.session_factory() as session, session.begin():
             official = await session.get(User, OFFICIAL_USER_ID)
-            if official is None:
+            if official is None or official.handle is None:
                 raise ContentError(
                     "the official account does not exist yet: start the application once"
                 )

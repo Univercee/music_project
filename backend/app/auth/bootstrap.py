@@ -74,6 +74,10 @@ async def _ensure_root(session: AsyncSession, service: AuthService, settings: Se
     else:
         # Someone already uses this address: that account becomes the root.
         await service.delete_sessions(user.id)
+        if user.handle is None:
+            # It was a registration nobody had finished: it gets its password here,
+            # not behind a link, so its handle is given here too.
+            user.handle = await handles.suggest(session, user.display_name)
     user.password_hash = await hash_password_async(settings.root_password)
     user.email_verified_at = None
     service.assign_role(user, ROLE_ROOT)

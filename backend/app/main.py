@@ -8,14 +8,16 @@ reuses only while the database says they are current (see content/provider.py).
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
 from fastapi.routing import APIRoute
 
 from app.api import api_router
 from app.auth.bootstrap import ensure_accounts
+from app.auth.cleanup import purge_periodically
 from app.auth.models import OFFICIAL_USER_ID
 from app.authoring import checks
 from app.authoring.openapi import install_draft_schemas
@@ -37,7 +39,7 @@ def _operation_id(route: APIRoute) -> str:
 
 
 # The release, as the API, the metrics and the reports of failures name it.
-RELEASE = "0.8.0"
+RELEASE = "0.9.0"
 
 
 def create_app(settings: Settings | None = None, mailer: Mailer | None = None) -> FastAPI:
@@ -52,6 +54,7 @@ def create_app(settings: Settings | None = None, mailer: Mailer | None = None) -
         app.state.db = database
         app.state.mailer = mailer or build_mailer(settings)
         metrics.BUILD_INFO.labels(app.version).set(1)
+        cleanup: asyncio.Task[None] | None = None
         try:
             # The root account and the author of the official course, on first start.
             await ensure_accounts(database.session_factory, settings, app.state.mailer)
@@ -68,8 +71,17 @@ def create_app(settings: Settings | None = None, mailer: Mailer | None = None) -
             await app.state.glossaries.get()
             app.state.content_cache = ContentCache(settings.content_cache_size)
             checks.configure(settings.authoring_validation_concurrency)
+            # Registrations whose link expired unopened are forgotten: see auth/cleanup.py.
+            if settings.registration_cleanup_minutes > 0:
+                cleanup = asyncio.create_task(
+                    purge_periodically(database.session_factory, settings, app.state.mailer)
+                )
             yield
         finally:
+            if cleanup is not None:
+                cleanup.cancel()
+                with suppress(asyncio.CancelledError):
+                    await cleanup
             await database.dispose()
 
     app = FastAPI(

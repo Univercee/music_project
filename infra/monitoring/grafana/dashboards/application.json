@@ -796,7 +796,7 @@
       "id": 17,
       "type": "timeseries",
       "title": "Registrations",
-      "description": "",
+      "description": "Asked for, by role; and those forgotten because the mailed link expired unopened.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -816,16 +816,25 @@
           },
           "expr": "sum by (role) (increase(fml_auth_registrations_total[$__rate_interval]))",
           "legendFormat": "{{role}}"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(fml_auth_registrations_expired_total[$__rate_interval]))",
+          "legendFormat": "never finished, removed"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "custom": {
             "lineWidth": 1,
-            "fillOpacity": 40,
+            "fillOpacity": 10,
             "showPoints": "never",
             "stacking": {
-              "mode": "normal"
+              "mode": "none"
             }
           },
           "min": 0

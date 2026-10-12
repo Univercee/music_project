@@ -5,9 +5,11 @@ and lesson, and everything that refers to them. Stop the backend of the previous
 release before applying it (docs/operations.md, "Адреса курсов и уроков").
 
 - `users.handle`: the account in addresses, made from its display name. The owner
-  of the official course is named after the product (FML_APP_NAME) when it still
-  carries the name earlier migrations gave it: the application renames it at its
-  next start, and its handle must be the one that goes with that name.
+  of the official course is named after the product (the environment variable
+  FML_APP_NAME, "ProjectMusic" without it) when it still carries the name earlier
+  migrations gave it: the application renames it at its next start, and its handle
+  must be the one that goes with that name. The variable is read here, not through
+  the application's settings: a migration does what it did whatever they become.
 - The id of a course becomes `handle/course`, of its topics and lessons
   `handle/course/name`, of a lesson that stands alone `handle/-/name`. The last
   part is the id the thing had, so nothing inside the stored documents changes.
@@ -18,14 +20,13 @@ Revises: 0011
 Create Date: 2026-10-12 09:00:00
 """
 
+import os
 import re
 import unicodedata
 from collections.abc import Sequence
 
 import sqlalchemy as sa
 from alembic import op
-
-from app.core.config import get_settings
 
 revision: str = "0012"
 down_revision: str | None = "0011"
@@ -105,18 +106,19 @@ def upgrade() -> None:
     # --------------------------------------------------------------------- handles
     op.add_column("users", sa.Column("handle", sa.String(length=32), nullable=True))
     taken = set(_RESERVED)
+    named: list[dict[str, object]] = []
     # The oldest account of a name keeps the plain handle.
     for user_id, name in connection.execute(
         sa.text("SELECT id, display_name FROM users ORDER BY created_at, id")
     ).all():
         if str(user_id) == OFFICIAL_USER_ID and name in PLACEHOLDER_NAMES:
-            name = get_settings().app_name
+            name = os.environ.get("FML_APP_NAME") or "ProjectMusic"
         handle = _free(_handle_base(name), taken)
         taken.add(handle)
-        connection.execute(
-            sa.text("UPDATE users SET handle = :handle WHERE id = :id"),
-            {"handle": handle, "id": user_id},
-        )
+        named.append({"handle": handle, "id": user_id})
+    if named:
+        # One round trip for all of them, however many accounts there are.
+        connection.execute(sa.text("UPDATE users SET handle = :handle WHERE id = :id"), named)
     op.alter_column("users", "handle", nullable=False)
     op.create_unique_constraint(op.f("uq_users_handle"), "users", ["handle"])
 

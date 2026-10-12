@@ -169,7 +169,7 @@ class ContentReader:
                 select(User.display_name, User.handle).where(User.id == owner_id)
             )
         ).one_or_none()
-        return (row[0], row[1]) if row else ("", "")
+        return (row[0], row[1] or "") if row else ("", "")
 
 
 def get_reader(request: Request, session: SessionDep, viewer_id: ViewerId) -> ContentReader:

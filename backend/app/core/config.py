@@ -62,6 +62,8 @@ class Settings(BaseSettings):
     email_verification_ttl_hours: int = 48
     # Least time between two confirmation mails to the same account.
     email_resend_seconds: int = 60
+    # How often a process removes registrations whose link expired unopened. 0: never.
+    registration_cleanup_minutes: int = 60
 
     # The seed: imported into the database when it holds no content yet.
     content_dir: Path = Path(__file__).resolve().parents[3] / "content"

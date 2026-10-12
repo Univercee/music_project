@@ -43,7 +43,9 @@ export function VerifyEmailPage() {
 
   const failed = !token || link.isError || state.isError;
   const choosing =
-    !failed && token && link.data?.passwordRequired ? { token, email: link.data.email } : null;
+    !failed && token && link.data?.passwordRequired
+      ? { token, email: link.data.email, handle: link.data.handle ?? '' }
+      : null;
   return (
     <Card className="mx-auto max-w-md space-y-4">
       <h1 className="text-2xl font-bold">
@@ -54,7 +56,7 @@ export function VerifyEmailPage() {
           {t('auth.verify.failed')}
         </Alert>
       ) : choosing ? (
-        <SetPasswordForm token={choosing.token} email={choosing.email} />
+        <SetPasswordForm token={choosing.token} email={choosing.email} handle={choosing.handle} />
       ) : state.isSuccess ? (
         <Alert tone="ok" live>
           {t('auth.verify.done')}

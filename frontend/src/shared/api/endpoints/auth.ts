@@ -23,8 +23,8 @@ export const authApi = baseApi.injectEndpoints({
     register: build.mutation<RegisteredOut, RegisterIn>({
       query: (body) => ({ url: '/auth/register', method: 'POST', body }),
     }),
-    // What the registration form asks while it is filled in: a free handle for a
-    // name, or whether a typed one can be had.
+    // What the page that finishes a registration asks while it is filled in: whether
+    // a typed handle can be had (or a free one for a name).
     checkHandle: build.query<HandleOut, { name?: string; handle?: string }>({
       query: (params) => ({ url: '/auth/handle', params }),
       keepUnusedDataFor: 0,

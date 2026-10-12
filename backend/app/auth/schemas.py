@@ -14,16 +14,11 @@ Permission = Literal["moderation.users.decide", "moderation.content.decide", "he
 
 
 class RegisterIn(CamelModel):
-    """No password here: it is chosen after opening the link mailed to the address,
-    so only whoever reads that mailbox can set it."""
+    """No password and no handle here: both are chosen after opening the link mailed
+    to the address, so only whoever reads that mailbox can set them."""
 
     email: EmailStr
     display_name: str = Field(min_length=1, max_length=80)
-    handle: Handle | None = Field(
-        default=None,
-        description="The account in addresses. Made from the name when left out; "
-        "it cannot be changed afterwards",
-    )
     locale: str = Field(default="en", max_length=16)
     role: Literal["student", "teacher"] = Field(
         default="student", description="A teacher can do everything a student can, and author"
@@ -61,8 +56,13 @@ class VerificationOut(CamelModel):
     """What a link from a confirmation mail is for."""
 
     email: str
+    display_name: str
     password_required: bool = Field(
         description="The account has no password yet: one must be sent with the confirmation"
+    )
+    handle: str | None = Field(
+        description="With `passwordRequired`: a free handle made from the name, which the "
+        "account gets unless another is sent. Otherwise the handle it has"
     )
 
 
@@ -73,6 +73,12 @@ class VerifyEmailIn(CamelModel):
         min_length=8,
         max_length=128,
         description="Required when the account has no password yet, refused otherwise",
+    )
+    handle: Handle | None = Field(
+        default=None,
+        description="The account in addresses, chosen with the password; made from the "
+        "name when left out. It cannot be changed afterwards. Refused for an account "
+        "that already has one",
     )
 
 
@@ -131,7 +137,7 @@ class AccountOut(CamelModel):
     id: uuid.UUID
     email: str
     display_name: str
-    handle: str
+    handle: str | None = Field(description="None until the account's link has been opened")
     role: Role
     permissions: list[Permission]
     created_at: datetime

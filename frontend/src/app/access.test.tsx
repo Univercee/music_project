@@ -326,16 +326,8 @@ describe('creating an account', () => {
     if (!registering) await user.type(screen.getByLabelText('Password'), 'long enough');
   }
 
-  /** What the server says about handles: made from a name, or whether a typed one is free. */
-  const handles = (_body: unknown, request: { name?: string; handle?: string }) =>
-    request.handle === undefined
-      ? { handle: (request.name ?? '').toLowerCase(), available: true, reason: null }
-      : request.handle === 'maestro'
-        ? { handle: 'maestro', available: false, reason: 'taken' }
-        : { handle: request.handle, available: true, reason: null };
   const REGISTER = {
     'POST /auth/register': { email: 'anna@example.com', verificationRequired: true },
-    'GET /auth/handle': handles,
   };
   const sent = (calls: { key: string; body: unknown }[]) =>
     calls.find((call) => call.key === 'POST /auth/register')!;
@@ -354,87 +346,21 @@ describe('creating an account', () => {
     });
   });
 
-  it('shows the name the account will have in addresses, made from its name', async () => {
-    const { calls, user } = open('register', REGISTER);
-    const handle = screen.getByLabelText('Your name in addresses');
-    expect(handle).toHaveValue('');
-    expect(screen.getByText(/Made from your name/)).toBeVisible();
-
-    await user.type(screen.getByLabelText('Your name'), 'Anna');
-    await waitFor(() => expect(handle).toHaveValue('anna'));
-    // What it means, before anything is sent: it cannot be changed afterwards.
-    expect(screen.getByText(/Your courses will be at .*\/anna\/… It cannot be changed later\./)).toBeVisible();
-    // It was asked for once the typing paused, not for every letter.
-    const asked = calls.filter((call) => call.key.startsWith('GET /auth/handle'));
-    expect(asked.map((call) => call.key)).toEqual(['GET /auth/handle?name=Anna']);
-
-    await user.type(screen.getByLabelText('E-mail'), 'anna@example.com');
-    await user.click(screen.getByRole('button', { name: 'Create account' }));
-    await screen.findByRole('heading', { name: 'Check your mail' });
-    // What was shown is what is asked for.
-    expect(sent(calls).body).toMatchObject({ displayName: 'Anna', handle: 'anna' });
-  });
-
-  it('lets the name in addresses be typed, if nobody has it', async () => {
-    const { calls, user } = open('register', REGISTER);
-    await fill(user, true);
-    const handle = screen.getByLabelText('Your name in addresses');
-    await waitFor(() => expect(handle).toHaveValue('anna'));
-
-    // Taken: said at once, and the form cannot be sent with it.
-    await user.clear(handle);
-    await user.type(handle, 'Maestro');
-    expect(handle).toHaveValue('maestro'); // capitals are not part of a handle
-    expect(await screen.findByText('Somebody already has this name.')).toBeVisible();
-    expect(handle).toBeInvalid();
-    expect(screen.getByRole('button', { name: 'Create account' })).toBeDisabled();
-
-    // Free: it goes with the registration, whatever the display name suggests.
-    await user.clear(handle);
-    await user.type(handle, 'anna-k');
-    expect(await screen.findByText(/\/anna-k\/…/)).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Create account' }));
-    await screen.findByRole('heading', { name: 'Check your mail' });
-    expect(sent(calls).body).toMatchObject({ displayName: 'Anna', handle: 'anna-k' });
-  });
-
-  it('leaves the choice to the server when the field is emptied', async () => {
-    const { calls, user } = open('register', REGISTER);
-    await fill(user, true);
-    const handle = screen.getByLabelText('Your name in addresses');
-    await waitFor(() => expect(handle).toHaveValue('anna'));
-    // Emptied, it stays empty: the suggestion does not come back under the cursor.
-    await user.clear(handle);
-    expect(handle).toHaveValue('');
-    expect(screen.getByText(/Made from your name/)).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Create account' }));
-    await screen.findByRole('heading', { name: 'Check your mail' });
-    expect(sent(calls).body).not.toHaveProperty('handle');
-  });
-
-  it('says so when the name was taken while the form was being filled in', async () => {
-    const { user } = open('register', {
-      ...REGISTER,
-      'POST /auth/register': refuse(409, 'handle_taken'),
-    });
-    await fill(user, true);
-    await waitFor(() => expect(screen.getByLabelText('Your name in addresses')).toHaveValue('anna'));
-    await user.click(screen.getByRole('button', { name: 'Create account' }));
-    expect(await screen.findByText(/already has this name in addresses/)).toBeVisible();
-  });
-
   it('asks for no password: that is chosen behind the mailed link', async () => {
     const { calls, user } = open('register', REGISTER);
     expect(screen.queryByLabelText('Password')).not.toBeInTheDocument();
-    expect(screen.getByText(/choose a password after opening the link/)).toBeVisible();
+    // Nor for a name in addresses: an address somebody typed here is nobody's account yet.
+    expect(screen.queryByLabelText('Your name in addresses')).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/choose a password and your name in addresses after opening the link/),
+    ).toBeVisible();
     await fill(user, true);
-    await waitFor(() => expect(screen.getByLabelText('Your name in addresses')).toHaveValue('anna'));
     await user.click(screen.getByRole('button', { name: 'Create account' }));
     await screen.findByRole('heading', { name: 'Check your mail' });
+    expect(calls.map((call) => call.key)).toEqual(['POST /auth/register']);
     expect(sent(calls).body).toEqual({
       email: 'anna@example.com',
       displayName: 'Anna',
-      handle: 'anna',
       locale: 'en',
       role: 'student',
     });
@@ -505,7 +431,18 @@ describe('the link in the confirmation mail', () => {
     return { calls, store, user: userEvent.setup() };
   }
 
-  const NEW = { email: 'anna@example.com', passwordRequired: true };
+  const NEW = {
+    email: 'anna@example.com',
+    displayName: 'Anna',
+    passwordRequired: true,
+    // A free handle the server made from the name.
+    handle: 'anna',
+  };
+  /** What the server says when asked whether a typed handle can be had. */
+  const handles = (_body: unknown, request: { handle?: string }) =>
+    request.handle === 'maestro'
+      ? { handle: 'maestro', available: false, reason: 'taken' }
+      : { handle: request.handle, available: true, reason: null };
   const session = (role: Role) => ({
     session: { accessToken: 't', expiresIn: 900, user: account(role, { email: NEW.email }) },
   });
@@ -537,6 +474,93 @@ describe('the link in the confirmation mail', () => {
     });
     expect(store.getState().session.status).toBe('authenticated');
     expect(selectRole(store.getState())).toBe('teacher');
+  });
+
+  it('shows the name the account will have in addresses, and lets it be', async () => {
+    const { calls, user } = open('/verify-email?token=abc-123', {
+      'POST /auth/verification': NEW,
+      'POST /auth/verify-email': session('student'),
+    });
+    const handle = await screen.findByLabelText('Your name in addresses');
+    expect(handle).toHaveValue('anna');
+    // What it means, before anything is sent: it cannot be changed afterwards.
+    expect(
+      screen.getByText(/Your courses will be at .*\/anna\/… It cannot be changed later\./),
+    ).toBeVisible();
+    expect(handle).toBeValid();
+
+    await choose(user, 'long enough');
+    expect(await screen.findByText('The course')).toBeVisible();
+    // Left as it was, it is not sent: the server gives the one it suggested, or the
+    // next free one if somebody took that a moment ago.
+    expect(calls.at(-1)!.body).toEqual({ token: 'abc-123', password: 'long enough' });
+    expect(calls.some((call) => call.key.startsWith('GET /auth/handle'))).toBe(false);
+  });
+
+  it('lets another name be typed, if nobody has it', async () => {
+    const { calls, user } = open('/verify-email?token=abc-123', {
+      'POST /auth/verification': NEW,
+      'GET /auth/handle': handles,
+      'POST /auth/verify-email': session('student'),
+    });
+    const handle = await screen.findByLabelText('Your name in addresses');
+
+    // Taken: said at once, and the form cannot be sent with it.
+    await user.clear(handle);
+    await user.type(handle, 'Maestro');
+    expect(handle).toHaveValue('maestro'); // capitals are not part of a handle
+    // While it is being checked it is not an error yet.
+    expect(handle).toBeValid();
+    expect(await screen.findByText('Somebody already has this name.')).toBeVisible();
+    expect(handle).toBeInvalid();
+    expect(screen.getByRole('button', { name: 'Save and sign in' })).toBeDisabled();
+    // Asked once the typing paused, not for every letter.
+    const asked = calls.filter((call) => call.key.startsWith('GET /auth/handle'));
+    expect(asked.map((call) => call.key)).toEqual(['GET /auth/handle?handle=maestro']);
+
+    // Free: it goes with the password.
+    await user.clear(handle);
+    await user.type(handle, 'anna-k');
+    expect(await screen.findByText(/\/anna-k\/…/)).toBeVisible();
+    await choose(user, 'long enough');
+    expect(await screen.findByText('The course')).toBeVisible();
+    expect(calls.at(-1)!.body).toEqual({
+      token: 'abc-123',
+      password: 'long enough',
+      handle: 'anna-k',
+    });
+  });
+
+  it('leaves the choice to the server when the field is emptied', async () => {
+    const { calls, user } = open('/verify-email?token=abc-123', {
+      'POST /auth/verification': NEW,
+      'POST /auth/verify-email': session('student'),
+    });
+    const handle = await screen.findByLabelText('Your name in addresses');
+    // Emptied, it stays empty: the suggestion does not come back under the cursor.
+    await user.clear(handle);
+    expect(handle).toHaveValue('');
+    expect(screen.getByText(/Made from your name/)).toBeVisible();
+    await choose(user, 'long enough');
+    expect(await screen.findByText('The course')).toBeVisible();
+    expect(calls.at(-1)!.body).not.toHaveProperty('handle');
+  });
+
+  it('says so when the name was taken while the form was being filled in', async () => {
+    const { store, user } = open('/verify-email?token=abc-123', {
+      'POST /auth/verification': NEW,
+      'GET /auth/handle': handles,
+      'POST /auth/verify-email': refuse(409, 'handle_taken'),
+    });
+    const handle = await screen.findByLabelText('Your name in addresses');
+    await user.clear(handle);
+    await user.type(handle, 'anna-k');
+    await screen.findByText(/\/anna-k\/…/);
+    await choose(user, 'long enough');
+    expect(await screen.findByText(/already has this name in addresses/)).toBeVisible();
+    // Nothing was lost: the link still works, and the form is there for another try.
+    expect(screen.getByLabelText('Password')).toHaveValue('long enough');
+    expect(store.getState().session.status).not.toBe('authenticated');
   });
 
   it('has the password typed twice, and sends nothing while the two differ', async () => {
@@ -574,7 +598,12 @@ describe('the link in the confirmation mail', () => {
 
   it('only confirms an account that has a password, once, and does not sign it in', async () => {
     const { calls, store } = open('/verify-email?token=abc-123', {
-      'POST /auth/verification': { email: 'root@example.com', passwordRequired: false },
+      'POST /auth/verification': {
+        email: 'root@example.com',
+        displayName: 'Root',
+        passwordRequired: false,
+        handle: 'root',
+      },
       'POST /auth/verify-email': { session: null },
     });
     expect(await screen.findByText(/Your e-mail is confirmed/)).toBeVisible();

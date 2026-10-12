@@ -65,6 +65,10 @@ DB_POOL = Gauge(
 MAIL_SENT = Counter("fml_mail_sent_total", "Mails handed to the mail server", ["result"])
 LOGINS = Counter("fml_auth_logins_total", "Sign-in attempts, by how they ended", ["result"])
 REGISTRATIONS = Counter("fml_auth_registrations_total", "Accounts created", ["role"])
+REGISTRATIONS_EXPIRED = Counter(
+    "fml_auth_registrations_expired_total",
+    "Registrations removed because their link was never opened",
+)
 ATTEMPTS_FINISHED = Counter(
     "fml_attempts_finished_total", "Practice and tests finished", ["kind", "passed"]
 )

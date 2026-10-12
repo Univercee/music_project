@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import re
 import uuid
 from collections.abc import AsyncIterator, Callable
 from pathlib import Path
@@ -1009,3 +1010,85 @@ async def test_an_installation_without_content_gets_addresses_too(
     await migrate("head")
     assert await every_id(engine) == set()
     assert "handle" in await columns(engine, "users")
+
+
+# ------------------------------------------------ 0013: the handle comes with the password
+
+ADDRESSES = "0012"
+
+
+async def handles_by_email(engine: AsyncEngine) -> dict[str, str | None]:
+    async with engine.connect() as connection:
+        rows = await connection.execute(text("SELECT email, handle FROM users"))
+        return dict(rows.all())
+
+
+async def with_a_waiting_registration(engine: AsyncEngine, migrate: Migrate) -> None:
+    """At the revision where every account had a handle: one that signs in, and one
+    that somebody registered and whose link nobody has opened."""
+    await migrate("0001")
+    await add_user(engine, "finished@example.com")
+    await add_user(engine, "waiting@example.com")
+    await migrate(ADDRESSES)
+    async with engine.begin() as connection:
+        await connection.execute(
+            text(
+                "UPDATE users SET password_hash = '!', email_verified_at = NULL, "
+                "handle = 'squatted' WHERE email = 'waiting@example.com'"
+            )
+        )
+        await connection.execute(
+            text("UPDATE users SET handle = 'finished' WHERE email = 'finished@example.com'")
+        )
+
+
+async def test_unfinished_registrations_give_their_handles_back(
+    scratch: tuple[AsyncEngine, Migrate],
+) -> None:
+    engine, migrate = scratch
+    await with_a_waiting_registration(engine, migrate)
+    await migrate("head")
+    handles = await handles_by_email(engine)
+    # Nobody confirmed that address: the name it was given is nobody's again...
+    assert handles["waiting@example.com"] is None
+    # ...while accounts that sign in, and the owner of the official course, keep theirs.
+    assert handles["finished@example.com"] == "finished"
+    assert handles[OFFICIAL_EMAIL] == "projectmusic"
+    # Several registrations can wait at once: having no handle is not a handle.
+    await add_waiting(engine, "another@example.com")
+    assert (await handles_by_email(engine))["another@example.com"] is None
+    # A name that is taken is still taken once.
+    with pytest.raises(IntegrityError, match="uq_users_handle"):
+        async with engine.begin() as connection:
+            await connection.execute(
+                text("UPDATE users SET handle = 'finished' WHERE email = 'waiting@example.com'")
+            )
+
+
+async def add_waiting(engine: AsyncEngine, email: str) -> None:
+    async with engine.begin() as connection:
+        await connection.execute(
+            text(
+                "INSERT INTO users (id, email, password_hash, display_name, locale, settings, "
+                "created_at, role) VALUES (:id, :email, '!', 'A', 'en', '{}', now(), 'student')"
+            ),
+            {"id": uuid.uuid4(), "email": email},
+        )
+
+
+async def test_the_previous_release_gets_a_handle_for_every_account_back(
+    scratch: tuple[AsyncEngine, Migrate],
+) -> None:
+    engine, migrate = scratch
+    await with_a_waiting_registration(engine, migrate)
+    await migrate("head")
+    await add_waiting(engine, "another@example.com")
+    await migrate(f"-{ADDRESSES}")
+    handles = await handles_by_email(engine)
+    assert handles["finished@example.com"] == "finished"
+    made = [handles["waiting@example.com"], handles["another@example.com"]]
+    # Something that is a handle, and nobody else's: that release requires one.
+    assert all(handle and re.fullmatch(r"user-[0-9a-f]{20}", handle) for handle in made)
+    assert len(set(made)) == 2
+    await migrate("head")
+    assert (await handles_by_email(engine))["waiting@example.com"] is None

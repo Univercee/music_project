@@ -166,9 +166,22 @@ export async function requestAccount(
 }
 
 /** Open the mailed link in the browser and choose the password there, which signs in. */
-export async function choosePassword(page: Page, email: string, password = PASSWORD): Promise<void> {
+export async function choosePassword(
+  page: Page,
+  email: string,
+  password = PASSWORD,
+  /** A name in addresses to type in place of the one made from the display name. */
+  handle?: string,
+): Promise<void> {
   await page.goto(`/verify-email?token=${await confirmationToken(page.request, email)}`);
   await expect(page.getByRole('heading', { level: 1, name: 'Choose a password' })).toBeVisible();
+  // The name in addresses is chosen here too, by whoever opened the link.
+  const name = page.getByLabel('Your name in addresses');
+  await expect(name).toHaveValue(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+  if (handle) {
+    await name.fill(handle);
+    await expect(page.getByText(new RegExp(`/${handle}/…`))).toBeVisible();
+  }
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByLabel('Repeat the password').fill(password);
   await page.getByRole('button', { name: 'Save and sign in' }).click();

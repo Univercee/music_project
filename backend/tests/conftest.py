@@ -80,6 +80,9 @@ def settings() -> Settings:
         public_url="http://testserver",
         # Tests ask for a second confirmation mail right after the first.
         email_resend_seconds=0,
+        # Nothing is removed behind a test's back: tests that are about the removal
+        # of expired registrations ask for it themselves.
+        registration_cleanup_minutes=0,
     )
 
 
@@ -146,12 +149,19 @@ def token_mailed_to(app: FastAPI, email: str) -> str:
 
 
 async def confirm(
-    client: httpx.AsyncClient, app: FastAPI, email: str, password: str | None = None
+    client: httpx.AsyncClient,
+    app: FastAPI,
+    email: str,
+    password: str | None = None,
+    handle: str | None = None,
 ) -> dict[str, Any]:
-    """Open the link that was mailed to this address, choosing a password if given one."""
+    """Open the link that was mailed to this address, choosing a password (and, with
+    it, a handle) if given one."""
     body = {"token": token_mailed_to(app, email)}
     if password is not None:
         body["password"] = password
+    if handle is not None:
+        body["handle"] = handle
     response = await client.post("/api/v1/auth/verify-email", json=body)
     assert response.status_code == 200, response.text
     confirmed: dict[str, Any] = response.json()
@@ -170,22 +180,18 @@ async def sign_in(
 async def register(
     client: httpx.AsyncClient, email: str = LEARNER_EMAIL, role: str = "student"
 ) -> dict[str, str]:
-    """Ask for an account, open the mailed link and choose a password there, which
-    signs the client in (it keeps the session cookie); returns authenticating headers."""
+    """Ask for an account, open the mailed link and choose a password and a handle
+    there, which signs the client in (it keeps the session cookie); returns
+    authenticating headers."""
     response = await client.post(
         "/api/v1/auth/register",
-        json={
-            "email": email,
-            "displayName": "Anna",
-            # Named, so that addresses in tests do not depend on who registered first.
-            "handle": handle_of(email),
-            "locale": "en",
-            "role": role,
-        },
+        json={"email": email, "displayName": "Anna", "locale": "en", "role": role},
     )
     assert response.status_code == 201, response.text
     app: FastAPI = client._transport.app  # type: ignore[attr-defined]
-    session = (await confirm(client, app, email.lower(), PASSWORD))["session"]
+    # Named, so that addresses in tests do not depend on who registered first.
+    confirmed = await confirm(client, app, email.lower(), PASSWORD, handle_of(email))
+    session = confirmed["session"]
     return {"Authorization": f"Bearer {session['accessToken']}"}
 
 

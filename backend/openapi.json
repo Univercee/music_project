@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ProjectMusic API",
-    "version": "0.8.0"
+    "version": "0.9.0"
   },
   "paths": {
     "/api/v1/auth/register": {
@@ -93,7 +93,7 @@
           "auth"
         ],
         "summary": "Check Handle",
-        "description": "What the registration form asks while it is filled in.\n\nWith `handle`: whether an account registering now could take it. Otherwise a\nfree handle made from `name`. Handles are public (every address of an author\nstarts with one), so saying which are taken gives nothing away.",
+        "description": "What the page that finishes a registration asks while it is filled in.\n\nWith `handle`: whether an account choosing one now could take it. Otherwise a\nfree handle made from `name`. Handles are public (every address of an author\nstarts with one), so saying which are taken gives nothing away.",
         "operationId": "check_handle",
         "parameters": [
           {
@@ -287,7 +287,7 @@
           "auth"
         ],
         "summary": "Verify Email",
-        "description": "Confirm the address a link was mailed to.\n\nAn account without a password gets the one sent here and is signed in at once:\nthe request proves the mailbox is theirs and carries the password they chose.\nAn account that has a password is only confirmed, and signs in as usual.",
+        "description": "Confirm the address a link was mailed to.\n\nAn account without a password gets the one sent here, and its handle, and is\nsigned in at once: the request proves the mailbox is theirs and carries what\nthey chose. An account that has a password is only confirmed, and signs in as usual.",
         "operationId": "verify_email",
         "requestBody": {
           "content": {
@@ -8049,8 +8049,16 @@
             "title": "Displayname"
           },
           "handle": {
-            "type": "string",
-            "title": "Handle"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handle",
+            "description": "None until the account's link has been opened"
           },
           "role": {
             "type": "string",
@@ -11379,21 +11387,6 @@
             "minLength": 1,
             "title": "Displayname"
           },
-          "handle": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 32,
-                "minLength": 3,
-                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Handle",
-            "description": "The account in addresses. Made from the name when left out; it cannot be changed afterwards"
-          },
           "locale": {
             "type": "string",
             "maxLength": 16,
@@ -11418,7 +11411,7 @@
           "displayName"
         ],
         "title": "RegisterIn",
-        "description": "No password here: it is chosen after opening the link mailed to the address,\nso only whoever reads that mailbox can set it."
+        "description": "No password and no handle here: both are chosen after opening the link mailed\nto the address, so only whoever reads that mailbox can set them."
       },
       "RegisteredOut": {
         "properties": {
@@ -12807,17 +12800,35 @@
             "type": "string",
             "title": "Email"
           },
+          "displayName": {
+            "type": "string",
+            "title": "Displayname"
+          },
           "passwordRequired": {
             "type": "boolean",
             "title": "Passwordrequired",
             "description": "The account has no password yet: one must be sent with the confirmation"
+          },
+          "handle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handle",
+            "description": "With `passwordRequired`: a free handle made from the name, which the account gets unless another is sent. Otherwise the handle it has"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "email",
-          "passwordRequired"
+          "displayName",
+          "passwordRequired",
+          "handle"
         ],
         "title": "VerificationOut",
         "description": "What a link from a confirmation mail is for."
@@ -12865,6 +12876,21 @@
             ],
             "title": "Password",
             "description": "Required when the account has no password yet, refused otherwise"
+          },
+          "handle": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32,
+                "minLength": 3,
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handle",
+            "description": "The account in addresses, chosen with the password; made from the name when left out. It cannot be changed afterwards. Refused for an account that already has one"
           }
         },
         "additionalProperties": false,

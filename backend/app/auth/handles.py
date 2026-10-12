@@ -1,9 +1,12 @@
 """The name an account has in addresses: `/{handle}/{course}/{lesson}`.
 
-It is made from the display name when the account registers; whoever registers may
-write another one in its place, if nobody has it. After that it never changes:
-every address of everything the account publishes starts with it, and so does the
-identity of that content in the database.
+It is chosen when the link mailed to a new account is opened, together with the
+password: a free one is made from the display name, and whoever opened the link
+may write another in its place, if nobody has it. Not earlier: an address
+somebody merely typed into the registration form holds no name, and nobody but the
+owner of the mailbox names the account. After that it never changes: every address
+of everything the account publishes starts with it, and so does the identity of
+that content in the database.
 """
 
 from __future__ import annotations
@@ -70,7 +73,8 @@ async def suggest(session: AsyncSession, name: str) -> str:
     """A free handle for this name: its slug, numbered if others have it."""
     base = handle_base(name)
     like = base.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-    taken = set(
-        await session.scalars(select(User.handle).where(User.handle.like(f"{like}%", escape="\\")))
+    rows = await session.scalars(
+        select(User.handle).where(User.handle.like(f"{like}%", escape="\\"))
     )
+    taken = {handle for handle in rows if handle is not None}
     return unique_slug(base, taken | RESERVED, max_length=MAX_LENGTH)

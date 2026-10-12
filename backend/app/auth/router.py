@@ -102,9 +102,9 @@ async def check_handle(
         str | None, Query(max_length=64, description="A handle somebody typed: can it be had?")
     ] = None,
 ) -> HandleOut:
-    """What the registration form asks while it is filled in.
+    """What the page that finishes a registration asks while it is filled in.
 
-    With `handle`: whether an account registering now could take it. Otherwise a
+    With `handle`: whether an account choosing one now could take it. Otherwise a
     free handle made from `name`. Handles are public (every address of an author
     starts with one), so saying which are taken gives nothing away.
     """
@@ -121,8 +121,12 @@ async def check_handle(
 async def verification(data: VerificationIn, service: AuthServiceDep) -> VerificationOut:
     """What a link from a confirmation mail is for. Does not use the link up."""
     user = await service.verification(data.token)
+    waiting = user.password_hash == UNUSABLE_PASSWORD
     return VerificationOut(
-        email=user.email, password_required=user.password_hash == UNUSABLE_PASSWORD
+        email=user.email,
+        display_name=user.display_name,
+        password_required=waiting,
+        handle=await service.suggest_handle(user.display_name) if waiting else user.handle,
     )
 
 
@@ -132,11 +136,11 @@ async def verify_email(
 ) -> VerifiedOut:
     """Confirm the address a link was mailed to.
 
-    An account without a password gets the one sent here and is signed in at once:
-    the request proves the mailbox is theirs and carries the password they chose.
-    An account that has a password is only confirmed, and signs in as usual.
+    An account without a password gets the one sent here, and its handle, and is
+    signed in at once: the request proves the mailbox is theirs and carries what
+    they chose. An account that has a password is only confirmed, and signs in as usual.
     """
-    user, password_set = await service.verify_email(data.token, data.password)
+    user, password_set = await service.verify_email(data.token, data.password, data.handle)
     if not password_set:
         return VerifiedOut(session=None)
     try:

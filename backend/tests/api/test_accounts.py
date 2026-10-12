@@ -9,10 +9,12 @@ from typing import Any
 import httpx
 import pytest
 from fastapi import FastAPI
-from sqlalchemy import select, text, update
+from prometheus_client import REGISTRY
+from sqlalchemy import func, select, text, update
 from sqlalchemy.exc import IntegrityError
 
 from app.auth.bootstrap import BootstrapError, ensure_accounts
+from app.auth.cleanup import purge_once
 from app.auth.models import OFFICIAL_USER_ID, EmailVerification, RefreshToken, User
 from app.auth.service import AuthService
 from app.core.config import Settings
@@ -87,7 +89,13 @@ async def test_the_password_is_chosen_after_opening_the_mailed_link(
     # The page behind the link asks what the link is for; asking does not use it up.
     for _ in range(2):
         asked = await client.post(f"{API}/auth/verification", json={"token": token})
-        assert asked.json() == {"email": "anna@example.com", "passwordRequired": True}
+        assert asked.json() == {
+            "email": "anna@example.com",
+            "displayName": "Anna",
+            "passwordRequired": True,
+            # What the account will be called in addresses, unless another is chosen.
+            "handle": "anna",
+        }
 
     confirmed = await client.post(
         f"{API}/auth/verify-email", json={"token": token, "password": PASSWORD}
@@ -208,7 +216,12 @@ async def test_a_link_does_not_change_a_password_that_exists(
     # The root has its password from the installation's settings.
     token = token_mailed_to(app, ROOT_EMAIL)
     asked = await client.post(f"{API}/auth/verification", json={"token": token})
-    assert asked.json() == {"email": ROOT_EMAIL, "passwordRequired": False}
+    assert asked.json() == {
+        "email": ROOT_EMAIL,
+        "displayName": "Root",
+        "passwordRequired": False,
+        "handle": "root",
+    }
 
     refused = await client.post(
         f"{API}/auth/verify-email", json={"token": token, "password": "a password of mine"}
@@ -254,6 +267,8 @@ async def test_an_account_from_before_keeps_its_password_and_only_confirms(
         user = await session.scalar(select(User).where(User.email == LEARNER_EMAIL))
         assert user is not None
         user.password_hash = hash_password(PASSWORD)
+        # That release gave every account a handle as it registered.
+        user.handle = "anna"
         await session.commit()
 
     refused = await client.post(
@@ -354,11 +369,23 @@ async def test_confirmation_mails_are_not_sent_in_a_burst(
 # ---------------------------------------------------------------------------- handles
 
 
-async def handle_of(client: httpx.AsyncClient, app: FastAPI, email: str) -> str:
-    """Finish registering (open the link, choose a password) and read the handle."""
-    session = (await confirm(client, app, email, PASSWORD))["session"]
-    handle: str = session["user"]["handle"]
-    return handle
+async def finish(
+    client: httpx.AsyncClient, app: FastAPI, email: str, handle: str | None = None
+) -> httpx.Response:
+    """Open the mailed link and choose a password, and a handle if one is given."""
+    body = {"token": token_mailed_to(app, email), "password": PASSWORD}
+    if handle is not None:
+        body["handle"] = handle
+    return await client.post(f"{API}/auth/verify-email", json=body)
+
+
+async def handle_after(
+    client: httpx.AsyncClient, app: FastAPI, email: str, handle: str | None = None
+) -> str:
+    finished = await finish(client, app, email, handle)
+    assert finished.status_code == 200, finished.text
+    chosen: str = finished.json()["session"]["user"]["handle"]
+    return chosen
 
 
 async def asked(client: httpx.AsyncClient, **params: str) -> dict[str, Any]:
@@ -368,55 +395,125 @@ async def asked(client: httpx.AsyncClient, **params: str) -> dict[str, Any]:
     return body
 
 
-async def test_an_account_gets_a_handle_made_from_its_name(
+async def stored_handle(app: FastAPI, email: str) -> str | None:
+    database: Database = app.state.db
+    async with database.session_factory() as session:
+        user = await session.scalar(select(User).where(User.email == email))
+        assert user is not None
+        return user.handle
+
+
+async def test_a_registration_holds_no_name_until_its_link_is_opened(
+    client: httpx.AsyncClient, app: FastAPI
+) -> None:
+    """The handle used to be given, and could be chosen, when an address was typed
+    into the registration form: anybody could take a name, or pick one for an
+    address that was not theirs, without ever seeing its mailbox."""
+    with_handle = await client.post(
+        f"{API}/auth/register",
+        json={"email": LEARNER_EMAIL, "displayName": "Anna", "handle": "maestro"},
+    )
+    assert with_handle.status_code == 422
+    assert with_handle.json()["error"]["details"][0]["loc"] == ["body", "handle"]
+
+    assert (await sign_up(client, LEARNER_EMAIL, displayName="Maestro")).status_code == 201
+    assert await stored_handle(app, LEARNER_EMAIL) is None
+    # The name is still anybody's: asking for it, or registering as its namesake.
+    assert (await asked(client, handle="maestro"))["available"] is True
+    assert (await asked(client, name="Maestro"))["handle"] == "maestro"
+    # Root sees the registration, and that it has no name yet.
+    database: Database = app.state.db
+    async with database.session_factory() as session:
+        waiting = await session.scalar(select(User).where(User.email == LEARNER_EMAIL))
+        assert waiting is not None and waiting.handle is None
+
+
+async def test_the_handle_is_made_from_the_name_when_the_link_is_opened(
     client: httpx.AsyncClient, app: FastAPI
 ) -> None:
     """The handle is what the addresses of an author's courses start with."""
-    assert (
-        await sign_up(client, "one@example.com", displayName="Анна Каренина")
-    ).status_code == 201
-    assert await handle_of(client, app, "one@example.com") == "anna-karenina"
+    await sign_up(client, "one@example.com", displayName="Анна Каренина")
+    # The page behind the link is told what the account will be called...
+    link = await client.post(
+        f"{API}/auth/verification", json={"token": token_mailed_to(app, "one@example.com")}
+    )
+    assert link.json() == {
+        "email": "one@example.com",
+        "displayName": "Анна Каренина",
+        "passwordRequired": True,
+        "handle": "anna-karenina",
+    }
+    # ...and that is what it gets when nothing else is asked for.
+    assert await handle_after(client, app, "one@example.com") == "anna-karenina"
+    assert await stored_handle(app, "one@example.com") == "anna-karenina"
+
     # Somebody of the same name comes later: theirs is numbered.
     async with new_client(app) as browser:
         await sign_up(browser, "two@example.com", displayName="Anna Karenina")
-        assert await handle_of(browser, app, "two@example.com") == "anna-karenina-2"
-    # A name with nothing in it to make a handle of, and one that is a page's.
-    async with new_client(app) as browser:
-        await sign_up(browser, "three@example.com", displayName="三和弦")
-        assert await handle_of(browser, app, "three@example.com") == "user-2"
-    async with new_client(app) as browser:
-        await sign_up(browser, "four@example.com", displayName="Studio")
-        assert await handle_of(browser, app, "four@example.com") == "studio-2"
-    async with new_client(app) as browser:
-        await sign_up(browser, "five@example.com", displayName="Ян")
-        assert await handle_of(browser, app, "five@example.com") == "yan"
+        assert await handle_after(browser, app, "two@example.com") == "anna-karenina-2"
+    # A name with nothing in it to make a handle of, a page's name, a short one.
+    for email, name, expected in (
+        ("three@example.com", "三和弦", "user-2"),
+        ("four@example.com", "Studio", "studio-2"),
+        ("five@example.com", "Ян", "yan"),
+    ):
+        async with new_client(app) as browser:
+            await sign_up(browser, email, displayName=name)
+            assert await handle_after(browser, app, email) == expected, name
 
 
-async def test_the_handle_can_be_chosen_when_registering_if_it_is_free(
-    client: httpx.AsyncClient, app: FastAPI, mailer: MemoryMailer
+async def test_the_handle_can_be_chosen_with_the_password_if_it_is_free(
+    client: httpx.AsyncClient, app: FastAPI
 ) -> None:
-    assert (await sign_up(client, "one@example.com", handle="maestro")).status_code == 201
-    assert await handle_of(client, app, "one@example.com") == "maestro"
+    await sign_up(client, "one@example.com")
+    assert await handle_after(client, app, "one@example.com", "maestro") == "maestro"
 
-    sent = len(mailer.outbox)
     async with new_client(app) as browser:
-        taken = await sign_up(browser, "two@example.com", handle="maestro")
+        await sign_up(browser, "two@example.com")
+        taken = await finish(browser, app, "two@example.com", "maestro")
         assert taken.status_code == 409 and taken.json()["error"]["code"] == "handle_taken"
-        reserved = await sign_up(browser, "two@example.com", handle="studio")
+        reserved = await finish(browser, app, "two@example.com", "studio")
         assert reserved.status_code == 422
         assert reserved.json()["error"]["code"] == "handle_reserved"
         for malformed in ("Maestro", "ma", "a" * 33, "two words", "-x-", "x--y", "маэстро", "a/b"):
-            refused = await sign_up(browser, "two@example.com", handle=malformed)
+            refused = await finish(browser, app, "two@example.com", malformed)
             assert refused.status_code == 422, malformed
             assert refused.json()["error"]["code"] == "validation_error", malformed
-    # None of those registered anybody.
-    assert len(mailer.outbox) == sent
-    database: Database = app.state.db
-    async with database.session_factory() as session:
-        assert await session.scalar(select(User).where(User.email == "two@example.com")) is None
+        # None of those spent the link, set a password or took a name.
+        assert await stored_handle(app, "two@example.com") is None
+        wrong = await browser.post(
+            f"{API}/auth/login", json={"email": "two@example.com", "password": PASSWORD}
+        )
+        assert wrong.status_code == 401
+        assert await handle_after(browser, app, "two@example.com", "maestro-2") == "maestro-2"
 
 
-async def test_the_registration_form_can_ask_about_a_handle(
+async def test_only_whoever_opens_the_link_names_the_account(
+    client: httpx.AsyncClient, app: FastAPI
+) -> None:
+    """A stranger types somebody's address into the form. They choose nothing that
+    lasts: the owner of the mailbox names the account, as they set its password."""
+    async with new_client(app) as stranger:
+        await sign_up(stranger, LEARNER_EMAIL, displayName="Somebody Rude")
+        # The stranger has no link: nothing they send finishes the registration.
+        guess = await stranger.post(
+            f"{API}/auth/verify-email",
+            json={"token": "x" * 43, "password": PASSWORD, "handle": "somebody-rude"},
+        )
+        assert guess.json()["error"]["code"] == "invalid_verification_token"
+    assert await stored_handle(app, LEARNER_EMAIL) is None
+
+    # The owner sees what the stranger typed as a name, and need not keep any of it.
+    assert await handle_after(client, app, LEARNER_EMAIL, "anna") == "anna"
+    renamed = await client.patch(
+        f"{API}/users/me",
+        headers=await sign_in(client, LEARNER_EMAIL),
+        json={"displayName": "Anna"},
+    )
+    assert (renamed.json()["displayName"], renamed.json()["handle"]) == ("Anna", "anna")
+
+
+async def test_the_page_behind_the_link_can_ask_about_a_handle(
     client: httpx.AsyncClient, app: FastAPI
 ) -> None:
     # Before anybody has it: the name suggests it, and it can be had.
@@ -447,33 +544,29 @@ async def test_the_registration_form_can_ask_about_a_handle(
     assert (await asked(client))["available"] is True
 
 
-async def test_namesakes_registering_at_the_same_moment_each_get_an_account(
-    app: FastAPI, client: httpx.AsyncClient, mailer: MemoryMailer
+async def test_namesakes_finishing_at_the_same_moment_each_get_a_handle(
+    app: FastAPI, client: httpx.AsyncClient
 ) -> None:
-    """Their handles are made from the same name. The one who lost the race for a
-    handle used to be left without an account, and without a word about it."""
+    """Their handles are made from the same name, at the same time. Each is owed one."""
     emails = [f"namesake{number}@example.com" for number in range(6)]
-
-    async def one(email: str) -> int:
-        async with new_client(app) as browser:
-            return (await sign_up(browser, email, displayName="Namesake")).status_code
-
-    assert await asyncio.gather(*(one(email) for email in emails)) == [201] * 6
-    database: Database = app.state.db
-    async with database.session_factory() as session:
-        rows = await session.execute(
-            select(User.email, User.handle).where(User.display_name == "Namesake")
-        )
-        registered = dict(rows.all())
-    assert sorted(registered) == emails
-    assert sorted(registered.values()) == ["namesake", *(f"namesake-{n}" for n in range(2, 7))]
-    # And each was mailed its link.
     for email in emails:
-        assert "verify-email?token=" in mailer.last_to(email).text
+        async with new_client(app) as browser:
+            assert (await sign_up(browser, email, displayName="Namesake")).status_code == 201
+
+    async def one(email: str) -> str:
+        async with new_client(app) as browser:
+            return await handle_after(browser, app, email)
+
+    chosen = await asyncio.gather(*(one(email) for email in emails))
+    assert sorted(chosen) == ["namesake", *(f"namesake-{n}" for n in range(2, 7))]
+    # Each can sign in: no link was spent on an attempt that lost a race.
+    for email in emails:
+        async with new_client(app) as browser:
+            await sign_in(browser, email)
 
 
 async def test_a_handle_is_never_changed_afterwards(
-    client: httpx.AsyncClient, app: FastAPI, auth: Headers
+    client: httpx.AsyncClient, app: FastAPI, auth: Headers, mailer: MemoryMailer
 ) -> None:
     assert (await me(client, auth))["handle"] == "anna"
     for claim in ({"handle": "maestro"}, {"handle": "anna"}):
@@ -482,27 +575,33 @@ async def test_a_handle_is_never_changed_afterwards(
     renamed = await client.patch(f"{API}/users/me", headers=auth, json={"displayName": "Maestro"})
     assert (renamed.json()["displayName"], renamed.json()["handle"]) == ("Maestro", "anna")
 
-    # Registering the address again does not rename the account either, whatever is
-    # asked for; and its own handle is "taken" for it as for anybody.
-    async with new_client(app) as browser:
-        again = await sign_up(browser, LEARNER_EMAIL, handle="maestro")
-        assert again.status_code == 201
-        own = await sign_up(browser, LEARNER_EMAIL, handle="anna")
-        assert own.status_code == 409 and own.json()["error"]["code"] == "handle_taken"
-    assert (await me(client, auth))["handle"] == "anna"
+    # A link does not rename an account that has a password, any more than it changes
+    # the password: the root's link, opened with a handle of somebody's choosing.
+    token = token_mailed_to(app, ROOT_EMAIL)
+    refused = await client.post(f"{API}/auth/verify-email", json={"token": token, "handle": "boss"})
+    assert refused.status_code == 422
+    assert refused.json()["error"]["code"] == "handle_not_expected"
+    link = await client.post(f"{API}/auth/verification", json={"token": token})
+    assert (link.json()["passwordRequired"], link.json()["handle"]) == (False, "root")
 
 
-async def test_until_the_link_is_opened_the_handle_can_still_be_chosen_again(
-    client: httpx.AsyncClient, app: FastAPI
+async def test_an_unfinished_registration_that_becomes_the_root_gets_a_handle(
+    client: httpx.AsyncClient, app: FastAPI, settings: Settings, mailer: MemoryMailer
 ) -> None:
-    await sign_up(client, LEARNER_EMAIL, handle="first-try")
-    # Registered again with another handle: the newest request is the one that counts...
-    assert (await sign_up(client, LEARNER_EMAIL, handle="second-try")).status_code == 201
-    assert (await asked(client, handle="first-try"))["available"] is True
-    # ...and asking again without naming one keeps what it had, as does naming the same.
-    assert (await sign_up(client, LEARNER_EMAIL)).status_code == 201
-    assert (await sign_up(client, LEARNER_EMAIL, handle="second-try")).status_code == 201
-    assert await handle_of(client, app, LEARNER_EMAIL) == "second-try"
+    """The root's address was typed into the registration form before the installation
+    had a root. The account gets its password from the settings, not behind a link,
+    and must not be left without a name: it could not sign in."""
+    database: Database = app.state.db
+    async with database.engine.begin() as connection:
+        await connection.execute(text("DELETE FROM courses"))
+        await connection.execute(text("DELETE FROM users"))
+    assert (await sign_up(client, ROOT_EMAIL, displayName="The Boss")).status_code == 201
+    assert await stored_handle(app, ROOT_EMAIL) is None
+    await ensure_accounts(database.session_factory, settings, mailer)
+    assert await stored_handle(app, ROOT_EMAIL) == "the-boss"
+    await confirm(client, app, ROOT_EMAIL)
+    promoted = await me(client, await sign_in(client, ROOT_EMAIL, ROOT_PASSWORD))
+    assert (promoted["role"], promoted["handle"]) == ("root", "the-boss")
 
 
 async def test_the_accounts_an_installation_starts_with_have_handles(
@@ -513,6 +612,126 @@ async def test_the_accounts_an_installation_starts_with_have_handles(
     assert (await me(client, author))["handle"] == "projectmusic"
     listed = await account(client, root, OFFICIAL_EMAIL)
     assert listed["handle"] == "projectmusic"
+
+
+# -------------------------------------------------- registrations nobody finished
+
+
+async def age(app: FastAPI, email: str, *, created: timedelta, link: timedelta | None) -> None:
+    """Make an account look registered `created` ago, with a link expiring `link` from now."""
+    database: Database = app.state.db
+    async with database.session_factory() as session:
+        user = await session.scalar(select(User).where(User.email == email))
+        assert user is not None
+        user.created_at = utcnow() - created
+        if link is not None:
+            await session.execute(
+                update(EmailVerification)
+                .where(EmailVerification.user_id == user.id)
+                .values(expires_at=utcnow() + link)
+            )
+        await session.commit()
+
+
+async def purge(app: FastAPI, settings: Settings, mailer: MemoryMailer) -> int:
+    database: Database = app.state.db
+    return await purge_once(database.session_factory, settings, mailer)
+
+
+async def emails(app: FastAPI) -> set[str]:
+    database: Database = app.state.db
+    async with database.session_factory() as session:
+        return set(await session.scalars(select(User.email)))
+
+
+async def test_a_registration_is_forgotten_once_its_link_has_expired(
+    client: httpx.AsyncClient, app: FastAPI, settings: Settings, mailer: MemoryMailer
+) -> None:
+    """An address typed into the form and never confirmed used to stay for ever."""
+    week, hour = timedelta(days=7), timedelta(hours=1)
+    await sign_up(client, "expired@example.com")
+    await age(app, "expired@example.com", created=week, link=-hour)
+    await sign_up(client, "fresh@example.com")
+    # Registered long ago, and asked for the link again an hour ago: still wanted.
+    await sign_up(client, "returned@example.com")
+    await age(app, "returned@example.com", created=week, link=hour)
+    # A moment old; its link is whatever it is.
+    await sign_up(client, "new@example.com")
+    await age(app, "new@example.com", created=timedelta(seconds=1), link=-hour)
+    await register(client, "finished@example.com")
+    await age(app, "finished@example.com", created=week, link=-hour)
+    before = await emails(app)
+
+    assert await purge(app, settings, mailer) == 1
+    assert before - await emails(app) == {"expired@example.com"}
+    # Again: nothing left to remove, and no error about it.
+    assert await purge(app, settings, mailer) == 0
+
+    # The address is as if it had never been typed: the old link is gone with it...
+    stale = token_mailed_to(app, "expired@example.com")
+    gone = await client.post(
+        f"{API}/auth/verify-email", json={"token": stale, "password": PASSWORD}
+    )
+    assert gone.json()["error"]["code"] == "invalid_verification_token"
+    database: Database = app.state.db
+    async with database.session_factory() as session:
+        links = await session.scalar(select(func.count()).select_from(EmailVerification))
+        accounts = await session.scalar(select(func.count()).select_from(User))
+        assert links is not None and accounts is not None and links >= accounts - 1
+    # ...and it can be registered again, from the beginning.
+    sent = len(mailer.outbox)
+    assert (await sign_up(client, "expired@example.com")).status_code == 201
+    assert len(mailer.outbox) == sent + 1
+    await confirm(client, app, "expired@example.com", PASSWORD)
+    await sign_in(client, "expired@example.com")
+
+
+async def test_accounts_with_a_password_wait_for_their_link_as_long_as_it_takes(
+    client: httpx.AsyncClient, app: FastAPI, settings: Settings, mailer: MemoryMailer
+) -> None:
+    """The root and the official account are made at first start, with passwords from
+    the settings. Nobody may have read their mail yet; they are not registrations."""
+    year = timedelta(days=365)
+    for email in (ROOT_EMAIL, OFFICIAL_EMAIL):
+        await age(app, email, created=year, link=-year)
+    # So is an account the previous release registered, with a password, unconfirmed.
+    await sign_up(client, LEARNER_EMAIL)
+    database: Database = app.state.db
+    async with database.session_factory() as session:
+        legacy = await session.scalar(select(User).where(User.email == LEARNER_EMAIL))
+        assert legacy is not None
+        legacy.password_hash = hash_password(PASSWORD)
+        await session.commit()
+    await age(app, LEARNER_EMAIL, created=year, link=-year)
+
+    assert await purge(app, settings, mailer) == 0
+    assert {ROOT_EMAIL, OFFICIAL_EMAIL, LEARNER_EMAIL} <= await emails(app)
+    # The official account without credentials is a stand-in nobody will ever confirm.
+    async with database.engine.begin() as connection:
+        await connection.execute(text("DELETE FROM courses"))
+        await connection.execute(text("DELETE FROM users"))
+    bare = settings.model_copy(update={"official_email": "", "official_password": ""})
+    await ensure_accounts(database.session_factory, bare, mailer)
+    async with database.session_factory() as session:
+        await session.execute(update(User).values(created_at=utcnow() - year))
+        await session.commit()
+    assert await purge(app, settings, mailer) == 0
+    assert "official@system.invalid" in await emails(app)
+
+
+async def test_removed_registrations_are_counted(
+    client: httpx.AsyncClient, app: FastAPI, settings: Settings, mailer: MemoryMailer
+) -> None:
+    def removed() -> float:
+        value = REGISTRY.get_sample_value("fml_auth_registrations_expired_total")
+        return value or 0.0
+
+    before = removed()
+    for name in ("a1", "b2"):
+        await sign_up(client, f"{name}@example.com")
+        await age(app, f"{name}@example.com", created=timedelta(days=9), link=-timedelta(days=1))
+    assert await purge(app, settings, mailer) == 2
+    assert removed() - before == 2
 
 
 # ------------------------------------------------------------------------------ roles

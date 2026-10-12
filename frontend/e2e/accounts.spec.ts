@@ -22,6 +22,7 @@ test('a new account chooses its password behind the link from its mail', async (
   // The form asks for an address, a name and a role, and for no password.
   await page.goto('/register');
   await expect(page.getByLabel('Password')).toHaveCount(0);
+  await expect(page.getByLabel('Your name in addresses')).toHaveCount(0);
   await requestAccount(page, email, 'Teacher', 'Test Teacher');
   await expect(page.getByText(`If ${email} has no account yet, we have mailed it a link.`)).toBeVisible();
 
@@ -35,12 +36,23 @@ test('a new account chooses its password behind the link from its mail', async (
   // Open the link the way a person would: in the browser. Choosing the password there
   // signs in, and a teacher's interface opens with the studio.
   const token = await confirmationToken(page.request, email);
-  await choosePassword(page, email);
+  // A name somebody else has cannot be taken: the official account's, here.
+  await page.goto(`/verify-email?token=${token}`);
+  const name = page.getByLabel('Your name in addresses');
+  await expect(name).toHaveValue(/^test-teacher(-\d+)?$/); // made from "Test Teacher"
+  await name.fill('projectmusic');
+  await expect(page.getByText('Somebody already has this name.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Save and sign in' })).toBeDisabled();
+  // One of their own, chosen with the password.
+  const handle = `maestro-${crypto.randomUUID().slice(0, 8)}`;
+  await choosePassword(page, email, PASSWORD, handle);
   await expect(page.getByRole('heading', { level: 1, name: 'Studio' })).toBeVisible();
 
-  // The role chosen at registration is the one the account has.
+  // The role chosen at registration is the one the account has, and the name chosen
+  // behind the link is the one in its addresses.
   await openSettings(page);
   await expect(page.getByText('Your role: Teacher')).toBeVisible();
+  await expect(page.getByText(`Your name in addresses: ${handle}.`)).toBeVisible();
 
   // The session survives a reload, and the password works on its own afterwards.
   await page.reload();

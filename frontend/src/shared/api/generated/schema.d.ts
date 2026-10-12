@@ -36,9 +36,9 @@ export interface paths {
         };
         /**
          * Check Handle
-         * @description What the registration form asks while it is filled in.
+         * @description What the page that finishes a registration asks while it is filled in.
          *
-         *     With `handle`: whether an account registering now could take it. Otherwise a
+         *     With `handle`: whether an account choosing one now could take it. Otherwise a
          *     free handle made from `name`. Handles are public (every address of an author
          *     starts with one), so saying which are taken gives nothing away.
          */
@@ -84,9 +84,9 @@ export interface paths {
          * Verify Email
          * @description Confirm the address a link was mailed to.
          *
-         *     An account without a password gets the one sent here and is signed in at once:
-         *     the request proves the mailbox is theirs and carries the password they chose.
-         *     An account that has a password is only confirmed, and signs in as usual.
+         *     An account without a password gets the one sent here, and its handle, and is
+         *     signed in at once: the request proves the mailbox is theirs and carries what
+         *     they chose. An account that has a password is only confirmed, and signs in as usual.
          */
         post: operations["verify_email"];
         delete?: never;
@@ -1362,8 +1362,11 @@ export interface components {
             email: string;
             /** Displayname */
             displayName: string;
-            /** Handle */
-            handle: string;
+            /**
+             * Handle
+             * @description None until the account's link has been opened
+             */
+            handle: string | null;
             /**
              * Role
              * @enum {string}
@@ -2688,8 +2691,8 @@ export interface components {
         };
         /**
          * RegisterIn
-         * @description No password here: it is chosen after opening the link mailed to the address,
-         *     so only whoever reads that mailbox can set it.
+         * @description No password and no handle here: both are chosen after opening the link mailed
+         *     to the address, so only whoever reads that mailbox can set them.
          */
         RegisterIn: {
             /**
@@ -2699,11 +2702,6 @@ export interface components {
             email: string;
             /** Displayname */
             displayName: string;
-            /**
-             * Handle
-             * @description The account in addresses. Made from the name when left out; it cannot be changed afterwards
-             */
-            handle?: string | null;
             /**
              * Locale
              * @default en
@@ -3326,11 +3324,18 @@ export interface components {
         VerificationOut: {
             /** Email */
             email: string;
+            /** Displayname */
+            displayName: string;
             /**
              * Passwordrequired
              * @description The account has no password yet: one must be sent with the confirmation
              */
             passwordRequired: boolean;
+            /**
+             * Handle
+             * @description With `passwordRequired`: a free handle made from the name, which the account gets unless another is sent. Otherwise the handle it has
+             */
+            handle: string | null;
         };
         /**
          * VerifiedOut
@@ -3349,6 +3354,11 @@ export interface components {
              * @description Required when the account has no password yet, refused otherwise
              */
             password?: string | null;
+            /**
+             * Handle
+             * @description The account in addresses, chosen with the password; made from the name when left out. It cannot be changed afterwards. Refused for an account that already has one
+             */
+            handle?: string | null;
         };
         /**
          * LocalizedText

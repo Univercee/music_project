@@ -70,54 +70,21 @@ class AuthService:
     async def register(self, data: RegisterIn) -> None:
         """Mail the address a link through which its account gets a password.
 
-        The account is created without one, so nobody can sign in as it until the
-        link is opened: whoever reads the mailbox chooses the password, not whoever
-        typed the address. Nothing is returned and nothing is raised for an address
-        that is already known, so the answer does not tell which addresses are.
+        The account is created without a password and without a handle: nobody can
+        sign in as it, and it holds no name, until the link is opened. Whoever reads
+        the mailbox chooses both, not whoever typed the address. Nothing is returned
+        and nothing is raised for an address that is already known, so the answer
+        does not tell which addresses are.
         """
         email = data.email.lower()
         name = data.display_name.strip()
         role = ROLE_TEACHER if data.role == ROLE_TEACHER else ROLE_STUDENT
         user = await self.find_by_email(email)
         if user is None:
-            await self._create(data, email, name, role)
-            return
-        handle = await self._handle_for(data.handle, name, user)
-        if not _awaits_password(user):
-            # The address has an account that somebody can sign in to (or could, before
-            # this release): it is neither changed nor written to.
-            return
-        # Nobody has opened a link yet. The newest request is the one to believe: the
-        # earlier one may have been a typo, or somebody else's.
-        user.display_name = name
-        user.handle = handle
-        user.locale = data.locale
-        self.assign_role(user, role)
-        try:
-            await self._session.commit()
-        except IntegrityError:
-            # The handle was free a moment ago and is somebody's now.
-            await self._session.rollback()
-            raise _handle_taken() from None
-        await self._send_again(user)
-
-    async def _create(self, data: RegisterIn, email: str, name: str, role: str) -> None:
-        """Make the account of a new address and mail it its link.
-
-        Two things can be taken by a request racing this one, and they are told
-        apart. The address: then that request registered it and mails the link, and
-        this one has nothing left to do. The handle: one that was asked for is
-        refused as taken; one that was made from the name is made again, since
-        people of the same name who register at the same moment are each owed an
-        account (they were silently left without one).
-        """
-        for _ in range(_HANDLE_TRIES):
-            handle = await self._handle_for(data.handle, name, None)
             user = User(
                 email=email,
                 password_hash=UNUSABLE_PASSWORD,
                 display_name=name,
-                handle=handle,
                 locale=data.locale,
                 # Written explicitly: the column keeps a database default for the previous
                 # release, whose accounts never had to be confirmed.
@@ -128,40 +95,26 @@ class AuthService:
             try:
                 await self._session.flush()
             except IntegrityError:
+                # A request racing this one registered the address and mails the link.
                 await self._session.rollback()
-                if await self.find_by_email(email) is not None:
-                    return
-                if data.handle is not None:
-                    raise _handle_taken() from None
-                continue
+                return
             metrics.REGISTRATIONS.labels(user.role).inc()
             await self.send_verification(user)
             return
-        raise ConflictError("could not find a free handle; try again", code="try_again")
-
-    async def _handle_for(self, chosen: str | None, name: str, user: User | None) -> str:
-        """The handle a registration gets: the one asked for if it can be had, else one
-        made from the name.
-
-        An account that already signs in keeps its handle whatever is asked: for it
-        the answer is "taken", the same as for anybody else's, so that asking tells
-        nothing about which address has which handle.
-        """
-        waiting = user is not None and _awaits_password(user)
-        if chosen is None:
-            if user is not None and waiting:
-                return user.handle  # asked again without naming one: keep what it had
-            return await handles.suggest(self._session, name)
-        if handles.problem_with(chosen) is not None:
-            raise UnprocessableError("this handle cannot be used", code="handle_reserved")
-        if user is not None and waiting and user.handle == chosen:
-            return chosen
-        if not await handles.is_free(self._session, chosen):
-            raise _handle_taken()
-        return chosen
+        if not _awaits_password(user):
+            # The address has an account that somebody can sign in to (or could, before
+            # this release): it is neither changed nor written to.
+            return
+        # Nobody has opened a link yet. The newest request is the one to believe: the
+        # earlier one may have been a typo, or somebody else's.
+        user.display_name = name
+        user.locale = data.locale
+        self.assign_role(user, role)
+        await self._session.commit()
+        await self._send_again(user)
 
     async def handle_status(self, handle: str) -> tuple[bool, str | None]:
-        """Whether an account registering now could take this handle, and why not."""
+        """Whether an account choosing a handle now could take this one, and why not."""
         if handles.problem_with(handle) is not None:
             return False, "reserved"
         if not await handles.is_free(self._session, handle):
@@ -170,6 +123,50 @@ class AuthService:
 
     async def suggest_handle(self, name: str) -> str:
         return await handles.suggest(self._session, name)
+
+    async def purge_expired_registrations(self) -> int:
+        """Remove the accounts whose address nobody confirmed while the link worked.
+
+        An address typed into the registration form is not an account until its
+        owner opens the link. Left alone, such rows would hold the address (somebody
+        mistyped it, or typed somebody else's) for ever. Once the last link mailed
+        to it has expired the registration is forgotten, and the address can be
+        registered again as if it never had been.
+
+        Only what never had a password goes: the root and the official account wait
+        for their confirmation with one, however long it takes. Returns how many
+        were removed. Safe to run from every replica at once.
+        """
+        alive = (
+            select(EmailVerification.id)
+            .where(
+                EmailVerification.user_id == User.id,
+                EmailVerification.used_at.is_(None),
+                EmailVerification.expires_at > utcnow(),
+            )
+            .exists()
+        )
+        # Older than a link lives: a row a moment old whose link is still being
+        # written is not taken for one without any.
+        ttl = timedelta(hours=self._settings.email_verification_ttl_hours)
+        removed = await self._session.execute(
+            delete(User)
+            .where(
+                User.password_hash == UNUSABLE_PASSWORD,
+                User.email_verified_at.is_(None),
+                User.id != OFFICIAL_USER_ID,
+                User.role != ROLE_ROOT,
+                User.created_at < utcnow() - ttl,
+                ~alive,
+            )
+            .returning(User.id)
+        )
+        count = len(removed.all())
+        await self._session.commit()
+        if count:
+            metrics.REGISTRATIONS_EXPIRED.inc(count)
+            logger.info("removed %d registrations whose link was never opened", count)
+        return count
 
     async def authenticate(self, email: str, password: str) -> User:
         user = await self.find_by_email(email)
@@ -293,12 +290,15 @@ class AuthService:
             raise _invalid_link()
         return user
 
-    async def verify_email(self, token: str, password: str | None = None) -> tuple[User, bool]:
+    async def verify_email(
+        self, token: str, password: str | None = None, handle: str | None = None
+    ) -> tuple[User, bool]:
         """Confirm the address the token was mailed to. A token works once.
 
-        An account registered without a password gets it here, and only here; one
-        that has a password keeps it, whatever is sent. Returns the account and
-        whether its password was set by this call.
+        An account registered without a password gets it here, and only here, and
+        its handle with it: the one asked for if nobody has it, else one made from
+        its name. An account that has a password keeps it, and its handle, whatever
+        is sent. Returns the account and whether its password was set by this call.
         """
         user = await self.verification(token)
         needs_password = user.password_hash == UNUSABLE_PASSWORD
@@ -308,8 +308,37 @@ class AuthService:
             raise UnprocessableError(
                 "this account already has a password", code="password_not_expected"
             )
+        if not needs_password and handle is not None:
+            raise UnprocessableError(
+                "this account already has a handle", code="handle_not_expected"
+            )
+        if handle is not None:
+            if handles.problem_with(handle) is not None:
+                raise UnprocessableError("this handle cannot be used", code="handle_reserved")
+            if not await handles.is_free(self._session, handle):
+                raise _handle_taken()
         # Before the token is spent: hashing is slow, and nothing is held meanwhile.
         password_hash = await hash_password_async(password) if password is not None else None
+        if password_hash is None:
+            return await self._confirm(user, token, None, None), False
+        # Read now: a failed attempt below rolls back, and the row is then stale.
+        name = user.display_name
+        for _ in range(_HANDLE_TRIES):
+            wanted = handle or await handles.suggest(self._session, name)
+            try:
+                return await self._confirm(user, token, password_hash, wanted), True
+            except IntegrityError:
+                # Somebody took the handle between the look and the write. Nothing of
+                # this attempt was kept: the link is as good as it was.
+                await self._session.rollback()
+                if handle is not None:
+                    raise _handle_taken() from None
+        raise ConflictError("could not find a free handle; try again", code="try_again")
+
+    async def _confirm(
+        self, user: User, token: str, password_hash: str | None, handle: str | None
+    ) -> User:
+        """Spend the link and write what it confirms, in one transaction."""
         now = utcnow()
         user_id = await self._session.scalar(
             update(EmailVerification)
@@ -328,6 +357,7 @@ class AuthService:
         owner = [User.id == user_id]
         if password_hash is not None:
             values["password_hash"] = password_hash
+            values["handle"] = handle
             # Two links of one account opened at once: the password is set by one of them.
             owner.append(User.password_hash == UNUSABLE_PASSWORD)
         changed = await self._session.scalar(
@@ -344,7 +374,7 @@ class AuthService:
         )
         await self._session.commit()
         await self._session.refresh(user)
-        return user, password_hash is not None
+        return user
 
     async def require_confirmation_again(self, user: User) -> None:
         """Close the account until its address is confirmed anew, and mail the link."""

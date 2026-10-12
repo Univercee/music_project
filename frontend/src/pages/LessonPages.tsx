@@ -55,7 +55,8 @@ export function LessonPage() {
   const back = useBack(lesson.data?.courseId);
 
   if (lesson.isError || progress.isError) {
-    const missing = errorStatus(lesson.error ?? progress.error) === 404;
+    // 422: the address is not shaped like one, so it names no lesson either.
+    const missing = [404, 422].includes(errorStatus(lesson.error ?? progress.error) ?? 0);
     return <Alert tone="bad">{t(missing ? 'errors.lesson_not_found' : 'errors.loadFailed')}</Alert>;
   }
   if (!lesson.data || !progress.data) return <Spinner label={t('loading')} />;

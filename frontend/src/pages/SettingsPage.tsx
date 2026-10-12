@@ -41,6 +41,10 @@ export function SettingsPage() {
             <p>
               {t('settings.account.role', { role: t(`roles.${user.role}`) })}
             </p>
+            {/* What the addresses of everything the account publishes start with. */}
+            <p className="text-sm text-muted">
+              {t('settings.account.handle', { handle: user.handle })}
+            </p>
             {/* The one change of role an account makes by itself. */}
             {user.role !== 'student' ? null : (
               <>

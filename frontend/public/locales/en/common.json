@@ -93,7 +93,7 @@
       "submit": "Create account",
       "switchPrompt": "Already have an account?",
       "switchLink": "Sign in",
-      "passwordLater": "You will choose a password after opening the link we mail you."
+      "passwordLater": "You will choose a password and your name in addresses after opening the link we mail you."
     },
     "displayName": "Your name",
     "email": "E-mail",
@@ -119,7 +119,7 @@
       "registerAgain": "Register again",
       "password": {
         "title": "Choose a password",
-        "intro": "This finishes creating your account.",
+        "intro": "This finishes creating your account: choose your name in addresses and a password.",
         "repeat": "Repeat the password",
         "mismatch": "The passwords do not match.",
         "submit": "Save and sign in"
@@ -208,6 +208,7 @@
     "account": {
       "title": "Account",
       "role": "Your role: {{role}}",
+      "handle": "Your name in addresses: {{handle}}. It cannot be changed.",
       "becomeTeacher": "Become a teacher",
       "teacherHelp": "Teachers create their own lessons and courses and have students. You go on learning as before."
     },
