@@ -1,13 +1,15 @@
 """Read-only content API.
 
-What a response holds depends only on the stored version of the content and the
-language, so every response carries an ETag: a browser that has it asks again
-cheaply and gets 304. Content can be private, so responses are marked `private`:
-they are for the account that asked and must not be kept by a shared cache.
+Every response carries an ETag: a browser that has it asks again cheaply and gets
+304. The tag is computed from the response itself, so it changes with anything the
+response shows, not only with the content: the name of the author, who is asking,
+whether the course is public. Content can be private, so responses are marked
+`private`: they are for the account that asked and must not be kept by a shared cache.
 """
 
 from __future__ import annotations
 
+import hashlib
 from typing import Annotated
 
 from fastapi import APIRouter, Query, Request, Response
@@ -16,6 +18,13 @@ from pydantic import BaseModel
 from app.auth.deps import CurrentUser
 from app.auth.models import OFFICIAL_USER_ID
 from app.content.access import can_edit, require_view
+from app.content.address import (
+    AuthorPart,
+    CourseOrNone,
+    SlugPart,
+    course_address,
+    lesson_address,
+)
 from app.content.hub import list_catalog, list_shared
 from app.content.models import Glossary
 from app.content.reader import ReaderDep
@@ -40,62 +49,71 @@ _PRIVATE = "private, no-cache"
 _PUBLIC = "public, no-cache"
 
 
-def _cached(request: Request, tag: str, payload: BaseModel, cache_control: str) -> Response:
-    etag = f'"{tag}"'
+def _cached(request: Request, payload: BaseModel, cache_control: str) -> Response:
+    body = payload.model_dump_json(by_alias=True)
+    # Of the body, not of the versions it was built from: a tag put together by hand
+    # leaves out whatever was forgotten (it left out the author's name), and the
+    # browser then keeps showing what is no longer true.
+    etag = f'"{hashlib.sha256(body.encode()).hexdigest()[:32]}"'
     headers = {"ETag": etag, "Cache-Control": cache_control, "Vary": "Accept-Encoding"}
     if etag in request.headers.get("if-none-match", ""):
         return Response(status_code=304, headers=headers)
-    return Response(
-        content=payload.model_dump_json(by_alias=True),
-        media_type="application/json",
-        headers=headers,
-    )
+    return Response(content=body, media_type="application/json", headers=headers)
 
 
-async def _course(
-    request: Request, course_id: str, reader: ReaderDep, user: CurrentUser, lang: str | None
+@router.get("/content/{author}/{course}", response_model=CourseOut)
+async def get_course(
+    request: Request,
+    author: AuthorPart,
+    course: SlugPart,
+    reader: ReaderDep,
+    user: CurrentUser,
+    lang: LangQuery = None,
 ) -> Response:
-    root = await reader.course_root(course_id)
+    """A course: its topics and their lessons, in order."""
+    root = await reader.course_root(course_address(author, course))
     require_view(user.subject, root)
     content = await reader.course(root)
     locale = content.resolve_locale(lang or user.locale)
     mine = can_edit(user.subject, root)
-    course = content.course_out(locale).model_copy(
+    name, handle = await reader.owner(root.owner_id)
+    out = content.course_out(locale).model_copy(
         update={
             "author": AuthorOut(
                 id=root.owner_id,
-                name=await reader.owner_name(root.owner_id),
+                name=name,
+                handle=handle,
                 official=root.owner_id == OFFICIAL_USER_ID,
             ),
             "visibility": root.visibility,
             "can_edit": mine,
         }
     )
-    return _cached(
-        request, f"{content.version}-{root.version}-{locale}-{int(mine)}", course, _PRIVATE
-    )
+    return _cached(request, out, _PRIVATE)
 
 
-@router.get("/content/courses/{course_id}", response_model=CourseOut)
-async def get_course_by_id(
-    request: Request, course_id: str, reader: ReaderDep, user: CurrentUser, lang: LangQuery = None
-) -> Response:
-    """A course: its topics and their lessons, in order."""
-    return await _course(request, course_id, reader, user, lang)
-
-
-@router.get("/content/lessons/{lesson_id}", response_model=LessonOut)
+@router.get("/content/{author}/{course}/{lesson}", response_model=LessonOut)
 async def get_lesson(
-    request: Request, lesson_id: str, reader: ReaderDep, user: CurrentUser, lang: LangQuery = None
+    request: Request,
+    author: AuthorPart,
+    course: CourseOrNone,
+    lesson: SlugPart,
+    reader: ReaderDep,
+    user: CurrentUser,
+    lang: LangQuery = None,
 ) -> Response:
-    """A lesson's theory. Exercises are not included; they come from the attempts API."""
+    """A lesson's theory. Exercises are not included; they come from the attempts API.
+
+    `course` is `-` for a lesson that stands alone.
+    """
+    lesson_id = lesson_address(author, course, lesson)
     root = await reader.lesson_root(lesson_id)
     require_view(user.subject, root)
     content = await reader.load(root)
     locale = content.resolve_locale(lang or user.locale)
     mine = can_edit(user.subject, root)
-    lesson = content.lesson_out(lesson_id, locale).model_copy(update={"can_edit": mine})
-    return _cached(request, f"{content.version}-{locale}-{int(mine)}", lesson, _PRIVATE)
+    out = content.lesson_out(lesson_id, locale).model_copy(update={"can_edit": mine})
+    return _cached(request, out, _PRIVATE)
 
 
 @router.get("/content/glossary", response_model=Glossary)
@@ -107,9 +125,7 @@ async def get_glossary(request: Request, reader: ReaderDep, lang: LangQuery = No
     locale = lang if lang in locales else base if base in locales else None
     if locale is None:
         locale = "en" if "en" in locales else locales[0]
-    return _cached(
-        request, f"{glossaries.revision}-{locale}", glossaries.by_locale[locale], _PUBLIC
-    )
+    return _cached(request, glossaries.by_locale[locale], _PUBLIC)
 
 
 @router.get("/catalog", response_model=CatalogPageOut)

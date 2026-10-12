@@ -130,7 +130,8 @@
   border-radius: 3px;
 }
 
-/* Music glyphs from the SMuFL font that the notation renderer registers. */
+/* Music symbols as text, in the notation font. Use the MusicGlyph component: it is
+   what makes sure the font is loaded. */
 .music-glyph {
   font-family: Bravura, serif;
   line-height: 1;

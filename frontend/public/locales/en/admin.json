@@ -25,9 +25,8 @@
     "test": "Lesson test"
   },
   "fields": {
-    "id": "Id",
-    "idHint": "Lower-case Latin letters, digits and hyphens, for example “minor-scales”. It cannot be changed later: learners' progress refers to it.",
-    "idFixed": "An id cannot be changed: learners' progress refers to it.",
+    "addressNew": "Its address is made from the title when you first save, and stays the same afterwards.",
+    "addressFixed": "Its address was made from its first title and does not change with a new one: learners' progress and every link refer to it.",
     "stepId": "Step id",
     "stepIdHint": "Lower-case Latin letters, digits and hyphens; unique within the lesson.",
     "title": "Title",
@@ -124,7 +123,6 @@
     "content_changed": "Not saved: someone else changed this while you were editing.",
     "fixJson": "Fix the JSON marked in red to continue",
     "invalidJson": "This is not valid JSON: {{message}}",
-    "invalidId": "Enter an id: lower-case Latin letters, digits and hyphens",
     "needsTopic": "Choose the topic for the new lesson in the course structure.",
     "confirmLeave": "There are unsaved changes. Leave without saving?",
     "author_required": "Not saved: only the author can edit this.",

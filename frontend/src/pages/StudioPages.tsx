@@ -12,7 +12,7 @@ import {
 } from 'react-router';
 
 import { ContentTree } from '@/features/content-editor/ContentTree';
-import { SLUG, textIn } from '@/features/content-editor/draft';
+import { textIn } from '@/features/content-editor/draft';
 import {
   EditorEnvProvider,
   useEditorEnv,
@@ -22,10 +22,20 @@ import {
 import { EditorFrame } from '@/features/content-editor/EditorFrame';
 import { CourseForm, LessonForm, TopicForm } from '@/features/content-editor/forms';
 import { LanguagePicker, type Languages } from '@/features/studio/LanguagePicker';
+import {
+  lastPart,
+  NO_COURSE,
+  pageOf,
+  studioOf,
+  useCourseAddress,
+} from '@/shared/lib/address';
 import { PublicationPanel } from '@/features/studio/PublicationPanel';
 import { AccessPanel } from '@/features/teaching/AccessPanel';
 import {
   useCreateCourseMutation,
+  useCreateLessonMutation,
+  useCreateStandaloneLessonMutation,
+  useCreateTopicMutation,
   useGetContentTreeQuery,
   useGetCourseDraftQuery,
   useGetEditorTemplatesQuery,
@@ -76,8 +86,6 @@ function BackToStudio() {
   );
 }
 
-const idProblem = (id: string, message: string) => (SLUG.test(id) ? null : message);
-
 // ----------------------------------------------------------------------- the list
 
 function PublicationBadges({ publication }: { publication: Publication }) {
@@ -101,7 +109,7 @@ function StudioRow({ item }: { item: StudioItem }) {
   const { t } = useTranslation('admin');
   const locale = useContentLocale();
   const title = textIn(item.title, locale, '') || textIn(item.title, item.defaultLocale ?? '', item.id);
-  const to = item.kind === 'course' ? `/studio/courses/${item.id}` : `/studio/lessons/${item.id}`;
+  const to = studioOf(item.id);
   return (
     <Link
       to={to}
@@ -126,44 +134,34 @@ function StudioRow({ item }: { item: StudioItem }) {
   );
 }
 
-/** Start a course: an id, its languages and a title. It begins private and empty. */
+/** Start a course: its languages and a title, which names it. It begins private and empty. */
 function NewCourseForm({ languages, onCancel }: { languages: string[]; onCancel: () => void }) {
   const { t } = useTranslation(['admin', 'common']);
   const navigate = useNavigate();
   const interfaceLocale = useContentLocale();
   const [create, state] = useCreateCourseMutation();
-  const [id, setId] = useState('');
   const [chosen, setChosen] = useState<Languages>(() => {
     const first = languages.includes(interfaceLocale) ? interfaceLocale : (languages[0] ?? '');
     return { locales: [first], defaultLocale: first };
   });
   const [title, setTitle] = useState<Record<string, string>>({});
-  const ready = SLUG.test(id) && Boolean(title[chosen.defaultLocale]?.trim());
+  const ready = Boolean(title[chosen.defaultLocale]?.trim());
   const code = state.error ? (errorCode(state.error) ?? 'unknown') : null;
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
     const result = await create({
-      id,
       locales: chosen.locales,
       defaultLocale: chosen.defaultLocale,
       title: Object.fromEntries(chosen.locales.map((locale) => [locale, title[locale] ?? ''])),
     });
-    if ('data' in result && result.data) await navigate(`/studio/courses/${result.data.id}`);
+    if ('data' in result && result.data) await navigate(studioOf(result.data.id));
   };
 
   return (
     <Card>
       <form className="space-y-4" onSubmit={(event) => void onSubmit(event)}>
         <h2 className="text-lg font-semibold">{t('studio.newCourse')}</h2>
-        <TextField
-          label={t('fields.id')}
-          value={id}
-          onChange={(event) => setId(event.target.value)}
-          hint={t('fields.idHint')}
-          className="max-w-xl"
-          required
-        />
         <LanguagePicker available={languages} value={chosen} onChange={setChosen} />
         {chosen.locales.map((locale) => (
           <TextField
@@ -175,6 +173,7 @@ function NewCourseForm({ languages, onCancel }: { languages: string[]; onCancel:
             className="max-w-xl"
           />
         ))}
+        <p className="text-sm text-muted">{t('fields.addressNew')}</p>
         {code ? (
           <Alert tone="bad" live>
             {t(`common:errors.${code}`, { defaultValue: t('common:errors.unknown') })}
@@ -283,7 +282,7 @@ function useExerciseTools(): Pick<EditorEnv, 'exerciseTypes' | 'preview'> {
 /** Frame of the course editor: the course tree beside whatever is being edited. */
 export function CourseLayout() {
   const { t } = useTranslation(['admin', 'common']);
-  const { courseId = '' } = useParams();
+  const courseId = useCourseAddress();
   const tree = useGetContentTreeQuery(courseId);
   const templates = useGetEditorTemplatesQuery(tree.data?.locales ?? [], { skip: !tree.data });
   const tools = useExerciseTools();
@@ -316,7 +315,7 @@ export function CourseLayout() {
       <BackToStudio />
       <div className="grid items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <aside className="lg:sticky lg:top-4">
-          <ContentTree tree={tree.data} base={`/studio/courses/${courseId}`} />
+          <ContentTree tree={tree.data} base={studioOf(courseId)} />
         </aside>
         <div className="min-w-0">
           <Outlet context={tree.data} />
@@ -365,7 +364,7 @@ function useCreationReport(ready: boolean): SaveOut | undefined {
 
 export function CoursePage() {
   const { t } = useTranslation('admin');
-  const { courseId = '' } = useParams();
+  const courseId = useCourseAddress();
   const tree = useOutletContext<Tree>();
   const titles = useTitles();
   const { data, isError, refetch } = useGetCourseDraftQuery(courseId);
@@ -390,7 +389,7 @@ export function CoursePage() {
         }
         onReload={() => void refetch()}
         toolbar={
-          <a href={`/courses/${courseId}`} target="_blank" rel="noreferrer" className={previewLink}>
+          <a href={pageOf(courseId)} target="_blank" rel="noreferrer" className={previewLink}>
             {t('actions.openCourse')}
           </a>
         }
@@ -404,7 +403,9 @@ export function CoursePage() {
 }
 
 export function TopicPage() {
-  const { courseId = '', topicId = '' } = useParams();
+  // The course by its address; the topic by its name in the course, as the tree has it.
+  const courseId = useCourseAddress();
+  const { topic: topicId = '' } = useParams();
   const titles = useTitles();
   const { data, isError, refetch } = useGetTopicDraftQuery({ courseId, id: topicId });
   const [save] = useSaveTopicMutation();
@@ -432,21 +433,19 @@ export function TopicPage() {
 
 export function NewTopicPage() {
   const { t } = useTranslation('admin');
-  const { courseId = '' } = useParams();
+  const courseId = useCourseAddress();
   const navigate = useNavigate();
   const { templates } = useEditorEnv();
-  const [save] = useSaveTopicMutation();
+  const [create] = useCreateTopicMutation();
 
   return (
     <EditorFrame<DraftTopic>
       heading={t('new.topic')}
       source={templates.topic}
-      blocked={(draft) => idProblem(draft.id, t('status.invalidId'))}
-      save={(topic, dryRun) =>
-        save({ courseId, id: topic.id, body: { baseRevision: null, topic }, dryRun })
-      }
-      onSaved={(topic, saved) =>
-        void navigate(`/studio/courses/${courseId}/topics/${topic.id}`, {
+      save={(topic, dryRun) => create({ courseId, body: { topic }, dryRun })}
+      // The server named it, after its title: go to where it now is.
+      onSaved={(_topic, saved) =>
+        void navigate(`${studioOf(courseId)}/topics/${lastPart(saved.id)}`, {
           replace: true,
           state: { saved },
         })
@@ -459,7 +458,8 @@ export function NewTopicPage() {
 
 export function LessonPage() {
   const { t } = useTranslation('admin');
-  const { courseId = '', lessonId = '' } = useParams();
+  const courseId = useCourseAddress();
+  const { lesson: lessonId = '' } = useParams();
   const titles = useTitles();
   const { data, isError, refetch } = useGetLessonDraftQuery({ courseId, id: lessonId });
   const [save] = useSaveLessonMutation();
@@ -473,17 +473,17 @@ export function LessonPage() {
       source={data.lesson}
       created={created}
       save={(lesson, dryRun) =>
-        save({
-          courseId,
-          id: lessonId,
-          body: { baseRevision: data.revision, topicId: data.topicId, lesson },
-          dryRun,
-        })
+        save({ courseId, id: lessonId, body: { baseRevision: data.revision, lesson }, dryRun })
       }
       onReload={() => void refetch()}
       toolbar={
         // The author can open any lesson, hidden ones too: this is the preview.
-        <a href={`/lessons/${lessonId}`} target="_blank" rel="noreferrer" className={previewLink}>
+        <a
+          href={pageOf(`${courseId}/${lessonId}`)}
+          target="_blank"
+          rel="noreferrer"
+          className={previewLink}
+        >
           {t('actions.open')}
         </a>
       }
@@ -495,12 +495,12 @@ export function LessonPage() {
 
 export function NewLessonPage() {
   const { t } = useTranslation('admin');
-  const { courseId = '' } = useParams();
+  const courseId = useCourseAddress();
   const navigate = useNavigate();
   const tree = useOutletContext<Tree>();
   const titles = useTitles();
   const { templates } = useEditorEnv();
-  const [save] = useSaveLessonMutation();
+  const [create] = useCreateLessonMutation();
   const topicId = useSearchParams()[0].get('topic') ?? '';
 
   if (!tree.topics.some((topic) => topic.id === topicId)) {
@@ -511,12 +511,9 @@ export function NewLessonPage() {
       key={topicId}
       heading={t('new.lesson', { topic: titles.topics[topicId] })}
       source={templates.lesson}
-      blocked={(draft) => idProblem(draft.id, t('status.invalidId'))}
-      save={(lesson, dryRun) =>
-        save({ courseId, id: lesson.id, body: { baseRevision: null, topicId, lesson }, dryRun })
-      }
-      onSaved={(lesson, saved) =>
-        void navigate(`/studio/courses/${courseId}/lessons/${lesson.id}`, {
+      save={(lesson, dryRun) => create({ courseId, body: { topicId, lesson }, dryRun })}
+      onSaved={(_lesson, saved) =>
+        void navigate(`${studioOf(courseId)}/lessons/${lastPart(saved.id)}`, {
           replace: true,
           state: { saved },
         })
@@ -529,10 +526,11 @@ export function NewLessonPage() {
 
 // ---------------------------------------------------------- a lesson that stands alone
 
-/** `/studio/lessons/:lessonId`: a lesson outside any course. */
+/** `/studio/:author/-/:lesson`: a lesson outside any course. */
 export function StandaloneLessonPage() {
   const { t } = useTranslation('admin');
-  const { lessonId = '' } = useParams();
+  const { author = '', lesson = '' } = useParams();
+  const lessonId = `${author}/${NO_COURSE}/${lesson}`;
   const { data, isError, refetch } = useGetStandaloneLessonQuery(lessonId);
   const templates = useGetEditorTemplatesQuery(data?.locales ?? [], { skip: !data });
   const tools = useExerciseTools();
@@ -585,7 +583,7 @@ export function StandaloneLessonPage() {
           }
           onReload={() => void refetch()}
           toolbar={
-            <a href={`/lessons/${lessonId}`} target="_blank" rel="noreferrer" className={previewLink}>
+            <a href={pageOf(lessonId)} target="_blank" rel="noreferrer" className={previewLink}>
               {t('actions.open')}
             </a>
           }
@@ -644,7 +642,7 @@ function NewStandaloneLessonEditor({ languages }: { languages: Languages }) {
   const navigate = useNavigate();
   const templates = useGetEditorTemplatesQuery(languages.locales);
   const tools = useExerciseTools();
-  const [save] = useSaveStandaloneLessonMutation();
+  const [create] = useCreateStandaloneLessonMutation();
 
   const env = useMemo(
     () => (templates.data ? { ...languages, templates: templates.data, ...tools } : null),
@@ -664,12 +662,9 @@ function NewStandaloneLessonEditor({ languages }: { languages: Languages }) {
       <EditorFrame<DraftLesson>
         heading={t('new.standaloneLesson')}
         source={env.templates.lesson}
-        blocked={(draft) => idProblem(draft.id, t('status.invalidId'))}
-        save={(lesson, dryRun) =>
-          save({ id: lesson.id, body: { baseRevision: null, lesson, ...languages }, dryRun })
-        }
-        onSaved={(lesson, saved) =>
-          void navigate(`/studio/lessons/${lesson.id}`, { replace: true, state: { saved } })
+        save={(lesson, dryRun) => create({ body: { lesson, ...languages }, dryRun })}
+        onSaved={(_lesson, saved) =>
+          void navigate(studioOf(saved.id), { replace: true, state: { saved } })
         }
       >
         {(draft, change) => <LessonForm draft={draft} onChange={change} isNew standalone />}

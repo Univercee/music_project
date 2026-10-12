@@ -59,6 +59,7 @@ function show(path: string, routes: Record<string, Route>) {
         id: 'me',
         email: 'me@example.com',
         displayName: 'Me',
+        handle: 'me',
         locale: 'en',
         role: 'teacher',
         permissions: [],
@@ -74,7 +75,7 @@ function show(path: string, routes: Record<string, Route>) {
       { path: '/teaching/inbox', element: <InboxPage /> },
       { path: '/teaching/inbox/:submissionId', element: <InboxResultPage /> },
       { path: '/panel/:id', element: <SubmissionPanel attemptId="a1" /> },
-      { path: '/lessons/:id', element: <p>the lesson</p> },
+      { path: '/:author/:course/:lesson', element: <p>the lesson</p> },
     ],
     { initialEntries: [path] },
   );
@@ -91,10 +92,10 @@ const keys = (calls: { key: string }[]) => calls.map((call) => call.key);
 const summary: AttemptSummary = {
   id: 'a1',
   kind: 'lesson_test',
-  targetId: 'notes',
+  targetId: 'anna/basics/notes',
   title: 'Notes on the staff',
   rootKind: 'course',
-  rootId: 'basics',
+  rootId: 'anna/basics',
   score: 0.9,
   passed: true,
   passScore: 0.8,
@@ -106,7 +107,7 @@ const failed: AttemptSummary = {
   ...summary,
   id: 'a0',
   kind: 'topic_check',
-  targetId: 'topic',
+  targetId: 'anna/basics/topic',
   title: 'Basics of music notation',
   score: 0.5,
   passed: false,
@@ -121,7 +122,7 @@ const exercise: PublicExercise = {
 const attempt: AttemptOut = {
   id: 'a1',
   kind: 'lesson_test',
-  targetId: 'notes',
+  targetId: 'anna/basics/notes',
   status: 'finished',
   feedback: 'on_finish',
   passScore: 0.8,
@@ -225,7 +226,7 @@ describe('a finished run opened from the history', () => {
     expect(review.queryByRole('button', { name: /Check|Answer|Submit/ })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Open the lesson' })).toHaveAttribute(
       'href',
-      '/lessons/notes',
+      '/anna/basics/notes',
     );
     expect(screen.getByRole('link', { name: /History/ })).toHaveAttribute('href', '/history');
   });

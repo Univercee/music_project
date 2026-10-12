@@ -24,6 +24,7 @@ from sqlalchemy import select, text
 
 from app.attempts.models import Attempt
 from app.auth.bootstrap import ensure_accounts
+from app.auth.handles import RESERVED
 from app.auth.models import OFFICIAL_USER_ID
 from app.content.provider import ContentCache
 from app.content.repository import ContentBundle, FsContentRepository
@@ -41,6 +42,17 @@ ROOT_PASSWORD = "root password for tests"
 OFFICIAL_EMAIL = "official@example.com"
 OFFICIAL_PASSWORD = "official password for tests"
 LEARNER_EMAIL = "anna@example.com"
+# The official account is named after the product, and so is its handle; the course
+# it publishes is the one in the content directory.
+OFFICIAL_HANDLE = "projectmusic"
+COURSE = f"{OFFICIAL_HANDLE}/solfeggio-basics"
+
+
+def handle_of(email: str) -> str:
+    """The handle `register` gives an account: the name of its mailbox."""
+    name = email.lower().split("@")[0].replace(".", "-").replace("_", "-")
+    # Where that is not a handle anyone may have ("a", "admin"), something close.
+    return name if len(name) >= 3 and name not in RESERVED else f"{name}-account"
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
@@ -162,7 +174,14 @@ async def register(
     signs the client in (it keeps the session cookie); returns authenticating headers."""
     response = await client.post(
         "/api/v1/auth/register",
-        json={"email": email, "displayName": "Anna", "locale": "en", "role": role},
+        json={
+            "email": email,
+            "displayName": "Anna",
+            # Named, so that addresses in tests do not depend on who registered first.
+            "handle": handle_of(email),
+            "locale": "en",
+            "role": role,
+        },
     )
     assert response.status_code == 201, response.text
     app: FastAPI = client._transport.app  # type: ignore[attr-defined]
@@ -190,6 +209,56 @@ async def author(app: FastAPI, client: httpx.AsyncClient) -> dict[str, str]:
 async def auth(client: httpx.AsyncClient) -> dict[str, str]:
     """Headers of an ordinary learner."""
     return await register(client)
+
+
+def filled(node: Any, text: str = "Text") -> Any:
+    """A template with every empty text written, as an author would."""
+    if isinstance(node, dict):
+        if "$t" in node:
+            return {"$t": dict.fromkeys(node["$t"], text)}
+        return {key: filled(value, text) for key, value in node.items()}
+    return [filled(item, text) for item in node] if isinstance(node, list) else node
+
+
+def titled(name: str) -> str:
+    """A title that the application turns into this name: "my-lesson" -> "My lesson"."""
+    return name.replace("-", " ").capitalize()
+
+
+async def private_lesson(
+    client: httpx.AsyncClient, teacher: dict[str, str], name: str = "my-lesson"
+) -> str:
+    """A teacher writes a lesson outside any course. Returns its address, which the
+    application makes from the teacher's handle and the title: `teacher/-/my-lesson`."""
+    templates = (
+        await client.get("/api/v1/authoring/templates", headers=teacher, params={"locales": ["en"]})
+    ).json()
+    draft = filled(templates["lesson"])
+    draft["title"]["$t"]["en"] = titled(name)
+    saved = await client.post(
+        "/api/v1/authoring/lessons",
+        headers=teacher,
+        json={"locales": ["en"], "defaultLocale": "en", "lesson": draft},
+    )
+    assert saved.status_code == 200, saved.text
+    address: str = saved.json()["id"]
+    assert address.endswith(f"/-/{name}"), address
+    return address
+
+
+async def private_course(
+    client: httpx.AsyncClient, teacher: dict[str, str], name: str = "my-course"
+) -> str:
+    """A teacher starts a course. Returns its address: `teacher/my-course`."""
+    created = await client.post(
+        "/api/v1/authoring/courses",
+        headers=teacher,
+        json={"locales": ["en"], "defaultLocale": "en", "title": {"en": titled(name)}},
+    )
+    assert created.status_code == 201, created.text
+    address: str = created.json()["id"]
+    assert address.endswith(f"/{name}"), address
+    return address
 
 
 async def solution_for(app: FastAPI, attempt_id: str, index: int) -> dict[str, Any]:

@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import {
   API,
+  authoringOf,
   AUTHOR,
   COURSE,
   openCourse,
@@ -50,7 +51,7 @@ test('the author finds everything unlocked and moves through a lesson freely', a
   await expect(page.getByRole('heading', { level: 1, name: 'Tapping a rhythm' })).toBeVisible();
 
   // Tests are open too.
-  await page.goto('/topics/notation-basics/check');
+  await page.goto(`/${COURSE.id}/topics/notation-basics/check`);
   await expect(page.getByRole('navigation', { name: 'Exercises of the test' })).toBeVisible();
 });
 
@@ -70,31 +71,34 @@ test('the author writes a lesson; learners do not see it while it is hidden', as
 
   const save = page.getByRole('button', { name: 'Save' });
   const state = page.getByTestId('draft-state');
-  await expect(state).toHaveText(/Enter an id/);
-  await expect(save).toBeDisabled();
-  await page.getByLabel('Id', { exact: true }).fill(id);
+  // Nobody types an identifier: the lesson will be named after its title.
+  await expect(page.getByLabel('Id', { exact: true })).toHaveCount(0);
+  await expect(page.getByText(/Its address is made from the title/)).toBeVisible();
   await expect(page.getByLabel('Hidden from learners')).toBeChecked(); // new lessons start hidden
 
-  // Saved too early: the server says what is missing, and where.
+  // Saved too early, with a title in one language only: the server says what is
+  // missing, and where.
+  await page.getByLabel('Title (RU)').fill(`Аккорды ${id}`);
   await save.click();
   await expect(page.getByText('Not saved: the content has errors.')).toBeVisible();
   await expect(page.getByText(/lesson\.json/).first()).toBeVisible();
 
   // Write it: a title in two languages, and the text of the first step in one.
   await page.getByLabel('Title (EN)').fill(title);
-  await page.getByLabel('Title (RU)').fill(`Аккорды ${id}`);
   await page.getByRole('button', { name: /^Step 1\./ }).click();
   await page.getByLabel('Text (EN)').fill('A **chord** is three or more notes: {{note:C4}} and friends.');
   await save.click();
 
   await expect(page.getByText('Saved. Learners see the new version now.')).toBeVisible();
-  await expect(page).toHaveURL(new RegExp(`/studio/courses/${COURSE.id}/lessons/${id}$`));
+  // It is edited from now on where the server put it: named after its English title.
+  const name = `chords-${id}`;
+  await expect(page).toHaveURL(new RegExp(`/studio/${COURSE.id}/lessons/${name}$`));
   // Languages left empty are allowed, and pointed out.
   await expect(page.getByText(/\[zh\]/).first()).toBeVisible();
   const entry = tree.getByRole('link', { name: new RegExp(title) });
   await expect(entry).toContainText('hidden');
   await expect(state).toHaveText('No unsaved changes');
-  await expect(page.getByLabel('Id', { exact: true })).toBeDisabled(); // permanent from now on
+  await expect(page.getByText(/does not change with a new one/)).toBeVisible(); // permanent
 
   // Edit it again: a second step, added from a template and reordered.
   await page.getByRole('button', { name: '+ Practice step' }).click();
@@ -108,8 +112,10 @@ test('the author writes a lesson; learners do not see it while it is hidden', as
   await expect(state).toHaveText('No unsaved changes');
   await expect(page.getByRole('button', { name: /^Step 1\. Read a note \(practice\)/ })).toBeVisible();
 
-  // The author can open the hidden lesson as a learner would see it.
-  await page.goto(`/lessons/${id}`);
+  // The author can open the hidden lesson as a learner would see it: at its address,
+  // which is that of the course and then its own name.
+  const lesson = `${COURSE.id}/${name}`;
+  await page.goto(`/${lesson}`);
   await expect(page.getByText(title)).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: 'Read a note' })).toBeVisible();
   await expect(page.getByText('Exercise 1 of 4')).toBeVisible();
@@ -125,11 +131,11 @@ test('the author writes a lesson; learners do not see it while it is hidden', as
   await expect(learner.getByRole('link', { name: /Notes on the staff/ })).toBeVisible();
   await expect(learner.getByText(title)).toHaveCount(0);
   await expect(learner.getByRole('link', { name: 'Studio' })).toHaveCount(0);
-  await learner.goto(`/studio/courses/${COURSE.id}`);
+  await learner.goto(`/studio/${COURSE.id}`);
   await expect(learner).toHaveURL(/\/$/);
-  await learner.goto(`/lessons/${id}`);
+  await learner.goto(`/${lesson}`);
   await expect(learner.getByText(/still locked/)).toBeVisible();
-  const refused = await context.request.get(`${API}/authoring/courses/${COURSE.id}`);
+  const refused = await context.request.get(`${API}/authoring/${COURSE.id}`);
   expect(refused.status()).toBe(401); // no token at all: the API does not rely on the pages
   await context.close();
 });
@@ -180,7 +186,6 @@ test('a teacher publishes a lesson of their own and a learner takes it from the 
   await expect(page.getByRole('checkbox', { name: 'English' })).toBeChecked();
   await page.getByRole('button', { name: 'Continue' }).click();
 
-  await page.getByLabel('Id', { exact: true }).fill(id);
   await page.getByLabel('Title (EN)').fill(title);
   // Written in one language, so there is one field per text.
   await expect(page.getByLabel('Title (RU)')).toHaveCount(0);
@@ -188,7 +193,10 @@ test('a teacher publishes a lesson of their own and a learner takes it from the 
   await page.getByLabel('Text (EN)').fill('A **triad** has three notes.');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Saved. Learners see the new version now.')).toBeVisible();
-  await expect(page).toHaveURL(new RegExp(`/studio/lessons/${id}$`));
+  // Its address: the teacher's handle, "-" where a course would be, and a name made
+  // from the title. The handle was made from the teacher's name when they registered.
+  await expect(page).toHaveURL(new RegExp(`/studio/test-learner(-\\d+)?/-/triads-${id}$`));
+  const lesson = new URL(page.url()).pathname.replace('/studio/', '');
 
   // It is private until its author decides otherwise.
   await expect(page.getByTestId('visibility')).toHaveText('Private');
@@ -196,7 +204,7 @@ test('a teacher publishes a lesson of their own and a learner takes it from the 
   const learner = await context.newPage();
   await register(learner);
   await expect(learner.getByRole('link', { name: new RegExp(title) })).toHaveCount(0);
-  await learner.goto(`/lessons/${id}`);
+  await learner.goto(`/${lesson}`);
   await expect(learner.getByText('There is no such lesson.')).toBeVisible();
 
   await page.getByRole('button', { name: 'Make public' }).click();
@@ -213,10 +221,10 @@ test('a teacher publishes a lesson of their own and a learner takes it from the 
   await expect(learner.getByRole('link', { name: 'Take the lesson test' })).toBeVisible();
 
   // Nobody but its author edits it: the learner has no studio, and another teacher's is their own.
-  await learner.goto(`/studio/lessons/${id}`);
+  await learner.goto(`/studio/${lesson}`);
   await expect(learner).toHaveURL(/\/$/);
   const other = await registerViaApi(request, uniqueEmail(), 'teacher');
-  const foreign = await request.get(`${API}/authoring/lessons/${id}`, { headers: other });
+  const foreign = await request.get(authoringOf(lesson), { headers: other });
   expect(foreign.status()).toBe(403);
 
   // Withdrawn by its author, it disappears from the hub again.
@@ -236,14 +244,14 @@ test('a teacher starts a course of their own', async ({ page, request }) => {
   await page.getByRole('link', { name: 'Studio' }).click();
 
   await page.getByRole('button', { name: 'New course' }).click();
-  await page.getByLabel('Id', { exact: true }).fill(id);
+  await expect(page.getByLabel('Id', { exact: true })).toHaveCount(0);
   await page.getByRole('checkbox', { name: 'Русский' }).check();
   await page.getByLabel('Title (EN)').fill(`Harmony ${id}`);
   await page.getByLabel('Title (RU)').fill(`Гармония ${id}`);
   await page.getByRole('button', { name: 'Create' }).click();
 
   // The editor of the new course: empty, private, in the two languages chosen.
-  await expect(page).toHaveURL(new RegExp(`/studio/courses/${id}$`));
+  await expect(page).toHaveURL(new RegExp(`/studio/test-learner(-\\d+)?/harmony-${id}$`));
   await expect(page.getByTestId('visibility')).toHaveText('Private');
   await expect(page.getByLabel('Title (RU)')).toHaveValue(`Гармония ${id}`);
   await expect(page.getByLabel('Title (ZH)')).toHaveCount(0);
@@ -251,10 +259,10 @@ test('a teacher starts a course of their own', async ({ page, request }) => {
 
   // A topic is added from the course structure.
   await page.getByRole('link', { name: '+ Add a topic' }).click();
-  await page.getByLabel('Id', { exact: true }).fill(`${id}-topic`);
   await page.getByLabel('Title (EN)').fill('First topic');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Saved. Learners see the new version now.')).toBeVisible();
+  await expect(page).toHaveURL(/\/harmony-[^/]+\/topics\/first-topic$/);
   const tree = page.getByRole('navigation', { name: 'Course structure' });
   await expect(tree.getByRole('link', { name: /First topic/ })).toBeVisible();
 

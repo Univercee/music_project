@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import {
+  lessonOf,
   openCourse,
   openSettings,
   registerViaApi,
@@ -13,7 +14,7 @@ test('a term in a lesson explains itself and leads to the glossary', async ({ pa
   const email = uniqueEmail();
   await registerViaApi(request, email);
   await signIn(page, email);
-  await page.goto('/lessons/notes-on-the-staff');
+  await page.goto(`/${lessonOf('notes-on-the-staff')}`);
 
   // The theory marks the word; pointing at it says what it means.
   const staff = page.locator('.prose-lesson [data-term="term:staff"]').first();
@@ -55,7 +56,7 @@ test('a question marks its terms without explaining them', async ({ page, reques
   const email = uniqueEmail();
   await registerViaApi(request, email);
   await signIn(page, email);
-  await page.goto('/lessons/notes-on-the-staff/test');
+  await page.goto(`/${lessonOf('notes-on-the-staff')}/test`);
 
   const prompt = page.getByRole('heading', { level: 2 });
   await expect(prompt).toBeVisible();
@@ -95,7 +96,7 @@ test('terms explain themselves outside theory too, and the learner can turn all 
   await marks.click();
   await expect(marks).toHaveAttribute('aria-checked', 'false');
 
-  await page.goto('/lessons/notes-on-the-staff');
+  await page.goto(`/${lessonOf('notes-on-the-staff')}`);
   await expect(page.locator('.prose-lesson').first()).toContainText('Music is written on a staff');
   await expect(page.locator('[data-term]')).toHaveCount(0);
   // The choice is the device's: it is still made after a reload.
@@ -105,7 +106,7 @@ test('terms explain themselves outside theory too, and the learner can turn all 
 
   await openSettings(page);
   await page.getByRole('switch', { name: 'Highlight terms and explain them' }).click();
-  await page.goto('/lessons/notes-on-the-staff');
+  await page.goto(`/${lessonOf('notes-on-the-staff')}`);
   await expect(page.locator('.prose-lesson [data-term="term:staff"]').first()).toBeVisible();
 });
 

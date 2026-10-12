@@ -27,6 +27,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/handle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Check Handle
+         * @description What the registration form asks while it is filled in.
+         *
+         *     With `handle`: whether an account registering now could take it. Otherwise a
+         *     free handle made from `name`. Handles are public (every address of an author
+         *     starts with one), so saying which are taken gives nothing away.
+         */
+        get: operations["check_handle"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/verification": {
         parameters: {
             query?: never;
@@ -242,7 +266,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/content/courses/{course_id}": {
+    "/api/v1/content/{author}/{course}": {
         parameters: {
             query?: never;
             header?: never;
@@ -250,10 +274,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get Course By Id
+         * Get Course
          * @description A course: its topics and their lessons, in order.
          */
-        get: operations["get_course_by_id"];
+        get: operations["get_course"];
         put?: never;
         post?: never;
         delete?: never;
@@ -262,7 +286,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/content/lessons/{lesson_id}": {
+    "/api/v1/content/{author}/{course}/{lesson}": {
         parameters: {
             query?: never;
             header?: never;
@@ -272,6 +296,8 @@ export interface paths {
         /**
          * Get Lesson
          * @description A lesson's theory. Exercises are not included; they come from the attempts API.
+         *
+         *     `course` is `-` for a lesson that stands alone.
          */
         get: operations["get_lesson"];
         put?: never;
@@ -425,7 +451,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/progress/courses/{course_id}": {
+    "/api/v1/progress/{author}/{course}": {
         parameters: {
             query?: never;
             header?: never;
@@ -445,7 +471,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/progress/lessons/{lesson_id}": {
+    "/api/v1/progress/{author}/{course}/{lesson}": {
         parameters: {
             query?: never;
             header?: never;
@@ -454,7 +480,7 @@ export interface paths {
         };
         /**
          * Get Lesson Progress
-         * @description Progress in one lesson, whether it is part of a course or stands alone.
+         * @description Progress in one lesson, whether it is part of a course or stands alone (`-`).
          */
         get: operations["get_lesson_progress"];
         put?: never;
@@ -465,7 +491,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/progress/lessons/{lesson_id}/position": {
+    "/api/v1/progress/{author}/{course}/{lesson}/position": {
         parameters: {
             query?: never;
             header?: never;
@@ -579,7 +605,8 @@ export interface paths {
         put?: never;
         /**
          * Create Course
-         * @description Start a course. It is private and empty until its author says otherwise.
+         * @description Start a course. It is private and empty until its author says otherwise, and
+         *     its address is made from its title.
          */
         post: operations["create_course"];
         delete?: never;
@@ -588,7 +615,69 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/authoring/courses/{course_id}": {
+    "/api/v1/authoring/lessons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Standalone Lesson
+         * @description Start a lesson outside any course: private, in the languages given, at an
+         *     address made from its title.
+         */
+        post: operations["create_standalone_lesson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/authoring/{author}/-/lessons/{lesson}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Standalone Lesson */
+        get: operations["get_standalone_lesson"];
+        /**
+         * Save Standalone Lesson
+         * @description Save a standalone lesson.
+         */
+        put: operations["save_standalone_lesson"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/authoring/{author}/-/lessons/{lesson}/publication": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Publish Standalone Lesson
+         * @description Make the lesson public or private, or withdraw it (archive) and bring it back.
+         */
+        put: operations["publish_standalone_lesson"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/authoring/{author}/{course}": {
         parameters: {
             query?: never;
             header?: never;
@@ -608,7 +697,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/authoring/courses/{course_id}/publication": {
+    "/api/v1/authoring/{author}/{course}/publication": {
         parameters: {
             query?: never;
             header?: never;
@@ -628,7 +717,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/authoring/courses/{course_id}/course": {
+    "/api/v1/authoring/{author}/{course}/course": {
         parameters: {
             query?: never;
             header?: never;
@@ -649,7 +738,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/authoring/courses/{course_id}/topics/{topic_id}": {
+    "/api/v1/authoring/{author}/{course}/topics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Topic
+         * @description Add a topic at the end of the course. It is named after its title.
+         */
+        post: operations["create_topic"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/authoring/{author}/{course}/topics/{topic}": {
         parameters: {
             query?: never;
             header?: never;
@@ -660,7 +769,7 @@ export interface paths {
         get: operations["get_topic_draft"];
         /**
          * Save Topic
-         * @description Save a topic. An id that does not exist yet creates the topic.
+         * @description Save a topic.
          */
         put: operations["save_topic"];
         post?: never;
@@ -670,7 +779,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/authoring/courses/{course_id}/lessons/{lesson_id}": {
+    "/api/v1/authoring/{author}/{course}/lessons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Lesson
+         * @description Add a lesson at the end of the topic `topicId`. It is named after its title.
+         */
+        post: operations["create_lesson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/authoring/{author}/{course}/lessons/{lesson}": {
         parameters: {
             query?: never;
             header?: never;
@@ -681,51 +810,9 @@ export interface paths {
         get: operations["get_lesson_draft"];
         /**
          * Save Lesson
-         * @description Save a lesson of the course. An id that does not exist yet creates it in `topicId`.
+         * @description Save a lesson of the course.
          */
         put: operations["save_lesson"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/authoring/lessons/{lesson_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Standalone Lesson */
-        get: operations["get_standalone_lesson"];
-        /**
-         * Save Standalone Lesson
-         * @description Save a standalone lesson. An id that does not exist yet creates it, private,
-         *     in the languages given.
-         */
-        put: operations["save_standalone_lesson"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/authoring/lessons/{lesson_id}/publication": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Publish Standalone Lesson
-         * @description Make the lesson public or private, or withdraw it (archive) and bring it back.
-         */
-        put: operations["publish_standalone_lesson"];
         post?: never;
         delete?: never;
         options?: never;
@@ -915,7 +1002,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/teaching/grants/{kind}/{resource_id}": {
+    "/api/v1/teaching/grants/{author}/-/{lesson}": {
         parameters: {
             query?: never;
             header?: never;
@@ -923,15 +1010,39 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get Grants
-         * @description Which students may see a private course or standalone lesson of the asker.
+         * Get Lesson Grants
+         * @description Which students may see a private standalone lesson of the asker.
          */
-        get: operations["get_grants"];
+        get: operations["get_lesson_grants"];
         /**
-         * Set Grants
+         * Set Lesson Grants
          * @description Replace the set of students with access. Only the author's own students qualify.
          */
-        put: operations["set_grants"];
+        put: operations["set_lesson_grants"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teaching/grants/{author}/{course}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Course Grants
+         * @description Which students may see a private course of the asker.
+         */
+        get: operations["get_course_grants"];
+        /**
+         * Set Course Grants
+         * @description Replace the set of students with access. Only the author's own students qualify.
+         */
+        put: operations["set_course_grants"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1251,6 +1362,8 @@ export interface components {
             email: string;
             /** Displayname */
             displayName: string;
+            /** Handle */
+            handle: string;
             /**
              * Role
              * @enum {string}
@@ -1438,7 +1551,7 @@ export interface components {
             kind: "practice" | "lesson_test" | "topic_check";
             /**
              * Targetid
-             * @description Lesson id, topic id, or "<lessonId>/<stepId>" for practice
+             * @description The address of a lesson (`author/course/lesson`, with `-` for no course) or of a topic (`author/course/topic`); for practice, of a lesson followed by the step: `author/course/lesson/step`
              */
             targetId: string;
             /**
@@ -1594,6 +1707,11 @@ export interface components {
             /** Name */
             name: string;
             /**
+             * Handle
+             * @description What the addresses of everything they publish start with
+             */
+            handle: string;
+            /**
              * Official
              * @description The account that publishes the official course
              */
@@ -1623,7 +1741,7 @@ export interface components {
             targetKind: "user" | "course" | "lesson";
             /**
              * Targetid
-             * @description A user id, a course id or a lesson id. A lesson of a course stands for its course: content is moderated as a whole
+             * @description A user id, or the address of a course (`author/course`) or of a lesson (`author/course/lesson`). A lesson of a course stands for its course: content is moderated as a whole
              */
             targetId: string;
             /** Reason */
@@ -1680,7 +1798,10 @@ export interface components {
              * @enum {string}
              */
             kind: "course" | "lesson";
-            /** Id */
+            /**
+             * Id
+             * @description Its address, which is also the path of its page
+             */
             id: string;
             /** Title */
             title: string;
@@ -1750,7 +1871,10 @@ export interface components {
          * @description The whole course at a glance, hidden topics and lessons included.
          */
         ContentTreeOut: {
-            /** Id */
+            /**
+             * Id
+             * @description The address of the course: `author/course`
+             */
             id: string;
             publication: components["schemas"]["PublicationOut"];
             /** Contentversion */
@@ -1770,7 +1894,10 @@ export interface components {
         };
         /** CourseOut */
         CourseOut: {
-            /** Id */
+            /**
+             * Id
+             * @description Its address: `author/course`
+             */
             id: string;
             /** Title */
             title: string;
@@ -1803,7 +1930,10 @@ export interface components {
         };
         /** CreatedOut */
         CreatedOut: {
-            /** Id */
+            /**
+             * Id
+             * @description The address of what was created
+             */
             id: string;
         };
         /** DecisionIn */
@@ -1943,6 +2073,21 @@ export interface components {
         GrantsOut: {
             /** Studentids */
             studentIds: string[];
+        };
+        /**
+         * HandleOut
+         * @description A handle, and whether an account registering now could take it.
+         */
+        HandleOut: {
+            /** Handle */
+            handle: string;
+            /** Available */
+            available: boolean;
+            /**
+             * Reason
+             * @description Why not, when it is not available
+             */
+            reason?: ("taken" | "reserved" | "invalid") | null;
         };
         /** Health */
         Health: {
@@ -2124,7 +2269,10 @@ export interface components {
         };
         /** LessonNode */
         LessonNode: {
-            /** Id */
+            /**
+             * Id
+             * @description As the course's documents name it: the last part of its address
+             */
             id: string;
             /** Title */
             title: {
@@ -2135,7 +2283,10 @@ export interface components {
         };
         /** LessonOut */
         LessonOut: {
-            /** Id */
+            /**
+             * Id
+             * @description Its address: `author/course/lesson`, or `author/-/lesson`
+             */
             id: string;
             /**
              * Courseid
@@ -2260,10 +2411,11 @@ export interface components {
             attemptId: string;
             sent: components["schemas"]["SentOut"];
         };
-        /** NewCourseIn */
+        /**
+         * NewCourseIn
+         * @description A course. Its address is made from its title in the default language.
+         */
         NewCourseIn: {
-            /** Id */
-            id: string;
             /** Locales */
             locales: string[];
             /** Defaultlocale */
@@ -2275,6 +2427,39 @@ export interface components {
             title: {
                 [key: string]: string;
             };
+        };
+        /**
+         * NewLessonIn
+         * @description A lesson, added at the end of a topic. Its address is made from its title.
+         */
+        NewLessonIn: {
+            /**
+             * Topicid
+             * @description The topic it goes into, as the tree names it
+             */
+            topicId: string;
+            lesson: components["schemas"]["DraftLesson"];
+        };
+        /**
+         * NewStandaloneLessonIn
+         * @description A lesson outside any course. Its address is made from its title.
+         */
+        NewStandaloneLessonIn: {
+            /**
+             * Locales
+             * @description Fixed afterwards
+             */
+            locales: string[];
+            /** Defaultlocale */
+            defaultLocale: string;
+            lesson: components["schemas"]["DraftLesson"];
+        };
+        /**
+         * NewTopicIn
+         * @description A topic, added at the end of the course. Its address is made from its title.
+         */
+        NewTopicIn: {
+            topic: components["schemas"]["DraftTopic"];
         };
         /** NotationBlockOut */
         NotationBlockOut: {
@@ -2515,6 +2700,11 @@ export interface components {
             /** Displayname */
             displayName: string;
             /**
+             * Handle
+             * @description The account in addresses. Made from the name when left out; it cannot be changed afterwards
+             */
+            handle?: string | null;
+            /**
              * Locale
              * @default en
              */
@@ -2629,18 +2819,18 @@ export interface components {
         SaveLessonIn: {
             /**
              * Baserevision
-             * @description The revision this edit started from; null creates the lesson
+             * @description The revision this edit started from
              */
-            baseRevision?: string | null;
-            /**
-             * Topicid
-             * @description Where a new lesson goes
-             */
-            topicId?: string | null;
+            baseRevision: string;
             lesson: components["schemas"]["DraftLesson"];
         };
         /** SaveOut */
         SaveOut: {
+            /**
+             * Id
+             * @description The address of what was saved. For something new, the address it was given (or, in a dry run, would be given)
+             */
+            id: string;
             /**
              * Saved
              * @description False for a dry run: the draft was only checked
@@ -2660,25 +2850,18 @@ export interface components {
         SaveStandaloneLessonIn: {
             /**
              * Baserevision
-             * @description The revision this edit started from; null creates the lesson
+             * @description The revision this edit started from
              */
-            baseRevision?: string | null;
-            /**
-             * Locales
-             * @description Its languages: required when creating, fixed afterwards
-             */
-            locales?: string[] | null;
-            /** Defaultlocale */
-            defaultLocale?: string | null;
+            baseRevision: string;
             lesson: components["schemas"]["DraftLesson"];
         };
         /** SaveTopicIn */
         SaveTopicIn: {
             /**
              * Baserevision
-             * @description The revision this edit started from; null creates the topic
+             * @description The revision this edit started from
              */
-            baseRevision?: string | null;
+            baseRevision: string;
             topic: components["schemas"]["DraftTopic"];
         };
         /**
@@ -2827,6 +3010,11 @@ export interface components {
          * @description A lesson that stands alone, as its author edits it.
          */
         StandaloneLessonOut: {
+            /**
+             * Id
+             * @description Its address: `author/-/lesson`
+             */
+            id: string;
             /** Revision */
             revision: string;
             /** Locales */
@@ -3035,7 +3223,10 @@ export interface components {
         };
         /** TopicNode */
         TopicNode: {
-            /** Id */
+            /**
+             * Id
+             * @description As the course's documents name it: the last part of its address
+             */
             id: string;
             /** Title */
             title: {
@@ -3083,6 +3274,11 @@ export interface components {
             email: string;
             /** Displayname */
             displayName: string;
+            /**
+             * Handle
+             * @description The account in addresses: /{handle}/{course}/{lesson}
+             */
+            handle: string;
             /** Locale */
             locale: string;
             /**
@@ -4118,6 +4314,76 @@ export interface operations {
             };
         };
     };
+    check_handle: {
+        parameters: {
+            query?: {
+                /** @description A display name: suggest a handle for it */
+                name?: string | null;
+                /** @description A handle somebody typed: can it be had? */
+                handle?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HandleOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     verification: {
         parameters: {
             query?: never;
@@ -4932,7 +5198,7 @@ export interface operations {
             };
         };
     };
-    get_course_by_id: {
+    get_course: {
         parameters: {
             query?: {
                 /** @description Content language; unknown values fall back to the default */
@@ -4940,7 +5206,9 @@ export interface operations {
             };
             header?: never;
             path: {
-                course_id: string;
+                /** @description The author's handle */
+                author: string;
+                course: string;
             };
             cookie?: never;
         };
@@ -5010,7 +5278,11 @@ export interface operations {
             };
             header?: never;
             path: {
-                lesson_id: string;
+                /** @description The author's handle */
+                author: string;
+                /** @description The course, or `-` for a lesson that stands alone */
+                course: string;
+                lesson: string;
             };
             cookie?: never;
         };
@@ -5643,7 +5915,9 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                course_id: string;
+                /** @description The author's handle */
+                author: string;
+                course: string;
             };
             cookie?: never;
         };
@@ -5710,7 +5984,11 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                lesson_id: string;
+                /** @description The author's handle */
+                author: string;
+                /** @description The course, or `-` for a lesson that stands alone */
+                course: string;
+                lesson: string;
             };
             cookie?: never;
         };
@@ -5777,7 +6055,11 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                lesson_id: string;
+                /** @description The author's handle */
+                author: string;
+                /** @description The course, or `-` for a lesson that stands alone */
+                course: string;
+                lesson: string;
             };
             cookie?: never;
         };
@@ -6177,512 +6459,19 @@ export interface operations {
             };
         };
     };
-    get_course_tree: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                course_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ContentTreeOut"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    publish_course: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                course_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PublicationIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PublicationOut"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    get_course_draft: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                course_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CourseDraftOut"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    save_course: {
+    create_standalone_lesson: {
         parameters: {
             query?: {
                 /** @description Check the draft and report problems; save nothing */
                 dryRun?: boolean;
             };
             header?: never;
-            path: {
-                course_id: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SaveCourseIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SaveOut"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    get_topic_draft: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                topic_id: string;
-                course_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TopicDraftOut"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    save_topic: {
-        parameters: {
-            query?: {
-                /** @description Check the draft and report problems; save nothing */
-                dryRun?: boolean;
-            };
-            header?: never;
-            path: {
-                topic_id: string;
-                course_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SaveTopicIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SaveOut"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    get_lesson_draft: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                lesson_id: string;
-                course_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LessonDraftOut"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    save_lesson: {
-        parameters: {
-            query?: {
-                /** @description Check the draft and report problems; save nothing */
-                dryRun?: boolean;
-            };
-            header?: never;
-            path: {
-                lesson_id: string;
-                course_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SaveLessonIn"];
+                "application/json": components["schemas"]["NewStandaloneLessonIn"];
             };
         };
         responses: {
@@ -6747,7 +6536,9 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                lesson_id: string;
+                /** @description The author's handle */
+                author: string;
+                lesson: string;
             };
             cookie?: never;
         };
@@ -6817,7 +6608,9 @@ export interface operations {
             };
             header?: never;
             path: {
-                lesson_id: string;
+                /** @description The author's handle */
+                author: string;
+                lesson: string;
             };
             cookie?: never;
         };
@@ -6888,7 +6681,9 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                lesson_id: string;
+                /** @description The author's handle */
+                author: string;
+                lesson: string;
             };
             cookie?: never;
         };
@@ -6905,6 +6700,739 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicationOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_course_tree: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The author's handle */
+                author: string;
+                course: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentTreeOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    publish_course: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The author's handle */
+                author: string;
+                course: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_course_draft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The author's handle */
+                author: string;
+                course: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseDraftOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_course: {
+        parameters: {
+            query?: {
+                /** @description Check the draft and report problems; save nothing */
+                dryRun?: boolean;
+            };
+            header?: never;
+            path: {
+                /** @description The author's handle */
+                author: string;
+                course: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveCourseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaveOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_topic: {
+        parameters: {
+            query?: {
+                /** @description Check the draft and report problems; save nothing */
+                dryRun?: boolean;
+            };
+            header?: never;
+            path: {
+                /** @description The author's handle */
+                author: string;
+                course: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewTopicIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaveOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_topic_draft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topic: string;
+                /** @description The author's handle */
+                author: string;
+                course: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicDraftOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_topic: {
+        parameters: {
+            query?: {
+                /** @description Check the draft and report problems; save nothing */
+                dryRun?: boolean;
+            };
+            header?: never;
+            path: {
+                topic: string;
+                /** @description The author's handle */
+                author: string;
+                course: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveTopicIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaveOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_lesson: {
+        parameters: {
+            query?: {
+                /** @description Check the draft and report problems; save nothing */
+                dryRun?: boolean;
+            };
+            header?: never;
+            path: {
+                /** @description The author's handle */
+                author: string;
+                course: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewLessonIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaveOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_lesson_draft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson: string;
+                /** @description The author's handle */
+                author: string;
+                course: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonDraftOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_lesson: {
+        parameters: {
+            query?: {
+                /** @description Check the draft and report problems; save nothing */
+                dryRun?: boolean;
+            };
+            header?: never;
+            path: {
+                lesson: string;
+                /** @description The author's handle */
+                author: string;
+                course: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveLessonIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaveOut"];
                 };
             };
             /** @description Unauthorized */
@@ -7702,13 +8230,14 @@ export interface operations {
             };
         };
     };
-    get_grants: {
+    get_lesson_grants: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                kind: "course" | "lesson";
-                resource_id: string;
+                /** @description The author's handle */
+                author: string;
+                lesson: string;
             };
             cookie?: never;
         };
@@ -7770,13 +8299,156 @@ export interface operations {
             };
         };
     };
-    set_grants: {
+    set_lesson_grants: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                kind: "course" | "lesson";
-                resource_id: string;
+                /** @description The author's handle */
+                author: string;
+                lesson: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GrantsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GrantsOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_course_grants: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The author's handle */
+                author: string;
+                course: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GrantsOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    set_course_grants: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The author's handle */
+                author: string;
+                course: string;
             };
             cookie?: never;
         };

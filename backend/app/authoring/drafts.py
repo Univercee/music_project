@@ -75,6 +75,17 @@ def to_draft(document: Any, model: Any, texts: Texts, locales: Sequence[str]) ->
     return document
 
 
+def text_of(node: Any, default_locale: str) -> str:
+    """What a translatable field of a draft says, in the main language or, failing
+    that, in any: what a new thing is named after."""
+    values = node.get(TEXT) if isinstance(node, dict) else None
+    if not isinstance(values, dict):
+        return ""
+    written = [text for text in values.values() if isinstance(text, str) and text.strip()]
+    main = values.get(default_locale)
+    return (main if isinstance(main, str) and main.strip() else (written or [""])[0]).strip()
+
+
 def _declared_keys(node: Any) -> set[str]:
     if isinstance(node, dict):
         own = {node[KEY]} if TEXT in node and isinstance(node.get(KEY), str) else set()

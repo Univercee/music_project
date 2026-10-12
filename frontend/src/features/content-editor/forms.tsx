@@ -36,26 +36,14 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-interface IdFieldProps {
-  value: string;
-  onChange: (value: string) => void;
-  /** Ids are permanent: saved progress refers to them. Only a new document may choose one. */
-  isNew: boolean;
-}
-
-function IdField({ value, onChange, isNew }: IdFieldProps) {
+/**
+ * Where a course, topic or lesson will be found. Nobody types it: it is made from
+ * the title when the thing is first saved, and is the same ever after, since
+ * learners' progress and every link refer to it.
+ */
+function AddressNote({ isNew }: { isNew: boolean }) {
   const { t } = useTranslation('admin');
-  return (
-    <TextInput
-      label={t('fields.id')}
-      hint={isNew ? t('fields.idHint') : t('fields.idFixed')}
-      value={value}
-      disabled={!isNew}
-      invalid={isNew && value !== '' && !SLUG.test(value)}
-      onChange={(next) => onChange(next.trim().toLowerCase())}
-      className="max-w-sm"
-    />
-  );
+  return <p className="text-sm text-muted">{t(isNew ? 'fields.addressNew' : 'fields.addressFixed')}</p>;
 }
 
 // ------------------------------------------------------------------------- steps
@@ -190,12 +178,12 @@ export function LessonForm({
   return (
     <div className="space-y-6">
       <Section title={t('sections.lesson')}>
-        <IdField value={draft.id} isNew={isNew} onChange={(id) => onChange({ ...draft, id })} />
         <LocalizedField
           label={t('fields.title')}
           value={draft.title}
           onChange={(title) => onChange({ ...draft, title })}
         />
+        <AddressNote isNew={isNew} />
         <LocalizedField
           label={t('fields.description')}
           value={draft.description}
@@ -327,12 +315,12 @@ export function TopicForm({
   return (
     <div className="space-y-6">
       <Section title={t('sections.topic')}>
-        <IdField value={draft.id} isNew={isNew} onChange={(id) => onChange({ ...draft, id })} />
         <LocalizedField
           label={t('fields.title')}
           value={draft.title}
           onChange={(title) => onChange({ ...draft, title })}
         />
+        <AddressNote isNew={isNew} />
         <LocalizedField
           label={t('fields.description')}
           value={draft.description}

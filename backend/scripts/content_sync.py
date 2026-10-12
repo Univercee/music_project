@@ -15,7 +15,8 @@ hence `--force`. Both also carry the glossaries, which every course shares.
 is how a release that adds terms or definitions reaches an existing installation.
 Run it once every replica runs that release.
 
-By default they work on the official course; `--course ID` names another one.
+By default they work on the official course; `--course AUTHOR/COURSE` names another
+one by its address.
 
 `import` accepts what the editor accepts, so whatever `export` wrote can be read
 back: a text may lack a translation (a warning), but nothing may be invalid.
@@ -33,10 +34,10 @@ from pathlib import Path
 from sqlalchemy import select
 
 from app.auth.models import OFFICIAL_USER_ID, User
+from app.content.address import course_address
 from app.content.catalog_store import (
     PUBLIC,
     CourseRow,
-    IdTaken,
     LessonRow,
     TopicRow,
     create_course,
@@ -103,10 +104,11 @@ async def export_content(settings: Settings, root: Path, course_id: str | None =
 async def import_content(settings: Settings, root: Path) -> tuple[int, list[str]]:
     """Replace the stored course, and the glossaries, with the directory's.
 
-    The course is the one the directory describes (the id in its course.json). If
-    the database does not have it yet, it is created as a public course of the
-    official account. Returns how many documents were stored and the warnings
-    about them. Content with errors is refused and the database is left as it was.
+    The course is the official account's course of the name the directory gives it
+    (the id in its course.json). If the database does not have it yet, it is created
+    as a public course of that account. Returns how many documents were stored and
+    the warnings about them. Content with errors is refused and the database is left
+    as it was.
     """
     bundle = load_bundle(FsDocuments(root))
     problems = find_problems(bundle, lenient_translations=True)
@@ -116,20 +118,23 @@ async def import_content(settings: Settings, root: Path) -> tuple[int, list[str]
     database = Database(settings)
     try:
         async with database.session_factory() as session, session.begin():
-            course = await get_course(session, bundle.course.id, lock=True)
-            try:
-                if course is not None:
-                    await replace_course(session, course, bundle.documents, None)
-                elif await session.get(User, OFFICIAL_USER_ID) is None:
-                    raise ContentError(
-                        "the official account does not exist yet: start the application once"
-                    )
-                else:
-                    await create_course(
-                        session, bundle.documents, OFFICIAL_USER_ID, visibility=PUBLIC
-                    )
-            except IdTaken as exc:
-                raise ContentError(f"{exc}: ids are shared by all courses") from exc
+            official = await session.get(User, OFFICIAL_USER_ID)
+            if official is None:
+                raise ContentError(
+                    "the official account does not exist yet: start the application once"
+                )
+            course_id = course_address(official.handle, bundle.course.id)
+            course = await get_course(session, course_id, lock=True)
+            if course is not None:
+                await replace_course(session, course, bundle.documents, None)
+            else:
+                await create_course(
+                    session,
+                    bundle.documents,
+                    OFFICIAL_USER_ID,
+                    course_id=course_id,
+                    visibility=PUBLIC,
+                )
             await write_glossaries(session, glossary_documents(bundle.documents))
         warnings = [str(problem) for problem in problems if problem.severity == "warning"]
         return len(bundle.documents), warnings

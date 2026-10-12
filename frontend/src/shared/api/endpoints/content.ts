@@ -19,12 +19,14 @@ export const contentApi = baseApi.injectEndpoints({
       query: (params) => ({ url: '/catalog', params }),
       providesTags: ['Content'],
     }),
+    // A course, a lesson and a topic are named by their address (shared/lib/address.ts):
+    // `author/course`, `author/course/lesson`. It goes into the path as it is.
     getCourse: build.query<CourseOut, { id: string; lang: string }>({
-      query: ({ id, lang }) => ({ url: `/content/courses/${id}`, params: { lang } }),
+      query: ({ id, lang }) => ({ url: `/content/${id}`, params: { lang } }),
       providesTags: ['Content'],
     }),
     getLesson: build.query<LessonOut, { id: string; lang: string }>({
-      query: ({ id, lang }) => ({ url: `/content/lessons/${id}`, params: { lang } }),
+      query: ({ id, lang }) => ({ url: `/content/${id}`, params: { lang } }),
       providesTags: ['Content'],
     }),
     getGlossary: build.query<Glossary, string>({
@@ -34,17 +36,17 @@ export const contentApi = baseApi.injectEndpoints({
 
     // ---- progress
     getCourseProgress: build.query<ProgressOut, string>({
-      query: (courseId) => `/progress/courses/${courseId}`,
+      query: (courseId) => `/progress/${courseId}`,
       providesTags: ['Progress'],
     }),
     // One lesson, wherever it lives: in a course or on its own.
     getLessonProgress: build.query<LessonProgress, string>({
-      query: (lessonId) => `/progress/lessons/${lessonId}`,
+      query: (lessonId) => `/progress/${lessonId}`,
       providesTags: ['Progress'],
     }),
     setPosition: build.mutation<void, { lessonId: string; stepIndex: number }>({
       query: ({ lessonId, stepIndex }) => ({
-        url: `/progress/lessons/${lessonId}/position`,
+        url: `/progress/${lessonId}/position`,
         method: 'PUT',
         body: { stepIndex },
       }),

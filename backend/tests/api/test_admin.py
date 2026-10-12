@@ -10,18 +10,24 @@ from fastapi import FastAPI
 
 from app.content.provider import ContentCache
 from app.content.reader import ContentReader
-from tests.conftest import new_client, register
+from tests.conftest import COURSE, new_client, register
 
 pytestmark = pytest.mark.db
 
 API = "/api/v1"
-COURSE = "solfeggio-basics"
 STUDIO = f"{API}/authoring"
-EDITOR = f"{STUDIO}/courses/{COURSE}"
+EDITOR = f"{STUDIO}/{COURSE}"
+# The editor works on the documents of the course, which name its topics and lessons
+# by the last part of their address...
 LESSON_1 = "notes-on-the-staff"
 LESSON_2 = "rhythm-and-intervals"
 TOPIC = "notation-basics"
 Headers = dict[str, str]
+
+
+def at(name: str) -> str:
+    """...and everything else names them by the whole of it."""
+    return f"{COURSE}/{name}"
 
 
 def _url(kind: str, key: str) -> str:
@@ -44,10 +50,13 @@ async def save(
     document: dict[str, Any],
     **params: str,
 ) -> httpx.Response:
+    """Save a document opened in the editor. One that was not opened (it has no
+    revision) is new: it is posted, and named by the server after its title."""
     name = kind.rstrip("s")
-    body = {"baseRevision": document.get("revision"), name: document[name]}
-    if "topicId" in document:
-        body["topicId"] = document["topicId"]
+    if "revision" not in document:
+        body = {key: document[key] for key in (name, "topicId") if key in document}
+        return await client.post(f"{EDITOR}/{kind}", headers=author, json=body, params=params)
+    body = {"baseRevision": document["revision"], name: document[name]}
     return await client.put(_url(kind, key), headers=author, json=body, params=params)
 
 
@@ -71,8 +80,11 @@ def write(node: Any) -> Any:
 async def new_document(
     client: httpx.AsyncClient, author: Headers, kind: str, key: str
 ) -> dict[str, Any]:
+    """A filled-in template, titled so that the name it is given is `key`."""
     templates = (await client.get(f"{STUDIO}/templates", headers=author)).json()
-    return write({**templates[kind], "id": key})
+    draft: dict[str, Any] = write(templates[kind])
+    draft["title"]["$t"]["en"] = key.replace("-", " ").capitalize()
+    return draft
 
 
 # A signed-in learner: content is served to accounts, not to the world.
@@ -87,17 +99,13 @@ async def reader(app: FastAPI, client: httpx.AsyncClient) -> None:
 
 
 async def course(client: httpx.AsyncClient, lang: str = "en") -> dict[str, Any]:
-    response = await client.get(
-        f"{API}/content/courses/solfeggio-basics", params={"lang": lang}, headers=READER
-    )
+    response = await client.get(f"{API}/content/{COURSE}", params={"lang": lang}, headers=READER)
     tree: dict[str, Any] = response.json()
     return tree
 
 
 async def lesson(client: httpx.AsyncClient, key: str, lang: str = "en") -> dict[str, Any]:
-    response = await client.get(
-        f"{API}/content/lessons/{key}", params={"lang": lang}, headers=READER
-    )
+    response = await client.get(f"{API}/content/{at(key)}", params={"lang": lang}, headers=READER)
     body: dict[str, Any] = response.json()
     return body
 
@@ -106,32 +114,33 @@ async def lesson(client: httpx.AsyncClient, key: str, lang: str = "en") -> dict[
 
 
 async def test_the_author_can_open_everything(client: httpx.AsyncClient, author: Headers) -> None:
-    progress = (await client.get(f"{API}/progress/courses/solfeggio-basics", headers=author)).json()
+    progress = (await client.get(f"{API}/progress/{COURSE}", headers=author)).json()
     assert all(entry["unlocked"] for entry in progress["lessons"].values())
-    assert progress["topics"][TOPIC]["unlocked"] and progress["topics"][TOPIC]["checkUnlocked"]
+    topic = progress["topics"][at(TOPIC)]
+    assert topic["unlocked"] and topic["checkUnlocked"]
     # Nothing was completed: the lessons are open, not done.
-    assert progress["lessons"][LESSON_2]["status"] == "not_started"
+    assert progress["lessons"][at(LESSON_2)]["status"] == "not_started"
 
     for kind, target in [
-        ("lesson_test", LESSON_2),
-        ("practice", f"{LESSON_2}/tap-the-rhythm"),
-        ("topic_check", TOPIC),
+        ("lesson_test", at(LESSON_2)),
+        ("practice", f"{at(LESSON_2)}/tap-the-rhythm"),
+        ("topic_check", at(TOPIC)),
     ]:
         started = await client.post(
             f"{API}/attempts", headers=author, json={"kind": kind, "targetId": target}
         )
         assert started.status_code == 200, (kind, started.text)
     position = await client.put(
-        f"{API}/progress/lessons/{LESSON_2}/position", headers=author, json={"stepIndex": 5}
+        f"{API}/progress/{at(LESSON_2)}/position", headers=author, json={"stepIndex": 5}
     )
     assert position.status_code == 204
 
 
 async def test_learners_stay_restricted(client: httpx.AsyncClient, auth: Headers) -> None:
-    progress = (await client.get(f"{API}/progress/courses/solfeggio-basics", headers=auth)).json()
-    assert not progress["lessons"][LESSON_2]["unlocked"]
+    progress = (await client.get(f"{API}/progress/{COURSE}", headers=auth)).json()
+    assert not progress["lessons"][at(LESSON_2)]["unlocked"]
     started = await client.post(
-        f"{API}/attempts", headers=auth, json={"kind": "lesson_test", "targetId": LESSON_2}
+        f"{API}/attempts", headers=auth, json={"kind": "lesson_test", "targetId": at(LESSON_2)}
     )
     assert started.status_code == 403
 
@@ -144,16 +153,14 @@ async def test_hidden_lessons_are_visible_to_the_author_only(
     assert (await save(client, author, "lessons", LESSON_2, document)).status_code == 200
 
     listed = [entry["id"] for entry in (await course(client))["topics"][0]["lessons"]]
-    assert listed == [LESSON_1]
-    learner = (await client.get(f"{API}/progress/courses/solfeggio-basics", headers=auth)).json()
-    assert LESSON_2 not in learner["lessons"]
+    assert listed == [at(LESSON_1)]
+    learner = (await client.get(f"{API}/progress/{COURSE}", headers=auth)).json()
+    assert at(LESSON_2) not in learner["lessons"]
 
-    for_author = (
-        await client.get(f"{API}/progress/courses/solfeggio-basics", headers=author)
-    ).json()
-    assert for_author["lessons"][LESSON_2]["unlocked"]
+    for_author = (await client.get(f"{API}/progress/{COURSE}", headers=author)).json()
+    assert for_author["lessons"][at(LESSON_2)]["unlocked"]
     started = await client.post(
-        f"{API}/attempts", headers=author, json={"kind": "lesson_test", "targetId": LESSON_2}
+        f"{API}/attempts", headers=author, json={"kind": "lesson_test", "targetId": at(LESSON_2)}
     )
     assert started.status_code == 200
 
@@ -227,7 +234,7 @@ async def test_an_edit_is_live_at_once_in_the_language_it_was_made(
     client: httpx.AsyncClient, author: Headers
 ) -> None:
     before = await client.get(
-        f"{API}/content/lessons/{LESSON_1}", params={"lang": "ru"}, headers=READER
+        f"{API}/content/{at(LESSON_1)}", params={"lang": "ru"}, headers=READER
     )
     document = await opened(client, author, "lessons", LESSON_1)
     document["lesson"]["title"]["$t"]["ru"] = "Ноты и нотный стан"
@@ -236,9 +243,7 @@ async def test_an_edit_is_live_at_once_in_the_language_it_was_made(
     assert saved.status_code == 200, saved.text
     assert saved.json()["saved"] is True and saved.json()["problems"] == []
 
-    after = await client.get(
-        f"{API}/content/lessons/{LESSON_1}", params={"lang": "ru"}, headers=READER
-    )
+    after = await client.get(f"{API}/content/{at(LESSON_1)}", params={"lang": "ru"}, headers=READER)
     assert after.json()["title"] == "Ноты и нотный стан"
     assert (await lesson(client, LESSON_1, "en"))["title"] == "Notes on the staff"
     assert (await course(client, "ru"))["topics"][0]["lessons"][0]["title"] == "Ноты и нотный стан"
@@ -324,7 +329,7 @@ async def test_invalid_content_is_refused_with_the_place_of_each_fault(
     renamed = await opened(client, author, "lessons", LESSON_1)
     renamed["lesson"]["id"] = "another-id"
     assert (
-        "`id` must be"
+        "`id` cannot be changed"
         in problems(await save(client, author, "lessons", LESSON_1, renamed))[0]["message"]
     )
 
@@ -366,13 +371,17 @@ async def test_a_new_lesson_starts_hidden_at_the_end_of_its_topic(
     client: httpx.AsyncClient, author: Headers, auth: Headers
 ) -> None:
     draft = await new_document(client, author, "lesson", "chords")
-    created = await save(client, author, "lessons", "chords", {"lesson": draft, "topicId": TOPIC})
+    # No identifier is asked for: whatever the draft holds in its place is not used,
+    # and the lesson is named after its title.
+    draft["id"] = "typed-by-hand"
+    created = await save(client, author, "lessons", "", {"lesson": draft, "topicId": TOPIC})
     assert created.status_code == 200, created.text
+    assert created.json()["id"] == at("chords") and created.json()["saved"] is True
 
     tree = (await client.get(EDITOR, headers=author)).json()["topics"][0]["lessons"]
     assert [(entry["id"], entry["retired"]) for entry in tree][-1] == ("chords", True)
     listed = [entry["id"] for entry in (await course(client))["topics"][0]["lessons"]]
-    assert "chords" not in listed
+    assert at("chords") not in listed
 
     # Showing it puts it in the course, locked behind the lessons before it.
     document = await opened(client, author, "lessons", "chords")
@@ -380,9 +389,9 @@ async def test_a_new_lesson_starts_hidden_at_the_end_of_its_topic(
     document["lesson"]["retired"] = False
     assert (await save(client, author, "lessons", "chords", document)).status_code == 200
     listed = [entry["id"] for entry in (await course(client))["topics"][0]["lessons"]]
-    assert listed == [LESSON_1, LESSON_2, "chords"]
-    progress = (await client.get(f"{API}/progress/courses/solfeggio-basics", headers=auth)).json()
-    assert progress["lessons"]["chords"] == {
+    assert listed == [at(LESSON_1), at(LESSON_2), at("chords")]
+    progress = (await client.get(f"{API}/progress/{COURSE}", headers=auth)).json()
+    assert progress["lessons"][at("chords")] == {
         "status": "not_started",
         "unlocked": False,
         "lastStep": 0,
@@ -390,34 +399,76 @@ async def test_a_new_lesson_starts_hidden_at_the_end_of_its_topic(
     }
 
 
-async def test_creating_needs_a_free_id_and_an_existing_topic(
+async def test_a_new_lesson_needs_an_existing_topic_and_gets_a_name_of_its_own(
     client: httpx.AsyncClient, author: Headers
 ) -> None:
     draft = await new_document(client, author, "lesson", "chords")
-    homeless = await save(client, author, "lessons", "chords", {"lesson": draft, "topicId": "nope"})
+    homeless = await save(client, author, "lessons", "", {"lesson": draft, "topicId": "nope"})
     assert homeless.status_code == 404 and homeless.json()["error"]["code"] == "topic_not_found"
 
-    # Saving without a base revision onto an existing lesson is not a way to overwrite it.
-    taken = await new_document(client, author, "lesson", LESSON_1)
-    clash = await save(client, author, "lessons", LESSON_1, {"lesson": taken, "topicId": TOPIC})
-    assert clash.status_code == 409
+    # A title another lesson of the course has does not overwrite that lesson: the
+    # new one is numbered.
+    same = await new_document(client, author, "lesson", LESSON_1)
+    for expected in (f"{LESSON_1}-2", f"{LESSON_1}-3"):
+        created = await save(client, author, "lessons", "", {"lesson": same, "topicId": TOPIC})
+        assert created.status_code == 200 and created.json()["id"] == at(expected)
+    assert (await lesson(client, LESSON_1))["title"] == "Notes on the staff"
 
-    bad = await client.put(f"{EDITOR}/lessons/Bad_Id", headers=author, json={"lesson": draft})
+    # A dry run says what the name would be, and takes nothing.
+    tried = await save(
+        client, author, "lessons", "", {"lesson": draft, "topicId": TOPIC}, dryRun="true"
+    )
+    assert tried.json() == {**tried.json(), "id": at("chords"), "saved": False}
+    assert (await client.get(f"{EDITOR}/lessons/chords", headers=author)).status_code == 404
+
+    # A lesson is changed with what it was opened with; there is no saving onto a name.
+    unopened = await client.put(
+        f"{EDITOR}/lessons/{LESSON_1}", headers=author, json={"lesson": same}
+    )
+    assert unopened.status_code == 422
+    nowhere = await client.put(
+        f"{EDITOR}/lessons/chords", headers=author, json={"baseRevision": "0" * 16, "lesson": draft}
+    )
+    assert nowhere.status_code == 404
+    bad = await client.get(f"{EDITOR}/lessons/Bad_Id", headers=author)
     assert bad.status_code == 422 and bad.json()["error"]["code"] == "validation_error"
+
+
+async def test_a_name_is_made_from_the_title_in_the_main_language(
+    client: httpx.AsyncClient, author: Headers
+) -> None:
+    async def named(titles: dict[str, str]) -> str:
+        draft = await new_document(client, author, "topic", "x")
+        draft["title"]["$t"] = titles
+        created = await save(client, author, "topics", "", {"topic": draft})
+        assert created.status_code == 200, created.text
+        name: str = created.json()["id"]
+        return name
+
+    # English is the main language of this course: its title is what counts.
+    first = await named({"en": "Major & minor: triads!", "ru": "Трезвучия", "zh": "三和弦"})
+    assert first == at("major-minor-triads")
+    # Cyrillic is transliterated, whichever language the text is filed under.
+    cyrillic = await named({"en": "Основы сольфеджио", "ru": "Основы", "zh": "基础"})
+    assert cyrillic == at("osnovy-solfedzhio")
+    # A title with no letters that can be, falls back on what the thing is.
+    assert await named({"en": "三和弦", "ru": "Трезвучия", "zh": "三和弦"}) == at("topic")
+    assert await named({"en": "音程", "ru": "Интервалы", "zh": "音程"}) == at("topic-2")
 
 
 async def test_a_new_topic_is_empty_and_cannot_be_shown_until_it_has_a_lesson(
     client: httpx.AsyncClient, author: Headers
 ) -> None:
     draft = await new_document(client, author, "topic", "harmony")
-    assert (await save(client, author, "topics", "harmony", {"topic": draft})).status_code == 200
+    created = await save(client, author, "topics", "", {"topic": draft})
+    assert created.status_code == 200 and created.json()["id"] == at("harmony")
     tree = (await client.get(EDITOR, headers=author)).json()["topics"]
     assert [(topic["id"], topic["retired"], topic["lessons"]) for topic in tree][-1] == (
         "harmony",
         True,
         [],
     )
-    assert [topic["id"] for topic in (await course(client))["topics"]] == [TOPIC]
+    assert [topic["id"] for topic in (await course(client))["topics"]] == [at(TOPIC)]
 
     document = await opened(client, author, "topics", "harmony")
     document["topic"]["retired"] = False
@@ -431,21 +482,22 @@ async def test_a_new_topic_is_empty_and_cannot_be_shown_until_it_has_a_lesson(
     lesson_draft = await new_document(client, author, "lesson", "triads")
     lesson_draft["retired"] = False
     added = await save(
-        client, author, "lessons", "triads", {"lesson": lesson_draft, "topicId": "harmony"}
+        client, author, "lessons", "", {"lesson": lesson_draft, "topicId": "harmony"}
     )
     assert added.status_code == 200
     document = await opened(client, author, "topics", "harmony")
     document["topic"]["retired"] = False
     assert (await save(client, author, "topics", "harmony", document)).status_code == 200
-    assert [topic["id"] for topic in (await course(client))["topics"]] == [TOPIC, "harmony"]
+    assert [topic["id"] for topic in (await course(client))["topics"]] == [
+        at(TOPIC),
+        at("harmony"),
+    ]
 
     prefilled = await new_document(client, author, "topic", "rhythm")
     prefilled["lessons"] = [LESSON_1]
     assert (
         "starts without lessons"
-        in problems(await save(client, author, "topics", "rhythm", {"topic": prefilled}))[0][
-            "message"
-        ]
+        in problems(await save(client, author, "topics", "", {"topic": prefilled}))[0]["message"]
     )
 
 
@@ -459,7 +511,7 @@ async def test_lessons_and_topics_can_be_reordered_but_not_dropped(
     document["topic"]["lessons"] = [LESSON_2, LESSON_1]
     assert (await save(client, author, "topics", TOPIC, document)).status_code == 200
     listed = [entry["id"] for entry in (await course(client))["topics"][0]["lessons"]]
-    assert listed == [LESSON_2, LESSON_1]
+    assert listed == [at(LESSON_2), at(LESSON_1)]
 
     document = await opened(client, author, "topics", TOPIC)
     document["topic"]["lessons"] = [LESSON_1]
@@ -469,7 +521,7 @@ async def test_lessons_and_topics_can_be_reordered_but_not_dropped(
     )
 
     draft = await new_document(client, author, "topic", "harmony")
-    await save(client, author, "topics", "harmony", {"topic": draft})
+    await save(client, author, "topics", "", {"topic": draft})
     document = await opened(client, author, "course", "")
     assert document["course"]["topics"] == [TOPIC, "harmony"]
     document["course"]["topics"] = ["harmony", TOPIC]
@@ -490,9 +542,9 @@ async def test_steps_can_be_removed_and_renamed(
 ) -> None:
     # A learner has read to the end of the lesson and started its last practice.
     last = len((await lesson(client, LESSON_1))["steps"]) - 1
-    position = f"{API}/progress/lessons/{LESSON_1}/position"
+    position = f"{API}/progress/{at(LESSON_1)}/position"
     assert (await client.put(position, headers=auth, json={"stepIndex": last})).status_code == 204
-    target = {"kind": "practice", "targetId": f"{LESSON_1}/dictation"}
+    target = {"kind": "practice", "targetId": f"{at(LESSON_1)}/dictation"}
     attempt = (await client.post(f"{API}/attempts", headers=auth, json=target)).json()
 
     document = await opened(client, author, "lessons", LESSON_1)
@@ -505,8 +557,8 @@ async def test_steps_can_be_removed_and_renamed(
     assert shown[0] == "the-staff" and "dictation" not in shown
     # Nothing the learner has is broken: the position is kept, the attempt goes on,
     # and only starting that practice anew is no longer possible.
-    progress = (await client.get(f"{API}/progress/courses/solfeggio-basics", headers=auth)).json()
-    assert progress["lessons"][LESSON_1]["lastStep"] == last
+    progress = (await client.get(f"{API}/progress/{COURSE}", headers=auth)).json()
+    assert progress["lessons"][at(LESSON_1)]["lastStep"] == last
     kept = await client.get(f"{API}/attempts/{attempt['id']}", headers=auth)
     assert kept.status_code == 200 and kept.json()["items"] == attempt["items"]
     again = await client.post(f"{API}/attempts", headers=auth, json={**target, "restart": True})
@@ -525,8 +577,8 @@ async def test_every_replica_serves_an_edit_at_once(
     async def served() -> tuple[str, str]:
         async with app.state.db.session_factory() as session:
             replica = ContentReader(session, elsewhere, app.state.glossaries)
-            content = await replica.load(await replica.lesson_root(LESSON_1))
-            return content.version, content.lesson_out(LESSON_1, "en").title
+            content = await replica.load(await replica.lesson_root(at(LESSON_1)))
+            return content.version, content.lesson_out(at(LESSON_1), "en").title
 
     old, title = await served()
     assert title == "Notes on the staff"
@@ -544,7 +596,7 @@ async def test_every_replica_serves_an_edit_at_once(
 async def test_an_attempt_in_progress_keeps_its_questions(
     client: httpx.AsyncClient, author: Headers, auth: Headers
 ) -> None:
-    target = {"kind": "practice", "targetId": f"{LESSON_1}/g-line-question"}
+    target = {"kind": "practice", "targetId": f"{at(LESSON_1)}/g-line-question"}
     attempt = (await client.post(f"{API}/attempts", headers=auth, json=target)).json()
     assert attempt["items"][0]["exercise"]["prompt"]["text"].startswith("In the treble clef")
 

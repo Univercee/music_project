@@ -14,6 +14,7 @@ import logging
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.auth import handles
 from app.auth.models import OFFICIAL_USER_ID, UNUSABLE_PASSWORD, User
 from app.auth.service import AuthService
 from app.core.authz import ROLE_ROOT, ROLE_TEACHER
@@ -65,6 +66,7 @@ async def _ensure_root(session: AsyncSession, service: AuthService, settings: Se
         user = User(
             email=settings.root_email.lower(),
             display_name="Root",
+            handle=await handles.suggest(session, "Root"),
             password_hash="",
             email_verified_at=None,
         )
@@ -92,7 +94,7 @@ async def _ensure_official(session: AsyncSession, service: AuthService, settings
     if not settings.official_email or not settings.official_password:
         if user is None:
             # The course needs an owner even while nobody can sign in as it.
-            session.add(_placeholder(settings.app_name))
+            session.add(await _placeholder(session, settings.app_name))
             await session.commit()
         logger.warning(
             "the official account has no credentials (FML_OFFICIAL_EMAIL, "
@@ -107,7 +109,7 @@ async def _ensure_official(session: AsyncSession, service: AuthService, settings
             "the official account needs an address of its own"
         )
     if user is None:
-        user = _placeholder(settings.app_name)
+        user = await _placeholder(session, settings.app_name)
         session.add(user)
     user.email = email
     user.password_hash = await hash_password_async(settings.official_password)
@@ -117,11 +119,14 @@ async def _ensure_official(session: AsyncSession, service: AuthService, settings
     await service.send_verification(user)
 
 
-def _placeholder(name: str) -> User:
+async def _placeholder(session: AsyncSession, name: str) -> User:
     return User(
         id=OFFICIAL_USER_ID,
         email="official@system.invalid",
         display_name=name,
+        # Named after the product as it is called now; a later change of that name
+        # changes what the account is called, and not its addresses.
+        handle=await handles.suggest(session, name),
         password_hash=UNUSABLE_PASSWORD,
         email_verified_at=None,
     )

@@ -5,12 +5,13 @@ import type { Duration, RhythmValue } from '@/shared/api/types';
 import { cn } from '@/shared/lib/cn';
 
 import { useMusicFormatter } from '../i18n/MusicI18n';
+import { MusicGlyph } from '../notation/MusicGlyph';
 import { NotationView, rhythmScore } from '../notation/Notation';
 import { measureBeats, valueBeats } from '../theory/pitch';
 
 import { DURATIONS } from './scoreModel';
 
-/** SMuFL code points; the notation renderer registers the font that draws them. */
+/** SMuFL code points, drawn by `MusicGlyph`. */
 export const VALUE_GLYPHS: Record<Duration, { note: string; rest: string }> = {
   w: { note: '', rest: '' },
   h: { note: '', rest: '' },
@@ -39,10 +40,10 @@ export function useValueName(): (value: RhythmValue) => string {
 
 export function ValueGlyph({ value }: { value: RhythmValue }) {
   return (
-    <span aria-hidden className="music-glyph">
+    <MusicGlyph>
       {VALUE_GLYPHS[value.dur][value.rest ? 'rest' : 'note']}
       {(value.dots ?? 0) > 0 ? ` ${DOT_GLYPH.repeat(value.dots ?? 0)}` : ''}
-    </span>
+    </MusicGlyph>
   );
 }
 

@@ -223,16 +223,29 @@ def test_locale_resolution(bundle: ContentBundle) -> None:
 
 
 def test_lesson_projection_is_localized_and_hides_exercises(bundle: ContentBundle) -> None:
+    # A course is spoken to in addresses. This one is stored nowhere, so its own is the
+    # id its document gives it; in the application it is `author/course`.
     content = CourseContent(bundle)
-    lesson = content.lesson_out("notes-on-the-staff", "ru")
+    lesson = content.lesson_out("solfeggio-basics/notes-on-the-staff", "ru")
     assert lesson.title == "Ноты на нотном стане"
-    assert lesson.topic_id == "notation-basics"
+    assert (lesson.id, lesson.course_id) == (
+        "solfeggio-basics/notes-on-the-staff",
+        "solfeggio-basics",
+    )
+    assert lesson.topic_id == "solfeggio-basics/notation-basics"
+    stored = CourseContent(bundle, "anna/solfeggio-basics")
+    assert stored.lesson_out("anna/solfeggio-basics/notes-on-the-staff", "ru").title == lesson.title
+    assert stored.course_out("en").topics[0].id == "anna/solfeggio-basics/notation-basics"
+    # An address of another course names nothing here, whatever its last part.
+    for foreign in ("notes-on-the-staff", "boris/solfeggio-basics/notes-on-the-staff"):
+        with pytest.raises(NotFoundError):
+            stored.lesson_out(foreign, "en")
     payload = lesson.model_dump_json(by_alias=True)
     assert "solution" not in payload and "generator" not in payload
     practice = next(step for step in lesson.steps if step.id == "read-notes")
     assert practice.kind == "practice" and practice.item_count == 6
     with pytest.raises(NotFoundError):
-        content.lesson_out("no-such-lesson", "en")
+        content.lesson_out("solfeggio-basics/no-such-lesson", "en")
 
 
 def test_a_retired_lesson_leaves_the_course_but_stays_loadable(content_copy: Path) -> None:
@@ -241,11 +254,12 @@ def test_a_retired_lesson_leaves_the_course_but_stays_loadable(content_copy: Pat
     content = CourseContent(FsContentRepository(content_copy).load())
 
     listed = [lesson.id for topic in content.course_out("en").topics for lesson in topic.lessons]
-    assert listed == ["notes-on-the-staff"]
+    assert listed == ["solfeggio-basics/notes-on-the-staff"]
     # Unlocking no longer waits for it...
-    assert content.structure().topics[0].lessons == ("notes-on-the-staff",)
+    assert content.structure().topics[0].lessons == ("solfeggio-basics/notes-on-the-staff",)
     # ...but attempts and progress that refer to it still resolve.
-    assert content.lesson_out("rhythm-and-intervals", "en").id == "rhythm-and-intervals"
+    retired = "solfeggio-basics/rhythm-and-intervals"
+    assert content.lesson_out(retired, "en").id == retired
 
 
 def test_translation_falls_back_to_the_default_locale(bundle: ContentBundle) -> None:

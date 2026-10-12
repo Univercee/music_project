@@ -1,0 +1,86 @@
+"""Addresses: `/{author}/{course}/{lesson}` shares the root of the site with every
+other page, so the first word of each of those pages must be one no author can have."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import pytest
+
+from app.auth.handles import MAX_LENGTH, MIN_LENGTH, RESERVED, handle_base, problem_with
+from app.content.address import (
+    NO_COURSE,
+    course_address,
+    handle_of,
+    lesson_address,
+    local,
+    standalone_address,
+    within,
+)
+from app.core.schema import SLUG_PATTERN
+
+ROOT = Path(__file__).resolve().parents[2]
+ROUTER = ROOT / "frontend" / "src" / "app" / "router.tsx"
+
+
+def first_words_of_pages() -> set[str]:
+    """The first part of every path the frontend's router knows, parameters aside."""
+    paths = re.findall(r"path: '(/[^']*)'", ROUTER.read_text("utf-8"))
+    assert len(paths) > 20, "the router's paths were not found: has its shape changed?"
+    words = {path.split("/")[1] for path in paths}
+    return {word for word in words if word and not word.startswith(":")}
+
+
+def test_no_handle_can_be_the_first_word_of_a_page() -> None:
+    pages = first_words_of_pages()
+    assert {"studio", "help", "login", "settings"} <= pages
+    assert pages <= RESERVED, f"reserve these in app/auth/handles.py: {sorted(pages - RESERVED)}"
+
+
+def test_what_the_gateway_serves_beside_the_pages_is_reserved_too() -> None:
+    assert {"api", "assets", "locales"} <= RESERVED
+    for word in RESERVED:
+        assert problem_with(word) == "reserved"
+        # A name that is one of them gets a handle that is not.
+        assert re.fullmatch(SLUG_PATTERN, word), word
+    assert problem_with("anna") is None
+
+
+@pytest.mark.parametrize(
+    ("name", "base"),
+    [
+        ("Anna Karenina", "anna-karenina"),
+        ("Анна", "anna"),
+        ("  Dr. O'Neil  ", "dr-o-neil"),
+        ("三和弦", "user"),
+        ("Ян", "yan"),
+        ("Bo", "bo-user"),  # too short to be a handle by itself
+        ("x" * 80, "x" * 28),  # room is left for a number
+    ],
+)
+def test_a_handle_starts_from_the_name(name: str, base: str) -> None:
+    assert handle_base(name) == base
+    assert MIN_LENGTH <= len(base) <= MAX_LENGTH and re.fullmatch(SLUG_PATTERN, base)
+
+
+def test_addresses_are_put_together_and_taken_apart() -> None:
+    course = course_address("anna", "solfeggio")
+    lesson = within(course, "intervals")
+    alone = standalone_address("anna", "intervals")
+    assert (course, lesson, alone) == (
+        "anna/solfeggio",
+        "anna/solfeggio/intervals",
+        "anna/-/intervals",
+    )
+    # A request names a lesson the same way wherever it lives.
+    assert lesson_address("anna", "solfeggio", "intervals") == lesson
+    assert lesson_address("anna", NO_COURSE, "intervals") == alone
+    assert [local(address) for address in (course, lesson, alone)] == [
+        "solfeggio",
+        "intervals",
+        "intervals",
+    ]
+    assert {handle_of(address) for address in (course, lesson, alone)} == {"anna"}
+    # "-" is not a slug, so no course can be called that and be mistaken for none.
+    assert not re.fullmatch(SLUG_PATTERN, NO_COURSE)

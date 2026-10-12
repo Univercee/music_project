@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { pageOf } from '@/shared/lib/address';
 import { Link } from 'react-router';
 
 import { useDecideCaseMutation, useListCasesQuery } from '@/shared/api/endpoints';
@@ -15,7 +16,7 @@ type Status = (typeof STATUSES)[number];
 /** Where an admin can look at what a case is about, when there is a page for it. */
 function hrefOf(target: ModerationCase['target']): string | null {
   if (!target.exists || target.kind === 'user') return null;
-  return target.kind === 'course' ? `/courses/${target.id}` : `/lessons/${target.id}`;
+  return pageOf(target.id);
 }
 
 function CaseCard({ item }: { item: ModerationCase }) {

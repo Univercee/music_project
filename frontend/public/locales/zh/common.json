@@ -120,6 +120,15 @@
         "mismatch": "两次输入的密码不一致。",
         "submit": "保存并登录"
       }
+    },
+    "handle": {
+      "label": "地址中的名称",
+      "empty": "根据您的名字生成。您发布的内容都在这个名称下。",
+      "preview": "您的课程地址为 {{origin}}/{{handle}}/… 之后不能更改。",
+      "checking": "正在检查…",
+      "taken": "这个名称已被占用。",
+      "reserved": "不能使用这个名称。",
+      "invalid": "3 到 32 个字符：小写拉丁字母、数字和连字符。"
     }
   },
   "errors": {
@@ -146,7 +155,6 @@
     "permission_required": "您没有执行此操作所需的权限。",
     "course_not_found": "没有这门课程。",
     "limit_reached": "已达到一位作者可拥有的课程或课时数量上限。",
-    "id_taken": "这个 ID 已被占用。",
     "teacher_required": "仅教师可用。",
     "admin_required": "仅管理员可用。",
     "already_blocked": "已经被封禁。",
@@ -162,7 +170,10 @@
     "not_your_teacher": "结果只能发送给你自己的老师。",
     "not_finished": "只有已完成的测验才能发送。",
     "help_conflict": "在你编辑期间，其他人修改了这篇文章。请复制你的文字，刷新页面后重新填写。",
-    "help_not_found": "没有这篇文章。"
+    "help_not_found": "没有这篇文章。",
+    "handle_taken": "这个地址名称已被占用，请换一个。",
+    "handle_reserved": "不能使用这个地址名称，请换一个。",
+    "try_again": "刚刚创建了同名的内容，请再试一次。"
   },
   "settings": {
     "title": "设置",

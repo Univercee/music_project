@@ -6,6 +6,7 @@ from typing import Any, Literal
 
 from pydantic import Field
 
+from app.attempts.models import TARGET_LENGTH
 from app.core.schema import CamelModel
 from app.exercises.schema import Answer, PublicExercise
 
@@ -17,8 +18,11 @@ FeedbackMode = Literal["immediate", "on_finish"]
 class AttemptStart(CamelModel):
     kind: AttemptKind
     target_id: str = Field(
-        max_length=160,
-        description='Lesson id, topic id, or "<lessonId>/<stepId>" for practice',
+        max_length=TARGET_LENGTH,
+        pattern=r"^[a-z0-9-]+(/[a-z0-9-]+){2,3}$",
+        description="The address of a lesson (`author/course/lesson`, with `-` for no "
+        "course) or of a topic (`author/course/topic`); for practice, of a lesson "
+        "followed by the step: `author/course/lesson/step`",
     )
     restart: bool = Field(
         default=False, description="Abandon the open attempt, if any, and begin a fresh one"

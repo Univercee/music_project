@@ -1,17 +1,16 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
 
-import { API, passFirstLessonViaApi, registerViaApi, signIn, uniqueEmail } from './helpers';
+import {
+  API,
+  createLessonViaApi,
+  passFirstLessonViaApi,
+  registerViaApi,
+  signIn,
+  uniqueEmail,
+} from './helpers';
 
 type Headers = Record<string, string>;
 
-/** Fill every empty text of a template, as an author would. */
-function write(node: unknown, title: string): unknown {
-  if (Array.isArray(node)) return node.map((item) => write(item, title));
-  if (typeof node !== 'object' || node === null) return node;
-  const record = node as Record<string, unknown>;
-  if ('$t' in record) return { $t: { en: title } };
-  return Object.fromEntries(Object.entries(record).map(([key, value]) => [key, write(value, title)]));
-}
 
 /** Make the student a student of the teacher, as an accepted invitation does. */
 async function join(request: APIRequestContext, teacher: Headers, student: Headers) {
@@ -88,18 +87,11 @@ test('a test of a private lesson reaches its author by itself, every time', asyn
   const student = await registerViaApi(request, studentEmail);
   await join(request, teacher, student);
 
-  const templates = (await (
-    await request.get(`${API}/authoring/templates?locales=en`, { headers: teacher })
-  ).json()) as { lesson: Record<string, unknown> };
-  const saved = await request.put(`${API}/authoring/lessons/${id}`, {
-    headers: teacher,
-    data: { locales: ['en'], defaultLocale: 'en', lesson: write({ ...templates.lesson, id }, title) },
-  });
-  expect(saved.ok()).toBe(true);
+  const lesson = await createLessonViaApi(request, teacher, title);
   const me = (await (await request.get(`${API}/users/me`, { headers: student })).json()) as {
     id: string;
   };
-  const shared = await request.put(`${API}/teaching/grants/lesson/${id}`, {
+  const shared = await request.put(`${API}/teaching/grants/${lesson}`, {
     headers: teacher,
     data: { studentIds: [me.id] },
   });
@@ -109,7 +101,7 @@ test('a test of a private lesson reaches its author by itself, every time', asyn
   for (let run = 0; run < 2; run += 1) {
     const started = await request.post(`${API}/attempts`, {
       headers: student,
-      data: { kind: 'lesson_test', targetId: id, restart: true },
+      data: { kind: 'lesson_test', targetId: lesson, restart: true },
     });
     const attempt = (await started.json()) as { id: string };
     const finished = await request.post(`${API}/attempts/${attempt.id}/finish`, { headers: student });

@@ -16,15 +16,16 @@ from app.attempts.models import Attempt
 from app.core.db import Database
 from app.submissions.models import Submission
 from app.submissions.service import send_to_author
-from tests.conftest import new_client, register, solution_for
+from tests.conftest import COURSE, new_client, private_lesson, register, solution_for
 
 pytestmark = pytest.mark.db
 
 API = "/api/v1"
 STUDIO = f"{API}/authoring"
-COURSE = "solfeggio-basics"
-LESSON_1 = "notes-on-the-staff"
-TOPIC = "notation-basics"
+LESSON_1 = f"{COURSE}/notes-on-the-staff"
+TOPIC = f"{COURSE}/notation-basics"
+# What `private_lesson` makes for the teacher of these tests.
+MY_LESSON = "teacher/-/my-lesson"
 Headers = dict[str, str]
 
 
@@ -65,32 +66,6 @@ async def take(
     return result
 
 
-def write(node: Any) -> Any:
-    if isinstance(node, dict):
-        if "$t" in node:
-            return {"$t": dict.fromkeys(node["$t"], "Private lesson")}
-        return {key: write(value) for key, value in node.items()}
-    return [write(item) for item in node] if isinstance(node, list) else node
-
-
-async def private_lesson(
-    client: httpx.AsyncClient, teacher: Headers, key: str = "my-lesson"
-) -> None:
-    templates = (
-        await client.get(f"{STUDIO}/templates", headers=teacher, params={"locales": ["en"]})
-    ).json()
-    saved = await client.put(
-        f"{STUDIO}/lessons/{key}",
-        headers=teacher,
-        json={
-            "locales": ["en"],
-            "defaultLocale": "en",
-            "lesson": write({**templates["lesson"], "id": key}),
-        },
-    )
-    assert saved.status_code == 200, saved.text
-
-
 async def join(client: httpx.AsyncClient, teacher: Headers, student: Headers) -> None:
     code = (await client.post(f"{API}/teaching/invites", headers=teacher, json={})).json()["code"]
     assert (await client.post(f"{API}/invites/{code}/accept", headers=student)).status_code == 200
@@ -98,7 +73,7 @@ async def join(client: httpx.AsyncClient, teacher: Headers, student: Headers) ->
 
 async def share(client: httpx.AsyncClient, teacher: Headers, key: str, student: Headers) -> None:
     shared = await client.put(
-        f"{API}/teaching/grants/lesson/{key}",
+        f"{API}/teaching/grants/{key}",
         headers=teacher,
         json={"studentIds": [await me(client, student)]},
     )
@@ -190,7 +165,7 @@ async def test_history_is_filtered_paged_and_titled_in_the_readers_language(
     # The author of the course may take anything in it, in any order.
     await take(app, client, author, LESSON_1)
     check = await take(app, client, author, TOPIC, kind="topic_check")
-    await take(app, client, author, "rhythm-and-intervals")
+    await take(app, client, author, f"{COURSE}/rhythm-and-intervals")
 
     checks = await client.get(f"{API}/attempts", headers=author, params={"kind": "topic_check"})
     assert [item["id"] for item in checks.json()["items"]] == [check["id"]]
@@ -227,8 +202,8 @@ async def test_a_result_of_private_content_goes_to_its_author_by_itself(
 ) -> None:
     await join(client, teacher, auth)
     await private_lesson(client, teacher)
-    await share(client, teacher, "my-lesson", auth)
-    attempt = await take(app, client, auth, "my-lesson")
+    await share(client, teacher, MY_LESSON, auth)
+    attempt = await take(app, client, auth, MY_LESSON)
 
     where = await sent(client, auth, attempt["id"])
     assert where["automatic"] is True and where["canSend"] is False
@@ -240,8 +215,8 @@ async def test_a_result_of_private_content_goes_to_its_author_by_itself(
     assert received["unreviewed"] == 1
     [item] = received["items"]
     assert item["student"]["id"] == await me(client, auth) and item["mode"] == "auto"
-    assert item["attempt"]["title"] == "Private lesson" and item["attempt"]["passed"] is True
-    assert (item["attempt"]["rootKind"], item["attempt"]["rootId"]) == ("lesson", "my-lesson")
+    assert item["attempt"]["title"] == "My lesson" and item["attempt"]["passed"] is True
+    assert (item["attempt"]["rootKind"], item["attempt"]["rootId"]) == ("lesson", MY_LESSON)
 
     # It is not the student's to pass on to someone else.
     forward = await client.post(
@@ -258,9 +233,9 @@ async def test_every_run_of_a_private_lesson_is_sent(
 ) -> None:
     await join(client, teacher, auth)
     await private_lesson(client, teacher)
-    await share(client, teacher, "my-lesson", auth)
-    first = await take(app, client, auth, "my-lesson", correct=False)
-    second = await take(app, client, auth, "my-lesson")
+    await share(client, teacher, MY_LESSON, auth)
+    first = await take(app, client, auth, MY_LESSON, correct=False)
+    second = await take(app, client, auth, MY_LESSON)
 
     received = (await inbox(client, teacher))["items"]
     assert [item["attempt"]["id"] for item in received] == [second["id"], first["id"]]
@@ -275,7 +250,7 @@ async def test_the_author_taking_their_own_test_sends_nothing(
     app: FastAPI, client: httpx.AsyncClient, teacher: Headers
 ) -> None:
     await private_lesson(client, teacher)
-    attempt = await take(app, client, teacher, "my-lesson")
+    attempt = await take(app, client, teacher, MY_LESSON)
     assert (await inbox(client, teacher))["items"] == []
     where = await sent(client, teacher, attempt["id"])
     assert where == {"automatic": False, "canSend": False, "sent": []}
@@ -286,8 +261,8 @@ async def test_practice_is_not_sent(
 ) -> None:
     await join(client, teacher, auth)
     await private_lesson(client, teacher)
-    await share(client, teacher, "my-lesson", auth)
-    lesson = (await client.get(f"{API}/content/lessons/my-lesson", headers=auth)).json()
+    await share(client, teacher, MY_LESSON, auth)
+    lesson = (await client.get(f"{API}/content/{MY_LESSON}", headers=auth)).json()
     assert all(step["kind"] == "theory" for step in lesson["steps"])  # the template has none
     assert (await inbox(client, teacher))["items"] == []
 
@@ -305,9 +280,9 @@ async def test_the_result_and_its_submission_are_saved_together_or_not_at_all(
 
     await join(client, teacher, auth)
     await private_lesson(client, teacher)
-    await share(client, teacher, "my-lesson", auth)
+    await share(client, teacher, MY_LESSON, auth)
     started = await client.post(
-        f"{API}/attempts", headers=auth, json={"kind": "lesson_test", "targetId": "my-lesson"}
+        f"{API}/attempts", headers=auth, json={"kind": "lesson_test", "targetId": MY_LESSON}
     )
     attempt_id = started.json()["id"]
 

@@ -59,8 +59,8 @@ class ModerationCase(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     target_kind: Mapped[str] = mapped_column(String(16))
-    # A user id, a course id or the id of a standalone lesson.
-    target_id: Mapped[str] = mapped_column(String(64))
+    # A user id, or the address of a course or of a standalone lesson.
+    target_id: Mapped[str] = mapped_column(String(200))
     reason: Mapped[str] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(16), default=OPEN)
     submitted_by: Mapped[uuid.UUID | None] = mapped_column(

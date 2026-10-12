@@ -1,15 +1,13 @@
 import { expect, test } from '@playwright/test';
 
-import { API, registerViaApi, signIn, uniqueEmail } from './helpers';
+import {
+  authoringOf,
+  createLessonViaApi,
+  registerViaApi,
+  signIn,
+  uniqueEmail,
+} from './helpers';
 
-/** Fill every empty text of a template, as an author would. */
-function write(node: unknown, title: string): unknown {
-  if (Array.isArray(node)) return node.map((item) => write(item, title));
-  if (typeof node !== 'object' || node === null) return node;
-  const record = node as Record<string, unknown>;
-  if ('$t' in record) return { $t: { en: title } };
-  return Object.fromEntries(Object.entries(record).map(([key, value]) => [key, write(value, title)]));
-}
 
 test('a teacher writes music on a staff and builds exercises in forms, with a preview', async ({
   page,
@@ -22,21 +20,10 @@ test('a teacher writes music on a staff and builds exercises in forms, with a pr
   const id = `editor-${crypto.randomUUID().slice(0, 8)}`;
   const email = uniqueEmail();
   const teacher = await registerViaApi(request, email, 'teacher');
-  const templates = (await (
-    await request.get(`${API}/authoring/templates?locales=en`, { headers: teacher })
-  ).json()) as { lesson: Record<string, unknown> };
-  const created = await request.put(`${API}/authoring/lessons/${id}`, {
-    headers: teacher,
-    data: {
-      locales: ['en'],
-      defaultLocale: 'en',
-      lesson: write({ ...templates.lesson, id }, `Lesson ${id}`),
-    },
-  });
-  expect(created.ok()).toBe(true);
+  const lesson = await createLessonViaApi(request, teacher, `Lesson ${id}`);
 
   await signIn(page, email);
-  await page.goto(`/studio/lessons/${id}`);
+  await page.goto(`/studio/${lesson}`);
 
   // --- a notated example in the theory: written on a staff, not typed as JSON
   await page.getByRole('button', { name: /^Step 1\./ }).click();
@@ -102,7 +89,7 @@ test('a teacher writes music on a staff and builds exercises in forms, with a pr
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Saved. Learners see the new version now.')).toBeVisible();
   const saved = (await (
-    await request.get(`${API}/authoring/lessons/${id}`, { headers: teacher })
+    await request.get(authoringOf(lesson), { headers: teacher })
   ).json()) as {
     lesson: { steps: { blocks: { type: string; score?: { measures: { keys: string[] }[][] } }[] }[] };
   };
@@ -110,9 +97,52 @@ test('a teacher writes music on a staff and builds exercises in forms, with a pr
   expect(written.score!.measures.flat()).toHaveLength(6);
   expect(written.score!.measures.flat()[1]!.keys).toEqual(['E4']);
 
-  await page.goto(`/lessons/${id}/test`);
+  await page.goto(`/${lesson}/test`);
   await expect(
     page.getByRole('heading', { name: 'Which note value lasts one beat here?' }),
   ).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test('note values in the rhythm cells of an exercise are drawn, not blank', async ({
+  page,
+  request,
+}) => {
+  // The symbols are text in the notation font, which arrives with the notation
+  // renderer. In this form nothing draws a staff, so nothing else asks for it: the
+  // buttons were there, with names, and nothing visible on them.
+  const email = uniqueEmail();
+  const teacher = await registerViaApi(request, email, 'teacher');
+  const lesson = await createLessonViaApi(request, teacher, `Rhythm ${crypto.randomUUID().slice(0, 8)}`);
+  await signIn(page, email);
+  await page.goto(`/studio/${lesson}`);
+
+  const notationFont = () =>
+    page.evaluate(() => {
+      let loaded = false;
+      document.fonts.forEach((face) => {
+        if (face.family.replace(/["']/g, '') === 'Bravura' && face.status === 'loaded') loaded = true;
+      });
+      return loaded;
+    });
+  const test_ = page
+    .locator('div')
+    .filter({ has: page.getByRole('heading', { name: 'Lesson test' }) })
+    .last();
+  await expect(test_.getByLabel('Exercise type')).toHaveValue('note-identify');
+
+  for (const type of ['rhythm-dictation', 'rhythm-tap', 'melodic-dictation']) {
+    await test_.getByLabel('Exercise type').selectOption(type);
+    const cells = test_.getByRole('group', { name: 'Rhythm cells' });
+    await expect(cells).toBeVisible();
+    const quarter = cells.getByRole('button', { name: 'Add: quarter note' }).first();
+    // Where the type starts without cells, add one: its palette is what is looked at.
+    if ((await quarter.count()) === 0) await cells.getByRole('button', { name: '+ Add a cell' }).click();
+    await expect(quarter).toBeVisible();
+    await expect.poll(notationFont, { message: `the notation font, for ${type}` }).toBe(true);
+    // Drawn in that font, and taking up room: a glyph, not an empty box.
+    const glyph = quarter.locator('.music-glyph');
+    await expect(glyph).toHaveCSS('font-family', /Bravura/);
+    expect((await glyph.boundingBox())!.width).toBeGreaterThan(4);
+  }
 });

@@ -24,8 +24,28 @@ from app.content.catalog_store import (
 )
 from app.content.grants import AccessGrant
 from app.content.schemas import AuthorOut, CatalogItemOut, CatalogPageOut
+from app.core.authz import ROLE_TEACHER
 
 MAX_PAGE = 50
+
+_COURSE_COLUMNS = (
+    CourseRow.id,
+    CourseRow.owner_id,
+    CourseRow.summary,
+    CourseRow.updated_at,
+    User.display_name,
+    User.handle,
+)
+_LESSON_COLUMNS = (
+    LessonRow.id,
+    LessonRow.owner_id,
+    LessonRow.summary,
+    LessonRow.updated_at,
+    User.display_name,
+    User.handle,
+    LessonRow.locales,
+    LessonRow.default_locale,
+)
 
 
 def pick(texts: dict[str, str] | None, locale: str, default_locale: str | None) -> str | None:
@@ -53,28 +73,14 @@ async def list_catalog(
     limit = min(limit, MAX_PAGE)
     reach = offset + limit + 1
     courses = await session.execute(
-        select(
-            CourseRow.id,
-            CourseRow.owner_id,
-            CourseRow.summary,
-            CourseRow.updated_at,
-            User.display_name,
-        )
+        select(*_COURSE_COLUMNS)
         .join(User, User.id == CourseRow.owner_id)
         .where(*_listed(CourseRow, query))
         .order_by(CourseRow.updated_at.desc(), CourseRow.id)
         .limit(reach)
     )
     lessons = await session.execute(
-        select(
-            LessonRow.id,
-            LessonRow.owner_id,
-            LessonRow.summary,
-            LessonRow.updated_at,
-            User.display_name,
-            LessonRow.locales,
-            LessonRow.default_locale,
-        )
+        select(*_LESSON_COLUMNS)
         .join(User, User.id == LessonRow.owner_id)
         .where(LessonRow.course_id.is_(None), *_listed(LessonRow, query))
         .order_by(LessonRow.updated_at.desc(), LessonRow.id)
@@ -90,36 +96,18 @@ async def list_catalog(
     return CatalogPageOut(items=page, next_cursor=str(offset + limit) if more else None)
 
 
-_COURSE_COLUMNS = (
-    CourseRow.id,
-    CourseRow.owner_id,
-    CourseRow.summary,
-    CourseRow.updated_at,
-    User.display_name,
-)
-_LESSON_COLUMNS = (
-    LessonRow.id,
-    LessonRow.owner_id,
-    LessonRow.summary,
-    LessonRow.updated_at,
-    User.display_name,
-    LessonRow.locales,
-    LessonRow.default_locale,
-)
-
-
-def _author(owner_id: Any, name: str) -> AuthorOut:
-    return AuthorOut(id=owner_id, name=name, official=owner_id == OFFICIAL_USER_ID)
+def _author(owner_id: Any, name: str, handle: str) -> AuthorOut:
+    return AuthorOut(id=owner_id, name=name, handle=handle, official=owner_id == OFFICIAL_USER_ID)
 
 
 def _course_item(row: Any, locale: str) -> CatalogItemOut:
-    key, owner_id, summary, updated_at, name = row
+    key, owner_id, summary, updated_at, name, handle = row
     return CatalogItemOut(
         kind=COURSE,
         id=key,
         title=pick(summary.get("title"), locale, summary.get("defaultLocale")) or key,
         description=None,
-        author=_author(owner_id, name),
+        author=_author(owner_id, name, handle),
         locales=list(summary.get("locales", [])),
         topic_count=summary.get("topicCount", 0),
         lesson_count=summary.get("lessonCount", 0),
@@ -128,13 +116,13 @@ def _course_item(row: Any, locale: str) -> CatalogItemOut:
 
 
 def _lesson_item(row: Any, locale: str) -> CatalogItemOut:
-    key, owner_id, summary, updated_at, name, locales, default_locale = row
+    key, owner_id, summary, updated_at, name, handle, locales, default_locale = row
     return CatalogItemOut(
         kind=LESSON,
         id=key,
         title=pick(summary.get("title"), locale, default_locale) or key,
         description=pick(summary.get("description"), locale, default_locale),
-        author=_author(owner_id, name),
+        author=_author(owner_id, name, handle),
         locales=list(locales or []),
         estimated_minutes=summary.get("estimatedMinutes"),
         updated_at=updated_at,
@@ -156,6 +144,8 @@ async def list_shared(
             model.archived.is_(False),
             model.moderation_state != BLOCKED,
             AccessGrant.student_id == viewer_id,
+            # What cannot be opened is not listed: see content.grants.
+            User.role == ROLE_TEACHER,
         ]
 
     courses = await session.execute(

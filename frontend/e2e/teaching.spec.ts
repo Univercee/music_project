@@ -1,21 +1,13 @@
 import { expect, test } from '@playwright/test';
 
 import {
-  API,
+  createLessonViaApi,
   openSettings,
   registerViaApi,
   signIn,
   uniqueEmail,
 } from './helpers';
 
-/** Fill every empty text of a template, as an author would. */
-function write(node: unknown, title: string): unknown {
-  if (Array.isArray(node)) return node.map((item) => write(item, title));
-  if (typeof node !== 'object' || node === null) return node;
-  const record = node as Record<string, unknown>;
-  if ('$t' in record) return { $t: { en: title } };
-  return Object.fromEntries(Object.entries(record).map(([key, value]) => [key, write(value, title)]));
-}
 
 test('a teacher invites a student and shares a private lesson with them', async ({
   page,
@@ -30,14 +22,7 @@ test('a teacher invites a student and shares a private lesson with them', async 
   await registerViaApi(request, studentEmail);
 
   // The teacher has a private lesson, made over the API.
-  const templates = (await (
-    await request.get(`${API}/authoring/templates?locales=en`, { headers: teacher })
-  ).json()) as { lesson: Record<string, unknown> };
-  const saved = await request.put(`${API}/authoring/lessons/${id}`, {
-    headers: teacher,
-    data: { locales: ['en'], defaultLocale: 'en', lesson: write({ ...templates.lesson, id }, title) },
-  });
-  expect(saved.ok()).toBe(true);
+  const lesson = await createLessonViaApi(request, teacher, title);
 
   // --- the teacher makes an invitation
   await signIn(page, teacherEmail);
@@ -58,7 +43,7 @@ test('a teacher invites a student and shares a private lesson with them', async 
   await expect(student.getByText('You are a student of Test Learner.')).toBeVisible();
 
   // Being a student gives nothing by itself: the lesson is still closed.
-  await student.goto(`/lessons/${id}`);
+  await student.goto(`/${lesson}`);
   await expect(student.getByText('There is no such lesson.')).toBeVisible();
 
   // --- the teacher sees the student and gives them access
@@ -66,7 +51,7 @@ test('a teacher invites a student and shares a private lesson with them', async 
   await expect(
     page.getByRole('region', { name: 'Your students' }).getByText(studentEmail),
   ).toBeVisible();
-  await page.goto(`/studio/lessons/${id}`);
+  await page.goto(`/studio/${lesson}`);
   const access = page.getByRole('region', { name: 'Students with access' });
   await access.getByRole('checkbox').click();
   await expect(access.getByRole('checkbox')).toBeChecked();
@@ -84,7 +69,7 @@ test('a teacher invites a student and shares a private lesson with them', async 
   await expect(teachers.getByText('Test Learner')).toBeVisible();
   await teachers.getByRole('button', { name: 'Leave' }).click();
   await expect(teachers.getByText(/You have no teachers yet/)).toBeVisible();
-  await student.goto(`/lessons/${id}`);
+  await student.goto(`/${lesson}`);
   await expect(student.getByText('There is no such lesson.')).toBeVisible();
   await student.goto('/');
   await expect(student.getByRole('heading', { level: 1, name: 'Hub' })).toBeVisible();

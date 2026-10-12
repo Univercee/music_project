@@ -35,7 +35,7 @@ const topic = fixture.topic as unknown as DraftTopic;
 const course = fixture.course as unknown as DraftCourse;
 
 const saved = (problems: SaveOut['problems'] = []): SaveResult => ({
-  data: { saved: true, revision: 'r2', contentVersion: 'v2', problems },
+  data: { id: 'teacher/c1/saved', saved: true, revision: 'r2', contentVersion: 'v2', problems },
 });
 const refused = (status: number, code: string, details?: unknown): SaveResult => ({
   error: { status, data: { error: { code, message: code, details } } },
@@ -171,7 +171,9 @@ describe('editing a lesson', () => {
     const { user, save, sent } = editLesson();
     expect(status()).toHaveTextContent('No unsaved changes');
     expect(saveButton()).toBeDisabled();
-    expect(screen.getByLabelText('Id')).toBeDisabled(); // ids are permanent
+    // Nobody types an identifier, and the address the lesson has is not a field.
+    expect(screen.queryByLabelText('Id')).not.toBeInTheDocument();
+    expect(screen.getByText(/does not change with a new one/)).toBeVisible();
 
     const title = screen.getByLabelText('Title (RU)'); // steps are folded: only the lesson's own
     expect(title).toHaveValue('Ноты на нотном стане');
@@ -432,7 +434,6 @@ describe('a new lesson', () => {
       <EditorFrame<DraftLesson>
         heading="New lesson"
         source={env.templates.lesson}
-        blocked={(draft) => (/^[a-z0-9]+(-[a-z0-9]+)*$/.test(draft.id) ? null : 'Enter an id')}
         save={save}
         onSaved={onSaved}
       >
@@ -442,26 +443,18 @@ describe('a new lesson', () => {
     return { ...view, save, onSaved };
   }
 
-  it('needs a valid id before anything can be sent', async () => {
+  it('asks for a title and for no identifier: the server names it', async () => {
     const { user, save, onSaved } = create();
-    const id = screen.getByLabelText('Id');
-    expect(id).toBeEnabled();
-    expect(status()).toHaveTextContent('Enter an id');
-    expect(saveButton()).toBeDisabled();
+    expect(screen.queryByLabelText('Id')).not.toBeInTheDocument();
+    expect(screen.getByText(/Its address is made from the title when you first save/)).toBeVisible();
 
-    await user.type(id, 'Minor Scales');
-    expect(id).toHaveValue('minorscales'); // spaces are dropped, capitals lowered as you type
-    await user.clear(id);
-    await user.type(id, 'minor_scales');
-    expect(id).toBeInvalid();
-    expect(saveButton()).toBeDisabled();
-
-    await user.clear(id);
-    await user.type(id, 'minor-scales');
+    await user.type(screen.getByLabelText('Title (EN)'), 'Minor scales');
     await user.click(saveButton());
-    expect(save.mock.lastCall![0]).toMatchObject({ id: 'minor-scales', retired: true });
+    // The draft goes as it is: whatever its template has in place of an id is not a name.
+    expect(save.mock.lastCall![0]).toMatchObject({ id: '', retired: true });
     await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
-    expect(onSaved.mock.lastCall![0].id).toBe('minor-scales');
+    // What follows the save is told where the lesson now is.
+    expect(onSaved.mock.lastCall![1]).toMatchObject({ id: 'teacher/c1/saved' });
   });
 
   it('moves on to the saved lesson without asking about unsaved changes', async () => {
@@ -481,7 +474,7 @@ describe('a new lesson', () => {
       );
     }
     const { user } = renderEditor(<NewLesson />);
-    await user.type(screen.getByLabelText('Id'), 'minor-scales');
+    await user.type(screen.getByLabelText('Title (EN)'), 'Minor scales');
     await user.click(saveButton());
     expect(await screen.findByText('Elsewhere')).toBeVisible();
     expect(confirm).not.toHaveBeenCalled();
@@ -489,6 +482,7 @@ describe('a new lesson', () => {
 
   it('is reported as saved on the page that goes on editing it', () => {
     const created: SaveOut = {
+      id: 'teacher/c1/saved',
       saved: true,
       revision: 'r2',
       contentVersion: 'v2',

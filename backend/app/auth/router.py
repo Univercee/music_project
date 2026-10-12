@@ -7,13 +7,17 @@ logout) accept only same-origin requests, which rules out CSRF.
 
 from __future__ import annotations
 
+import re
+from typing import Annotated
 from urllib.parse import urlsplit
 
-from fastapi import APIRouter, Request, Response, status
+from fastapi import APIRouter, Query, Request, Response, status
 
 from app.auth.deps import AuthServiceDep, CurrentUser, SettingsDep
+from app.auth.handles import MAX_LENGTH, MIN_LENGTH
 from app.auth.models import UNUSABLE_PASSWORD, User
 from app.auth.schemas import (
+    HandleOut,
     LoginIn,
     RegisteredOut,
     RegisterIn,
@@ -29,6 +33,7 @@ from app.auth.schemas import (
 from app.auth.service import require_active
 from app.core.config import Settings
 from app.core.errors import AppError, ForbiddenError, UnauthorizedError
+from app.core.schema import SLUG_PATTERN
 from app.core.security import create_access_token
 
 REFRESH_COOKIE = "fml_refresh"
@@ -85,6 +90,31 @@ async def register(data: RegisterIn, service: AuthServiceDep) -> RegisteredOut:
     """
     await service.register(data)
     return RegisteredOut(email=data.email.lower())
+
+
+@router.get("/auth/handle", response_model=HandleOut)
+async def check_handle(
+    service: AuthServiceDep,
+    name: Annotated[
+        str | None, Query(max_length=80, description="A display name: suggest a handle for it")
+    ] = None,
+    handle: Annotated[
+        str | None, Query(max_length=64, description="A handle somebody typed: can it be had?")
+    ] = None,
+) -> HandleOut:
+    """What the registration form asks while it is filled in.
+
+    With `handle`: whether an account registering now could take it. Otherwise a
+    free handle made from `name`. Handles are public (every address of an author
+    starts with one), so saying which are taken gives nothing away.
+    """
+    if handle is None:
+        return HandleOut(handle=await service.suggest_handle(name or ""), available=True)
+    handle = handle.strip().lower()
+    if not (MIN_LENGTH <= len(handle) <= MAX_LENGTH and re.fullmatch(SLUG_PATTERN, handle)):
+        return HandleOut(handle=handle, available=False, reason="invalid")
+    available, reason = await service.handle_status(handle)
+    return HandleOut(handle=handle, available=available, reason=reason)
 
 
 @router.post("/auth/verification", response_model=VerificationOut)

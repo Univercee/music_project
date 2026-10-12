@@ -14,6 +14,8 @@ import uuid
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.auth.models import User
+from app.content.address import course_address
 from app.content.catalog_store import PUBLIC, CourseRow, create_course, get_course
 from app.content.repository import COURSE_PATH, Documents
 from app.content.store import (
@@ -62,7 +64,11 @@ async def seed_content(
         existing = await official_course_id(session, owner_id)
         if existing is not None:
             return existing
-        seed_id: str = documents[COURSE_PATH]["id"]
+        handle = await session.scalar(select(User.handle).where(User.id == owner_id))
+        if handle is None:
+            raise RuntimeError("the account that owns the seeded course does not exist")
+        # The directory names its course; the address adds whose it is.
+        seed_id = course_address(handle, documents[COURSE_PATH]["id"])
         if await get_course(session, seed_id) is None:
-            await create_course(session, documents, owner_id, visibility=PUBLIC)
+            await create_course(session, documents, owner_id, course_id=seed_id, visibility=PUBLIC)
         return seed_id

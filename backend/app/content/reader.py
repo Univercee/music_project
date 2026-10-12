@@ -1,6 +1,7 @@
 """Finding and loading content for a request.
 
-A request names a course, a lesson or a topic by id. The reader finds the root it
+A request names a course, a lesson or a topic by its address, which is its id (see
+`content.address`). The reader finds the root it
 belongs to (the course, or the lesson itself when it stands alone), which is what
 access is decided for, and hands out the loaded content, from this process's cache
 when the stored version has not changed.
@@ -22,6 +23,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.deps import ViewerId
+from app.auth.models import User
 from app.content.access import Root
 from app.content.catalog_store import (
     COURSE,
@@ -103,7 +105,7 @@ class ContentReader:
         # Only private content of someone else can be something that was shared.
         if viewer is None or viewer == root.owner_id or root.visibility != PRIVATE:
             return root
-        granted = await has_grant(self._session, kind, root.id, viewer)
+        granted = await has_grant(self._session, kind, root.id, root.owner_id, viewer)
         return replace(root, granted=True) if granted else root
 
     async def topic_root(self, topic_id: str) -> Root:
@@ -134,7 +136,7 @@ class ContentReader:
         documents = {**await read_course_documents(self._session, row), **glossaries.documents}
         # Parsing and validating is CPU work; keep it off the event loop.
         bundle = await asyncio.to_thread(load_bundle, MemoryDocuments(documents))
-        content = CourseContent(bundle)
+        content = CourseContent(bundle, row.id)
         # The row may have moved on since `root` was read; store under what was loaded.
         self._cache.put(COURSE, root.id, (row.version, glossaries.revision), content)
         return content
@@ -151,6 +153,7 @@ class ContentReader:
         content = await asyncio.to_thread(
             load_lesson,
             lesson_documents(row),
+            lesson_id=row.id,
             locales=tuple(row.locales or ()),
             default_locale=row.default_locale or "",
             glossaries=glossaries.by_locale,
@@ -159,11 +162,14 @@ class ContentReader:
         self._cache.put(LESSON, root.id, (row.version, glossaries.revision), content)
         return content
 
-    async def owner_name(self, owner_id: uuid.UUID) -> str:
-        from app.auth.models import User
-
-        name = await self._session.scalar(select(User.display_name).where(User.id == owner_id))
-        return name or ""
+    async def owner(self, owner_id: uuid.UUID) -> tuple[str, str]:
+        """The author of a root as shown beside it: the name and the handle."""
+        row = (
+            await self._session.execute(
+                select(User.display_name, User.handle).where(User.id == owner_id)
+            )
+        ).one_or_none()
+        return (row[0], row[1]) if row else ("", "")
 
 
 def get_reader(request: Request, session: SessionDep, viewer_id: ViewerId) -> ContentReader:

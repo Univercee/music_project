@@ -64,6 +64,7 @@ export type Permission = UserOut['permissions'][number];
 export type AccountOut = Schemas['AccountOut'];
 export type AccountPageOut = Schemas['AccountPageOut'];
 export type RegisterIn = Schemas['RegisterIn'];
+export type HandleOut = Schemas['HandleOut'];
 export type LoginIn = Schemas['LoginIn'];
 
 // ---- content editor (admins). A draft is a content document with its texts inlined.

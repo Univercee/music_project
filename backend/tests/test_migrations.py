@@ -33,6 +33,8 @@ EXPANDED = "0008"
 ROLE_SETS = "0009"
 # One role per account, with the sets still there for the release that reads them.
 ONE_ROLE_EXPANDED = "0010"
+# The last revision at which a course, a topic and a lesson go by an id somebody typed.
+TYPED_IDS = "0011"
 
 
 @pytest.fixture
@@ -763,3 +765,247 @@ async def test_the_contract_can_be_taken_back(scratch: tuple[AsyncEngine, Migrat
     # And forward again, as a second attempt at the upgrade would go.
     await migrate("head")
     assert (await one_role(engine))["both@example.com"] == "admin"
+
+
+# ---------------------------------------------------------------- 0012: addresses
+
+IDS = """
+    SELECT 'course', id FROM courses UNION ALL
+    SELECT 'topic', id || ' in ' || course_id FROM topics UNION ALL
+    SELECT 'lesson', id || ' in ' || coalesce(course_id, '-') || ' / ' || coalesce(topic_id, '-')
+        FROM lessons UNION ALL
+    SELECT 'attempt:' || kind, target_id || ' of ' || coalesce(root_kind || ' ' || root_id, '-')
+        FROM attempts UNION ALL
+    SELECT 'progress', lesson_id FROM lesson_progress UNION ALL
+    SELECT 'progress', topic_id FROM topic_progress UNION ALL
+    SELECT 'grant', coalesce(course_id, lesson_id) FROM access_grants UNION ALL
+    SELECT 'case:' || target_kind, target_id FROM moderation_cases WHERE target_kind <> 'user'
+"""
+
+
+async def every_id(engine: AsyncEngine) -> set[tuple[str, str]]:
+    """Every id of content, and every reference to one, in the database."""
+    async with engine.connect() as connection:
+        return {(kind, key) for kind, key in (await connection.execute(text(IDS))).all()}
+
+
+async def with_typed_ids(
+    engine: AsyncEngine, migrate: Migrate, documents: dict[str, object]
+) -> None:
+    """An installation of the previous release with a course, a lesson that stands
+    alone, and a learner who has been through them."""
+    await migrate("0003")
+    await store_documents(engine, documents)
+    for email in ("teacher@example.com", "anna@example.com", "namesake@example.com"):
+        await add_user(engine, email)
+    await add_user(engine, "words@example.com")
+    await add_user(engine, "help@example.com")
+    await migrate(TYPED_IDS)
+    statements = [
+        "UPDATE users SET display_name = 'Борис Петров' WHERE email = 'teacher@example.com'",
+        "UPDATE users SET display_name = 'Анна', created_at = now() - interval '2 days' "
+        "WHERE email = 'anna@example.com'",
+        "UPDATE users SET display_name = 'Анна', created_at = now() - interval '1 day' "
+        "WHERE email = 'namesake@example.com'",
+        # No letter of it can be written in Latin ones.
+        "UPDATE users SET display_name = '三和弦' WHERE email = 'words@example.com'",
+        # The name of a page of the application.
+        "UPDATE users SET display_name = 'Help' WHERE email = 'help@example.com'",
+        # A lesson that stands alone, written by the teacher.
+        "INSERT INTO lessons (id, owner_id, visibility, archived, moderation_state, body, texts, "
+        "summary, search_text, version, created_at, updated_at, locales, default_locale) "
+        "SELECT 'my-lesson', u.id, 'private', false, 'ok', l.body, l.texts, l.summary, "
+        "l.search_text, 1, now(), now(), '[\"en\"]', 'en' FROM lessons l, users u "
+        "WHERE l.id = 'notes-on-the-staff' AND u.email = 'teacher@example.com'",
+    ]
+    attempts = [
+        ("lesson_test", "notes-on-the-staff", "course", "solfeggio-basics"),
+        ("practice", "notes-on-the-staff/read-notes", "course", "solfeggio-basics"),
+        ("topic_check", "notation-basics", "course", "solfeggio-basics"),
+        ("lesson_test", "my-lesson", "lesson", "my-lesson"),
+        ("practice", "my-lesson/step-1", "lesson", "my-lesson"),
+        # Of a lesson that has since been removed: nothing to rename it after.
+        ("lesson_test", "gone-lesson", None, None),
+    ]
+    async with engine.begin() as connection:
+        for statement in statements:
+            await connection.execute(text(statement))
+        for kind, target, root_kind, root_id in attempts:
+            await connection.execute(
+                text(
+                    "INSERT INTO attempts (id, user_id, kind, target_id, root_kind, root_id, "
+                    "content_version, seed, items, feedback_mode, pass_score, status, started_at) "
+                    "SELECT :id, id, :kind, :target, :root_kind, :root_id, 'v', 1, '[]', "
+                    "'on_finish', 1, 'finished', now() FROM users WHERE email = 'anna@example.com'"
+                ),
+                {
+                    "id": uuid.uuid4(),
+                    "kind": kind,
+                    "target": target,
+                    "root_kind": root_kind,
+                    "root_id": root_id,
+                },
+            )
+        for statement in (
+            "INSERT INTO lesson_progress (user_id, lesson_id, status, last_step, updated_at) "
+            "SELECT id, 'notes-on-the-staff', 'completed', 3, now() FROM users "
+            "WHERE email = 'anna@example.com'",
+            "INSERT INTO lesson_progress (user_id, lesson_id, status, last_step, updated_at) "
+            "SELECT id, 'my-lesson', 'in_progress', 1, now() FROM users "
+            "WHERE email = 'anna@example.com'",
+            "INSERT INTO topic_progress (user_id, topic_id, status, updated_at) "
+            "SELECT id, 'notation-basics', 'in_progress', now() FROM users "
+            "WHERE email = 'anna@example.com'",
+            "INSERT INTO access_grants (id, lesson_id, student_id, created_at) "
+            "SELECT gen_random_uuid(), 'my-lesson', id, now() FROM users "
+            "WHERE email = 'anna@example.com'",
+            "INSERT INTO access_grants (id, course_id, student_id, created_at) "
+            "SELECT gen_random_uuid(), 'solfeggio-basics', id, now() FROM users "
+            "WHERE email = 'anna@example.com'",
+            "INSERT INTO moderation_cases (id, target_kind, target_id, reason, status, created_at) "
+            "VALUES (gen_random_uuid(), 'course', 'solfeggio-basics', 'why', 'open', now())",
+            "INSERT INTO moderation_cases (id, target_kind, target_id, reason, status, created_at) "
+            "VALUES (gen_random_uuid(), 'lesson', 'my-lesson', 'why', 'open', now())",
+        ):
+            await connection.execute(text(statement))
+
+
+TYPED = {
+    ("course", "solfeggio-basics"),
+    ("topic", "notation-basics in solfeggio-basics"),
+    ("lesson", "notes-on-the-staff in solfeggio-basics / notation-basics"),
+    ("lesson", "rhythm-and-intervals in solfeggio-basics / notation-basics"),
+    ("lesson", "my-lesson in - / -"),
+    ("attempt:lesson_test", "notes-on-the-staff of course solfeggio-basics"),
+    ("attempt:practice", "notes-on-the-staff/read-notes of course solfeggio-basics"),
+    ("attempt:topic_check", "notation-basics of course solfeggio-basics"),
+    ("attempt:lesson_test", "my-lesson of lesson my-lesson"),
+    ("attempt:practice", "my-lesson/step-1 of lesson my-lesson"),
+    ("attempt:lesson_test", "gone-lesson of -"),
+    ("progress", "notes-on-the-staff"),
+    ("progress", "my-lesson"),
+    ("progress", "notation-basics"),
+    ("grant", "my-lesson"),
+    ("grant", "solfeggio-basics"),
+    ("case:course", "solfeggio-basics"),
+    ("case:lesson", "my-lesson"),
+}
+
+
+async def test_every_account_gets_a_handle_made_from_its_name(
+    scratch: tuple[AsyncEngine, Migrate], bundle: ContentBundle
+) -> None:
+    engine, migrate = scratch
+    await with_typed_ids(engine, migrate, bundle.documents)
+    await migrate("head")
+    async with engine.connect() as connection:
+        rows = await connection.execute(text("SELECT email, handle FROM users"))
+        handles = dict(rows.all())
+    assert handles == {
+        # Transliterated, and what two accounts share goes to the older one.
+        "teacher@example.com": "boris-petrov",
+        "anna@example.com": "anna",
+        "namesake@example.com": "anna-2",
+        # Nothing to transliterate: the fallback, which is itself a word addresses keep
+        # for themselves, so it is numbered. A page's name: not as it is either.
+        "words@example.com": "user-2",
+        "help@example.com": "help-2",
+        # The owner of the official course was never named by anybody: it is called
+        # after the product, as the application will call it when it starts.
+        OFFICIAL_EMAIL: "projectmusic",
+    }
+    # Nobody else can take one of them afterwards.
+    with pytest.raises(IntegrityError, match="uq_users_handle"):
+        async with engine.begin() as connection:
+            await connection.execute(
+                text("UPDATE users SET handle = 'anna' WHERE email = 'namesake@example.com'")
+            )
+
+
+async def test_ids_become_addresses_and_everything_that_refers_to_them_follows(
+    scratch: tuple[AsyncEngine, Migrate], bundle: ContentBundle
+) -> None:
+    engine, migrate = scratch
+    await with_typed_ids(engine, migrate, bundle.documents)
+    assert await every_id(engine) == TYPED
+    await migrate("head")
+
+    course = "projectmusic/solfeggio-basics"
+    topic, lesson = f"{course}/notation-basics", f"{course}/notes-on-the-staff"
+    alone = "boris-petrov/-/my-lesson"
+    assert await every_id(engine) == {
+        ("course", course),
+        ("topic", f"{topic} in {course}"),
+        ("lesson", f"{lesson} in {course} / {topic}"),
+        ("lesson", f"{course}/rhythm-and-intervals in {course} / {topic}"),
+        # A lesson that stands alone: its author, and "-" where a course would be.
+        ("lesson", f"{alone} in - / -"),
+        ("attempt:lesson_test", f"{lesson} of course {course}"),
+        # A practice is a step of a lesson: the step stays at the end.
+        ("attempt:practice", f"{lesson}/read-notes of course {course}"),
+        ("attempt:topic_check", f"{topic} of course {course}"),
+        ("attempt:lesson_test", f"{alone} of lesson {alone}"),
+        ("attempt:practice", f"{alone}/step-1 of lesson {alone}"),
+        # What it was a test of is gone; it is kept as it was.
+        ("attempt:lesson_test", "gone-lesson of -"),
+        ("progress", lesson),
+        ("progress", alone),
+        ("progress", topic),
+        ("grant", alone),
+        ("grant", course),
+        ("case:course", course),
+        ("case:lesson", alone),
+    }
+
+    # The documents inside are what they were: they name things by the last part.
+    async with AsyncSession(engine) as session:
+        stored = await get_course(session, course)
+        assert stored is not None
+        expected = {k: v for k, v in bundle.documents.items() if not k.startswith("glossary/")}
+        assert await read_course_documents(session, stored) == expected
+        row = await session.get(LessonRow, alone)
+        assert row is not None and row.body["id"] == "notes-on-the-staff"
+    # And what refers to a row still cannot refer to nothing.
+    with pytest.raises(IntegrityError, match="fk_lessons_course_id_courses"):
+        async with engine.begin() as connection:
+            await connection.execute(
+                text("UPDATE lessons SET course_id = 'nobody/nothing' WHERE id = :id"),
+                {"id": lesson},
+            )
+
+
+async def test_addresses_can_be_taken_back(
+    scratch: tuple[AsyncEngine, Migrate], bundle: ContentBundle
+) -> None:
+    engine, migrate = scratch
+    await with_typed_ids(engine, migrate, bundle.documents)
+    await migrate("head")
+    await migrate(f"-{TYPED_IDS}")
+    assert await every_id(engine) == TYPED
+    assert "handle" not in await columns(engine, "users")
+    # And forward again, as a second attempt at the upgrade would go.
+    await migrate("head")
+    assert ("course", "projectmusic/solfeggio-basics") in await every_id(engine)
+
+
+async def test_an_official_account_somebody_named_keeps_a_handle_of_that_name(
+    scratch: tuple[AsyncEngine, Migrate], bundle: ContentBundle
+) -> None:
+    engine, migrate = scratch
+    await with_typed_ids(engine, migrate, bundle.documents)
+    async with engine.begin() as connection:
+        await connection.execute(
+            text("UPDATE users SET display_name = 'Школа сольфеджио' WHERE email = :email"),
+            {"email": OFFICIAL_EMAIL},
+        )
+    await migrate("head")
+    assert ("course", "shkola-solfedzhio/solfeggio-basics") in await every_id(engine)
+
+
+async def test_an_installation_without_content_gets_addresses_too(
+    scratch: tuple[AsyncEngine, Migrate],
+) -> None:
+    engine, migrate = scratch
+    await migrate("head")
+    assert await every_id(engine) == set()
+    assert "handle" in await columns(engine, "users")

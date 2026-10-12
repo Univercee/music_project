@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
+import { pageOf } from '@/shared/lib/address';
 
 import { AnswersReview, ScoreCard } from '@/features/attempts/AttemptReview';
 import { HistoryList } from '@/features/history/HistoryList';
@@ -52,7 +53,7 @@ export function HistoryAttemptPage() {
       <PageTitle>{t(`kind.${kind as 'lesson_test' | 'topic_check'}`)}</PageTitle>
       <ScoreCard attempt={attempt.data}>
         {kind === 'lesson_test' ? (
-          <Link to={`/lessons/${targetId}`} className={actionLink}>
+          <Link to={pageOf(targetId)} className={actionLink}>
             {t('toLesson')}
           </Link>
         ) : null}

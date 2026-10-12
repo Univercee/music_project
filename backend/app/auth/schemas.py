@@ -6,6 +6,7 @@ from typing import Any, Literal
 
 from pydantic import ConfigDict, EmailStr, Field
 
+from app.auth.handles import Handle
 from app.core.schema import CamelModel
 
 Role = Literal["student", "teacher", "admin", "root"]
@@ -18,9 +19,24 @@ class RegisterIn(CamelModel):
 
     email: EmailStr
     display_name: str = Field(min_length=1, max_length=80)
+    handle: Handle | None = Field(
+        default=None,
+        description="The account in addresses. Made from the name when left out; "
+        "it cannot be changed afterwards",
+    )
     locale: str = Field(default="en", max_length=16)
     role: Literal["student", "teacher"] = Field(
         default="student", description="A teacher can do everything a student can, and author"
+    )
+
+
+class HandleOut(CamelModel):
+    """A handle, and whether an account registering now could take it."""
+
+    handle: str
+    available: bool
+    reason: Literal["taken", "reserved", "invalid"] | None = Field(
+        default=None, description="Why not, when it is not available"
     )
 
 
@@ -70,6 +86,7 @@ class UserOut(CamelModel):
     id: uuid.UUID
     email: str
     display_name: str
+    handle: str = Field(description="The account in addresses: /{handle}/{course}/{lesson}")
     locale: str
     role: Role = Field(description="The one role of the account: which interface it gets")
     roles: list[Role] = Field(
@@ -114,6 +131,7 @@ class AccountOut(CamelModel):
     id: uuid.UUID
     email: str
     display_name: str
+    handle: str
     role: Role
     permissions: list[Permission]
     created_at: datetime

@@ -34,6 +34,9 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(320), unique=True)
     password_hash: Mapped[str] = mapped_column(String(255))
     display_name: Mapped[str] = mapped_column(String(80))
+    # The account in addresses: /{handle}/{course}/{lesson}. Given at registration and
+    # never changed: the ids of everything the account authors start with it.
+    handle: Mapped[str] = mapped_column(String(32), unique=True)
     locale: Mapped[str] = mapped_column(String(16), default="en")
     # Client preferences synced between devices; the server does not interpret them.
     settings: Mapped[dict[str, Any]] = mapped_column(default=dict)

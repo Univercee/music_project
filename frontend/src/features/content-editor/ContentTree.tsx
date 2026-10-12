@@ -24,7 +24,7 @@ function HiddenMark({ hidden }: { hidden: boolean }) {
 
 /**
  * The course as the editor sees it: every topic and lesson, hidden ones included.
- * `base` is where this course is edited, e.g. `/studio/courses/<id>`.
+ * `base` is where this course is edited: `/studio/<author>/<course>`.
  */
 export function ContentTree({ tree, base }: { tree: Tree; base: string }) {
   const { t } = useTranslation('admin');

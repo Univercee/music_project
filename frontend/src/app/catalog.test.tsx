@@ -22,11 +22,19 @@ import { renderWithMusic } from '@/test/harness';
 
 import { createStore } from './store';
 
-const AUTHOR = { id: 'a1', name: 'Anna', official: false };
-const OFFICIAL = { id: 'o1', name: 'ProjectMusic', official: true };
+const AUTHOR = { id: 'a1', name: 'Anna', handle: 'anna', official: false };
+// What Anna publishes is at addresses that start with her handle: author/course/lesson.
+const C1 = 'anna/c1';
+const T1 = `${C1}/t1`;
+const L1 = `${C1}/l1`;
+const L2 = `${C1}/l2`;
+// Lessons that stand alone have "-" where a course would be.
+const SOLO = 'anna/-/solo';
+const CHORDS = 'anna/-/chords';
+const OFFICIAL = { id: 'o1', name: 'ProjectMusic', handle: 'projectmusic', official: true };
 
 const course: CourseOut = {
-  id: 'c1',
+  id: C1,
   title: 'Solfeggio',
   author: OFFICIAL,
   visibility: 'public',
@@ -37,22 +45,22 @@ const course: CourseOut = {
   unlock: 'sequential',
   topics: [
     {
-      id: 't1',
+      id: T1,
       title: 'Notation',
       description: null,
       check: { itemCount: 5, passScore: 0.8 },
       lessons: [
-        { id: 'l1', title: 'Staff', description: null, estimatedMinutes: 50, stepCount: 2 },
-        { id: 'l2', title: 'Rhythm', description: null, estimatedMinutes: 40, stepCount: 2 },
+        { id: L1, title: 'Staff', description: null, estimatedMinutes: 50, stepCount: 2 },
+        { id: L2, title: 'Rhythm', description: null, estimatedMinutes: 40, stepCount: 2 },
       ],
     },
   ],
 };
 
 const lesson = (overrides: Partial<LessonOut>): LessonOut => ({
-  id: 'l1',
-  courseId: 'c1',
-  topicId: 't1',
+  id: L1,
+  courseId: C1,
+  topicId: T1,
   canEdit: false,
   title: 'Staff',
   description: null,
@@ -67,8 +75,8 @@ const lesson = (overrides: Partial<LessonOut>): LessonOut => ({
 
 const open: LessonProgress = { status: 'not_started', unlocked: true, lastStep: 0, bestScore: null };
 const progress: ProgressOut = {
-  lessons: { l1: open, l2: { ...open, unlocked: false } },
-  topics: { t1: { status: 'not_started', unlocked: true, checkUnlocked: false, bestScore: null } },
+  lessons: { [L1]: open, [L2]: { ...open, unlocked: false } },
+  topics: { [T1]: { status: 'not_started', unlocked: true, checkUnlocked: false, bestScore: null } },
 };
 
 type Route = unknown | ((url: URL) => unknown);
@@ -103,6 +111,7 @@ function show(path: string) {
         id: 'u',
         email: 'a@b.c',
         displayName: 'A',
+        handle: 'a-account',
         locale: 'en',
         role: 'student',
         permissions: [],
@@ -113,11 +122,10 @@ function show(path: string) {
   const router = createMemoryRouter(
     [
       { path: '/', element: <HubPage /> },
-      { path: '/courses/:courseId', element: <CourseMapPage /> },
-      { path: '/courses/:courseId/topics/:topicId/check', element: <TopicCheckPage /> },
-      { path: '/topics/:topicId/check', element: <TopicCheckPage /> },
-      { path: '/lessons/:lessonId', element: <LessonPage /> },
-      { path: '/lessons/:lessonId/test', element: <LessonTestPage /> },
+      { path: '/:author/:course', element: <CourseMapPage /> },
+      { path: '/:author/:course/topics/:topic/check', element: <TopicCheckPage /> },
+      { path: '/:author/:course/:lesson', element: <LessonPage /> },
+      { path: '/:author/:course/:lesson/test', element: <LessonTestPage /> },
     ],
     { initialEntries: [path] },
   );
@@ -137,7 +145,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe('the hub', () => {
   const entry = (overrides: Partial<CatalogItem>): CatalogItem => ({
     kind: 'course',
-    id: 'c1',
+    id: C1,
     title: 'Solfeggio',
     description: null,
     author: OFFICIAL,
@@ -150,7 +158,7 @@ describe('the hub', () => {
   });
   const standalone = entry({
     kind: 'lesson',
-    id: 'chords',
+    id: CHORDS,
     title: 'Chords',
     description: 'Triads and their inversions',
     author: AUTHOR,
@@ -165,13 +173,13 @@ describe('the hub', () => {
 
     const courseCard = await screen.findByRole('link', { name: /Solfeggio/ });
     // The whole course is one entry that leads to its map.
-    expect(courseCard).toHaveAttribute('href', '/courses/c1');
+    expect(courseCard).toHaveAttribute('href', `/${C1}`);
     expect(within(courseCard).getByText('Course')).toBeVisible();
     expect(within(courseCard).getByText('Official')).toBeVisible();
     expect(courseCard).toHaveTextContent('1 topic · 2 lessons · by ProjectMusic');
 
     const lessonCard = screen.getByRole('link', { name: /Chords/ });
-    expect(lessonCard).toHaveAttribute('href', '/lessons/chords');
+    expect(lessonCard).toHaveAttribute('href', `/${CHORDS}`);
     expect(within(lessonCard).getByText('Lesson')).toBeVisible();
     expect(within(lessonCard).queryByText('Official')).not.toBeInTheDocument();
     expect(lessonCard).toHaveTextContent('Triads and their inversions');
@@ -235,18 +243,18 @@ describe('the hub', () => {
 describe('a course', () => {
   it('is opened by its id, with its own progress', async () => {
     const calls = serve({
-      'GET /content/courses/c1': course,
-      'GET /progress/courses/c1': progress,
+      [`GET /content/${C1}`]: course,
+      [`GET /progress/${C1}`]: progress,
     });
-    show('/courses/c1');
+    show(`/${C1}`);
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Solfeggio' })).toBeVisible();
     expect(screen.getByText('by ProjectMusic')).toBeVisible();
     expect(calls).toEqual(
-      expect.arrayContaining(['GET /content/courses/c1?lang=en', 'GET /progress/courses/c1']),
+      expect.arrayContaining([`GET /content/${C1}?lang=en`, `GET /progress/${C1}`]),
     );
     // The first lesson is open; the second and the check wait for it.
-    expect(screen.getByRole('link', { name: /Staff/ })).toHaveAttribute('href', '/lessons/l1');
+    expect(screen.getByRole('link', { name: /Staff/ })).toHaveAttribute('href', `/${L1}`);
     expect(screen.queryByRole('link', { name: /Rhythm/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Topic check/ })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: '← Hub' })).toHaveAttribute('href', '/');
@@ -254,22 +262,22 @@ describe('a course', () => {
 
   it('links its topic check under the course', async () => {
     serve({
-      'GET /content/courses/c1': course,
-      'GET /progress/courses/c1': {
+      [`GET /content/${C1}`]: course,
+      [`GET /progress/${C1}`]: {
         ...progress,
-        topics: { t1: { ...progress.topics.t1!, checkUnlocked: true } },
+        topics: { [T1]: { ...progress.topics[T1]!, checkUnlocked: true } },
       },
     });
-    show('/courses/c1');
+    show(`/${C1}`);
     expect(await screen.findByRole('link', { name: /Topic check/ })).toHaveAttribute(
       'href',
-      '/courses/c1/topics/t1/check',
+      `/${C1}/topics/t1/check`,
     );
   });
 
   it('that is private or unknown looks the same: it is not there', async () => {
     serve({});
-    show('/courses/secret');
+    show('/anna/secret');
     expect(await screen.findByText('There is no such course.')).toBeVisible();
     expect(screen.getByRole('link', { name: '← Hub' })).toBeVisible();
   });
@@ -277,69 +285,69 @@ describe('a course', () => {
 
 describe('a lesson', () => {
   it('of a course leads back to that course', async () => {
-    serve({ 'GET /content/lessons/l1': lesson({}), 'GET /progress/lessons/l1': open });
-    show('/lessons/l1');
+    serve({ [`GET /content/${L1}`]: lesson({}), [`GET /progress/${L1}`]: open });
+    show(`/${L1}`);
     expect(await screen.findByRole('heading', { level: 1, name: 'Read' })).toBeVisible();
-    expect(screen.getByRole('link', { name: '← Course' })).toHaveAttribute('href', '/courses/c1');
+    expect(screen.getByRole('link', { name: '← Course' })).toHaveAttribute('href', `/${C1}`);
   });
 
   it('that stands alone leads back to the hub', async () => {
     serve({
-      'GET /content/lessons/solo': lesson({ id: 'solo', courseId: null, topicId: null }),
-      'GET /progress/lessons/solo': open,
+      [`GET /content/${SOLO}`]: lesson({ id: SOLO, courseId: null, topicId: null }),
+      [`GET /progress/${SOLO}`]: open,
     });
-    show('/lessons/solo');
+    show(`/${SOLO}`);
     expect(await screen.findByRole('heading', { level: 1, name: 'Read' })).toBeVisible();
     expect(screen.getByRole('link', { name: '← Hub' })).toHaveAttribute('href', '/');
   });
 
   it('resumes where the learner stopped', async () => {
     serve({
-      'GET /content/lessons/l1': lesson({}),
-      'GET /progress/lessons/l1': { ...open, status: 'in_progress', lastStep: 1 },
+      [`GET /content/${L1}`]: lesson({}),
+      [`GET /progress/${L1}`]: { ...open, status: 'in_progress', lastStep: 1 },
     });
-    show('/lessons/l1');
+    show(`/${L1}`);
     expect(await screen.findByRole('heading', { level: 1, name: 'More' })).toBeVisible();
   });
 
   it('counts a step that is still on its way to the server', async () => {
     serve({
-      'GET /content/lessons/l1': lesson({}),
-      'GET /progress/lessons/l1': open,
+      [`GET /content/${L1}`]: lesson({}),
+      [`GET /progress/${L1}`]: open,
       // The server is unreachable for writes: the position stays queued.
-      'PUT /progress/lessons/l1/position': new Response(null, { status: 503 }),
+      [`PUT /progress/${L1}/position`]: new Response(null, { status: 503 }),
     });
-    const { store } = show('/lessons/l1');
+    const { store } = show(`/${L1}`);
     // Queued before the page was reloaded, and restored from this device.
-    store.dispatch(positionQueued({ lessonId: 'l1', stepIndex: 1 }));
+    store.dispatch(positionQueued({ lessonId: L1, stepIndex: 1 }));
     expect(await screen.findByRole('heading', { level: 1, name: 'More' })).toBeVisible();
   });
 
   it('that is still locked in its course says so instead of opening', async () => {
     serve({
-      'GET /content/lessons/l2': lesson({ id: 'l2' }),
-      'GET /progress/lessons/l2': { ...open, unlocked: false },
+      [`GET /content/${L2}`]: lesson({ id: L2 }),
+      [`GET /progress/${L2}`]: { ...open, unlocked: false },
     });
-    show('/lessons/l2');
+    show(`/${L2}`);
     expect(await screen.findByText(/This lesson is still locked/)).toBeVisible();
     expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
   });
 
   it('shows its progress in the course map as soon as a step is opened', async () => {
     serve({
-      'GET /content/lessons/l1': lesson({}),
-      'GET /progress/lessons/l1': open,
-      'GET /progress/courses/c1': progress,
-      'PUT /progress/lessons/l1/position': new Response(null, { status: 204 }),
+      [`GET /content/${L1}`]: lesson({}),
+      [`GET /progress/${L1}`]: open,
+      [`GET /progress/${C1}`]: progress,
+      [`PUT /progress/${L1}/position`]: new Response(null, { status: 204 }),
     });
-    const { store, user } = show('/lessons/l1');
+    const { store, user } = show(`/${L1}`);
     // The course map was on screen before: its progress is in the cache.
-    await store.dispatch(contentApi.endpoints.getCourseProgress.initiate('c1'));
+    await store.dispatch(contentApi.endpoints.getCourseProgress.initiate(C1));
     await user.click(await screen.findByRole('button', { name: 'Next' }));
 
-    const inCourse = contentApi.endpoints.getCourseProgress.select('c1')(store.getState()).data;
-    expect(inCourse?.lessons.l1).toMatchObject({ status: 'in_progress', lastStep: 1 });
-    const alone = contentApi.endpoints.getLessonProgress.select('l1')(store.getState()).data;
+    const inCourse = contentApi.endpoints.getCourseProgress.select(C1)(store.getState()).data;
+    expect(inCourse?.lessons[L1]).toMatchObject({ status: 'in_progress', lastStep: 1 });
+    const alone = contentApi.endpoints.getLessonProgress.select(L1)(store.getState()).data;
     expect(alone).toMatchObject({ status: 'in_progress', lastStep: 1 });
   });
 
@@ -351,18 +359,18 @@ describe('a lesson', () => {
       itemCount: 3,
     };
     const routes = {
-      'GET /progress/lessons/l1': open,
+      [`GET /progress/${L1}`]: open,
       'POST /attempts': () => new Promise(() => undefined),
     };
-    serve({ ...routes, 'GET /content/lessons/l1': lesson({ steps: [practice], canEdit: true }) });
-    show('/lessons/l1');
+    serve({ ...routes, [`GET /content/${L1}`]: lesson({ steps: [practice], canEdit: true }) });
+    show(`/${L1}`);
     await screen.findByRole('heading', { level: 1, name: 'Practice' });
     expect(screen.queryByText('Answer every exercise to continue.')).not.toBeInTheDocument();
   });
 
   it('that one may not see is reported as missing', async () => {
     serve({});
-    show('/lessons/secret');
+    show('/anna/c1/secret');
     expect(await screen.findByText('There is no such lesson.')).toBeVisible();
   });
 });
@@ -370,10 +378,10 @@ describe('a lesson', () => {
 describe('the queued position of a lesson', () => {
   it('is the furthest one waiting, and nothing for other lessons', () => {
     const store = createStore(undefined);
-    expect(selectQueuedStep(store.getState(), 'l1')).toBeUndefined();
-    store.dispatch(positionQueued({ lessonId: 'l1', stepIndex: 2 }));
+    expect(selectQueuedStep(store.getState(), L1)).toBeUndefined();
+    store.dispatch(positionQueued({ lessonId: L1, stepIndex: 2 }));
     store.dispatch(positionQueued({ lessonId: 'l2', stepIndex: 5 }));
-    expect(selectQueuedStep(store.getState(), 'l1')).toBe(2);
+    expect(selectQueuedStep(store.getState(), L1)).toBe(2);
     expect(selectQueuedStep(store.getState(), 'l3')).toBeUndefined();
   });
 });
@@ -384,13 +392,13 @@ describe('a test or a check', () => {
   it('of a course lesson leads back to the course', async () => {
     serve({
       ...pending,
-      'GET /content/lessons/l1': lesson({}),
-      'GET /content/courses/c1': course,
+      [`GET /content/${L1}`]: lesson({}),
+      [`GET /content/${C1}`]: course,
     });
-    show('/lessons/l1/test');
+    show(`/${L1}/test`);
     expect(await screen.findByRole('link', { name: '← Course' })).toHaveAttribute(
       'href',
-      '/courses/c1',
+      `/${C1}`,
     );
     expect(screen.getByText('Staff')).toBeVisible();
   });
@@ -398,23 +406,26 @@ describe('a test or a check', () => {
   it('of a standalone lesson asks for no course', async () => {
     const calls = serve({
       ...pending,
-      'GET /content/lessons/solo': lesson({ id: 'solo', courseId: null, topicId: null }),
+      [`GET /content/${SOLO}`]: lesson({ id: SOLO, courseId: null, topicId: null }),
     });
-    show('/lessons/solo/test');
+    show(`/${SOLO}/test`);
     expect(await screen.findByRole('link', { name: '← Hub' })).toBeVisible();
-    expect(calls.some((call) => call.includes('/content/courses'))).toBe(false);
+    // The lesson itself, and nothing else of the content.
+    expect(calls.filter((call) => call.includes('/content/'))).toEqual([
+      `GET /content/${SOLO}?lang=en`,
+    ]);
   });
 
   it('of a topic shows the topic and leads back to its course', async () => {
-    serve({ ...pending, 'GET /content/courses/c1': course });
-    show('/courses/c1/topics/t1/check');
+    serve({ ...pending, [`GET /content/${C1}`]: course });
+    show(`/${C1}/topics/t1/check`);
     expect(await screen.findByText('Notation')).toBeVisible();
-    expect(screen.getByRole('link', { name: '← Course' })).toHaveAttribute('href', '/courses/c1');
+    expect(screen.getByRole('link', { name: '← Course' })).toHaveAttribute('href', `/${C1}`);
   });
 
-  it('opened by an old address still runs', async () => {
-    const calls = serve(pending);
-    show('/topics/t1/check');
+  it('deals the check of the topic the address names', async () => {
+    const calls = serve({ ...pending, [`GET /content/${C1}`]: course });
+    show(`/${C1}/topics/t1/check`);
     expect(screen.getByRole('heading', { level: 1, name: 'Topic check' })).toBeVisible();
     await waitFor(() => expect(calls).toContain('POST /attempts?lang=en'));
   });

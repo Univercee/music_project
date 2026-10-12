@@ -28,7 +28,7 @@ const dictation: PublicExercise = {
 const attempt: AttemptOut = {
   id: 'a1',
   kind: 'lesson_test',
-  targetId: 'lesson',
+  targetId: 'anna/c1/lesson',
   status: 'in_progress',
   feedback: 'on_finish',
   passScore: 0.8,

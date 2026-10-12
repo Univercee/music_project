@@ -17,7 +17,6 @@ from app.auth.models import OFFICIAL_USER_ID
 from app.content.catalog_store import (
     PUBLIC,
     CourseRow,
-    IdTaken,
     LessonRow,
     TopicRow,
     course_documents,
@@ -50,13 +49,17 @@ from app.content.store import (
 from app.core.config import Settings
 from app.core.db import Database
 from scripts.content_sync import export_content, import_content, write_files
+from tests.conftest import COURSE, OFFICIAL_HANDLE
 
 pytestmark = pytest.mark.db
 
-COURSE = "solfeggio-basics"
+# As the documents of the course name them, and as the rows do: by address.
+COURSE_SLUG = "solfeggio-basics"
 TOPIC = "notation-basics"
 LESSON_ID = "notes-on-the-staff"
 LESSON = f"topics/{TOPIC}/lessons/{LESSON_ID}"
+TOPIC_ADDRESS = f"{COURSE}/{TOPIC}"
+LESSON_ADDRESS = f"{COURSE}/{LESSON_ID}"
 
 
 def course_only(documents: Documents) -> Documents:
@@ -105,11 +108,14 @@ async def test_seeding_stores_the_course_as_rows_and_the_glossaries_as_documents
         assert (course.owner_id, course.visibility) == (OFFICIAL_USER_ID, PUBLIC)
         topics = list(await session.scalars(select(TopicRow)))
         lessons = list(await session.scalars(select(LessonRow).order_by(LessonRow.id)))
-    assert [topic.id for topic in topics] == [TOPIC]
+    # A row is identified by its address; the documents go on using the last part.
+    assert f"{OFFICIAL_HANDLE}/{COURSE_SLUG}" == COURSE
+    assert [topic.id for topic in topics] == [TOPIC_ADDRESS]
     assert [(lesson.id, lesson.course_id, lesson.topic_id) for lesson in lessons] == [
-        (LESSON_ID, COURSE, TOPIC),
-        ("rhythm-and-intervals", COURSE, TOPIC),
+        (LESSON_ADDRESS, COURSE, TOPIC_ADDRESS),
+        (f"{COURSE}/rhythm-and-intervals", COURSE, TOPIC_ADDRESS),
     ]
+    assert [lesson.body["id"] for lesson in lessons] == [LESSON_ID, "rhythm-and-intervals"]
     # What the application serves is what the directory holds.
     assert (await served(app)).version == bundle.version
 
@@ -189,7 +195,7 @@ async def test_a_change_touches_its_row_and_bumps_the_course(
     untouched = {path: body for path, body in documents.items() if path != f"{LESSON}/i18n/ru.json"}
     assert untouched.items() <= course_only(bundle.documents).items()
     async with database.session_factory() as session:
-        lesson = await session.get(LessonRow, LESSON_ID)
+        lesson = await session.get(LessonRow, LESSON_ADDRESS)
         assert lesson is not None
         # What lists and search show is kept in step with the texts.
         assert lesson.summary["title"]["ru"] == "Изменённый урок"
@@ -235,25 +241,39 @@ async def test_the_summary_counts_what_learners_are_shown(
         assert course.summary["lessonCount"] == 1
 
 
-async def test_ids_are_shared_by_all_courses(
+async def test_two_courses_can_name_a_lesson_alike_and_stay_apart(
     app: FastAPI, client: httpx.AsyncClient, bundle: ContentBundle
 ) -> None:
+    """Names are a course's own. They used to be shared by every course, so that one
+    author could not use a name another had taken, and learned of it by trying."""
     database: Database = app.state.db
+    another = f"{OFFICIAL_HANDLE}/another-course"
     other: dict[str, Any] = {
         "course.json": {**bundle.documents["course.json"], "id": "another-course"},
-        **{f"i18n/{locale}.json": {"title": "Another"} for locale in ("en", "ru", "zh")},
+        **{
+            path: body
+            for path, body in course_only(bundle.documents).items()
+            if path != "course.json"
+        },
     }
     async with database.session_factory() as session:
-        await create_course(session, other, OFFICIAL_USER_ID)
+        await create_course(session, other, OFFICIAL_USER_ID, course_id=another)
         await session.commit()
-    # A lesson of the first course cannot be claimed by writing to the second.
-    stolen = {f"topics/{TOPIC}/lessons/{LESSON_ID}/lesson.json": {"id": LESSON_ID}}
+
+    # The same names, in two courses: two sets of rows.
     async with database.session_factory() as session:
-        course = await get_course(session, "another-course", lock=True)
+        ids = set(await session.scalars(select(LessonRow.id)))
+    assert {LESSON_ADDRESS, f"{another}/{LESSON_ID}"} <= ids and len(ids) == 4
+
+    # Writing to one does not reach the other.
+    edited = {**bundle.documents[f"{LESSON}/i18n/en.json"], "title": "Edited"}
+    async with database.session_factory() as session:
+        course = await get_course(session, another, lock=True)
         assert course is not None
-        with pytest.raises(IdTaken, match="already in use"):
-            await write_course_documents(session, course, stolen, None)
+        await write_course_documents(session, course, {f"{LESSON}/i18n/en.json": edited}, None)
+        await session.commit()
     assert (await stored_course(database))[1] == course_only(bundle.documents)
+    assert (await stored_course(database, another))[1][f"{LESSON}/i18n/en.json"] == edited
 
 
 async def test_replacing_a_course_drops_what_the_documents_no_longer_mention(
@@ -313,7 +333,7 @@ async def test_a_loaded_course_is_reused_until_it_changes(
 
     second = await served(app)
     assert second is not first
-    assert second.lesson_out(LESSON_ID, "en").title == "Edited"
+    assert second.lesson_out(LESSON_ADDRESS, "en").title == "Edited"
     assert second.version != first.version
 
 
@@ -327,7 +347,7 @@ async def test_another_process_sees_an_edit_on_its_very_next_request(
         async with database.session_factory() as session:
             reader = ContentReader(session, elsewhere, app.state.glossaries)
             content = await reader.course(await reader.course_root(COURSE))
-            return content.lesson_out(LESSON_ID, "en").title
+            return content.lesson_out(LESSON_ADDRESS, "en").title
 
     assert await title() == "Notes on the staff"
     edited = {**bundle.documents[f"{LESSON}/i18n/en.json"], "title": "Edited elsewhere"}
@@ -432,14 +452,15 @@ async def test_export_then_import_round_trips_an_edit(
     path = tmp_path / LESSON / "i18n/ru.json"
     path.write_text(path.read_text("utf-8").replace("Изменённый урок", "Урок из файла"), "utf-8")
     assert await import_content(settings, tmp_path) == (len(bundle.documents), [])
-    assert (await served(app)).lesson_out("notes-on-the-staff", "ru").title == "Урок из файла"
+    assert (await served(app)).lesson_out(LESSON_ADDRESS, "ru").title == "Урок из файла"
 
 
 async def test_export_names_the_course_or_takes_the_official_one(
     app: FastAPI, client: httpx.AsyncClient, settings: Settings, tmp_path: Path
 ) -> None:
     assert await export_content(settings, tmp_path / "a", COURSE) > 0
-    assert json.loads((tmp_path / "a" / "course.json").read_text("utf-8"))["id"] == COURSE
+    # The files name the course as its documents do; whose it is is not in them.
+    assert json.loads((tmp_path / "a" / "course.json").read_text("utf-8"))["id"] == COURSE_SLUG
     with pytest.raises(ContentError, match="no course 'nope'"):
         await export_content(settings, tmp_path / "b", "nope")
 
@@ -484,7 +505,7 @@ async def test_import_takes_what_the_editor_would_have_saved(
     count, warnings = await import_content(settings, tmp_path)
     assert count == len(bundle.documents)
     assert warnings == ["lesson:notes-on-the-staff [zh]: missing translation for 'title'"]
-    assert (await served(app)).lesson_out("notes-on-the-staff", "zh").title == "Notes on the staff"
+    assert (await served(app)).lesson_out(LESSON_ADDRESS, "zh").title == "Notes on the staff"
 
 
 async def test_import_refuses_content_that_does_not_validate(

@@ -7,14 +7,15 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
-from tests.conftest import register, solution_for
+from tests.conftest import COURSE, register, solution_for
 
 pytestmark = pytest.mark.db
 
 API = "/api/v1"
-LESSON_1 = "notes-on-the-staff"
-LESSON_2 = "rhythm-and-intervals"
-TOPIC = "notation-basics"
+# Lessons and topics are named by their address: author/course/lesson.
+LESSON_1 = f"{COURSE}/notes-on-the-staff"
+LESSON_2 = f"{COURSE}/rhythm-and-intervals"
+TOPIC = f"{COURSE}/notation-basics"
 Headers = dict[str, str]
 
 
@@ -60,9 +61,7 @@ async def pass_assessment(
 
 
 async def progress(client: httpx.AsyncClient, auth: Headers) -> dict[str, Any]:
-    result: dict[str, Any] = (
-        await client.get(f"{API}/progress/courses/solfeggio-basics", headers=auth)
-    ).json()
+    result: dict[str, Any] = (await client.get(f"{API}/progress/{COURSE}", headers=auth)).json()
     return result
 
 
@@ -160,7 +159,11 @@ async def test_attempts_are_private(client: httpx.AsyncClient, auth: Headers, ap
 async def test_unknown_targets(client: httpx.AsyncClient, auth: Headers) -> None:
     assert (await start(client, auth, "practice", f"{LESSON_1}/nope")).status_code == 404
     assert (await start(client, auth, "practice", f"{LESSON_1}/staff")).status_code == 404
-    assert (await start(client, auth, "lesson_test", "nope")).status_code == 404
+    for missing in (f"{COURSE}/nope", "nobody/solfeggio-basics/notes-on-the-staff", "anna/-/nope"):
+        assert (await start(client, auth, "lesson_test", missing)).status_code == 404
+    # A target is an address; what is not shaped like one is not looked up at all.
+    for malformed in ("nope", "notes-on-the-staff", f"{LESSON_1}/a/b", "../etc/passwd"):
+        assert (await start(client, auth, "lesson_test", malformed)).status_code == 422
 
 
 # --------------------------------------------------------------- tests and unlocking
@@ -305,7 +308,7 @@ async def test_prompts_follow_the_requested_language(
 
 
 async def test_position_only_moves_forward(client: httpx.AsyncClient, auth: Headers) -> None:
-    url = f"{API}/progress/lessons/{LESSON_1}/position"
+    url = f"{API}/progress/{LESSON_1}/position"
     for step in (3, 1, 2):
         response = await client.put(url, headers=auth, json={"stepIndex": step})
         assert response.status_code == 204
@@ -318,6 +321,6 @@ async def test_position_only_moves_forward(client: httpx.AsyncClient, auth: Head
     assert (await progress(client, auth))["lessons"][LESSON_1]["lastStep"] == 7
 
     locked = await client.put(
-        f"{API}/progress/lessons/{LESSON_2}/position", headers=auth, json={"stepIndex": 1}
+        f"{API}/progress/{LESSON_2}/position", headers=auth, json={"stepIndex": 1}
     )
     assert locked.status_code == 403

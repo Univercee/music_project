@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router';
+import { Link } from 'react-router';
+import { checkOf, pageOf, useCourseAddress } from '@/shared/lib/address';
 
 import { ReportButton } from '@/features/moderation/ReportButton';
 import { RichText } from '@/music/text/RichText';
@@ -73,7 +74,7 @@ function LessonRow({ lesson, progress }: { lesson: LessonSummary; progress?: Les
   const best = progress?.bestScore;
   return (
     <Row
-      to={`/lessons/${lesson.id}`}
+      to={pageOf(lesson.id)}
       unlocked={progress?.unlocked ?? false}
       status={progress?.status ?? 'not_started'}
       title={lesson.title}
@@ -89,12 +90,10 @@ function LessonRow({ lesson, progress }: { lesson: LessonSummary; progress?: Les
 }
 
 function TopicSection({
-  courseId,
   topic,
   progress,
   lessons,
 }: {
-  courseId: string;
   topic: TopicOut;
   progress?: TopicProgress;
   lessons: Record<string, LessonProgress>;
@@ -119,7 +118,7 @@ function TopicSection({
         ))}
         <li>
           <Row
-            to={`/courses/${courseId}/topics/${topic.id}/check`}
+            to={checkOf(topic.id)}
             unlocked={progress?.checkUnlocked ?? false}
             status={progress?.status === 'completed' ? 'completed' : 'not_started'}
             title={t('course.check')}
@@ -146,10 +145,10 @@ function BackToHub() {
   );
 }
 
-/** `/courses/:courseId`: a course at a glance: topics, lessons, what is done and what is open. */
+/** `/:author/:course`: a course at a glance: topics, lessons, what is done and what is open. */
 export function CourseMapPage() {
   const { t } = useTranslation();
-  const { courseId = '' } = useParams();
+  const courseId = useCourseAddress();
   const lang = useContentLocale();
   const course = useGetCourseQuery({ id: courseId, lang });
   const progress = useGetCourseProgressQuery(courseId);
@@ -178,7 +177,6 @@ export function CourseMapPage() {
         {course.data.topics.map((topic) => (
           <TopicSection
             key={topic.id}
-            courseId={courseId}
             topic={topic}
             progress={progress.data?.topics[topic.id]}
             lessons={progress.data?.lessons ?? {}}

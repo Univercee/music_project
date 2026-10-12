@@ -8,6 +8,14 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path, status
 
 from app.auth.deps import CurrentUser, SubjectDep, require_role
+from app.content.address import (
+    NO_COURSE,
+    AuthorPart,
+    SlugPart,
+    course_address,
+    standalone_address,
+)
+from app.content.catalog_store import COURSE, LESSON
 from app.core.authz import ROLE_TEACHER
 from app.teaching.schemas import (
     GrantsIn,
@@ -15,7 +23,6 @@ from app.teaching.schemas import (
     InviteIn,
     InviteOut,
     InvitePreviewOut,
-    ResourceKind,
     StudentOut,
     TeacherOut,
 )
@@ -59,24 +66,52 @@ async def remove_student(student_id: uuid.UUID, user: CurrentUser, service: Teac
     await service.end_link(user.id, student_id)
 
 
-@teacher_router.get("/grants/{kind}/{resource_id}", response_model=GrantsOut)
-async def get_grants(
-    kind: ResourceKind, resource_id: str, subject: SubjectDep, service: TeachingDep
+# What is shared is a course, or a lesson that stands alone. A lesson of a course has
+# no access of its own, so the only lesson address here is the one with no course.
+
+
+@teacher_router.get(f"/grants/{{author}}/{NO_COURSE}/{{lesson}}", response_model=GrantsOut)
+async def get_lesson_grants(
+    author: AuthorPart, lesson: SlugPart, subject: SubjectDep, service: TeachingDep
 ) -> GrantsOut:
-    """Which students may see a private course or standalone lesson of the asker."""
-    return await service.grants(subject, kind, resource_id)
+    """Which students may see a private standalone lesson of the asker."""
+    return await service.grants(subject, LESSON, standalone_address(author, lesson))
 
 
-@teacher_router.put("/grants/{kind}/{resource_id}", response_model=GrantsOut)
-async def set_grants(
-    kind: ResourceKind,
-    resource_id: str,
+@teacher_router.put(f"/grants/{{author}}/{NO_COURSE}/{{lesson}}", response_model=GrantsOut)
+async def set_lesson_grants(
+    author: AuthorPart,
+    lesson: SlugPart,
     data: GrantsIn,
     subject: SubjectDep,
     service: TeachingDep,
 ) -> GrantsOut:
     """Replace the set of students with access. Only the author's own students qualify."""
-    return await service.set_grants(subject, kind, resource_id, data.student_ids)
+    return await service.set_grants(
+        subject, LESSON, standalone_address(author, lesson), data.student_ids
+    )
+
+
+@teacher_router.get("/grants/{author}/{course}", response_model=GrantsOut)
+async def get_course_grants(
+    author: AuthorPart, course: SlugPart, subject: SubjectDep, service: TeachingDep
+) -> GrantsOut:
+    """Which students may see a private course of the asker."""
+    return await service.grants(subject, COURSE, course_address(author, course))
+
+
+@teacher_router.put("/grants/{author}/{course}", response_model=GrantsOut)
+async def set_course_grants(
+    author: AuthorPart,
+    course: SlugPart,
+    data: GrantsIn,
+    subject: SubjectDep,
+    service: TeachingDep,
+) -> GrantsOut:
+    """Replace the set of students with access. Only the author's own students qualify."""
+    return await service.set_grants(
+        subject, COURSE, course_address(author, course), data.student_ids
+    )
 
 
 @router.get("/invites/{code}", response_model=InvitePreviewOut)

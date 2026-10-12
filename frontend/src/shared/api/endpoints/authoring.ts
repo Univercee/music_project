@@ -19,10 +19,20 @@ import type {
   StudioOut,
   TopicDraftOut,
 } from '../types';
-/** Something inside a course: a topic or a lesson of it. */
+/**
+ * Something inside a course: a topic or a lesson of it. The course is named by its
+ * address (`author/course`), the topic or lesson by its name in the course: the last
+ * part of its own address, which is what the editor's tree and the drafts call it.
+ */
 interface InCourse {
   courseId: string;
   id: string;
+}
+
+/** Where a lesson that stands alone (`author/-/lesson`) is edited. */
+function standalone(address: string): string {
+  const [author, , lesson] = address.split('/');
+  return `/authoring/${author}/-/lessons/${lesson}`;
 }
 
 interface SaveArgs<Body> {
@@ -60,26 +70,26 @@ export const authoringApi = baseApi.injectEndpoints({
       invalidatesTags: ['Editor'],
     }),
     getContentTree: build.query<ContentTree, string>({
-      query: (courseId) => `/authoring/courses/${courseId}`,
+      query: (courseId) => `/authoring/${courseId}`,
       providesTags: ['Editor'],
     }),
     publishCourse: build.mutation<Publication, { id: string; body: PublicationIn }>({
-      query: ({ id, body }) => ({ url: `/authoring/courses/${id}/publication`, method: 'PUT', body }),
+      query: ({ id, body }) => ({ url: `/authoring/${id}/publication`, method: 'PUT', body }),
       invalidatesTags: ['Editor', 'Content'],
     }),
     // Drafts are never served from the cache: an edit must start from the latest state.
     getCourseDraft: build.query<CourseDraftOut, string>({
-      query: (courseId) => `/authoring/courses/${courseId}/course`,
+      query: (courseId) => `/authoring/${courseId}/course`,
       providesTags: ['Editor'],
       keepUnusedDataFor: 0,
     }),
     getTopicDraft: build.query<TopicDraftOut, InCourse>({
-      query: ({ courseId, id }) => `/authoring/courses/${courseId}/topics/${id}`,
+      query: ({ courseId, id }) => `/authoring/${courseId}/topics/${id}`,
       providesTags: ['Editor'],
       keepUnusedDataFor: 0,
     }),
     getLessonDraft: build.query<LessonDraftOut, InCourse>({
-      query: ({ courseId, id }) => `/authoring/courses/${courseId}/lessons/${id}`,
+      query: ({ courseId, id }) => `/authoring/${courseId}/lessons/${id}`,
       providesTags: ['Editor'],
       keepUnusedDataFor: 0,
     }),
@@ -88,8 +98,19 @@ export const authoringApi = baseApi.injectEndpoints({
       SaveArgs<{ baseRevision: string; course: DraftCourse }> & { courseId: string }
     >({
       query: ({ courseId, body, dryRun }) => ({
-        url: `/authoring/courses/${courseId}/course`,
+        url: `/authoring/${courseId}/course`,
         method: 'PUT',
+        params: { dryRun },
+        body,
+      }),
+      invalidatesTags: savedTags,
+    }),
+    // Something new is posted and named by the server, after its title: nobody types
+    // an identifier. The answer carries the address it was given.
+    createTopic: build.mutation<SaveOut, SaveArgs<{ topic: DraftTopic }> & { courseId: string }>({
+      query: ({ courseId, body, dryRun }) => ({
+        url: `/authoring/${courseId}/topics`,
+        method: 'POST',
         params: { dryRun },
         body,
       }),
@@ -97,11 +118,23 @@ export const authoringApi = baseApi.injectEndpoints({
     }),
     saveTopic: build.mutation<
       SaveOut,
-      SaveArgs<{ baseRevision: string | null; topic: DraftTopic }> & InCourse
+      SaveArgs<{ baseRevision: string; topic: DraftTopic }> & InCourse
     >({
       query: ({ courseId, id, body, dryRun }) => ({
-        url: `/authoring/courses/${courseId}/topics/${id}`,
+        url: `/authoring/${courseId}/topics/${id}`,
         method: 'PUT',
+        params: { dryRun },
+        body,
+      }),
+      invalidatesTags: savedTags,
+    }),
+    createLesson: build.mutation<
+      SaveOut,
+      SaveArgs<{ topicId: string; lesson: DraftLesson }> & { courseId: string }
+    >({
+      query: ({ courseId, body, dryRun }) => ({
+        url: `/authoring/${courseId}/lessons`,
+        method: 'POST',
         params: { dryRun },
         body,
       }),
@@ -109,34 +142,40 @@ export const authoringApi = baseApi.injectEndpoints({
     }),
     saveLesson: build.mutation<
       SaveOut,
-      SaveArgs<{ baseRevision: string | null; topicId: string | null; lesson: DraftLesson }> &
-        InCourse
+      SaveArgs<{ baseRevision: string; lesson: DraftLesson }> & InCourse
     >({
       query: ({ courseId, id, body, dryRun }) => ({
-        url: `/authoring/courses/${courseId}/lessons/${id}`,
+        url: `/authoring/${courseId}/lessons/${id}`,
         method: 'PUT',
         params: { dryRun },
         body,
       }),
       invalidatesTags: savedTags,
     }),
-    // A lesson that stands alone, outside any course.
+    // A lesson that stands alone, outside any course: `author/-/lesson`.
     getStandaloneLesson: build.query<StandaloneLessonOut, string>({
-      query: (id) => `/authoring/lessons/${id}`,
+      query: (id) => standalone(id),
       providesTags: ['Editor'],
       keepUnusedDataFor: 0,
     }),
+    createStandaloneLesson: build.mutation<
+      SaveOut,
+      SaveArgs<{ lesson: DraftLesson; locales: string[]; defaultLocale: string }>
+    >({
+      query: ({ body, dryRun }) => ({
+        url: '/authoring/lessons',
+        method: 'POST',
+        params: { dryRun },
+        body,
+      }),
+      invalidatesTags: savedTags,
+    }),
     saveStandaloneLesson: build.mutation<
       SaveOut,
-      SaveArgs<{
-        baseRevision: string | null;
-        lesson: DraftLesson;
-        locales?: string[];
-        defaultLocale?: string;
-      }> & { id: string }
+      SaveArgs<{ baseRevision: string; lesson: DraftLesson }> & { id: string }
     >({
       query: ({ id, body, dryRun }) => ({
-        url: `/authoring/lessons/${id}`,
+        url: standalone(id),
         method: 'PUT',
         params: { dryRun },
         body,
@@ -144,7 +183,7 @@ export const authoringApi = baseApi.injectEndpoints({
       invalidatesTags: savedTags,
     }),
     publishLesson: build.mutation<Publication, { id: string; body: PublicationIn }>({
-      query: ({ id, body }) => ({ url: `/authoring/lessons/${id}/publication`, method: 'PUT', body }),
+      query: ({ id, body }) => ({ url: `${standalone(id)}/publication`, method: 'PUT', body }),
       invalidatesTags: ['Editor', 'Content'],
     }),
   }),
@@ -165,6 +204,9 @@ export const {
   useGetTopicDraftQuery,
   useGetLessonDraftQuery,
   useSaveCourseMutation,
+  useCreateTopicMutation,
   useSaveTopicMutation,
+  useCreateLessonMutation,
   useSaveLessonMutation,
+  useCreateStandaloneLessonMutation,
 } = authoringApi;

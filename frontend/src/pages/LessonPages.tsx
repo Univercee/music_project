@@ -1,7 +1,14 @@
 import { skipToken } from '@reduxjs/toolkit/query';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
-import { Link, useParams } from 'react-router';
+import { Link } from 'react-router';
+import {
+  checkOf,
+  pageOf,
+  useCourseAddress,
+  useLessonAddress,
+  useTopicAddress,
+} from '@/shared/lib/address';
 
 import { AssessmentRunner, type BackLink } from '@/features/assessment-runner/AssessmentRunner';
 import { LessonPlayer } from '@/features/lesson-player/LessonPlayer';
@@ -24,7 +31,7 @@ const actionLink = linkButton('primary');
 function useBack(courseId: string | null | undefined): BackLink {
   const { t } = useTranslation();
   return courseId
-    ? { to: `/courses/${courseId}`, label: t('nav.course') }
+    ? { to: pageOf(courseId), label: t('nav.course') }
     : { to: '/', label: t('nav.hub') };
 }
 
@@ -36,10 +43,10 @@ function Back({ link }: { link: BackLink }) {
   );
 }
 
-/** `/lessons/:lessonId`: the lesson itself, part of a course or standing alone. */
+/** `/:author/:course/:lesson`: the lesson itself, part of a course or standing alone (`-`). */
 export function LessonPage() {
   const { t } = useTranslation();
-  const { lessonId = '' } = useParams();
+  const lessonId = useLessonAddress();
   const lang = useContentLocale();
   const lesson = useGetLessonQuery({ id: lessonId, lang });
   const progress = useGetLessonProgressQuery(lessonId);
@@ -81,10 +88,10 @@ export function LessonPage() {
   );
 }
 
-/** `/lessons/:lessonId/test`: the test that completes a lesson. */
+/** `/:author/:course/:lesson/test`: the test that completes a lesson. */
 export function LessonTestPage() {
   const { t } = useTranslation();
-  const { lessonId = '' } = useParams();
+  const lessonId = useLessonAddress();
   const lang = useContentLocale();
   const lesson = useGetLessonQuery({ id: lessonId, lang });
   const courseId = lesson.data?.courseId;
@@ -113,11 +120,11 @@ export function LessonTestPage() {
         back={back}
         onPassed={
           nextInTopic ? (
-            <Link to={`/lessons/${nextInTopic.id}`} className={actionLink}>
+            <Link to={pageOf(nextInTopic.id)} className={actionLink}>
               {t('assessment.nextLesson')}
             </Link>
-          ) : topic && courseId ? (
-            <Link to={`/courses/${courseId}/topics/${topic.id}/check`} className={actionLink}>
+          ) : topic ? (
+            <Link to={checkOf(topic.id)} className={actionLink}>
               {t('assessment.toCheck')}
             </Link>
           ) : null
@@ -127,13 +134,13 @@ export function LessonTestPage() {
   );
 }
 
-/** `/courses/:courseId/topics/:topicId/check`: the check that completes a topic. */
+/** `/:author/:course/topics/:topic/check`: the check that completes a topic. */
 export function TopicCheckPage() {
   const { t } = useTranslation();
-  // An old link may lack the course: the check still runs, only without its title.
-  const { courseId, topicId = '' } = useParams();
+  const courseId = useCourseAddress();
+  const topicId = useTopicAddress();
   const lang = useContentLocale();
-  const course = useGetCourseQuery(courseId ? { id: courseId, lang } : skipToken);
+  const course = useGetCourseQuery({ id: courseId, lang });
   const topic = course.data?.topics.find((entry) => entry.id === topicId);
   const back = useBack(courseId);
 

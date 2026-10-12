@@ -26,6 +26,7 @@ const account = (role: Role, overrides: Partial<UserOut> = {}): UserOut => ({
   id: 'u',
   email: 'a@b.c',
   displayName: 'A',
+  handle: 'a-account',
   locale: 'en',
   role,
   permissions: [],
@@ -62,7 +63,7 @@ function renderApp(who: Who, path: string) {
             element: <RequireRole roles={['teacher']} />,
             children: [
               { path: '/studio', element: <p>The studio</p> },
-              { path: '/studio/courses/:id', element: <p>The editor</p>, handle: { wide: true } },
+              { path: '/studio/:author/:course', element: <p>The editor</p>, handle: { wide: true } },
             ],
           },
           {
@@ -82,7 +83,10 @@ function renderApp(who: Who, path: string) {
   return { store, user: userEvent.setup() };
 }
 
-/** Answers every request from a table of `METHOD path` to a response body or a function. */
+/**
+ * Answers every request from a table of `METHOD path` to a response body or a function
+ * of what was sent: the body, and what the address asked.
+ */
 function serve(routes: Record<string, unknown>) {
   const calls: { key: string; body: unknown }[] = [];
   vi.stubGlobal(
@@ -95,7 +99,12 @@ function serve(routes: Record<string, unknown>) {
       const route = routes[key];
       if (route === undefined) return Response.json({ error: { code: 'not_found' } }, { status: 404 });
       const answer =
-        typeof route === 'function' ? await (route as (body: unknown) => unknown)(body) : route;
+        typeof route === 'function'
+          ? await (route as (body: unknown, query: Record<string, string>) => unknown)(
+              body,
+              Object.fromEntries(url.searchParams),
+            )
+          : route;
       if (answer instanceof Response) return answer;
       return answer === null ? new Response(null, { status: 204 }) : Response.json(answer);
     }),
@@ -146,7 +155,7 @@ describe('the studio', () => {
   });
 
   it('gives the course editor a wider page than the rest of the app', () => {
-    renderApp('teacher', '/studio/courses/c1');
+    renderApp('teacher', '/studio/anna/c1');
     expect(screen.getByText('The editor')).toBeVisible();
     expect(screen.getByRole('main')).toHaveClass('max-w-7xl');
   });
@@ -181,9 +190,9 @@ describe('the access page', () => {
 
 describe('moving through a lesson', () => {
   const lesson: LessonOut = {
-    id: 'l1',
-    courseId: 'c1',
-    topicId: 't1',
+    id: 'anna/c1/l1',
+    courseId: 'anna/c1',
+    topicId: 'anna/c1/t1',
     canEdit: false,
     title: 'Lesson',
     description: null,
@@ -240,17 +249,17 @@ describe('a session', () => {
   it.each(['account_disabled', 'account_blocked', 'email_not_verified'])(
     'ends as soon as the server answers %s',
     async (code) => {
-      serve({ 'GET /content/courses/c1': refuse(403, code) });
+      serve({ 'GET /content/anna/c1': refuse(403, code) });
       const store = signedIn('root');
-      await store.dispatch(contentApi.endpoints.getCourse.initiate({ id: 'c1', lang: 'en' }));
+      await store.dispatch(contentApi.endpoints.getCourse.initiate({ id: 'anna/c1', lang: 'en' }));
       expect(store.getState().session).toMatchObject({ status: 'anonymous', accessToken: null });
     },
   );
 
   it('survives an ordinary refusal', async () => {
-    serve({ 'GET /content/courses/c1': refuse(403, 'locked') });
+    serve({ 'GET /content/anna/c1': refuse(403, 'locked') });
     const store = signedIn('student');
-    await store.dispatch(contentApi.endpoints.getCourse.initiate({ id: 'c1', lang: 'en' }));
+    await store.dispatch(contentApi.endpoints.getCourse.initiate({ id: 'anna/c1', lang: 'en' }));
     expect(store.getState().session.status).toBe('authenticated');
   });
 });
@@ -317,34 +326,115 @@ describe('creating an account', () => {
     if (!registering) await user.type(screen.getByLabelText('Password'), 'long enough');
   }
 
+  /** What the server says about handles: made from a name, or whether a typed one is free. */
+  const handles = (_body: unknown, request: { name?: string; handle?: string }) =>
+    request.handle === undefined
+      ? { handle: (request.name ?? '').toLowerCase(), available: true, reason: null }
+      : request.handle === 'maestro'
+        ? { handle: 'maestro', available: false, reason: 'taken' }
+        : { handle: request.handle, available: true, reason: null };
+  const REGISTER = {
+    'POST /auth/register': { email: 'anna@example.com', verificationRequired: true },
+    'GET /auth/handle': handles,
+  };
+  const sent = (calls: { key: string; body: unknown }[]) =>
+    calls.find((call) => call.key === 'POST /auth/register')!;
+
   it('asks for a role, student unless chosen otherwise', async () => {
-    const { calls, user } = open('register', {
-      'POST /auth/register': { email: 'anna@example.com', verificationRequired: true },
-    });
+    const { calls, user } = open('register', REGISTER);
     expect(screen.getByRole('radio', { name: /Student/ })).toBeChecked();
     await fill(user, true);
     await user.click(screen.getByRole('radio', { name: /Teacher/ }));
     await user.click(screen.getByRole('button', { name: 'Create account' }));
 
     await screen.findByRole('heading', { name: 'Check your mail' });
-    expect(calls[0]).toMatchObject({
+    expect(sent(calls)).toMatchObject({
       key: 'POST /auth/register',
       body: { email: 'anna@example.com', displayName: 'Anna', role: 'teacher' },
     });
   });
 
-  it('asks for no password: that is chosen behind the mailed link', async () => {
-    const { calls, user } = open('register', {
-      'POST /auth/register': { email: 'anna@example.com', verificationRequired: true },
+  it('shows the name the account will have in addresses, made from its name', async () => {
+    const { calls, user } = open('register', REGISTER);
+    const handle = screen.getByLabelText('Your name in addresses');
+    expect(handle).toHaveValue('');
+    expect(screen.getByText(/Made from your name/)).toBeVisible();
+
+    await user.type(screen.getByLabelText('Your name'), 'Anna');
+    await waitFor(() => expect(handle).toHaveValue('anna'));
+    // What it means, before anything is sent: it cannot be changed afterwards.
+    expect(screen.getByText(/Your courses will be at .*\/anna\/… It cannot be changed later\./)).toBeVisible();
+    // It was asked for once the typing paused, not for every letter.
+    const asked = calls.filter((call) => call.key.startsWith('GET /auth/handle'));
+    expect(asked.map((call) => call.key)).toEqual(['GET /auth/handle?name=Anna']);
+
+    await user.type(screen.getByLabelText('E-mail'), 'anna@example.com');
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    await screen.findByRole('heading', { name: 'Check your mail' });
+    // What was shown is what is asked for.
+    expect(sent(calls).body).toMatchObject({ displayName: 'Anna', handle: 'anna' });
+  });
+
+  it('lets the name in addresses be typed, if nobody has it', async () => {
+    const { calls, user } = open('register', REGISTER);
+    await fill(user, true);
+    const handle = screen.getByLabelText('Your name in addresses');
+    await waitFor(() => expect(handle).toHaveValue('anna'));
+
+    // Taken: said at once, and the form cannot be sent with it.
+    await user.clear(handle);
+    await user.type(handle, 'Maestro');
+    expect(handle).toHaveValue('maestro'); // capitals are not part of a handle
+    expect(await screen.findByText('Somebody already has this name.')).toBeVisible();
+    expect(handle).toBeInvalid();
+    expect(screen.getByRole('button', { name: 'Create account' })).toBeDisabled();
+
+    // Free: it goes with the registration, whatever the display name suggests.
+    await user.clear(handle);
+    await user.type(handle, 'anna-k');
+    expect(await screen.findByText(/\/anna-k\/…/)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    await screen.findByRole('heading', { name: 'Check your mail' });
+    expect(sent(calls).body).toMatchObject({ displayName: 'Anna', handle: 'anna-k' });
+  });
+
+  it('leaves the choice to the server when the field is emptied', async () => {
+    const { calls, user } = open('register', REGISTER);
+    await fill(user, true);
+    const handle = screen.getByLabelText('Your name in addresses');
+    await waitFor(() => expect(handle).toHaveValue('anna'));
+    // Emptied, it stays empty: the suggestion does not come back under the cursor.
+    await user.clear(handle);
+    expect(handle).toHaveValue('');
+    expect(screen.getByText(/Made from your name/)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    await screen.findByRole('heading', { name: 'Check your mail' });
+    expect(sent(calls).body).not.toHaveProperty('handle');
+  });
+
+  it('says so when the name was taken while the form was being filled in', async () => {
+    const { user } = open('register', {
+      ...REGISTER,
+      'POST /auth/register': refuse(409, 'handle_taken'),
     });
+    await fill(user, true);
+    await waitFor(() => expect(screen.getByLabelText('Your name in addresses')).toHaveValue('anna'));
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(await screen.findByText(/already has this name in addresses/)).toBeVisible();
+  });
+
+  it('asks for no password: that is chosen behind the mailed link', async () => {
+    const { calls, user } = open('register', REGISTER);
     expect(screen.queryByLabelText('Password')).not.toBeInTheDocument();
     expect(screen.getByText(/choose a password after opening the link/)).toBeVisible();
     await fill(user, true);
+    await waitFor(() => expect(screen.getByLabelText('Your name in addresses')).toHaveValue('anna'));
     await user.click(screen.getByRole('button', { name: 'Create account' }));
     await screen.findByRole('heading', { name: 'Check your mail' });
-    expect(calls[0]!.body).toEqual({
+    expect(sent(calls).body).toEqual({
       email: 'anna@example.com',
       displayName: 'Anna',
+      handle: 'anna',
       locale: 'en',
       role: 'student',
     });
@@ -352,7 +442,7 @@ describe('creating an account', () => {
 
   it('does not sign in: the link has to be opened first', async () => {
     const { calls, store, user } = open('register', {
-      'POST /auth/register': { email: 'anna@example.com', verificationRequired: true },
+      ...REGISTER,
       'POST /auth/resend-verification': null,
     });
     await fill(user, true);
@@ -547,6 +637,7 @@ describe('managing accounts', () => {
     id: 'id',
     email: 'x@example.com',
     displayName: 'X',
+    handle: 'x-account',
     role: 'student',
     permissions: [],
     createdAt: '2026-01-01T00:00:00Z',

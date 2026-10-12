@@ -124,6 +124,15 @@
         "mismatch": "The passwords do not match.",
         "submit": "Save and sign in"
       }
+    },
+    "handle": {
+      "label": "Your name in addresses",
+      "empty": "Made from your name. Everything you publish will be found under it.",
+      "preview": "Your courses will be at {{origin}}/{{handle}}/… It cannot be changed later.",
+      "checking": "Checking…",
+      "taken": "Somebody already has this name.",
+      "reserved": "This name cannot be used.",
+      "invalid": "3 to 32 characters: lower-case Latin letters, digits and hyphens."
     }
   },
   "errors": {
@@ -150,7 +159,6 @@
     "permission_required": "You do not have the permission this needs.",
     "course_not_found": "There is no such course.",
     "limit_reached": "You have reached the number of courses or lessons one author can have.",
-    "id_taken": "This id is already in use.",
     "teacher_required": "This is for teachers.",
     "admin_required": "This is for administrators.",
     "already_blocked": "This is blocked already.",
@@ -166,7 +174,10 @@
     "not_your_teacher": "A result can be sent to your own teachers only.",
     "not_finished": "Only a finished test can be sent.",
     "help_conflict": "Someone else changed this article meanwhile. Copy your text, reload the page and apply it again.",
-    "help_not_found": "There is no such article."
+    "help_not_found": "There is no such article.",
+    "handle_taken": "Somebody already has this name in addresses. Choose another.",
+    "handle_reserved": "This name in addresses cannot be used. Choose another.",
+    "try_again": "Something of the same name was created a moment ago. Try again."
   },
   "settings": {
     "title": "Settings",

@@ -12,14 +12,17 @@ import uuid
 from collections.abc import Sequence
 
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth.models import User
 from app.authoring.checks import checked
-from app.authoring.drafts import DraftError, from_draft, to_draft
+from app.authoring.drafts import DraftError, from_draft, text_of, to_draft
 from app.authoring.schemas import (
     ContentInvalid,
     CreatedOut,
     NewCourseIn,
+    NewStandaloneLessonIn,
     ProblemOut,
     PublicationIn,
     PublicationOut,
@@ -30,6 +33,7 @@ from app.authoring.schemas import (
     StudioOut,
 )
 from app.authoring.service import revision_of
+from app.content.address import NO_COURSE, course_address, local, standalone_address
 from app.content.catalog_store import (
     BLOCKED,
     COURSE,
@@ -59,6 +63,7 @@ from app.content.validation import Problem, find_lesson_problems, find_problems
 from app.core.config import Settings
 from app.core.db import utcnow
 from app.core.errors import ConflictError, NotFoundError
+from app.core.slugs import slugify, unique_slug
 
 
 def publication_of(row: CourseRow | LessonRow) -> PublicationOut:
@@ -170,8 +175,15 @@ class Studio:
 
     # -------------------------------------------------------------------- courses
 
+    async def _handle(self, owner_id: uuid.UUID) -> str:
+        handle = await self._session.scalar(select(User.handle).where(User.id == owner_id))
+        if handle is None:
+            raise NotFoundError("not found", code="user_not_found")
+        return handle
+
     async def create_course(self, owner_id: uuid.UUID, data: NewCourseIn) -> CreatedOut:
-        """Start a course: private, empty, in the given languages."""
+        """Start a course: private, empty, in the given languages. Its address is made
+        from the author's handle and its title."""
         await self._require_room(owner_id, CourseRow)
         glossaries = await self._reader.glossaries()
         _languages(data.locales, data.default_locale, glossaries, "course")
@@ -180,9 +192,20 @@ class Studio:
             for locale in data.locales
             if data.title.get(locale, "").strip()
         }
+        handle = await self._handle(owner_id)
+        taken = {
+            local(key)
+            for key in await self._session.scalars(
+                select(CourseRow.id).where(CourseRow.owner_id == owner_id)
+            )
+        }
+        # "-" stands for "no course" in the address of a lesson; a slug is never that.
+        name = titles.get(data.default_locale) or next(iter(titles.values()), "")
+        slug = unique_slug(slugify(name, fallback="course"), taken | {NO_COURSE})
+        course_id = course_address(handle, slug)
         documents: Documents = {
             COURSE_PATH: {
-                "id": data.id,
+                "id": slug,
                 "title": "title",
                 "locales": data.locales,
                 "defaultLocale": data.default_locale,
@@ -201,11 +224,18 @@ class Studio:
         problems = find_problems(bundle, owners={"course"}, lenient_translations=True)
         if any(problem.severity == "error" for problem in problems):
             raise ContentInvalid(problems)
-        if await get_course(self._session, data.id) is not None:
-            raise ConflictError("this id is already in use", code="id_taken")
-        await create_course(self._session, documents, owner_id, visibility=PRIVATE)
-        await self._session.commit()
-        return CreatedOut(id=data.id)
+        try:
+            await create_course(
+                self._session, documents, owner_id, course_id=course_id, visibility=PRIVATE
+            )
+            await self._session.commit()
+        except IntegrityError:
+            # The author made a course of the same name in another window just now.
+            await self._session.rollback()
+            raise ConflictError(
+                "a course of this name was created a moment ago; try again", code="try_again"
+            ) from None
+        return CreatedOut(id=course_id)
 
     # ---------------------------------------------------------------- publication
 
@@ -249,22 +279,65 @@ class Studio:
         locales = list(row.locales or [])
         content = await asyncio.to_thread(self._load, lesson_documents(row), row, glossaries)
         return StandaloneLessonOut(
+            id=row.id,
             revision=revision_of(lesson_documents(row), _lesson_paths(locales)),
             locales=locales,
             default_locale=row.default_locale or "",
             publication=publication_of(row),
-            lesson=to_draft(row.body, content.lesson(lesson_id), content.texts, locales),
+            lesson=to_draft(row.body, content.lesson(row.id), content.texts, locales),
         )
 
     @staticmethod
     def _load(documents: Documents, row: LessonRow, glossaries: Glossaries) -> LessonContent:
         return load_lesson(
             documents,
+            lesson_id=row.id,
             locales=tuple(row.locales or ()),
             default_locale=row.default_locale or "",
             glossaries=glossaries.by_locale,
             glossary_documents=glossaries.documents,
         )
+
+    async def create_lesson(
+        self, payload: NewStandaloneLessonIn, owner_id: uuid.UUID, *, dry_run: bool
+    ) -> SaveOut:
+        """Start a lesson outside any course: private, in the given languages. Its
+        address is made from the author's handle and its title."""
+        glossaries = await self._reader.glossaries()
+        await self._require_room(owner_id, LessonRow)
+        locales = list(payload.locales)
+        _languages(locales, payload.default_locale, glossaries, "lesson")
+        handle = await self._handle(owner_id)
+        taken = {
+            local(key)
+            for key in await self._session.scalars(
+                select(LessonRow.id).where(
+                    LessonRow.owner_id == owner_id, LessonRow.course_id.is_(None)
+                )
+            )
+        }
+        title = payload.lesson.get("title") if isinstance(payload.lesson, dict) else None
+        slug = unique_slug(
+            slugify(text_of(title, payload.default_locale), fallback="lesson"), taken
+        )
+        row = LessonRow(
+            id=standalone_address(handle, slug),
+            owner_id=owner_id,
+            visibility=PRIVATE,
+            locales=locales,
+            default_locale=payload.default_locale,
+            body={},
+            texts={},
+            version=0,
+        )
+        draft = {**payload.lesson, "id": slug} if isinstance(payload.lesson, dict) else None
+        try:
+            return await self._store(row, draft, owner_id, glossaries, dry_run=dry_run)
+        except IntegrityError:
+            await self._session.rollback()
+            raise ConflictError(
+                "a lesson of this name was created a moment ago; try again", code="try_again"
+            ) from None
 
     async def save_lesson(
         self,
@@ -274,50 +347,42 @@ class Studio:
         *,
         dry_run: bool,
     ) -> SaveOut:
-        """Change a standalone lesson, or create it: private, in the given languages."""
-        where = f"lesson:{lesson_id}"
+        """Change a standalone lesson."""
         glossaries = await self._reader.glossaries()
         row = await self._standalone(lesson_id, lock=True)
-        if row is None:
-            if await self._session.get(LessonRow, lesson_id) is not None:
-                raise _invalid(where, "this id is already in use")
-            await self._require_room(owner_id, LessonRow)
-            locales = list(payload.locales or [])
-            default_locale = payload.default_locale or ""
-            if not locales:
-                raise _invalid(where, "a new lesson needs at least one language")
-            _languages(locales, default_locale, glossaries, where)
-            row = LessonRow(
-                id=lesson_id,
-                owner_id=owner_id,
-                visibility=PRIVATE,
-                locales=locales,
-                default_locale=default_locale,
-                body={},
-                texts={},
-                version=0,
-            )
-        elif payload.base_revision is None:
-            # Asked to create, but the id names a lesson already, whoever it belongs to.
-            raise _invalid(where, "this id is already in use")
-        elif row.owner_id != owner_id:
-            # The router has checked this; a save must never depend on that alone.
+        if row is None or row.owner_id != owner_id:
+            # The router has checked the owner; a save must never depend on that alone.
             raise NotFoundError("not found", code="lesson_not_found")
-        else:
-            locales = list(row.locales or [])
-            if payload.base_revision != revision_of(lesson_documents(row), _lesson_paths(locales)):
-                raise ConflictError(
-                    "this was changed by someone else since you opened it; "
-                    "reload and reapply your edits",
-                    code="content_changed",
-                )
+        locales = list(row.locales or [])
+        if payload.base_revision != revision_of(lesson_documents(row), _lesson_paths(locales)):
+            raise ConflictError(
+                "this was changed by someone else since you opened it; "
+                "reload and reapply your edits",
+                code="content_changed",
+            )
+        return await self._store(row, payload.lesson, owner_id, glossaries, dry_run=dry_run)
 
+    async def _store(
+        self,
+        row: LessonRow,
+        draft: object,
+        owner_id: uuid.UUID,
+        glossaries: Glossaries,
+        *,
+        dry_run: bool,
+    ) -> SaveOut:
+        """Check a draft of this lesson and, unless dry-running, make it what is stored."""
+        lesson_id = row.id
+        where = f"lesson:{local(lesson_id)}"
+        locales = list(row.locales or [])
         try:
-            body, texts = from_draft(payload.lesson, locales)
+            body, texts = from_draft(draft, locales)
         except DraftError as exc:
             raise _invalid(where, str(exc)) from exc
-        if not isinstance(body, dict) or body.get("id") != lesson_id:
-            raise _invalid(where, f"`id` must be {lesson_id!r}")
+        if not isinstance(body, dict):
+            raise _invalid(where, "a document must be an object")
+        if body.get("id") != local(lesson_id):
+            raise _invalid(where, "`id` cannot be changed")
         documents: Documents = {
             LESSON_DOCUMENT: body,
             **{standalone_i18n_path(locale): texts[locale] for locale in locales},
@@ -347,6 +412,7 @@ class Studio:
             self._session.add(row)
             await self._session.commit()
         return SaveOut(
+            id=lesson_id,
             saved=not dry_run,
             revision=revision_of(documents, _lesson_paths(locales)),
             content_version=content.version,

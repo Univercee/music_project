@@ -5,6 +5,10 @@ It is all that lets anyone but the author see private content, apart from a
 moderator reading something under review. Who may be given access (the author's
 own students) is decided where grants are handed out, in the teaching module;
 here they are only stored and looked up.
+
+A grant counts while the author is a teacher. Opening private work to others is
+something only a teacher does; an author who is one no longer cannot share, and
+what they shared before stops being open until they are a teacher again.
 """
 
 from __future__ import annotations
@@ -13,11 +17,14 @@ import uuid
 from collections.abc import Iterable
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, ForeignKey, Index, delete, select, text
+from sqlalchemy import CheckConstraint, ForeignKey, Index, String, delete, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.auth.models import User
+from app.content.address import ID_LENGTH
 from app.content.catalog_store import COURSE, CourseRow, LessonRow
+from app.core.authz import ROLE_TEACHER
 from app.core.db import Base, utcnow
 
 
@@ -44,10 +51,10 @@ class AccessGrant(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     course_id: Mapped[str | None] = mapped_column(
-        ForeignKey("courses.id", ondelete="CASCADE"), default=None
+        String(ID_LENGTH), ForeignKey("courses.id", ondelete="CASCADE"), default=None
     )
     lesson_id: Mapped[str | None] = mapped_column(
-        ForeignKey("lessons.id", ondelete="CASCADE"), default=None
+        String(ID_LENGTH), ForeignKey("lessons.id", ondelete="CASCADE"), default=None
     )
     student_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), index=True
@@ -67,9 +74,21 @@ def _resource(kind: str, key: str) -> tuple[object, object]:
     )
 
 
-async def has_grant(session: AsyncSession, kind: str, key: str, student_id: uuid.UUID) -> bool:
+def shared_by_a_teacher(owner_id: object) -> object:
+    """A condition: the account that owns the content is a teacher right now."""
+    return select(User.id).where(User.id == owner_id, User.role == ROLE_TEACHER).exists()
+
+
+async def has_grant(
+    session: AsyncSession, kind: str, key: str, owner_id: uuid.UUID, student_id: uuid.UUID
+) -> bool:
+    """Whether the author's grant lets this account see the root right now."""
     found = await session.scalar(
-        select(AccessGrant.id).where(*_resource(kind, key), AccessGrant.student_id == student_id)  # type: ignore[arg-type]
+        select(AccessGrant.id).where(
+            *_resource(kind, key),  # type: ignore[arg-type]
+            AccessGrant.student_id == student_id,
+            shared_by_a_teacher(owner_id),  # type: ignore[arg-type]
+        )
     )
     return found is not None
 

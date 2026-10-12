@@ -26,6 +26,7 @@ function signedIn(role: Role, permissions: Permission[] = []) {
         id: 'me',
         email: 'me@example.com',
         displayName: 'Me',
+        handle: 'me',
         locale: 'en',
         role,
         permissions,
@@ -66,7 +67,7 @@ const aCase = (overrides: Partial<ModerationCase> = {}): ModerationCase => ({
   id: 'case-1',
   target: {
     kind: 'course',
-    id: 'c1',
+    id: 'anna/c1',
     label: 'Harmony',
     owner: { id: 'a1', name: 'Anna' },
     email: null,
@@ -150,7 +151,7 @@ describe('sending something to moderation', () => {
     const calls = serve(routes);
     render(
       <Provider store={signedIn(role)}>
-        <ReportButton kind="course" id="c1" />
+        <ReportButton kind="course" id="anna/c1" />
       </Provider>,
     );
     return { calls, user: userEvent.setup() };
@@ -173,7 +174,7 @@ describe('sending something to moderation', () => {
     expect(calls).toEqual([
       {
         key: 'POST /moderation/cases',
-        body: { targetKind: 'course', targetId: 'c1', reason: 'Copied material' },
+        body: { targetKind: 'course', targetId: 'anna/c1', reason: 'Copied material' },
       },
     ]);
     // The form is put away: there is nothing more to do here.
@@ -204,7 +205,7 @@ describe('deciding cases', () => {
     const calls = serve({ 'GET /moderation/users': { items: [], nextCursor: null }, ...routes });
     const router = createMemoryRouter([
       { path: '/', element: <ModerationPage /> },
-      { path: '/courses/:id', element: <p>The course</p> },
+      { path: '/:author/:course', element: <p>The course</p> },
     ]);
     render(
       <Provider store={signedIn(role, permissions)}>
@@ -224,7 +225,7 @@ describe('deciding cases', () => {
     expect(card.getByText('Copied material')).toBeVisible();
     expect(card.getByText(/Reported by Boris/)).toBeVisible();
     // The content under review can be opened to look at it.
-    expect(card.getByRole('link', { name: 'Open it' })).toHaveAttribute('href', '/courses/c1');
+    expect(card.getByRole('link', { name: 'Open it' })).toHaveAttribute('href', '/anna/c1');
   });
 
   it('lets an admin with the permission block, with a note for the author', async () => {

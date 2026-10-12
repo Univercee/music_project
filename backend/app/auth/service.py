@@ -13,6 +13,7 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth import handles
 from app.auth.mail import verification_mail
 from app.auth.models import (
     OFFICIAL_USER_ID,
@@ -52,6 +53,8 @@ logger = logging.getLogger(__name__)
 _DUMMY_HASH = hash_password("timing-equaliser")
 _MAX_SETTINGS_BYTES = 8_192
 _REUSE_GRACE = timedelta(seconds=20)
+# How many handles are made from a name before giving up, when others take them first.
+_HANDLE_TRIES = 8
 # Roles that can be given and taken; `root` is created once, at start-up, and stays.
 ASSIGNABLE_ROLES: tuple[str, ...] = (ROLE_STUDENT, ROLE_TEACHER, ROLE_ADMIN)
 
@@ -77,10 +80,44 @@ class AuthService:
         role = ROLE_TEACHER if data.role == ROLE_TEACHER else ROLE_STUDENT
         user = await self.find_by_email(email)
         if user is None:
+            await self._create(data, email, name, role)
+            return
+        handle = await self._handle_for(data.handle, name, user)
+        if not _awaits_password(user):
+            # The address has an account that somebody can sign in to (or could, before
+            # this release): it is neither changed nor written to.
+            return
+        # Nobody has opened a link yet. The newest request is the one to believe: the
+        # earlier one may have been a typo, or somebody else's.
+        user.display_name = name
+        user.handle = handle
+        user.locale = data.locale
+        self.assign_role(user, role)
+        try:
+            await self._session.commit()
+        except IntegrityError:
+            # The handle was free a moment ago and is somebody's now.
+            await self._session.rollback()
+            raise _handle_taken() from None
+        await self._send_again(user)
+
+    async def _create(self, data: RegisterIn, email: str, name: str, role: str) -> None:
+        """Make the account of a new address and mail it its link.
+
+        Two things can be taken by a request racing this one, and they are told
+        apart. The address: then that request registered it and mails the link, and
+        this one has nothing left to do. The handle: one that was asked for is
+        refused as taken; one that was made from the name is made again, since
+        people of the same name who register at the same moment are each owed an
+        account (they were silently left without one).
+        """
+        for _ in range(_HANDLE_TRIES):
+            handle = await self._handle_for(data.handle, name, None)
             user = User(
                 email=email,
                 password_hash=UNUSABLE_PASSWORD,
                 display_name=name,
+                handle=handle,
                 locale=data.locale,
                 # Written explicitly: the column keeps a database default for the previous
                 # release, whose accounts never had to be confirmed.
@@ -91,23 +128,48 @@ class AuthService:
             try:
                 await self._session.flush()
             except IntegrityError:
-                # A request racing this one registered the address and mails the link.
                 await self._session.rollback()
-                return
+                if await self.find_by_email(email) is not None:
+                    return
+                if data.handle is not None:
+                    raise _handle_taken() from None
+                continue
             metrics.REGISTRATIONS.labels(user.role).inc()
             await self.send_verification(user)
             return
-        if not _awaits_password(user):
-            # The address has an account that somebody can sign in to (or could, before
-            # this release): it is neither changed nor written to.
-            return
-        # Nobody has opened a link yet. The newest request is the one to believe: the
-        # earlier one may have been a typo, or somebody else's.
-        user.display_name = name
-        user.locale = data.locale
-        self.assign_role(user, role)
-        await self._session.commit()
-        await self._send_again(user)
+        raise ConflictError("could not find a free handle; try again", code="try_again")
+
+    async def _handle_for(self, chosen: str | None, name: str, user: User | None) -> str:
+        """The handle a registration gets: the one asked for if it can be had, else one
+        made from the name.
+
+        An account that already signs in keeps its handle whatever is asked: for it
+        the answer is "taken", the same as for anybody else's, so that asking tells
+        nothing about which address has which handle.
+        """
+        waiting = user is not None and _awaits_password(user)
+        if chosen is None:
+            if user is not None and waiting:
+                return user.handle  # asked again without naming one: keep what it had
+            return await handles.suggest(self._session, name)
+        if handles.problem_with(chosen) is not None:
+            raise UnprocessableError("this handle cannot be used", code="handle_reserved")
+        if user is not None and waiting and user.handle == chosen:
+            return chosen
+        if not await handles.is_free(self._session, chosen):
+            raise _handle_taken()
+        return chosen
+
+    async def handle_status(self, handle: str) -> tuple[bool, str | None]:
+        """Whether an account registering now could take this handle, and why not."""
+        if handles.problem_with(handle) is not None:
+            return False, "reserved"
+        if not await handles.is_free(self._session, handle):
+            return False, "taken"
+        return True, None
+
+    async def suggest_handle(self, name: str) -> str:
+        return await handles.suggest(self._session, name)
 
     async def authenticate(self, email: str, password: str) -> User:
         user = await self.find_by_email(email)
@@ -473,6 +535,10 @@ def _awaits_password(user: User) -> bool:
         and user.email_verified_at is None
         and user.id != OFFICIAL_USER_ID
     )
+
+
+def _handle_taken() -> ConflictError:
+    return ConflictError("this handle is taken", code="handle_taken")
 
 
 def _invalid_link() -> AppError:

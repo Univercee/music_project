@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ProjectMusic API",
-    "version": "0.7.0"
+    "version": "0.8.0"
   },
   "paths": {
     "/api/v1/auth/register": {
@@ -83,6 +83,118 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/handle": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Check Handle",
+        "description": "What the registration form asks while it is filled in.\n\nWith `handle`: whether an account registering now could take it. Otherwise a\nfree handle made from `name`. Handles are public (every address of an author\nstarts with one), so saying which are taken gives nothing away.",
+        "operationId": "check_handle",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A display name: suggest a handle for it",
+              "title": "Name"
+            },
+            "description": "A display name: suggest a handle for it"
+          },
+          {
+            "name": "handle",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A handle somebody typed: can it be had?",
+              "title": "Handle"
+            },
+            "description": "A handle somebody typed: can it be had?"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HandleOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
           }
         }
       }
@@ -1126,14 +1238,14 @@
         }
       }
     },
-    "/api/v1/content/courses/{course_id}": {
+    "/api/v1/content/{author}/{course}": {
       "get": {
         "tags": [
           "content"
         ],
-        "summary": "Get Course By Id",
+        "summary": "Get Course",
         "description": "A course: its topics and their lessons, in order.",
-        "operationId": "get_course_by_id",
+        "operationId": "get_course",
         "security": [
           {
             "HTTPBearer": []
@@ -1141,12 +1253,27 @@
         ],
         "parameters": [
           {
-            "name": "course_id",
+            "name": "author",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
-              "title": "Course Id"
+              "maxLength": 32,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "description": "The author's handle",
+              "title": "Author"
+            },
+            "description": "The author's handle"
+          },
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "title": "Course"
             }
           },
           {
@@ -1232,13 +1359,13 @@
         }
       }
     },
-    "/api/v1/content/lessons/{lesson_id}": {
+    "/api/v1/content/{author}/{course}/{lesson}": {
       "get": {
         "tags": [
           "content"
         ],
         "summary": "Get Lesson",
-        "description": "A lesson's theory. Exercises are not included; they come from the attempts API.",
+        "description": "A lesson's theory. Exercises are not included; they come from the attempts API.\n\n`course` is `-` for a lesson that stands alone.",
         "operationId": "get_lesson",
         "security": [
           {
@@ -1247,12 +1374,40 @@
         ],
         "parameters": [
           {
-            "name": "lesson_id",
+            "name": "author",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
-              "title": "Lesson Id"
+              "maxLength": 32,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "description": "The author's handle",
+              "title": "Author"
+            },
+            "description": "The author's handle"
+          },
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$|^-$",
+              "description": "The course, or `-` for a lesson that stands alone",
+              "title": "Course"
+            },
+            "description": "The course, or `-` for a lesson that stands alone"
+          },
+          {
+            "name": "lesson",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "title": "Lesson"
             }
           },
           {
@@ -1823,7 +1978,7 @@
               "anyOf": [
                 {
                   "type": "string",
-                  "maxLength": 160
+                  "maxLength": 264
                 },
                 {
                   "type": "null"
@@ -2270,7 +2425,7 @@
         }
       }
     },
-    "/api/v1/progress/courses/{course_id}": {
+    "/api/v1/progress/{author}/{course}": {
       "get": {
         "tags": [
           "progress"
@@ -2285,12 +2440,27 @@
         ],
         "parameters": [
           {
-            "name": "course_id",
+            "name": "author",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
-              "title": "Course Id"
+              "maxLength": 32,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "description": "The author's handle",
+              "title": "Author"
+            },
+            "description": "The author's handle"
+          },
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "title": "Course"
             }
           }
         ],
@@ -2358,13 +2528,13 @@
         }
       }
     },
-    "/api/v1/progress/lessons/{lesson_id}": {
+    "/api/v1/progress/{author}/{course}/{lesson}": {
       "get": {
         "tags": [
           "progress"
         ],
         "summary": "Get Lesson Progress",
-        "description": "Progress in one lesson, whether it is part of a course or stands alone.",
+        "description": "Progress in one lesson, whether it is part of a course or stands alone (`-`).",
         "operationId": "get_lesson_progress",
         "security": [
           {
@@ -2373,12 +2543,40 @@
         ],
         "parameters": [
           {
-            "name": "lesson_id",
+            "name": "author",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
-              "title": "Lesson Id"
+              "maxLength": 32,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "description": "The author's handle",
+              "title": "Author"
+            },
+            "description": "The author's handle"
+          },
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$|^-$",
+              "description": "The course, or `-` for a lesson that stands alone",
+              "title": "Course"
+            },
+            "description": "The course, or `-` for a lesson that stands alone"
+          },
+          {
+            "name": "lesson",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "title": "Lesson"
             }
           }
         ],
@@ -2446,7 +2644,7 @@
         }
       }
     },
-    "/api/v1/progress/lessons/{lesson_id}/position": {
+    "/api/v1/progress/{author}/{course}/{lesson}/position": {
       "put": {
         "tags": [
           "progress"
@@ -2461,12 +2659,40 @@
         ],
         "parameters": [
           {
-            "name": "lesson_id",
+            "name": "author",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
-              "title": "Lesson Id"
+              "maxLength": 32,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "description": "The author's handle",
+              "title": "Author"
+            },
+            "description": "The author's handle"
+          },
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$|^-$",
+              "description": "The course, or `-` for a lesson that stands alone",
+              "title": "Course"
+            },
+            "description": "The course, or `-` for a lesson that stands alone"
+          },
+          {
+            "name": "lesson",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "title": "Lesson"
             }
           }
         ],
@@ -2884,7 +3110,7 @@
           "authoring"
         ],
         "summary": "Create Course",
-        "description": "Start a course. It is private and empty until its author says otherwise.",
+        "description": "Start a course. It is private and empty until its author says otherwise, and\nits address is made from its title.",
         "operationId": "create_course",
         "requestBody": {
           "content": {
@@ -2965,308 +3191,20 @@
         ]
       }
     },
-    "/api/v1/authoring/courses/{course_id}": {
-      "get": {
+    "/api/v1/authoring/lessons": {
+      "post": {
         "tags": [
           "authoring"
         ],
-        "summary": "Get Course Tree",
-        "description": "Every topic and lesson of the course, including those hidden from learners.",
-        "operationId": "get_course_tree",
+        "summary": "Create Standalone Lesson",
+        "description": "Start a lesson outside any course: private, in the languages given, at an\naddress made from its title.",
+        "operationId": "create_standalone_lesson",
         "security": [
           {
             "HTTPBearer": []
           }
         ],
         "parameters": [
-          {
-            "name": "course_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "maxLength": 64,
-              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-              "title": "Course Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ContentTreeOut"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Conflict"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          }
-        }
-      }
-    },
-    "/api/v1/authoring/courses/{course_id}/publication": {
-      "put": {
-        "tags": [
-          "authoring"
-        ],
-        "summary": "Publish Course",
-        "description": "Make the course public or private, or withdraw it (archive) and bring it back.",
-        "operationId": "publish_course",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "course_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "maxLength": 64,
-              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-              "title": "Course Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PublicationIn"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PublicationOut"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Conflict"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          }
-        }
-      }
-    },
-    "/api/v1/authoring/courses/{course_id}/course": {
-      "get": {
-        "tags": [
-          "authoring"
-        ],
-        "summary": "Get Course Draft",
-        "operationId": "get_course_draft",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "course_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "maxLength": 64,
-              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-              "title": "Course Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CourseDraftOut"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Conflict"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "authoring"
-        ],
-        "summary": "Save Course",
-        "description": "Change the course title, how lessons unlock and the order of topics.",
-        "operationId": "save_course",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "course_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "maxLength": 64,
-              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-              "title": "Course Id"
-            }
-          },
           {
             "name": "dryRun",
             "in": "query",
@@ -3285,7 +3223,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SaveCourseIn"
+                "$ref": "#/components/schemas/NewStandaloneLessonIn"
               }
             }
           }
@@ -3354,449 +3292,7 @@
         }
       }
     },
-    "/api/v1/authoring/courses/{course_id}/topics/{topic_id}": {
-      "get": {
-        "tags": [
-          "authoring"
-        ],
-        "summary": "Get Topic Draft",
-        "operationId": "get_topic_draft",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "topic_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "maxLength": 64,
-              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-              "title": "Topic Id"
-            }
-          },
-          {
-            "name": "course_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "maxLength": 64,
-              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-              "title": "Course Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TopicDraftOut"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Conflict"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "authoring"
-        ],
-        "summary": "Save Topic",
-        "description": "Save a topic. An id that does not exist yet creates the topic.",
-        "operationId": "save_topic",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "topic_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "maxLength": 64,
-              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-              "title": "Topic Id"
-            }
-          },
-          {
-            "name": "course_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "maxLength": 64,
-              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-              "title": "Course Id"
-            }
-          },
-          {
-            "name": "dryRun",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "description": "Check the draft and report problems; save nothing",
-              "default": false,
-              "title": "Dryrun"
-            },
-            "description": "Check the draft and report problems; save nothing"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SaveTopicIn"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SaveOut"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Conflict"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          }
-        }
-      }
-    },
-    "/api/v1/authoring/courses/{course_id}/lessons/{lesson_id}": {
-      "get": {
-        "tags": [
-          "authoring"
-        ],
-        "summary": "Get Lesson Draft",
-        "operationId": "get_lesson_draft",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "lesson_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "maxLength": 64,
-              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-              "title": "Lesson Id"
-            }
-          },
-          {
-            "name": "course_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "maxLength": 64,
-              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-              "title": "Course Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LessonDraftOut"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Conflict"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "authoring"
-        ],
-        "summary": "Save Lesson",
-        "description": "Save a lesson of the course. An id that does not exist yet creates it in `topicId`.",
-        "operationId": "save_lesson",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "lesson_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "maxLength": 64,
-              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-              "title": "Lesson Id"
-            }
-          },
-          {
-            "name": "course_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "maxLength": 64,
-              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-              "title": "Course Id"
-            }
-          },
-          {
-            "name": "dryRun",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "description": "Check the draft and report problems; save nothing",
-              "default": false,
-              "title": "Dryrun"
-            },
-            "description": "Check the draft and report problems; save nothing"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SaveLessonIn"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SaveOut"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Conflict"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          }
-        }
-      }
-    },
-    "/api/v1/authoring/lessons/{lesson_id}": {
+    "/api/v1/authoring/{author}/-/lessons/{lesson}": {
       "get": {
         "tags": [
           "authoring"
@@ -3810,14 +3306,27 @@
         ],
         "parameters": [
           {
-            "name": "lesson_id",
+            "name": "author",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 32,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "description": "The author's handle",
+              "title": "Author"
+            },
+            "description": "The author's handle"
+          },
+          {
+            "name": "lesson",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
               "maxLength": 64,
               "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-              "title": "Lesson Id"
+              "title": "Lesson"
             }
           }
         ],
@@ -3889,7 +3398,7 @@
           "authoring"
         ],
         "summary": "Save Standalone Lesson",
-        "description": "Save a standalone lesson. An id that does not exist yet creates it, private,\nin the languages given.",
+        "description": "Save a standalone lesson.",
         "operationId": "save_standalone_lesson",
         "security": [
           {
@@ -3898,14 +3407,27 @@
         ],
         "parameters": [
           {
-            "name": "lesson_id",
+            "name": "author",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 32,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "description": "The author's handle",
+              "title": "Author"
+            },
+            "description": "The author's handle"
+          },
+          {
+            "name": "lesson",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
               "maxLength": 64,
               "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-              "title": "Lesson Id"
+              "title": "Lesson"
             }
           },
           {
@@ -3995,7 +3517,7 @@
         }
       }
     },
-    "/api/v1/authoring/lessons/{lesson_id}/publication": {
+    "/api/v1/authoring/{author}/-/lessons/{lesson}/publication": {
       "put": {
         "tags": [
           "authoring"
@@ -4010,14 +3532,27 @@
         ],
         "parameters": [
           {
-            "name": "lesson_id",
+            "name": "author",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 32,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "description": "The author's handle",
+              "title": "Author"
+            },
+            "description": "The author's handle"
+          },
+          {
+            "name": "lesson",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
               "maxLength": 64,
               "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-              "title": "Lesson Id"
+              "title": "Lesson"
             }
           }
         ],
@@ -4038,6 +3573,1191 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PublicationOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/authoring/{author}/{course}": {
+      "get": {
+        "tags": [
+          "authoring"
+        ],
+        "summary": "Get Course Tree",
+        "description": "Every topic and lesson of the course, including those hidden from learners.",
+        "operationId": "get_course_tree",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "author",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 32,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "description": "The author's handle",
+              "title": "Author"
+            },
+            "description": "The author's handle"
+          },
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "title": "Course"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentTreeOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/authoring/{author}/{course}/publication": {
+      "put": {
+        "tags": [
+          "authoring"
+        ],
+        "summary": "Publish Course",
+        "description": "Make the course public or private, or withdraw it (archive) and bring it back.",
+        "operationId": "publish_course",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "author",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 32,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "description": "The author's handle",
+              "title": "Author"
+            },
+            "description": "The author's handle"
+          },
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "title": "Course"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicationIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicationOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/authoring/{author}/{course}/course": {
+      "get": {
+        "tags": [
+          "authoring"
+        ],
+        "summary": "Get Course Draft",
+        "operationId": "get_course_draft",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "author",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 32,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "description": "The author's handle",
+              "title": "Author"
+            },
+            "description": "The author's handle"
+          },
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "title": "Course"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseDraftOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "authoring"
+        ],
+        "summary": "Save Course",
+        "description": "Change the course title, how lessons unlock and the order of topics.",
+        "operationId": "save_course",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "author",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 32,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "description": "The author's handle",
+              "title": "Author"
+            },
+            "description": "The author's handle"
+          },
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "title": "Course"
+            }
+          },
+          {
+            "name": "dryRun",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Check the draft and report problems; save nothing",
+              "default": false,
+              "title": "Dryrun"
+            },
+            "description": "Check the draft and report problems; save nothing"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCourseIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/authoring/{author}/{course}/topics": {
+      "post": {
+        "tags": [
+          "authoring"
+        ],
+        "summary": "Create Topic",
+        "description": "Add a topic at the end of the course. It is named after its title.",
+        "operationId": "create_topic",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "author",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 32,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "description": "The author's handle",
+              "title": "Author"
+            },
+            "description": "The author's handle"
+          },
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "title": "Course"
+            }
+          },
+          {
+            "name": "dryRun",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Check the draft and report problems; save nothing",
+              "default": false,
+              "title": "Dryrun"
+            },
+            "description": "Check the draft and report problems; save nothing"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewTopicIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/authoring/{author}/{course}/topics/{topic}": {
+      "get": {
+        "tags": [
+          "authoring"
+        ],
+        "summary": "Get Topic Draft",
+        "operationId": "get_topic_draft",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "topic",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "title": "Topic"
+            }
+          },
+          {
+            "name": "author",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 32,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "description": "The author's handle",
+              "title": "Author"
+            },
+            "description": "The author's handle"
+          },
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "title": "Course"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicDraftOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "authoring"
+        ],
+        "summary": "Save Topic",
+        "description": "Save a topic.",
+        "operationId": "save_topic",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "topic",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "title": "Topic"
+            }
+          },
+          {
+            "name": "author",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 32,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "description": "The author's handle",
+              "title": "Author"
+            },
+            "description": "The author's handle"
+          },
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "title": "Course"
+            }
+          },
+          {
+            "name": "dryRun",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Check the draft and report problems; save nothing",
+              "default": false,
+              "title": "Dryrun"
+            },
+            "description": "Check the draft and report problems; save nothing"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveTopicIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/authoring/{author}/{course}/lessons": {
+      "post": {
+        "tags": [
+          "authoring"
+        ],
+        "summary": "Create Lesson",
+        "description": "Add a lesson at the end of the topic `topicId`. It is named after its title.",
+        "operationId": "create_lesson",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "author",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 32,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "description": "The author's handle",
+              "title": "Author"
+            },
+            "description": "The author's handle"
+          },
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "title": "Course"
+            }
+          },
+          {
+            "name": "dryRun",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Check the draft and report problems; save nothing",
+              "default": false,
+              "title": "Dryrun"
+            },
+            "description": "Check the draft and report problems; save nothing"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewLessonIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/authoring/{author}/{course}/lessons/{lesson}": {
+      "get": {
+        "tags": [
+          "authoring"
+        ],
+        "summary": "Get Lesson Draft",
+        "operationId": "get_lesson_draft",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lesson",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "title": "Lesson"
+            }
+          },
+          {
+            "name": "author",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 32,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "description": "The author's handle",
+              "title": "Author"
+            },
+            "description": "The author's handle"
+          },
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "title": "Course"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonDraftOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "authoring"
+        ],
+        "summary": "Save Lesson",
+        "description": "Save a lesson of the course.",
+        "operationId": "save_lesson",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lesson",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "title": "Lesson"
+            }
+          },
+          {
+            "name": "author",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 32,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "description": "The author's handle",
+              "title": "Author"
+            },
+            "description": "The author's handle"
+          },
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "title": "Course"
+            }
+          },
+          {
+            "name": "dryRun",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Check the draft and report problems; save nothing",
+              "default": false,
+              "title": "Dryrun"
+            },
+            "description": "Check the draft and report problems; save nothing"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveLessonIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveOut"
                 }
               }
             }
@@ -5161,14 +5881,14 @@
         }
       }
     },
-    "/api/v1/teaching/grants/{kind}/{resource_id}": {
+    "/api/v1/teaching/grants/{author}/-/{lesson}": {
       "get": {
         "tags": [
           "teaching"
         ],
-        "summary": "Get Grants",
-        "description": "Which students may see a private course or standalone lesson of the asker.",
-        "operationId": "get_grants",
+        "summary": "Get Lesson Grants",
+        "description": "Which students may see a private standalone lesson of the asker.",
+        "operationId": "get_lesson_grants",
         "security": [
           {
             "HTTPBearer": []
@@ -5176,25 +5896,27 @@
         ],
         "parameters": [
           {
-            "name": "kind",
+            "name": "author",
             "in": "path",
             "required": true,
             "schema": {
-              "enum": [
-                "course",
-                "lesson"
-              ],
               "type": "string",
-              "title": "Kind"
-            }
+              "maxLength": 32,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "description": "The author's handle",
+              "title": "Author"
+            },
+            "description": "The author's handle"
           },
           {
-            "name": "resource_id",
+            "name": "lesson",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
-              "title": "Resource Id"
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "title": "Lesson"
             }
           }
         ],
@@ -5265,9 +5987,9 @@
         "tags": [
           "teaching"
         ],
-        "summary": "Set Grants",
+        "summary": "Set Lesson Grants",
         "description": "Replace the set of students with access. Only the author's own students qualify.",
-        "operationId": "set_grants",
+        "operationId": "set_lesson_grants",
         "security": [
           {
             "HTTPBearer": []
@@ -5275,25 +5997,241 @@
         ],
         "parameters": [
           {
-            "name": "kind",
+            "name": "author",
             "in": "path",
             "required": true,
             "schema": {
-              "enum": [
-                "course",
-                "lesson"
-              ],
               "type": "string",
-              "title": "Kind"
-            }
+              "maxLength": 32,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "description": "The author's handle",
+              "title": "Author"
+            },
+            "description": "The author's handle"
           },
           {
-            "name": "resource_id",
+            "name": "lesson",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
-              "title": "Resource Id"
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "title": "Lesson"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GrantsIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GrantsOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/teaching/grants/{author}/{course}": {
+      "get": {
+        "tags": [
+          "teaching"
+        ],
+        "summary": "Get Course Grants",
+        "description": "Which students may see a private course of the asker.",
+        "operationId": "get_course_grants",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "author",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 32,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "description": "The author's handle",
+              "title": "Author"
+            },
+            "description": "The author's handle"
+          },
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "title": "Course"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GrantsOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "teaching"
+        ],
+        "summary": "Set Course Grants",
+        "description": "Replace the set of students with access. Only the author's own students qualify.",
+        "operationId": "set_course_grants",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "author",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 32,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "description": "The author's handle",
+              "title": "Author"
+            },
+            "description": "The author's handle"
+          },
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "title": "Course"
             }
           }
         ],
@@ -7110,6 +8048,10 @@
             "type": "string",
             "title": "Displayname"
           },
+          "handle": {
+            "type": "string",
+            "title": "Handle"
+          },
           "role": {
             "type": "string",
             "enum": [
@@ -7156,6 +8098,7 @@
           "id",
           "email",
           "displayName",
+          "handle",
           "role",
           "permissions",
           "createdAt",
@@ -7582,9 +8525,10 @@
           },
           "targetId": {
             "type": "string",
-            "maxLength": 160,
+            "maxLength": 265,
+            "pattern": "^[a-z0-9-]+(/[a-z0-9-]+){2,3}$",
             "title": "Targetid",
-            "description": "Lesson id, topic id, or \"<lessonId>/<stepId>\" for practice"
+            "description": "The address of a lesson (`author/course/lesson`, with `-` for no course) or of a topic (`author/course/topic`); for practice, of a lesson followed by the step: `author/course/lesson/step`"
           },
           "restart": {
             "type": "boolean",
@@ -7883,6 +8827,11 @@
             "type": "string",
             "title": "Name"
           },
+          "handle": {
+            "type": "string",
+            "title": "Handle",
+            "description": "What the addresses of everything they publish start with"
+          },
           "official": {
             "type": "boolean",
             "title": "Official",
@@ -7894,6 +8843,7 @@
         "required": [
           "id",
           "name",
+          "handle",
           "official"
         ],
         "title": "AuthorOut"
@@ -7941,9 +8891,9 @@
           },
           "targetId": {
             "type": "string",
-            "maxLength": 64,
+            "maxLength": 200,
             "title": "Targetid",
-            "description": "A user id, a course id or a lesson id. A lesson of a course stands for its course: content is moderated as a whole"
+            "description": "A user id, or the address of a course (`author/course`) or of a lesson (`author/course/lesson`). A lesson of a course stands for its course: content is moderated as a whole"
           },
           "reason": {
             "type": "string",
@@ -8110,7 +9060,8 @@
           },
           "id": {
             "type": "string",
-            "title": "Id"
+            "title": "Id",
+            "description": "Its address, which is also the path of its page"
           },
           "title": {
             "type": "string",
@@ -8313,7 +9264,8 @@
         "properties": {
           "id": {
             "type": "string",
-            "title": "Id"
+            "title": "Id",
+            "description": "The address of the course: `author/course`"
           },
           "publication": {
             "$ref": "#/components/schemas/PublicationOut"
@@ -8376,7 +9328,8 @@
         "properties": {
           "id": {
             "type": "string",
-            "title": "Id"
+            "title": "Id",
+            "description": "Its address: `author/course`"
           },
           "title": {
             "type": "string",
@@ -8455,7 +9408,8 @@
         "properties": {
           "id": {
             "type": "string",
-            "title": "Id"
+            "title": "Id",
+            "description": "The address of what was created"
           }
         },
         "additionalProperties": false,
@@ -8775,6 +9729,43 @@
         ],
         "title": "GrantsOut",
         "description": "Which of the author's students may see a private course or lesson."
+      },
+      "HandleOut": {
+        "properties": {
+          "handle": {
+            "type": "string",
+            "title": "Handle"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "taken",
+                  "reserved",
+                  "invalid"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "Why not, when it is not available"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "handle",
+          "available"
+        ],
+        "title": "HandleOut",
+        "description": "A handle, and whether an account registering now could take it."
       },
       "Health": {
         "properties": {
@@ -9295,7 +10286,8 @@
         "properties": {
           "id": {
             "type": "string",
-            "title": "Id"
+            "title": "Id",
+            "description": "As the course's documents name it: the last part of its address"
           },
           "title": {
             "additionalProperties": {
@@ -9322,7 +10314,8 @@
         "properties": {
           "id": {
             "type": "string",
-            "title": "Id"
+            "title": "Id",
+            "description": "Its address: `author/course/lesson`, or `author/-/lesson`"
           },
           "courseId": {
             "anyOf": [
@@ -9666,12 +10659,6 @@
       },
       "NewCourseIn": {
         "properties": {
-          "id": {
-            "type": "string",
-            "maxLength": 64,
-            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-            "title": "Id"
-          },
           "locales": {
             "items": {
               "type": "string"
@@ -9697,12 +10684,76 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "id",
           "locales",
           "defaultLocale",
           "title"
         ],
-        "title": "NewCourseIn"
+        "title": "NewCourseIn",
+        "description": "A course. Its address is made from its title in the default language."
+      },
+      "NewLessonIn": {
+        "properties": {
+          "topicId": {
+            "type": "string",
+            "title": "Topicid",
+            "description": "The topic it goes into, as the tree names it"
+          },
+          "lesson": {
+            "$ref": "#/components/schemas/DraftLesson"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "topicId",
+          "lesson"
+        ],
+        "title": "NewLessonIn",
+        "description": "A lesson, added at the end of a topic. Its address is made from its title."
+      },
+      "NewStandaloneLessonIn": {
+        "properties": {
+          "locales": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Locales",
+            "description": "Fixed afterwards"
+          },
+          "defaultLocale": {
+            "type": "string",
+            "title": "Defaultlocale"
+          },
+          "lesson": {
+            "$ref": "#/components/schemas/DraftLesson"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "locales",
+          "defaultLocale",
+          "lesson"
+        ],
+        "title": "NewStandaloneLessonIn",
+        "description": "A lesson outside any course. Its address is made from its title."
+      },
+      "NewTopicIn": {
+        "properties": {
+          "topic": {
+            "$ref": "#/components/schemas/DraftTopic"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "topic"
+        ],
+        "title": "NewTopicIn",
+        "description": "A topic, added at the end of the course. Its address is made from its title."
       },
       "NotationBlockOut": {
         "properties": {
@@ -10328,6 +11379,21 @@
             "minLength": 1,
             "title": "Displayname"
           },
+          "handle": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32,
+                "minLength": 3,
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handle",
+            "description": "The account in addresses. Made from the name when left out; it cannot be changed afterwards"
+          },
           "locale": {
             "type": "string",
             "maxLength": 16,
@@ -10557,28 +11623,9 @@
       "SaveLessonIn": {
         "properties": {
           "baseRevision": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
             "title": "Baserevision",
-            "description": "The revision this edit started from; null creates the lesson"
-          },
-          "topicId": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Topicid",
-            "description": "Where a new lesson goes"
+            "description": "The revision this edit started from"
           },
           "lesson": {
             "$ref": "#/components/schemas/DraftLesson"
@@ -10587,12 +11634,18 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
+          "baseRevision",
           "lesson"
         ],
         "title": "SaveLessonIn"
       },
       "SaveOut": {
         "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "The address of what was saved. For something new, the address it was given (or, in a dry run, would be given)"
+          },
           "saved": {
             "type": "boolean",
             "title": "Saved",
@@ -10618,6 +11671,7 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
+          "id",
           "saved",
           "revision",
           "contentVersion",
@@ -10628,42 +11682,9 @@
       "SaveStandaloneLessonIn": {
         "properties": {
           "baseRevision": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
             "title": "Baserevision",
-            "description": "The revision this edit started from; null creates the lesson"
-          },
-          "locales": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Locales",
-            "description": "Its languages: required when creating, fixed afterwards"
-          },
-          "defaultLocale": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Defaultlocale"
+            "description": "The revision this edit started from"
           },
           "lesson": {
             "$ref": "#/components/schemas/DraftLesson"
@@ -10672,6 +11693,7 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
+          "baseRevision",
           "lesson"
         ],
         "title": "SaveStandaloneLessonIn"
@@ -10679,16 +11701,9 @@
       "SaveTopicIn": {
         "properties": {
           "baseRevision": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
             "title": "Baserevision",
-            "description": "The revision this edit started from; null creates the topic"
+            "description": "The revision this edit started from"
           },
           "topic": {
             "$ref": "#/components/schemas/DraftTopic"
@@ -10697,6 +11712,7 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
+          "baseRevision",
           "topic"
         ],
         "title": "SaveTopicIn"
@@ -11001,6 +12017,11 @@
       },
       "StandaloneLessonOut": {
         "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Its address: `author/-/lesson`"
+          },
           "revision": {
             "type": "string",
             "title": "Revision"
@@ -11026,6 +12047,7 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
+          "id",
           "revision",
           "locales",
           "defaultLocale",
@@ -11519,7 +12541,8 @@
         "properties": {
           "id": {
             "type": "string",
-            "title": "Id"
+            "title": "Id",
+            "description": "As the course's documents name it: the last part of its address"
           },
           "title": {
             "additionalProperties": {
@@ -11649,6 +12672,11 @@
             "type": "string",
             "title": "Displayname"
           },
+          "handle": {
+            "type": "string",
+            "title": "Handle",
+            "description": "The account in addresses: /{handle}/{course}/{lesson}"
+          },
           "locale": {
             "type": "string",
             "title": "Locale"
@@ -11704,6 +12732,7 @@
           "id",
           "email",
           "displayName",
+          "handle",
           "locale",
           "role",
           "roles",

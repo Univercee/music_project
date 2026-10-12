@@ -32,7 +32,8 @@ const templates = fixture.templates as unknown as EditorTemplates;
 
 const item = (overrides: Partial<StudioItem>): StudioItem => ({
   kind: 'course',
-  id: 'my-course',
+  // An address: the teacher's handle, and a name the server made from the title.
+  id: 'teacher/my-course',
   title: { en: 'My course', ru: 'Мой курс' },
   locales: ['en', 'ru'],
   defaultLocale: 'en',
@@ -88,6 +89,7 @@ function show(path: string) {
         id: 'u',
         email: 'a@b.c',
         displayName: 'A',
+        handle: 'teacher',
         locale: 'en',
         role: 'teacher',
         permissions: [],
@@ -99,9 +101,9 @@ function show(path: string) {
     [
       { path: '/studio', element: <StudioPage /> },
       { path: '/studio/new-lesson', element: <NewStandaloneLessonPage /> },
-      { path: '/studio/lessons/:lessonId', element: <StandaloneLessonPage /> },
+      { path: '/studio/:author/-/:lesson', element: <StandaloneLessonPage /> },
       {
-        path: '/studio/courses/:courseId',
+        path: '/studio/:author/:course',
         element: <CourseLayout />,
         children: [{ index: true, element: <CoursePage /> }],
       },
@@ -122,11 +124,11 @@ describe('the studio', () => {
   it('lists what the teacher has made, with who can see each thing', async () => {
     serve({
       'GET /authoring': studio({
-        courses: [item({}), item({ id: 'open', title: { en: 'Open course' }, publication: PUBLIC })],
+        courses: [item({}), item({ id: 'teacher/open', title: { en: 'Open course' }, publication: PUBLIC })],
         lessons: [
           item({
             kind: 'lesson',
-            id: 'chords',
+            id: 'teacher/-/chords',
             title: { ru: 'Аккорды' },
             locales: ['ru'],
             defaultLocale: 'ru',
@@ -140,14 +142,14 @@ describe('the studio', () => {
     show('/studio');
 
     const course = await screen.findByRole('link', { name: /My course/ });
-    expect(course).toHaveAttribute('href', '/studio/courses/my-course');
+    expect(course).toHaveAttribute('href', '/studio/teacher/my-course');
     expect(course).toHaveTextContent('my-course · English, Русский · 2 topics · 5 lessons');
     expect(within(course).getByText('Private')).toBeVisible();
     expect(within(screen.getByRole('link', { name: /Open course/ })).getByText('Public')).toBeVisible();
 
     // A lesson written in another language is shown by the title it has.
     const lesson = screen.getByRole('link', { name: /Аккорды/ });
-    expect(lesson).toHaveAttribute('href', '/studio/lessons/chords');
+    expect(lesson).toHaveAttribute('href', '/studio/teacher/-/chords');
     expect(within(lesson).getByText('Archived')).toBeVisible();
     expect(within(lesson).getByText('Blocked by a moderator')).toBeVisible();
   });
@@ -165,7 +167,7 @@ describe('the studio', () => {
 
   it('creates a course in the chosen languages and opens it', async () => {
     const tree: ContentTree = {
-      id: 'harmony',
+      id: 'teacher/garmoniya',
       publication: PRIVATE,
       contentVersion: 'v',
       locales: ['en', 'ru'],
@@ -174,17 +176,20 @@ describe('the studio', () => {
     };
     const calls = serve({
       'GET /authoring': studio(),
-      'POST /authoring/courses': { id: 'harmony' },
-      'GET /authoring/courses/harmony': tree,
+      // Named by the server, after the title in the main language of the course.
+      'POST /authoring/courses': { id: 'teacher/garmoniya' },
+      'GET /authoring/teacher/garmoniya': tree,
       'GET /authoring/templates': templates,
-      'GET /authoring/courses/harmony/course': { revision: 'r', course: fixture.course },
+      'GET /authoring/teacher/garmoniya/course': { revision: 'r', course: fixture.course },
     });
     const { router, user } = show('/studio');
     await user.click(await screen.findByRole('button', { name: 'New course' }));
 
     const create = screen.getByRole('button', { name: 'Create' });
-    expect(create).toBeDisabled(); // no id and no title yet
-    await user.type(screen.getByLabelText('Id'), 'harmony');
+    expect(create).toBeDisabled(); // no title yet
+    // Nobody types an identifier: there is no field for one.
+    expect(screen.queryByLabelText('Id')).not.toBeInTheDocument();
+    expect(screen.getByText(/Its address is made from the title/)).toBeVisible();
     // English is offered first, being the language of the interface.
     expect(screen.getByRole('checkbox', { name: 'English' })).toBeChecked();
     await user.click(screen.getByRole('checkbox', { name: 'Русский' }));
@@ -194,9 +199,8 @@ describe('the studio', () => {
     await user.type(screen.getByLabelText('Title (RU)'), 'Гармония');
     await user.click(create);
 
-    await waitFor(() => expect(router.state.location.pathname).toBe('/studio/courses/harmony'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/studio/teacher/garmoniya'));
     expect(calls.find((call) => call.key === 'POST /authoring/courses')?.body).toEqual({
-      id: 'harmony',
       locales: ['en', 'ru'],
       defaultLocale: 'ru',
       title: { en: 'Harmony', ru: 'Гармония' },
@@ -204,13 +208,17 @@ describe('the studio', () => {
   });
 
   it('reports why a course was not created', async () => {
-    serve({ 'GET /authoring': studio(), 'POST /authoring/courses': refuse(409, 'id_taken') });
+    serve({
+      'GET /authoring': studio(),
+      'POST /authoring/courses': refuse(409, 'try_again'),
+    });
     const { user } = show('/studio');
     await user.click(await screen.findByRole('button', { name: 'New course' }));
-    await user.type(screen.getByLabelText('Id'), 'taken');
     await user.type(screen.getByLabelText('Title (EN)'), 'Mine');
     await user.click(screen.getByRole('button', { name: 'Create' }));
-    expect(await screen.findByText('This id is already in use.')).toBeVisible();
+    expect(await screen.findByText(/of the same name was created a moment ago/)).toBeVisible();
+    // The form stays, with what was typed, for another try.
+    expect(screen.getByLabelText('Title (EN)')).toHaveValue('Mine');
   });
 
   it('does not let the only language be unticked', async () => {
@@ -260,7 +268,7 @@ describe('who can see it', () => {
 
   it('is changed on the course page and shown as the server has it', async () => {
     const tree = (publication: Publication): ContentTree => ({
-      id: 'c1',
+      id: 'teacher/c1',
       publication,
       contentVersion: 'v',
       locales: fixture.locales,
@@ -269,20 +277,20 @@ describe('who can see it', () => {
     });
     let current = PRIVATE;
     const calls = serve({
-      'GET /authoring/courses/c1': () => tree(current),
+      'GET /authoring/teacher/c1': () => tree(current),
       'GET /authoring/templates': templates,
-      'GET /authoring/courses/c1/course': { revision: 'r', course: fixture.course },
-      'PUT /authoring/courses/c1/publication': (body: unknown) => {
+      'GET /authoring/teacher/c1/course': { revision: 'r', course: fixture.course },
+      'PUT /authoring/teacher/c1/publication': (body: unknown) => {
         current = { ...current, ...(body as Partial<Publication>) };
         return current;
       },
     });
-    const { user } = show('/studio/courses/c1');
+    const { user } = show('/studio/teacher/c1');
 
     await user.click(await screen.findByRole('button', { name: 'Make public' }));
     await waitFor(() => expect(screen.getByTestId('visibility')).toHaveTextContent('Public'));
     expect(calls.find((call) => call.key.startsWith('PUT'))).toEqual({
-      key: 'PUT /authoring/courses/c1/publication',
+      key: 'PUT /authoring/teacher/c1/publication',
       body: { visibility: 'public' },
     });
     // Templates are asked for in the languages of this course.
@@ -290,12 +298,13 @@ describe('who can see it', () => {
       `GET /authoring/templates?${fixture.locales.map((locale) => `locales=${locale}`).join('&')}`,
     );
     expect(screen.getByRole('link', { name: '← Studio' })).toHaveAttribute('href', '/studio');
-    expect(screen.getByRole('link', { name: 'Open the course' })).toHaveAttribute('href', '/courses/c1');
+    expect(screen.getByRole('link', { name: 'Open the course' })).toHaveAttribute('href', '/teacher/c1');
   });
 });
 
 describe('a lesson that stands alone', () => {
   const draft: StandaloneLessonOut = {
+    id: 'teacher/-/solo',
     revision: 'r1',
     locales: fixture.locales,
     defaultLocale: fixture.defaultLocale,
@@ -305,29 +314,30 @@ describe('a lesson that stands alone', () => {
 
   it('is edited with its own publication and without a hide switch', async () => {
     const calls = serve({
-      'GET /authoring/lessons/solo': draft,
+      'GET /authoring/teacher/-/lessons/solo': draft,
       'GET /authoring/templates': templates,
-      'PUT /authoring/lessons/solo': {
+      'PUT /authoring/teacher/-/lessons/solo': {
+        id: 'teacher/-/solo',
         saved: true,
         revision: 'r2',
         contentVersion: 'v',
         problems: [],
       },
     });
-    const { user } = show('/studio/lessons/solo');
+    const { user } = show('/studio/teacher/-/solo');
 
     expect(await screen.findByLabelText('Title (EN)')).toHaveValue('Notes on the staff');
     expect(screen.getByTestId('visibility')).toHaveTextContent('Private');
     // Outside a course there is nothing to hide a lesson from: publication decides.
     expect(screen.queryByLabelText(/Hide from learners/)).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Open the lesson' })).toHaveAttribute('href', '/lessons/solo');
+    expect(screen.getByRole('link', { name: 'Open the lesson' })).toHaveAttribute('href', '/teacher/-/solo');
 
     await user.clear(screen.getByLabelText('Title (EN)'));
     await user.type(screen.getByLabelText('Title (EN)'), 'Triads');
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(calls.some((call) => call.key.startsWith('PUT'))).toBe(true));
     const saved = calls.find((call) => call.key.startsWith('PUT'))!;
-    expect(saved.key).toBe('PUT /authoring/lessons/solo?dryRun=false');
+    expect(saved.key).toBe('PUT /authoring/teacher/-/lessons/solo?dryRun=false');
     expect(saved.body).toMatchObject({ baseRevision: 'r1' });
     // An edit does not send languages: they were fixed when the lesson was created.
     expect(saved.body).not.toHaveProperty('locales');
@@ -337,13 +347,15 @@ describe('a lesson that stands alone', () => {
     const calls = serve({
       'GET /authoring': studio({ languages: ['en', 'ru'] }),
       'GET /authoring/templates': templates,
-      'PUT /authoring/lessons/triads': {
+      // Posted without a name: the server answers with the address it gave the lesson.
+      'POST /authoring/lessons': {
+        id: 'teacher/-/triads',
         saved: true,
         revision: 'r1',
         contentVersion: 'v',
         problems: [],
       },
-      'GET /authoring/lessons/triads': draft,
+      'GET /authoring/teacher/-/lessons/triads': { ...draft, id: 'teacher/-/triads' },
     });
     const { router, user } = show('/studio/new-lesson');
 
@@ -351,19 +363,20 @@ describe('a lesson that stands alone', () => {
     await user.click(screen.getByRole('checkbox', { name: 'Русский' }));
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     // The editor opens on a template with a field per chosen language.
-    await user.type(await screen.findByLabelText('Id'), 'triads');
+    await user.type(await screen.findByLabelText('Title (EN)'), 'Triads');
+    expect(screen.queryByLabelText('Id')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
-    await waitFor(() => expect(router.state.location.pathname).toBe('/studio/lessons/triads'));
+    // It goes on being edited where the server put it.
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe('/studio/teacher/-/triads'),
+    );
     expect(calls.map((call) => call.key)).toContain(
       'GET /authoring/templates?locales=en&locales=ru',
     );
-    const created = calls.find((call) => call.key.startsWith('PUT'))!;
-    expect(created.body).toMatchObject({
-      baseRevision: null,
-      locales: ['en', 'ru'],
-      defaultLocale: 'en',
-      lesson: { id: 'triads' },
-    });
+    const created = calls.find((call) => call.key.startsWith('POST /authoring/lessons'))!;
+    expect(created.key).toBe('POST /authoring/lessons?dryRun=false');
+    expect(created.body).toMatchObject({ locales: ['en', 'ru'], defaultLocale: 'en' });
+    expect(created.body).not.toHaveProperty('baseRevision');
   });
 });

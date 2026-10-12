@@ -26,6 +26,7 @@ function signedIn(role: Role = 'teacher') {
         id: 'me',
         email: 'me@example.com',
         displayName: 'Me',
+        handle: 'me',
         locale: 'en',
         role,
         permissions: [],
@@ -246,12 +247,12 @@ describe('sharing a private lesson', () => {
   function show(granted: string[], routes: Record<string, Route> = {}, students = [anna, boris]) {
     const calls = serve({
       'GET /teaching/students': students,
-      'GET /teaching/grants/lesson/solo': { studentIds: granted },
+      'GET /teaching/grants/me/-/solo': { studentIds: granted },
       ...routes,
     });
     render(
       <Provider store={signedIn()}>
-        <AccessPanel kind="lesson" id="solo" />
+        <AccessPanel kind="lesson" id="me/-/solo" />
       </Provider>,
     );
     return { calls, user: userEvent.setup() };
@@ -265,12 +266,12 @@ describe('sharing a private lesson', () => {
 
   it('sends the whole new set when a box is ticked', async () => {
     const { calls, user } = show(['s2'], {
-      'PUT /teaching/grants/lesson/solo': (body: unknown) => body,
+      'PUT /teaching/grants/me/-/solo': (body: unknown) => body,
     });
     await user.click(await screen.findByRole('checkbox', { name: /Anna/ }));
     await waitFor(() =>
       expect(calls).toContainEqual({
-        key: 'PUT /teaching/grants/lesson/solo',
+        key: 'PUT /teaching/grants/me/-/solo',
         body: { studentIds: ['s2', 's1'] },
       }),
     );
@@ -278,12 +279,12 @@ describe('sharing a private lesson', () => {
 
   it('takes access away by unticking', async () => {
     const { calls, user } = show(['s1', 's2'], {
-      'PUT /teaching/grants/lesson/solo': (body: unknown) => body,
+      'PUT /teaching/grants/me/-/solo': (body: unknown) => body,
     });
     await user.click(await screen.findByRole('checkbox', { name: /Boris/ }));
     await waitFor(() =>
       expect(calls).toContainEqual({
-        key: 'PUT /teaching/grants/lesson/solo',
+        key: 'PUT /teaching/grants/me/-/solo',
         body: { studentIds: ['s1'] },
       }),
     );
@@ -296,7 +297,7 @@ describe('sharing a private lesson', () => {
 
   it('reports a refusal', async () => {
     const { user } = show([], {
-      'PUT /teaching/grants/lesson/solo': refuse(422, 'not_your_student'),
+      'PUT /teaching/grants/me/-/solo': refuse(422, 'not_your_student'),
     });
     await user.click(await screen.findByRole('checkbox', { name: /Anna/ }));
     expect(await screen.findByText('Access can be given to your own students only.')).toBeVisible();
@@ -306,10 +307,10 @@ describe('sharing a private lesson', () => {
 describe('the hub of a student', () => {
   const shared: CatalogItem = {
     kind: 'lesson',
-    id: 'solo',
+    id: 'vera/-/solo',
     title: 'Private triads',
     description: null,
-    author: { id: 't1', name: 'Vera', official: false },
+    author: { id: 't1', name: 'Vera', handle: 'vera', official: false },
     locales: ['en'],
     topicCount: null,
     lessonCount: null,
@@ -332,7 +333,7 @@ describe('the hub of a student', () => {
     const section = within(await screen.findByRole('region', { name: 'Shared with you' }));
     expect(section.getByRole('link', { name: /Private triads/ })).toHaveAttribute(
       'href',
-      '/lessons/solo',
+      '/vera/-/solo',
     );
     expect(section.getByText(/by Vera/)).toBeVisible();
   });

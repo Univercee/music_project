@@ -15,7 +15,7 @@ from pydantic import Field
 
 from app.content.validation import Problem
 from app.core.errors import AppError
-from app.core.schema import CamelModel, Slug
+from app.core.schema import CamelModel
 from app.exercises.schema import Answer, PublicExercise
 
 Visibility = Literal["private", "public"]
@@ -38,13 +38,13 @@ Texts = dict[str, str]
 
 
 class LessonNode(CamelModel):
-    id: str
+    id: str = Field(description="As the course's documents name it: the last part of its address")
     title: Texts
     retired: bool
 
 
 class TopicNode(CamelModel):
-    id: str
+    id: str = Field(description="As the course's documents name it: the last part of its address")
     title: Texts
     retired: bool
     lessons: list[LessonNode]
@@ -68,7 +68,7 @@ class PublicationOut(CamelModel):
 class ContentTreeOut(CamelModel):
     """The whole course at a glance, hidden topics and lessons included."""
 
-    id: str
+    id: str = Field(description="The address of the course: `author/course`")
     publication: PublicationOut
     content_version: str
     locales: list[str]
@@ -105,6 +105,7 @@ class LessonDraftOut(CamelModel):
 class StandaloneLessonOut(CamelModel):
     """A lesson that stands alone, as its author edits it."""
 
+    id: str = Field(description="Its address: `author/-/lesson`")
     revision: str
     locales: list[str]
     default_locale: str
@@ -113,25 +114,28 @@ class StandaloneLessonOut(CamelModel):
 
 
 class SaveStandaloneLessonIn(CamelModel):
-    base_revision: str | None = Field(
-        default=None, description="The revision this edit started from; null creates the lesson"
-    )
-    locales: list[str] | None = Field(
-        default=None, description="Its languages: required when creating, fixed afterwards"
-    )
-    default_locale: str | None = None
+    base_revision: str = Field(description="The revision this edit started from")
+    lesson: LessonDraft
+
+
+class NewStandaloneLessonIn(CamelModel):
+    """A lesson outside any course. Its address is made from its title."""
+
+    locales: list[str] = Field(min_length=1, max_length=10, description="Fixed afterwards")
+    default_locale: str
     lesson: LessonDraft
 
 
 class NewCourseIn(CamelModel):
-    id: Slug
+    """A course. Its address is made from its title in the default language."""
+
     locales: list[str] = Field(min_length=1, max_length=10)
     default_locale: str
     title: dict[str, str] = Field(description="The title per language; required in the default one")
 
 
 class CreatedOut(CamelModel):
-    id: str
+    id: str = Field(description="The address of what was created")
 
 
 class PublicationIn(CamelModel):
@@ -171,21 +175,33 @@ class SaveCourseIn(CamelModel):
 
 
 class SaveTopicIn(CamelModel):
-    base_revision: str | None = Field(
-        default=None, description="The revision this edit started from; null creates the topic"
-    )
+    base_revision: str = Field(description="The revision this edit started from")
+    topic: TopicDraft
+
+
+class NewTopicIn(CamelModel):
+    """A topic, added at the end of the course. Its address is made from its title."""
+
     topic: TopicDraft
 
 
 class SaveLessonIn(CamelModel):
-    base_revision: str | None = Field(
-        default=None, description="The revision this edit started from; null creates the lesson"
-    )
-    topic_id: str | None = Field(default=None, description="Where a new lesson goes")
+    base_revision: str = Field(description="The revision this edit started from")
+    lesson: LessonDraft
+
+
+class NewLessonIn(CamelModel):
+    """A lesson, added at the end of a topic. Its address is made from its title."""
+
+    topic_id: str = Field(description="The topic it goes into, as the tree names it")
     lesson: LessonDraft
 
 
 class SaveOut(CamelModel):
+    id: str = Field(
+        description="The address of what was saved. For something new, the address it was "
+        "given (or, in a dry run, would be given)"
+    )
     saved: bool = Field(description="False for a dry run: the draft was only checked")
     revision: str
     content_version: str

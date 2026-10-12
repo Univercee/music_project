@@ -23,13 +23,33 @@ from app.content.catalog_store import (
 )
 from app.content.repository import ContentBundle
 from app.core.db import Database
-from tests.conftest import LEARNER_EMAIL, new_client, register, solution_for
+from tests.conftest import (
+    COURSE,
+    LEARNER_EMAIL,
+    OFFICIAL_HANDLE,
+    new_client,
+    register,
+    solution_for,
+)
 
 pytestmark = pytest.mark.db
 
 API = "/api/v1"
-COURSE = "solfeggio-basics"
-LESSON_1 = "notes-on-the-staff"
+LESSON_1 = f"{COURSE}/notes-on-the-staff"
+# What the teacher of these tests authors is at addresses that start with their handle.
+TEACHER = "teacher"
+
+
+def alone(name: str) -> str:
+    """The address of a lesson of theirs that stands alone."""
+    return f"{TEACHER}/-/{name}"
+
+
+def own(name: str) -> str:
+    """The address of a course of theirs."""
+    return f"{TEACHER}/{name}"
+
+
 Headers = dict[str, str]
 
 
@@ -52,7 +72,7 @@ async def add_lesson(
     **columns: Any,
 ) -> None:
     """Store a lesson that stands alone: a copy of the first course lesson under a new id."""
-    source = f"topics/notation-basics/lessons/{LESSON_1}"
+    source = "topics/notation-basics/lessons/notes-on-the-staff"
     body = {**bundle.documents[f"{source}/lesson.json"], "id": key}
     texts = {
         locale: {**bundle.documents[f"{source}/i18n/{locale}.json"], "title": f"{title} ({locale})"}
@@ -63,7 +83,7 @@ async def add_lesson(
     async with database.session_factory() as session, session.begin():
         session.add(
             LessonRow(
-                id=key,
+                id=alone(key),
                 owner_id=owner,
                 visibility=visibility,
                 locales=["en", "ru"],
@@ -99,7 +119,7 @@ async def add_course(
     }
     database: Database = app.state.db
     async with database.session_factory() as session, session.begin():
-        await create_course(session, documents, owner, visibility=visibility)
+        await create_course(session, documents, owner, course_id=own(key), visibility=visibility)
 
 
 async def catalog(client: httpx.AsyncClient, headers: Headers, **params: Any) -> dict[str, Any]:
@@ -131,7 +151,12 @@ async def test_the_hub_lists_a_course_as_one_entry(
         "id": COURSE,
         "title": "Solfeggio: the basics",
         "description": None,
-        "author": {"id": str(OFFICIAL_USER_ID), "name": "ProjectMusic", "official": True},
+        "author": {
+            "id": str(OFFICIAL_USER_ID),
+            "name": "ProjectMusic",
+            "handle": OFFICIAL_HANDLE,
+            "official": True,
+        },
         "locales": ["en", "ru", "zh"],
         "topicCount": 1,
         "lessonCount": 2,
@@ -168,21 +193,26 @@ async def test_the_hub_lists_public_standalone_lessons_and_nothing_private(
     items = (await catalog(client, auth))["items"]
     assert [(item["kind"], item["id"]) for item in items] == [
         ("course", COURSE),  # the official course leads
-        ("course", "open-course"),
-        ("lesson", "open-lesson"),
+        ("course", own("open-course")),
+        ("lesson", alone("open-lesson")),
     ] or [(item["kind"], item["id"]) for item in items] == [
         ("course", COURSE),
-        ("lesson", "open-lesson"),
-        ("course", "open-course"),
+        ("lesson", alone("open-lesson")),
+        ("course", own("open-course")),
     ]
-    lesson = next(item for item in items if item["id"] == "open-lesson")
+    lesson = next(item for item in items if item["id"] == alone("open-lesson"))
     assert lesson["title"] == "Open (en)" and lesson["estimatedMinutes"] == 50
-    assert lesson["author"] == {"id": str(owner), "name": "Anna", "official": False}
+    assert lesson["author"] == {
+        "id": str(owner),
+        "name": "Anna",
+        "handle": TEACHER,
+        "official": False,
+    }
     assert lesson["locales"] == ["en", "ru"] and lesson["lessonCount"] is None
 
     # The author sees the same hub as everyone: what is private is found in their own lists.
     mine = (await catalog(client, teacher[0]))["items"]
-    assert {item["id"] for item in mine} == {COURSE, "open-course", "open-lesson"}
+    assert {item["id"] for item in mine} == {COURSE, own("open-course"), alone("open-lesson")}
 
 
 async def test_the_hub_can_be_searched_and_paged(
@@ -196,7 +226,7 @@ async def test_the_hub_can_be_searched_and_paged(
         await add_lesson(app, bundle, teacher[1], f"lesson-{index}", title=f"Chords {index}")
 
     found = await catalog(client, auth, q="CHORDS 3")
-    assert [item["id"] for item in found["items"]] == ["lesson-3"]
+    assert [item["id"] for item in found["items"]] == [alone("lesson-3")]
     # Titles are searched in every language, whatever language is shown.
     assert [item["id"] for item in (await catalog(client, auth, q="сольфеджио"))["items"]] == [
         COURSE
@@ -226,7 +256,7 @@ async def test_a_private_course_does_not_exist_for_anyone_but_its_author(
 ) -> None:
     headers, owner = teacher
     await add_course(app, bundle, owner, "secret-course", PRIVATE)
-    url = f"{API}/content/courses/secret-course"
+    url = f"{API}/content/{own('secret-course')}"
 
     mine = await client.get(url, headers=headers)
     assert mine.status_code == 200
@@ -239,9 +269,9 @@ async def test_a_private_course_does_not_exist_for_anyone_but_its_author(
         assert refused.status_code == 404
         assert (
             refused.json()
-            == (await client.get(f"{API}/content/courses/nope", headers=other)).json()
+            == (await client.get(f"{API}/content/{own('nope')}", headers=other)).json()
         )
-        progress = await client.get(f"{API}/progress/courses/secret-course", headers=other)
+        progress = await client.get(f"{API}/progress/{own('secret-course')}", headers=other)
         assert progress.status_code == 404
 
 
@@ -252,15 +282,15 @@ async def test_a_blocked_course_is_closed_to_learners_but_not_to_its_author(
     async with database.session_factory() as session, session.begin():
         await session.execute(update(CourseRow).values(moderation_state=BLOCKED))
 
-    assert (await client.get(f"{API}/content/courses/{COURSE}", headers=auth)).status_code == 404
-    assert (await client.get(f"{API}/content/lessons/{LESSON_1}", headers=auth)).status_code == 404
+    assert (await client.get(f"{API}/content/{COURSE}", headers=auth)).status_code == 404
+    assert (await client.get(f"{API}/content/{LESSON_1}", headers=auth)).status_code == 404
     started = await client.post(
         f"{API}/attempts", headers=auth, json={"kind": "lesson_test", "targetId": LESSON_1}
     )
     assert started.status_code == 404
     assert (await catalog(client, auth))["items"] == []
 
-    assert (await client.get(f"{API}/content/courses/{COURSE}", headers=author)).status_code == 200
+    assert (await client.get(f"{API}/content/{COURSE}", headers=author)).status_code == 200
 
 
 async def test_an_open_attempt_outlives_access_to_its_content(
@@ -304,27 +334,27 @@ async def test_a_standalone_lesson_is_served_and_open_at_once(
     bundle: ContentBundle,
 ) -> None:
     await add_lesson(app, bundle, teacher[1], "open-lesson", title="Open")
-    lesson = (await client.get(f"{API}/content/lessons/open-lesson", headers=auth)).json()
+    lesson = (await client.get(f"{API}/content/{alone('open-lesson')}", headers=auth)).json()
     assert (lesson["courseId"], lesson["topicId"]) == (None, None)
     assert lesson["title"] == "Open (en)" and len(lesson["steps"]) == 8
     russian = await client.get(
-        f"{API}/content/lessons/open-lesson", headers=auth, params={"lang": "ru"}
+        f"{API}/content/{alone('open-lesson')}", headers=auth, params={"lang": "ru"}
     )
     assert russian.json()["title"] == "Open (ru)"
     # A language the lesson does not have: its own main one.
     chinese = await client.get(
-        f"{API}/content/lessons/open-lesson", headers=auth, params={"lang": "zh"}
+        f"{API}/content/{alone('open-lesson')}", headers=auth, params={"lang": "zh"}
     )
     assert chinese.json()["title"] == "Open (en)"
 
     # Nothing has to be passed first: there is no course order to wait for.
-    progress = (await client.get(f"{API}/progress/lessons/open-lesson", headers=auth)).json()
+    progress = (await client.get(f"{API}/progress/{alone('open-lesson')}", headers=auth)).json()
     assert progress == {"status": "not_started", "unlocked": True, "lastStep": 0, "bestScore": None}
     moved = await client.put(
-        f"{API}/progress/lessons/open-lesson/position", headers=auth, json={"stepIndex": 3}
+        f"{API}/progress/{alone('open-lesson')}/position", headers=auth, json={"stepIndex": 3}
     )
     assert moved.status_code == 204
-    progress = (await client.get(f"{API}/progress/lessons/open-lesson", headers=auth)).json()
+    progress = (await client.get(f"{API}/progress/{alone('open-lesson')}", headers=auth)).json()
     assert (progress["status"], progress["lastStep"]) == ("in_progress", 3)
 
 
@@ -339,7 +369,7 @@ async def test_a_standalone_lesson_is_practised_and_tested_like_any_other(
     practice = await client.post(
         f"{API}/attempts",
         headers=auth,
-        json={"kind": "practice", "targetId": "open-lesson/g-line-question"},
+        json={"kind": "practice", "targetId": f"{alone('open-lesson')}/g-line-question"},
     )
     assert practice.status_code == 200
     prompt = practice.json()["items"][0]["exercise"]["prompt"]["text"]
@@ -347,7 +377,9 @@ async def test_a_standalone_lesson_is_practised_and_tested_like_any_other(
 
     attempt = (
         await client.post(
-            f"{API}/attempts", headers=auth, json={"kind": "lesson_test", "targetId": "open-lesson"}
+            f"{API}/attempts",
+            headers=auth,
+            json={"kind": "lesson_test", "targetId": alone("open-lesson")},
         )
     ).json()
     for item in attempt["items"]:
@@ -363,11 +395,13 @@ async def test_a_standalone_lesson_is_practised_and_tested_like_any_other(
     finished = (await client.post(f"{API}/attempts/{attempt['id']}/finish", headers=auth)).json()
     assert finished["passed"] is True
 
-    progress = (await client.get(f"{API}/progress/lessons/open-lesson", headers=auth)).json()
+    progress = (await client.get(f"{API}/progress/{alone('open-lesson')}", headers=auth)).json()
     assert (progress["status"], progress["bestScore"]) == ("completed", 1.0)
     # There is no topic check outside a course.
     check = await client.post(
-        f"{API}/attempts", headers=auth, json={"kind": "topic_check", "targetId": "open-lesson"}
+        f"{API}/attempts",
+        headers=auth,
+        json={"kind": "topic_check", "targetId": alone("open-lesson")},
     )
     assert check.status_code == 404
 
@@ -381,10 +415,11 @@ async def test_a_private_standalone_lesson_is_its_authors_alone(
 ) -> None:
     headers, owner = teacher
     await add_lesson(app, bundle, owner, "secret-lesson", visibility=PRIVATE)
-    for path in ("/content/lessons/secret-lesson", "/progress/lessons/secret-lesson"):
+    secret = alone("secret-lesson")
+    for path in (f"/content/{secret}", f"/progress/{secret}"):
         assert (await client.get(f"{API}{path}", headers=headers)).status_code == 200
         assert (await client.get(f"{API}{path}", headers=auth)).status_code == 404
-    target = {"kind": "lesson_test", "targetId": "secret-lesson"}
+    target = {"kind": "lesson_test", "targetId": alone("secret-lesson")}
     assert (await client.post(f"{API}/attempts", headers=auth, json=target)).status_code == 404
     assert (await client.post(f"{API}/attempts", headers=headers, json=target)).status_code == 200
 
@@ -400,7 +435,7 @@ async def test_an_attempt_remembers_what_it_belongs_to(
     bundle: ContentBundle,
 ) -> None:
     await add_lesson(app, bundle, teacher[1], "open-lesson")
-    for target in (LESSON_1, "open-lesson"):
+    for target in (LESSON_1, alone("open-lesson")):
         started = await client.post(
             f"{API}/attempts", headers=auth, json={"kind": "lesson_test", "targetId": target}
         )
@@ -415,7 +450,7 @@ async def test_an_attempt_remembers_what_it_belongs_to(
         )
         assert set(rows.all()) == {
             (LESSON_1, "course", COURSE),  # a lesson of a course belongs to the course
-            ("open-lesson", "lesson", "open-lesson"),
+            (alone("open-lesson"), "lesson", alone("open-lesson")),
         }
 
 
@@ -427,12 +462,12 @@ async def test_progress_is_kept_per_course(
     bundle: ContentBundle,
 ) -> None:
     await add_course(app, bundle, teacher[1], "open-course", PUBLIC)
-    official = (await client.get(f"{API}/progress/courses/{COURSE}", headers=auth)).json()
-    assert set(official["lessons"]) == {LESSON_1, "rhythm-and-intervals"}
-    assert set(official["topics"]) == {"notation-basics"}
+    official = (await client.get(f"{API}/progress/{COURSE}", headers=auth)).json()
+    assert set(official["lessons"]) == {LESSON_1, f"{COURSE}/rhythm-and-intervals"}
+    assert set(official["topics"]) == {f"{COURSE}/notation-basics"}
 
-    other = (await client.get(f"{API}/progress/courses/open-course", headers=auth)).json()
+    other = (await client.get(f"{API}/progress/{own('open-course')}", headers=auth)).json()
     assert other == {"lessons": {}, "topics": {}}  # its only topic is hidden from learners
     # Its author sees what is hidden, unlocked.
-    mine = (await client.get(f"{API}/progress/courses/open-course", headers=teacher[0])).json()
-    assert mine["topics"]["open-course-topic"]["unlocked"] is True
+    mine = (await client.get(f"{API}/progress/{own('open-course')}", headers=teacher[0])).json()
+    assert mine["topics"][f"{own('open-course')}/open-course-topic"]["unlocked"] is True

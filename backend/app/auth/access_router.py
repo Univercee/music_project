@@ -33,6 +33,7 @@ def _account(user: User) -> AccountOut:
         id=user.id,
         email=user.email,
         display_name=user.display_name,
+        handle=user.handle,
         role=user.role,
         permissions=user.permissions,
         created_at=user.created_at,

@@ -64,7 +64,7 @@ async def decide_case(
     return await service.decide(subject, case_id, data)
 
 
-@router.post("/blocks/{kind}/{target_id}/lift", response_model=CaseOut)
+@router.post("/blocks/{kind}/{target_id:path}/lift", response_model=CaseOut)
 async def lift_block(
     kind: TargetKind, target_id: str, data: LiftIn, subject: SubjectDep, service: ModerationDep
 ) -> CaseOut:

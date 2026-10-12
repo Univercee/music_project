@@ -94,6 +94,7 @@ describe('outbox delivery', () => {
           id: 'u',
           email: 'a@b.c',
           displayName: 'A',
+          handle: 'a-account',
           locale: 'en',
           role: 'student',
           permissions: [],
@@ -187,10 +188,10 @@ describe('outbox delivery', () => {
 
   it('sends only the furthest lesson position', async () => {
     respond = () => Promise.reject(new TypeError('offline'));
-    store.dispatch(positionQueued({ lessonId: 'l1', stepIndex: 1 }));
+    store.dispatch(positionQueued({ lessonId: 'anna/c1/l1', stepIndex: 1 }));
     await vi.waitFor(() => expect(queue()[0]?.status).toBe('waiting'));
-    store.dispatch(positionQueued({ lessonId: 'l1', stepIndex: 4 }));
-    store.dispatch(positionQueued({ lessonId: 'l1', stepIndex: 2 }));
+    store.dispatch(positionQueued({ lessonId: 'anna/c1/l1', stepIndex: 4 }));
+    store.dispatch(positionQueued({ lessonId: 'anna/c1/l1', stepIndex: 2 }));
     expect(queue()).toHaveLength(1);
     expect(queue()[0]).toMatchObject({ kind: 'position', stepIndex: 4 });
 
@@ -200,7 +201,8 @@ describe('outbox delivery', () => {
     await vi.waitFor(() => expect(queue()).toHaveLength(0));
     expect(calls).toEqual([
       expect.objectContaining({
-        url: '/api/v1/progress/lessons/l1/position',
+        // The address of the lesson is the path.
+        url: '/api/v1/progress/anna/c1/l1/position',
         method: 'PUT',
         body: { stepIndex: 4 },
       }),

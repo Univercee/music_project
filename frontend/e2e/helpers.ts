@@ -156,7 +156,8 @@ export async function requestAccount(
   name = 'Test Learner',
 ): Promise<void> {
   await page.goto('/register');
-  await page.getByLabel('Your name').fill(name);
+  // Exactly: "Your name in addresses" is another field, filled in from this one.
+  await page.getByLabel('Your name', { exact: true }).fill(name);
   await page.getByLabel('E-mail').fill(email);
   await page.getByRole('radio', { name: new RegExp(role) }).check();
   await page.getByRole('button', { name: 'Create account' }).click();
@@ -245,6 +246,45 @@ export async function completePractice(page: Page, attempt: Attempt): Promise<vo
 
 // ------------------------------------------------------------------ through the API
 
+/** A template with every text written, the same in each language it has. */
+export function written(node: unknown, text: string): unknown {
+  if (Array.isArray(node)) return node.map((item) => written(item, text));
+  if (typeof node !== 'object' || node === null) return node;
+  const record = node as Record<string, unknown>;
+  if ('$t' in record) return { $t: { en: text } };
+  return Object.fromEntries(
+    Object.entries(record).map(([key, value]) => [key, written(value, text)]),
+  );
+}
+
+/**
+ * A teacher writes a lesson that stands alone, over the API. It is private, in
+ * English, and every text of it is `title`. Returns its address, which the server
+ * makes from the teacher's handle and the title (`handle/-/name`): it is the id of
+ * the lesson everywhere, and the path of its page.
+ */
+export async function createLessonViaApi(
+  request: APIRequestContext,
+  teacher: Record<string, string>,
+  title: string,
+): Promise<string> {
+  const templates = (await (
+    await request.get(`${API}/authoring/templates?locales=en`, { headers: teacher })
+  ).json()) as { lesson: Record<string, unknown> };
+  const created = await request.post(`${API}/authoring/lessons`, {
+    headers: teacher,
+    data: { locales: ['en'], defaultLocale: 'en', lesson: written(templates.lesson, title) },
+  });
+  expect(created.ok(), await created.text()).toBe(true);
+  return ((await created.json()) as { id: string }).id;
+}
+
+/** Where the author of a lesson that stands alone edits it over the API. */
+export function authoringOf(lesson: string): string {
+  const [author, , name] = lesson.split('/');
+  return `${API}/authoring/${author}/-/lessons/${name}`;
+}
+
 /** Create an account over the API (its password is PASSWORD) and return headers that authenticate as it. */
 export async function registerViaApi(
   request: APIRequestContext,
@@ -274,7 +314,7 @@ export async function passFirstLessonViaApi(
 ): Promise<void> {
   const started = await request.post(`${API}/attempts`, {
     headers,
-    data: { kind: 'lesson_test', targetId: 'notes-on-the-staff', restart: false },
+    data: { kind: 'lesson_test', targetId: `${COURSE.id}/notes-on-the-staff`, restart: false },
   });
   const attempt = (await started.json()) as Attempt;
   for (const item of attempt.items) {
@@ -308,8 +348,14 @@ export async function openHub(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name: 'Hub' })).toBeVisible();
 }
 
-/** The id and the title of the official course, as seeded from the repository. */
-export const COURSE = { id: 'solfeggio-basics', title: 'Solfeggio: the basics' };
+/**
+ * The official course, as seeded from the repository. Its id is its address, and the
+ * path of its page: the handle of the official account, which is named after the
+ * product, and the name of the course. Lessons and topics are under it.
+ */
+export const COURSE = { id: 'projectmusic/solfeggio-basics', title: 'Solfeggio: the basics' };
+/** The address of a lesson of the official course: also the path of its page. */
+export const lessonOf = (name: string) => `${COURSE.id}/${name}`;
 
 /** Open the official course from the hub: its card leads to the course map. */
 export async function openCourse(page: Page): Promise<void> {

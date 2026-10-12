@@ -36,22 +36,21 @@ export const router = createBrowserRouter([
         element: <RequireAuth />,
         children: [
           { path: '/', element: <HubPage /> },
-          { path: '/courses/:courseId', element: <CourseMapPage /> },
+          // Content lives at its address: /author/course/lesson (shared/lib/address.ts).
+          // `:course` is "-" for a lesson that stands alone. Every other page starts
+          // with a word no author's handle can be: the server keeps a list of them,
+          // and tests/test_addresses.py holds that list to the paths in this file.
+          { path: '/:author/:course', element: <CourseMapPage /> },
           {
-            path: '/lessons/:lessonId',
+            path: '/:author/:course/:lesson',
             lazy: async () => ({ Component: (await lessonPages()).LessonPage }),
           },
           {
-            path: '/lessons/:lessonId/test',
+            path: '/:author/:course/:lesson/test',
             lazy: async () => ({ Component: (await lessonPages()).LessonTestPage }),
           },
           {
-            path: '/courses/:courseId/topics/:topicId/check',
-            lazy: async () => ({ Component: (await lessonPages()).TopicCheckPage }),
-          },
-          {
-            // The address topic checks had before courses had ids of their own.
-            path: '/topics/:topicId/check',
+            path: '/:author/:course/topics/:topic/check',
             lazy: async () => ({ Component: (await lessonPages()).TopicCheckPage }),
           },
           {
@@ -142,11 +141,12 @@ export const router = createBrowserRouter([
                 lazy: async () => ({ Component: (await studioPages()).NewStandaloneLessonPage }),
               },
               {
-                path: '/studio/lessons/:lessonId',
+                // A lesson that stands alone: "-" where its course would be.
+                path: '/studio/:author/-/:lesson',
                 lazy: async () => ({ Component: (await studioPages()).StandaloneLessonPage }),
               },
               {
-                path: '/studio/courses/:courseId',
+                path: '/studio/:author/:course',
                 // The editor needs room for the course tree beside the form.
                 handle: { wide: true },
                 lazy: async () => ({ Component: (await studioPages()).CourseLayout }),
@@ -156,7 +156,7 @@ export const router = createBrowserRouter([
                     lazy: async () => ({ Component: (await studioPages()).CoursePage }),
                   },
                   {
-                    path: 'topics/:topicId',
+                    path: 'topics/:topic',
                     lazy: async () => ({ Component: (await studioPages()).TopicPage }),
                   },
                   {
@@ -164,7 +164,7 @@ export const router = createBrowserRouter([
                     lazy: async () => ({ Component: (await studioPages()).NewTopicPage }),
                   },
                   {
-                    path: 'lessons/:lessonId',
+                    path: 'lessons/:lesson',
                     lazy: async () => ({ Component: (await studioPages()).LessonPage }),
                   },
                   {

@@ -38,7 +38,7 @@ async def list_history(
     session: SessionDep,
     kind: Annotated[Literal["lesson_test", "topic_check"] | None, Query()] = None,
     target_id: Annotated[
-        str | None, Query(alias="targetId", max_length=160, description="One lesson or topic")
+        str | None, Query(alias="targetId", max_length=264, description="One lesson or topic")
     ] = None,
     cursor: Annotated[int, Query(ge=0, le=100_000)] = 0,
     limit: Annotated[int, Query(ge=1, le=50)] = 20,

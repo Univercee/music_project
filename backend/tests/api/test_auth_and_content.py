@@ -8,12 +8,11 @@ from sqlalchemy import select
 from app.auth.models import OFFICIAL_USER_ID, User
 from app.core.db import Database
 from app.core.mail import MemoryMailer
-from tests.conftest import PASSWORD, register
+from tests.conftest import COURSE, OFFICIAL_HANDLE, PASSWORD, register
 
 pytestmark = pytest.mark.db
 
 API = "/api/v1"
-COURSE = "solfeggio-basics"
 Headers = dict[str, str]
 
 
@@ -27,7 +26,7 @@ async def test_health_and_readiness(client: httpx.AsyncClient) -> None:
 
 
 async def test_errors_share_one_shape(client: httpx.AsyncClient, auth: Headers) -> None:
-    missing = await client.get(f"{API}/content/lessons/nope", headers=auth)
+    missing = await client.get(f"{API}/content/{COURSE}/nope", headers=auth)
     assert missing.status_code == 404
     assert missing.json()["error"]["code"] == "lesson_not_found"
 
@@ -36,7 +35,7 @@ async def test_errors_share_one_shape(client: httpx.AsyncClient, auth: Headers) 
     assert invalid.json()["error"]["code"] == "validation_error"
 
     assert (await client.get(f"{API}/no-such-route")).json()["error"]["code"] == "not_found"
-    unsigned = await client.get(f"{API}/progress/courses/{COURSE}")
+    unsigned = await client.get(f"{API}/progress/{COURSE}")
     assert unsigned.json()["error"]["code"] == "not_authenticated"
 
 
@@ -45,8 +44,9 @@ async def test_errors_share_one_shape(client: httpx.AsyncClient, auth: Headers) 
 
 async def test_content_is_for_signed_in_accounts(client: httpx.AsyncClient) -> None:
     for path in (
-        f"/content/courses/{COURSE}",
-        "/content/lessons/notes-on-the-staff",
+        f"/content/{COURSE}",
+        f"/content/{COURSE}/notes-on-the-staff",
+        f"/progress/{COURSE}",
         "/catalog",
     ):
         response = await client.get(f"{API}{path}")
@@ -55,7 +55,7 @@ async def test_content_is_for_signed_in_accounts(client: httpx.AsyncClient) -> N
 
 
 async def test_course_tree_is_localized(client: httpx.AsyncClient, auth: Headers) -> None:
-    url = f"{API}/content/courses/{COURSE}"
+    url = f"{API}/content/{COURSE}"
     english = (await client.get(url, headers=auth)).json()
     russian = (await client.get(url, params={"lang": "ru"}, headers=auth)).json()
     chinese = (await client.get(url, params={"lang": "zh-CN"}, headers=auth)).json()
@@ -65,15 +65,18 @@ async def test_course_tree_is_localized(client: httpx.AsyncClient, auth: Headers
     assert chinese["locale"] == "zh"
     topic = russian["topics"][0]
     assert topic["title"] == "Основы нотной записи"
+    # Everything is named by its address, which is also the path of its page.
+    assert (english["id"], topic["id"]) == (COURSE, f"{COURSE}/notation-basics")
     assert [lesson["id"] for lesson in topic["lessons"]] == [
-        "notes-on-the-staff",
-        "rhythm-and-intervals",
+        f"{COURSE}/notes-on-the-staff",
+        f"{COURSE}/rhythm-and-intervals",
     ]
     assert topic["check"]["itemCount"] == 11
     # Who wrote it, and that the one asking is not that author.
     assert english["author"] == {
         "id": str(OFFICIAL_USER_ID),
         "name": "ProjectMusic",
+        "handle": OFFICIAL_HANDLE,
         "official": True,
     }
     assert english["visibility"] == "public" and english["canEdit"] is False
@@ -83,15 +86,44 @@ async def test_the_language_defaults_to_that_of_the_account(
     client: httpx.AsyncClient, auth: Headers
 ) -> None:
     await client.patch(f"{API}/users/me", headers=auth, json={"locale": "ru"})
-    course = (await client.get(f"{API}/content/courses/{COURSE}", headers=auth)).json()
+    course = (await client.get(f"{API}/content/{COURSE}", headers=auth)).json()
     assert course["locale"] == "ru"
 
 
-async def test_a_course_is_asked_for_by_its_id_and_nothing_else(
+async def test_content_is_asked_for_by_author_course_and_lesson(
     client: httpx.AsyncClient, auth: Headers
 ) -> None:
-    assert (await client.get(f"{API}/content/courses/{COURSE}", headers=auth)).status_code == 200
-    assert (await client.get(f"{API}/content/courses/nope", headers=auth)).status_code == 404
+    assert f"{OFFICIAL_HANDLE}/solfeggio-basics" == COURSE
+    assert (await client.get(f"{API}/content/{COURSE}", headers=auth)).status_code == 200
+    lesson = await client.get(f"{API}/content/{COURSE}/notes-on-the-staff", headers=auth)
+    assert lesson.status_code == 200 and lesson.json()["id"] == f"{COURSE}/notes-on-the-staff"
+
+    # The same name under another author, or in another course, is another thing.
+    for path, code in (
+        (f"{OFFICIAL_HANDLE}/nope", "course_not_found"),
+        ("nobody/solfeggio-basics", "course_not_found"),
+        ("nobody/solfeggio-basics/notes-on-the-staff", "lesson_not_found"),
+        (f"{OFFICIAL_HANDLE}/nope/notes-on-the-staff", "lesson_not_found"),
+        # A lesson of a course is not also a lesson standing alone.
+        (f"{OFFICIAL_HANDLE}/-/notes-on-the-staff", "lesson_not_found"),
+        # A topic is not something to read.
+        (f"{COURSE}/notation-basics", "lesson_not_found"),
+    ):
+        missing = await client.get(f"{API}/content/{path}", headers=auth)
+        assert missing.status_code == 404, path
+        assert missing.json()["error"]["code"] == code, path
+    # A part of an address is a slug; "-" can only stand where a course would.
+    for path in ("Not_A_Slug/solfeggio-basics", "-/solfeggio-basics", f"{OFFICIAL_HANDLE}/-"):
+        assert (await client.get(f"{API}/content/{path}", headers=auth)).status_code == 422, path
+
+    # The addresses of earlier releases are gone.
+    for old in (
+        "content/courses/solfeggio-basics",
+        "content/lessons/notes-on-the-staff",
+        "progress/courses/solfeggio-basics",
+        "progress/lessons/notes-on-the-staff",
+    ):
+        assert (await client.get(f"{API}/{old}", headers=auth)).status_code == 404, old
     # The addresses of the release that had one course are gone with it.
     assert (await client.get(f"{API}/content/course", headers=auth)).status_code == 404
     assert (await client.get(f"{API}/progress", headers=auth)).status_code == 404
@@ -100,7 +132,7 @@ async def test_a_course_is_asked_for_by_its_id_and_nothing_else(
 async def test_content_is_cacheable_by_the_browser_only(
     client: httpx.AsyncClient, auth: Headers
 ) -> None:
-    url = f"{API}/content/courses/{COURSE}"
+    url = f"{API}/content/{COURSE}"
     first = await client.get(url, params={"lang": "ru"}, headers=auth)
     etag = first.headers["etag"]
     # It may be private content: a shared cache must not keep it.
@@ -117,12 +149,46 @@ async def test_content_is_cacheable_by_the_browser_only(
     assert other_language.status_code == 200
 
 
+async def test_a_cached_course_does_not_outlive_what_it_shows(
+    client: httpx.AsyncClient, auth: Headers, author: Headers
+) -> None:
+    """The hub named the author as the installation does now, while a course opened
+    earlier went on naming them as before: the browser was told nothing had changed."""
+    url = f"{API}/content/{COURSE}"
+    first = await client.get(url, headers=auth)
+    assert first.json()["author"]["name"] == "ProjectMusic"
+    etag = {"If-None-Match": first.headers["etag"]}
+    assert (await client.get(url, headers={**auth, **etag})).status_code == 304
+
+    renamed = await client.patch(
+        f"{API}/users/me", headers=author, json={"displayName": "Solfeggio School"}
+    )
+    assert renamed.status_code == 200
+    again = await client.get(url, headers={**auth, **etag})
+    assert again.status_code == 200
+    assert again.json()["author"]["name"] == "Solfeggio School"
+    hub = (await client.get(f"{API}/catalog", headers=auth)).json()["items"]
+    assert hub[0]["author"]["name"] == again.json()["author"]["name"]
+
+    # The same for the author, who is shown whether the course is public.
+    mine = await client.get(url, headers=author)
+    assert mine.json()["visibility"] == "public"
+    hidden = await client.put(
+        f"{API}/authoring/{COURSE}/publication",
+        headers=author,
+        json={"visibility": "private"},
+    )
+    assert hidden.status_code == 200
+    after = await client.get(url, headers={**author, "If-None-Match": mine.headers["etag"]})
+    assert after.status_code == 200 and after.json()["visibility"] == "private"
+
+
 async def test_lesson_never_exposes_exercises(client: httpx.AsyncClient, auth: Headers) -> None:
     response = await client.get(
-        f"{API}/content/lessons/rhythm-and-intervals", params={"lang": "en"}, headers=auth
+        f"{API}/content/{COURSE}/rhythm-and-intervals", params={"lang": "en"}, headers=auth
     )
     lesson = response.json()
-    assert (lesson["courseId"], lesson["topicId"]) == (COURSE, "notation-basics")
+    assert (lesson["courseId"], lesson["topicId"]) == (COURSE, f"{COURSE}/notation-basics")
     assert lesson["test"] == {"itemCount": 11, "passScore": 0.75}
     kinds = {step["kind"] for step in lesson["steps"]}
     assert kinds == {"theory", "practice"}

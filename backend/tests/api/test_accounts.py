@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from datetime import timedelta
 from typing import Any
 
@@ -348,6 +349,170 @@ async def test_confirmation_mails_are_not_sent_in_a_burst(
     finally:
         app.state.settings = settings
     assert len(mailer.outbox) == sent
+
+
+# ---------------------------------------------------------------------------- handles
+
+
+async def handle_of(client: httpx.AsyncClient, app: FastAPI, email: str) -> str:
+    """Finish registering (open the link, choose a password) and read the handle."""
+    session = (await confirm(client, app, email, PASSWORD))["session"]
+    handle: str = session["user"]["handle"]
+    return handle
+
+
+async def asked(client: httpx.AsyncClient, **params: str) -> dict[str, Any]:
+    response = await client.get(f"{API}/auth/handle", params=params)
+    assert response.status_code == 200, response.text
+    body: dict[str, Any] = response.json()
+    return body
+
+
+async def test_an_account_gets_a_handle_made_from_its_name(
+    client: httpx.AsyncClient, app: FastAPI
+) -> None:
+    """The handle is what the addresses of an author's courses start with."""
+    assert (
+        await sign_up(client, "one@example.com", displayName="Анна Каренина")
+    ).status_code == 201
+    assert await handle_of(client, app, "one@example.com") == "anna-karenina"
+    # Somebody of the same name comes later: theirs is numbered.
+    async with new_client(app) as browser:
+        await sign_up(browser, "two@example.com", displayName="Anna Karenina")
+        assert await handle_of(browser, app, "two@example.com") == "anna-karenina-2"
+    # A name with nothing in it to make a handle of, and one that is a page's.
+    async with new_client(app) as browser:
+        await sign_up(browser, "three@example.com", displayName="三和弦")
+        assert await handle_of(browser, app, "three@example.com") == "user-2"
+    async with new_client(app) as browser:
+        await sign_up(browser, "four@example.com", displayName="Studio")
+        assert await handle_of(browser, app, "four@example.com") == "studio-2"
+    async with new_client(app) as browser:
+        await sign_up(browser, "five@example.com", displayName="Ян")
+        assert await handle_of(browser, app, "five@example.com") == "yan"
+
+
+async def test_the_handle_can_be_chosen_when_registering_if_it_is_free(
+    client: httpx.AsyncClient, app: FastAPI, mailer: MemoryMailer
+) -> None:
+    assert (await sign_up(client, "one@example.com", handle="maestro")).status_code == 201
+    assert await handle_of(client, app, "one@example.com") == "maestro"
+
+    sent = len(mailer.outbox)
+    async with new_client(app) as browser:
+        taken = await sign_up(browser, "two@example.com", handle="maestro")
+        assert taken.status_code == 409 and taken.json()["error"]["code"] == "handle_taken"
+        reserved = await sign_up(browser, "two@example.com", handle="studio")
+        assert reserved.status_code == 422
+        assert reserved.json()["error"]["code"] == "handle_reserved"
+        for malformed in ("Maestro", "ma", "a" * 33, "two words", "-x-", "x--y", "маэстро", "a/b"):
+            refused = await sign_up(browser, "two@example.com", handle=malformed)
+            assert refused.status_code == 422, malformed
+            assert refused.json()["error"]["code"] == "validation_error", malformed
+    # None of those registered anybody.
+    assert len(mailer.outbox) == sent
+    database: Database = app.state.db
+    async with database.session_factory() as session:
+        assert await session.scalar(select(User).where(User.email == "two@example.com")) is None
+
+
+async def test_the_registration_form_can_ask_about_a_handle(
+    client: httpx.AsyncClient, app: FastAPI
+) -> None:
+    # Before anybody has it: the name suggests it, and it can be had.
+    assert await asked(client, name="Анна") == {"handle": "anna", "available": True, "reason": None}
+    assert await asked(client, handle="anna") == {
+        "handle": "anna",
+        "available": True,
+        "reason": None,
+    }
+    await register(client)  # takes "anna"
+    assert await asked(client, name="Anna") == {
+        "handle": "anna-2",
+        "available": True,
+        "reason": None,
+    }
+    for handle, reason in (
+        ("anna", "taken"),
+        ("ANNA", "taken"),  # typed in capitals: looked up as it would be stored
+        ("root", "taken"),  # the root account of the installation has it
+        ("studio", "reserved"),
+        ("an", "invalid"),
+        ("a b", "invalid"),
+        ("анна", "invalid"),
+    ):
+        answer = await asked(client, handle=handle)
+        assert (answer["available"], answer["reason"]) == (False, reason), handle
+    # No name at all still gets a suggestion.
+    assert (await asked(client))["available"] is True
+
+
+async def test_namesakes_registering_at_the_same_moment_each_get_an_account(
+    app: FastAPI, client: httpx.AsyncClient, mailer: MemoryMailer
+) -> None:
+    """Their handles are made from the same name. The one who lost the race for a
+    handle used to be left without an account, and without a word about it."""
+    emails = [f"namesake{number}@example.com" for number in range(6)]
+
+    async def one(email: str) -> int:
+        async with new_client(app) as browser:
+            return (await sign_up(browser, email, displayName="Namesake")).status_code
+
+    assert await asyncio.gather(*(one(email) for email in emails)) == [201] * 6
+    database: Database = app.state.db
+    async with database.session_factory() as session:
+        rows = await session.execute(
+            select(User.email, User.handle).where(User.display_name == "Namesake")
+        )
+        registered = dict(rows.all())
+    assert sorted(registered) == emails
+    assert sorted(registered.values()) == ["namesake", *(f"namesake-{n}" for n in range(2, 7))]
+    # And each was mailed its link.
+    for email in emails:
+        assert "verify-email?token=" in mailer.last_to(email).text
+
+
+async def test_a_handle_is_never_changed_afterwards(
+    client: httpx.AsyncClient, app: FastAPI, auth: Headers
+) -> None:
+    assert (await me(client, auth))["handle"] == "anna"
+    for claim in ({"handle": "maestro"}, {"handle": "anna"}):
+        assert (await client.patch(f"{API}/users/me", headers=auth, json=claim)).status_code == 422
+    # A new display name is a new name, at the same address.
+    renamed = await client.patch(f"{API}/users/me", headers=auth, json={"displayName": "Maestro"})
+    assert (renamed.json()["displayName"], renamed.json()["handle"]) == ("Maestro", "anna")
+
+    # Registering the address again does not rename the account either, whatever is
+    # asked for; and its own handle is "taken" for it as for anybody.
+    async with new_client(app) as browser:
+        again = await sign_up(browser, LEARNER_EMAIL, handle="maestro")
+        assert again.status_code == 201
+        own = await sign_up(browser, LEARNER_EMAIL, handle="anna")
+        assert own.status_code == 409 and own.json()["error"]["code"] == "handle_taken"
+    assert (await me(client, auth))["handle"] == "anna"
+
+
+async def test_until_the_link_is_opened_the_handle_can_still_be_chosen_again(
+    client: httpx.AsyncClient, app: FastAPI
+) -> None:
+    await sign_up(client, LEARNER_EMAIL, handle="first-try")
+    # Registered again with another handle: the newest request is the one that counts...
+    assert (await sign_up(client, LEARNER_EMAIL, handle="second-try")).status_code == 201
+    assert (await asked(client, handle="first-try"))["available"] is True
+    # ...and asking again without naming one keeps what it had, as does naming the same.
+    assert (await sign_up(client, LEARNER_EMAIL)).status_code == 201
+    assert (await sign_up(client, LEARNER_EMAIL, handle="second-try")).status_code == 201
+    assert await handle_of(client, app, LEARNER_EMAIL) == "second-try"
+
+
+async def test_the_accounts_an_installation_starts_with_have_handles(
+    client: httpx.AsyncClient, root: Headers, author: Headers
+) -> None:
+    assert (await me(client, root))["handle"] == "root"
+    # The official account is named after the product, and its handle with it.
+    assert (await me(client, author))["handle"] == "projectmusic"
+    listed = await account(client, root, OFFICIAL_EMAIL)
+    assert listed["handle"] == "projectmusic"
 
 
 # ------------------------------------------------------------------------------ roles

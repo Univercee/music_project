@@ -10,7 +10,7 @@ import { vi } from 'vitest';
 import { AudioProvider } from '@/music/audio/AudioProvider';
 import type { AudioEngine, Playback } from '@/music/audio/engine';
 import { MusicI18nProvider } from '@/music/i18n/MusicI18n';
-import { NotationProvider } from '@/music/notation/NotationProvider';
+import { NotationProvider, type RendererLoader } from '@/music/notation/NotationProvider';
 import type { NotationRenderer, RenderScore } from '@/music/notation/renderer';
 import type { Glossary } from '@/shared/api/types';
 
@@ -84,6 +84,8 @@ interface HarnessOptions {
   renderer?: NotationRenderer;
   engine?: AudioEngine;
   latencyOffsetMs?: number;
+  /** In place of the fake renderer: to see when, and whether, it is asked for. */
+  loader?: RendererLoader;
 }
 
 export function renderWithMusic(ui: ReactElement, options: HarnessOptions = {}): RenderResult {
@@ -96,7 +98,9 @@ export function renderWithMusic(ui: ReactElement, options: HarnessOptions = {}):
         latencyOffsetMs={options.latencyOffsetMs ?? 0}
         loader={() => Promise.resolve(engine)}
       >
-        <NotationProvider loader={() => Promise.resolve(renderer)}>{ui}</NotationProvider>
+        <NotationProvider loader={options.loader ?? (() => Promise.resolve(renderer))}>
+          {ui}
+        </NotationProvider>
       </AudioProvider>
     </MusicI18nProvider>,
   );

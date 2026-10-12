@@ -13,6 +13,8 @@ import { homeFor } from '@/shared/lib/roles';
 import { Button } from '@/shared/ui/Button';
 import { Alert, Card, TextField } from '@/shared/ui/primitives';
 
+import { useHandle } from './useHandle';
+
 const ROLES = ['student', 'teacher'] as const;
 type ChosenRole = (typeof ROLES)[number];
 
@@ -28,6 +30,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [role, setRole] = useState<ChosenRole>('student');
+  const handle = useHandle(mode === 'register' ? displayName : '');
 
   const state = mode === 'login' ? loginState : registerState;
   const code = state.error ? (errorCode(state.error) ?? 'unknown') : null;
@@ -37,7 +40,14 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
     if (mode === 'register') {
-      await register({ email, displayName: displayName.trim(), locale, role });
+      await register({
+        email,
+        displayName: displayName.trim(),
+        // What the form showed is what is asked for; with nothing shown, the server chooses.
+        ...(handle.chosen ? { handle: handle.chosen } : {}),
+        locale,
+        role,
+      });
       return;
     }
     const signedIn = await login({ email, password });
@@ -75,6 +85,23 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
             autoComplete="nickname"
             maxLength={80}
             required
+          />
+        ) : null}
+        {mode === 'register' ? (
+          <TextField
+            label={t('auth.handle.label')}
+            value={handle.value}
+            onChange={(event) => handle.type(event.target.value.trim())}
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            maxLength={32}
+            aria-invalid={!handle.ok}
+            hint={
+              handle.status === 'suggested' || handle.status === 'available'
+                ? t('auth.handle.preview', { origin: window.location.host, handle: handle.value })
+                : t(`auth.handle.${handle.status}`)
+            }
           />
         ) : null}
         <TextField
@@ -126,7 +153,12 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         {mode === 'login' && code === 'email_not_verified' ? (
           <ResendVerification email={email} />
         ) : null}
-        <Button type="submit" size="lg" className="w-full" disabled={state.isLoading}>
+        <Button
+          type="submit"
+          size="lg"
+          className="w-full"
+          disabled={state.isLoading || (mode === 'register' && !handle.ok)}
+        >
           {t(`auth.${mode}.submit`)}
         </Button>
       </form>

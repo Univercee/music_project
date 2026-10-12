@@ -11,7 +11,7 @@ import pytest
 from fastapi import FastAPI
 
 from app.core.observability import JsonFormatter
-from tests.conftest import LEARNER_EMAIL, PASSWORD, register
+from tests.conftest import COURSE, LEARNER_EMAIL, PASSWORD, register
 
 pytestmark = pytest.mark.db
 
@@ -42,17 +42,17 @@ async def test_metrics_are_served_beside_the_api_not_inside_it(client: httpx.Asy
 async def test_a_request_is_counted_under_the_pattern_of_its_route(
     client: httpx.AsyncClient, auth: Headers
 ) -> None:
-    sample = 'http_requests_total{method="GET",route="/api/v1/content/lessons/{lesson_id}",'
+    sample = 'http_requests_total{method="GET",route="/api/v1/content/{author}/{course}/{lesson}",'
     before = value(await scrape(client), sample + 'status="200"}')
     for _ in range(2):
-        opened = await client.get(f"{API}/content/lessons/notes-on-the-staff", headers=auth)
+        opened = await client.get(f"{API}/content/{COURSE}/notes-on-the-staff", headers=auth)
         assert opened.status_code == 200
     text = await scrape(client)
 
     assert value(text, sample + 'status="200"}') == before + 2
     # The id of the lesson is in no label: one series per route, not per lesson.
     assert "notes-on-the-staff" not in text
-    assert 'http_request_duration_seconds_count{method="GET",route="/api/v1/content/lessons/' in (
+    assert 'http_request_duration_seconds_count{method="GET",route="/api/v1/content/{author' in (
         text
     )
     assert 'fml_build_info{version="' in text
@@ -105,7 +105,7 @@ async def test_a_finished_test_is_counted_by_kind_and_outcome(
     started = await client.post(
         f"{API}/attempts",
         headers=auth,
-        json={"kind": "lesson_test", "targetId": "notes-on-the-staff"},
+        json={"kind": "lesson_test", "targetId": f"{COURSE}/notes-on-the-staff"},
     )
     assert started.status_code in (200, 201), started.text
     finished = await client.post(f"{API}/attempts/{started.json()['id']}/finish", headers=auth)
@@ -128,7 +128,7 @@ async def test_a_request_is_logged_as_one_line_of_json_without_secrets(
 ) -> None:
     with caplog.at_level(logging.INFO, logger="app.http"):
         await client.get(
-            f"{API}/content/lessons/notes-on-the-staff?lang=en",
+            f"{API}/content/{COURSE}/notes-on-the-staff?lang=en",
             headers={**auth, "X-Request-ID": "abc123"},
         )
         await client.post(
@@ -141,8 +141,8 @@ async def test_a_request_is_logged_as_one_line_of_json_without_secrets(
     entry = json.loads(lines[0])
     assert entry["msg"] == "request" and entry["level"] == "INFO" and entry["logger"] == "app.http"
     assert (entry["method"], entry["status"]) == ("GET", 200)
-    assert entry["path"] == "/api/v1/content/lessons/notes-on-the-staff"
-    assert entry["route"] == "/api/v1/content/lessons/{lesson_id}"
+    assert entry["path"] == f"/api/v1/content/{COURSE}/notes-on-the-staff"
+    assert entry["route"] == "/api/v1/content/{author}/{course}/{lesson}"
     assert isinstance(entry["duration_ms"], float)
     # Who asked, by id: enough to follow one account through the logs, and nothing more.
     assert re.fullmatch(r"[0-9a-f-]{36}", entry["user_id"])

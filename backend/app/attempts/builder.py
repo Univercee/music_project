@@ -25,20 +25,27 @@ class AssessmentPlan:
     sources: Sequence[ItemSource]
 
 
+def practice_target(target_id: str) -> tuple[str, str]:
+    """A practice target is a step of a lesson: the lesson's address, then the step."""
+    lesson_id, _, step_id = target_id.rpartition("/")
+    return lesson_id, step_id
+
+
+def lesson_id_of(kind: str, target_id: str) -> str:
+    """The lesson a practice or a lesson test belongs to."""
+    return practice_target(target_id)[0] if kind == "practice" else target_id
+
+
 def bundle_id_for(kind: str, target_id: str) -> str:
     if kind == "topic_check":
         return f"topic:{target_id}"
-    return f"lesson:{target_id.partition('/')[0]}"
-
-
-def lesson_id_of(target_id: str) -> str:
-    return target_id.partition("/")[0]
+    return f"lesson:{lesson_id_of(kind, target_id)}"
 
 
 def plan_for(content: Scope, kind: str, target_id: str) -> AssessmentPlan:
     bundle_id = bundle_id_for(kind, target_id)
     if kind == "practice":
-        lesson_id, _, step_id = target_id.partition("/")
+        lesson_id, step_id = practice_target(target_id)
         step = content.lesson(lesson_id).step(step_id)
         if not isinstance(step, PracticeStep):
             raise NotFoundError(f"unknown practice step: {target_id}", code="step_not_found")

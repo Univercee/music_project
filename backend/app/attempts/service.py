@@ -67,7 +67,7 @@ class AttemptService:
             await self._progress.require_check_open(subject, root, content, data.target_id)
         else:
             await self._progress.require_lesson_open(
-                subject, root, content, lesson_id_of(data.target_id)
+                subject, root, content, lesson_id_of(data.kind, data.target_id)
             )
 
         attempt = await self._open_attempt(user_id, data.kind, data.target_id)
@@ -207,7 +207,7 @@ class AttemptService:
         """What a target belongs to: the course, or the lesson when it stands alone."""
         if kind == "topic_check":
             return await self._reader.topic_root(target_id)
-        return await self._reader.lesson_root(lesson_id_of(target_id))
+        return await self._reader.lesson_root(lesson_id_of(kind, target_id))
 
     async def _content_of(self, attempt: Attempt) -> Scope | None:
         """The content an attempt was dealt from, as it is now, if it still exists.

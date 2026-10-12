@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { testOf } from '@/shared/lib/address';
 import { Link } from 'react-router';
 
 import { BlockView } from '@/content-blocks/BlockView';
@@ -105,7 +106,7 @@ export function LessonPlayer({ lesson, initialStep, unrestricted = false }: Less
             <Button disabled>{t('lesson.toTest')}</Button>
           ) : (
             <Link
-              to={`/lessons/${lesson.id}/test`}
+              to={testOf(lesson.id)}
               className={linkButton('primary')}
             >
               {t('lesson.toTest')}

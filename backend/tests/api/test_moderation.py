@@ -15,15 +15,23 @@ from app.auth.models import RefreshToken, User
 from app.content.catalog_store import CourseRow
 from app.core.db import Database
 from app.moderation.models import ModerationCase
-from tests.conftest import LEARNER_EMAIL, PASSWORD, ROOT_EMAIL, new_client, register
+from tests.conftest import (
+    COURSE,
+    LEARNER_EMAIL,
+    PASSWORD,
+    ROOT_EMAIL,
+    new_client,
+    private_course,
+    register,
+)
 
 pytestmark = pytest.mark.db
 
 API = "/api/v1"
 MOD = f"{API}/moderation"
 STUDIO = f"{API}/authoring"
-COURSE = "solfeggio-basics"
-LESSON_1 = "notes-on-the-staff"
+LESSON_1 = f"{COURSE}/notes-on-the-staff"
+MY_COURSE = "teacher/my-course"
 Headers = dict[str, str]
 
 USERS = "moderation.users.decide"
@@ -98,17 +106,6 @@ async def decide(
         headers=headers,
         json={"decision": decision, "note": note},
     )
-
-
-async def private_course(
-    client: httpx.AsyncClient, teacher: Headers, key: str = "my-course"
-) -> None:
-    created = await client.post(
-        f"{STUDIO}/courses",
-        headers=teacher,
-        json={"id": key, "locales": ["en"], "defaultLocale": "en", "title": {"en": "Mine"}},
-    )
-    assert created.status_code == 201, created.text
 
 
 async def hub(client: httpx.AsyncClient, headers: Headers) -> set[str]:
@@ -298,7 +295,7 @@ async def test_reported_content_stays_available_until_it_is_decided(
     assert case["target"]["owner"]["name"] == "ProjectMusic"
     # Under review nothing has been decided: learners go on as before.
     assert COURSE in await hub(client, auth)
-    assert (await client.get(f"{API}/content/courses/{COURSE}", headers=auth)).status_code == 200
+    assert (await client.get(f"{API}/content/{COURSE}", headers=auth)).status_code == 200
 
     dismissed = await decide(client, content_moderator, case["id"], "dismiss")
     assert dismissed.json()["target"]["blocked"] is False
@@ -317,17 +314,17 @@ async def test_blocked_content_is_closed_to_everyone_but_its_author(
     assert blocked.json()["target"]["blocked"] is True
 
     assert COURSE not in await hub(client, auth)
-    assert (await client.get(f"{API}/content/courses/{COURSE}", headers=auth)).status_code == 404
+    assert (await client.get(f"{API}/content/{COURSE}", headers=auth)).status_code == 404
     started = await client.post(
         f"{API}/attempts", headers=auth, json={"kind": "lesson_test", "targetId": LESSON_1}
     )
     assert started.status_code == 404
     # Decided: the moderator's reading access ended with the case.
-    closed = await client.get(f"{API}/content/courses/{COURSE}", headers=content_moderator)
+    closed = await client.get(f"{API}/content/{COURSE}", headers=content_moderator)
     assert closed.status_code == 404
 
     # The author still has it, is told why, can edit it, and cannot unblock it by publishing.
-    tree = (await client.get(f"{STUDIO}/courses/{COURSE}", headers=author)).json()
+    tree = (await client.get(f"{STUDIO}/{COURSE}", headers=author)).json()
     assert tree["publication"] == {
         "visibility": "public",
         "archived": False,
@@ -335,7 +332,7 @@ async def test_blocked_content_is_closed_to_everyone_but_its_author(
         "moderationNote": "Copied material",
     }
     await client.put(
-        f"{STUDIO}/courses/{COURSE}/publication", headers=author, json={"visibility": "public"}
+        f"{STUDIO}/{COURSE}/publication", headers=author, json={"visibility": "public"}
     )
     assert COURSE not in await hub(client, auth)
 
@@ -344,7 +341,7 @@ async def test_blocked_content_is_closed_to_everyone_but_its_author(
     )
     assert lifted.status_code == 200 and lifted.json()["decision"] == "lift"
     assert COURSE in await hub(client, auth)
-    tree = (await client.get(f"{STUDIO}/courses/{COURSE}", headers=author)).json()
+    tree = (await client.get(f"{STUDIO}/{COURSE}", headers=author)).json()
     assert (tree["publication"]["moderationState"], tree["publication"]["moderationNote"]) == (
         "ok",
         None,
@@ -357,7 +354,7 @@ async def test_a_lesson_of_a_course_stands_for_its_course(
     opened = (await report(client, admin, "lesson", LESSON_1)).json()
     assert (opened["target"]["kind"], opened["target"]["id"]) == ("course", COURSE)
     # Reporting the course itself, or another of its lessons, joins the same case.
-    for kind, key in (("course", COURSE), ("lesson", "rhythm-and-intervals")):
+    for kind, key in (("course", COURSE), ("lesson", f"{COURSE}/rhythm-and-intervals")):
         again = await report(client, admin, kind, key, "Another reason")
         assert again.json()["id"] == opened["id"]
         assert again.json()["reason"] == "Looks wrong"
@@ -374,16 +371,16 @@ async def test_private_content_is_read_by_a_moderator_only_while_its_case_is_ope
     root: Headers,
 ) -> None:
     await private_course(client, teacher)
-    url = f"{API}/content/courses/my-course"
+    url = f"{API}/content/{MY_COURSE}"
     # Private: no admin sees it, so no admin can report it. It does not exist for them.
     for headers in (admin, content_moderator, root):
         assert (await client.get(url, headers=headers)).status_code == 404
-        assert (await report(client, headers, "course", "my-course")).status_code == 404
+        assert (await report(client, headers, "course", MY_COURSE)).status_code == 404
 
     # It becomes a case while public, and its author takes it private meanwhile.
-    publication = f"{STUDIO}/courses/my-course/publication"
+    publication = f"{STUDIO}/{MY_COURSE}/publication"
     await client.put(publication, headers=teacher, json={"visibility": "public"})
-    case = (await report(client, admin, "course", "my-course")).json()
+    case = (await report(client, admin, "course", MY_COURSE)).json()
     await client.put(publication, headers=teacher, json={"visibility": "private"})
 
     # Whoever may decide can still read it, to decide; an ordinary admin cannot.
@@ -391,7 +388,7 @@ async def test_private_content_is_read_by_a_moderator_only_while_its_case_is_ope
     assert (await client.get(url, headers=root)).status_code == 200
     assert (await client.get(url, headers=admin)).status_code == 404
     # Reading is all: a moderator does not edit what they review.
-    edit = await client.get(f"{STUDIO}/courses/my-course", headers=content_moderator)
+    edit = await client.get(f"{STUDIO}/{MY_COURSE}", headers=content_moderator)
     assert edit.status_code == 403
 
     await decide(client, content_moderator, case["id"], "dismiss")

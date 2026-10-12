@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useMusicFormatter } from '@/music/i18n/MusicI18n';
+import { MusicGlyph } from '@/music/notation/MusicGlyph';
 import { NotationView, rhythmScore } from '@/music/notation/Notation';
 import { valueBeats } from '@/music/theory/pitch';
 import type { Answer, Duration, RhythmBuilderResponseSpec, RhythmValue } from '@/shared/api/types';
@@ -9,7 +10,7 @@ import { Button } from '@/shared/ui/Button';
 
 import { revealed, type ResponseProps } from '../types';
 
-/** SMuFL code points; the notation renderer registers the font that draws them. */
+/** SMuFL code points, drawn by `MusicGlyph`. */
 const GLYPHS: Record<Duration, { note: string; rest: string }> = {
   w: { note: '', rest: '' },
   h: { note: '', rest: '' },
@@ -75,10 +76,10 @@ export function RhythmBuilderResponse({
                   onClick={() => update([...pattern, value])}
                   className="flex h-20 w-16 flex-col items-center justify-end gap-1 rounded-xl border border-line bg-surface pb-2 hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  <span aria-hidden className="music-glyph text-4xl">
+                  <MusicGlyph className="text-4xl">
                     {GLYPHS[value.dur][value.rest ? 'rest' : 'note']}
                     {value.dots > 0 ? ` ${DOT.repeat(value.dots)}` : ''}
-                  </span>
+                  </MusicGlyph>
                 </button>
               );
             })}

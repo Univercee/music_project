@@ -1,37 +1,31 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
 
-import { API, registerViaApi, ROOT, signIn, signInViaApi, uniqueEmail } from './helpers';
+import {
+  API,
+  authoringOf,
+  createLessonViaApi,
+  registerViaApi,
+  ROOT,
+  signIn,
+  signInViaApi,
+  uniqueEmail,
+} from './helpers';
 
 type Headers = Record<string, string>;
 
-/** Fill every empty text of a template, as an author would. */
-function write(node: unknown, title: string): unknown {
-  if (Array.isArray(node)) return node.map((item) => write(item, title));
-  if (typeof node !== 'object' || node === null) return node;
-  const record = node as Record<string, unknown>;
-  if ('$t' in record) return { $t: { en: title } };
-  return Object.fromEntries(Object.entries(record).map(([key, value]) => [key, write(value, title)]));
-}
 
-/** A teacher's own public lesson, made over the API: something to moderate that no other test uses. */
-async function publishLesson(request: APIRequestContext, teacher: Headers, id: string, title: string) {
-  const templates = (await (
-    await request.get(`${API}/authoring/templates?locales=en`, { headers: teacher })
-  ).json()) as { lesson: Record<string, unknown> };
-  const saved = await request.put(`${API}/authoring/lessons/${id}`, {
-    headers: teacher,
-    data: {
-      locales: ['en'],
-      defaultLocale: 'en',
-      lesson: write({ ...templates.lesson, id }, title),
-    },
-  });
-  expect(saved.ok(), await saved.text()).toBe(true);
-  const published = await request.put(`${API}/authoring/lessons/${id}/publication`, {
+/**
+ * A teacher's own public lesson, made over the API: something to moderate that no
+ * other test uses. Returns its address.
+ */
+async function publishLesson(request: APIRequestContext, teacher: Headers, title: string) {
+  const lesson = await createLessonViaApi(request, teacher, title);
+  const published = await request.put(`${authoringOf(lesson)}/publication`, {
     headers: teacher,
     data: { visibility: 'public' },
   });
   expect(published.ok()).toBe(true);
+  return lesson;
 }
 
 /** An admin made by root, with exactly the given permissions. */
@@ -64,16 +58,16 @@ test('an admin reports a lesson, a moderator blocks it, and the block is lifted'
   const title = `Reported ${id}`;
   const teacherEmail = uniqueEmail();
   const teacher = await registerViaApi(request, teacherEmail, 'teacher');
-  await publishLesson(request, teacher, id, title);
+  const lesson = await publishLesson(request, teacher, title);
   const adminEmail = await makeAdmin(request, []);
   const moderatorEmail = await makeAdmin(request, ['moderation.content.decide']);
   const learner = await registerViaApi(request, uniqueEmail());
   const visible = async () =>
-    (await request.get(`${API}/content/lessons/${id}`, { headers: learner })).status();
+    (await request.get(`${API}/content/${lesson}`, { headers: learner })).status();
 
   // --- an ordinary admin can send it to moderation, and nothing more
   await signIn(page, adminEmail);
-  await page.goto(`/lessons/${id}`);
+  await page.goto(`/${lesson}`);
   await page.getByRole('button', { name: 'Send to moderation' }).click();
   await page.getByLabel('Why it should be looked at').fill('Looks copied');
   await page.getByRole('button', { name: 'Send', exact: true }).click();
@@ -113,20 +107,20 @@ test('an admin reports a lesson, a moderator blocks it, and the block is lifted'
   const authorContext = await browser.newContext();
   const author = await authorContext.newPage();
   await signIn(author, teacherEmail);
-  await author.goto(`/studio/lessons/${id}`);
+  await author.goto(`/studio/${lesson}`);
   await expect(author.getByText('Blocked by a moderator')).toBeVisible();
   await expect(author.getByText('Reason: Remove the copied part')).toBeVisible();
   await expect(author.getByLabel('Title (EN)')).toHaveValue(title); // and can still edit it
 
   // --- an ordinary admin cannot lift the block; the moderator can
   const adminHeaders = await signInViaApi(request, adminEmail);
-  const refused = await request.post(`${API}/moderation/blocks/lesson/${id}/lift`, {
+  const refused = await request.post(`${API}/moderation/blocks/lesson/${lesson}/lift`, {
     headers: adminHeaders,
     data: {},
   });
   expect(refused.status()).toBe(403);
   const moderatorHeaders = await signInViaApi(request, moderatorEmail);
-  const lifted = await request.post(`${API}/moderation/blocks/lesson/${id}/lift`, {
+  const lifted = await request.post(`${API}/moderation/blocks/lesson/${lesson}/lift`, {
     headers: moderatorHeaders,
     data: { note: 'Fixed' },
   });

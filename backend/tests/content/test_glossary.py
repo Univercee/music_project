@@ -33,7 +33,8 @@ from app.music.tokens import find_tokens, validate_token
 from scripts.content_sync import import_glossaries
 
 API = "/api/v1"
-COURSE = "solfeggio-basics"
+from tests.conftest import COURSE  # noqa: E402
+
 LESSON = "topics/notation-basics/lessons/notes-on-the-staff"
 SECTIONS = ("intervals", "chords", "scales", "durations", "terms")
 
@@ -299,7 +300,8 @@ async def test_glossaries_that_would_break_stored_texts_are_refused(
     with pytest.raises(ContentError) as refused:
         await import_glossaries(settings, root)
     assert refused.value.problems == [
-        f"lesson:notes-on-the-staff [en] staff.intro: glossary [{locale}] has no term tempo"
+        f"lesson:{COURSE}/notes-on-the-staff [en] staff.intro: "
+        f"glossary [{locale}] has no term tempo"
         for locale in ("en", "ru", "zh")
     ]
     async with database.session_factory() as session:

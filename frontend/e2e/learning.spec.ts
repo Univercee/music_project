@@ -4,6 +4,7 @@ import {
   completePractice,
   COURSE,
   enterAnswer,
+  lessonOf,
   nextAttempt,
   onsetsOf,
   openCourse,
@@ -31,7 +32,8 @@ test('a new learner completes the first lesson and unlocks the second', async ({
   await expect(page.getByRole('link', { name: new RegExp(COURSE.title) })).toHaveCount(1);
   await expect(page.getByRole('link', { name: /Notes on the staff/ })).toHaveCount(0);
   await openCourse(page);
-  await expect(page).toHaveURL(new RegExp(`/courses/${COURSE.id}$`));
+  // The page of a course is at its address: author, then course.
+  await expect(page).toHaveURL(new RegExp(`/${COURSE.id}$`));
 
   // Course map: only the first lesson is open.
   const first = page.getByRole('link', { name: /Notes on the staff/ });
@@ -229,7 +231,7 @@ test('the listens left in a dictation survive switching exercises and a reload',
   await signIn(page, email);
 
   const opened = nextAttempt(page);
-  await page.goto('/lessons/notes-on-the-staff/test');
+  await page.goto(`/${lessonOf('notes-on-the-staff')}/test`);
   const attempt: Attempt = await opened;
   const dictation = attempt.items.find((item) => item.exercise.type === 'melodic-dictation')!;
   const other = attempt.items.find((item) => item.index !== dictation.index)!;
@@ -261,7 +263,7 @@ test('a rhythm dictation says which clicks are only the metronome', async ({ pag
   await signIn(page, email);
 
   const opened = nextAttempt(page);
-  await page.goto('/lessons/rhythm-and-intervals/test');
+  await page.goto(`/${lessonOf('rhythm-and-intervals')}/test`);
   const attempt: Attempt = await opened;
   const dictation = attempt.items.find((item) => item.exercise.type === 'rhythm-dictation')!;
 
@@ -292,6 +294,6 @@ test('the hub leads to the course and can be searched', async ({ page, request }
   await expect(page.getByRole('heading', { level: 1, name: 'Hub' })).toBeVisible();
 
   // A course that does not exist, or is not for this account, is simply not there.
-  await page.goto('/courses/no-such-course');
+  await page.goto('/projectmusic/no-such-course');
   await expect(page.getByText('There is no such course.')).toBeVisible();
 });

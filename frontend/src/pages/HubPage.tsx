@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { pageOf } from '@/shared/lib/address';
 import { Link } from 'react-router';
 
 import { RichText } from '@/music/text/RichText';
@@ -11,7 +12,7 @@ import { Pager } from '@/shared/ui/Pager';
 
 /** Where an entry of the hub leads: a course to its map, a lesson straight to itself. */
 const hrefOf = (item: CatalogItem) =>
-  item.kind === 'course' ? `/courses/${item.id}` : `/lessons/${item.id}`;
+  pageOf(item.id);
 
 function CatalogCard({ item }: { item: CatalogItem }) {
   const { t } = useTranslation();

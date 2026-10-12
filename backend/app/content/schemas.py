@@ -79,7 +79,7 @@ class AssessmentInfo(CamelModel):
 
 
 class LessonOut(CamelModel):
-    id: str
+    id: str = Field(description="Its address: `author/course/lesson`, or `author/-/lesson`")
     course_id: str | None = Field(description="The course it belongs to; null if it stands alone")
     topic_id: str | None = Field(description="Its topic in that course")
     can_edit: bool = Field(default=False, description="Whether the asking account is its author")
@@ -109,11 +109,12 @@ class TopicOut(CamelModel):
 class AuthorOut(CamelModel):
     id: uuid.UUID
     name: str
+    handle: str = Field(description="What the addresses of everything they publish start with")
     official: bool = Field(description="The account that publishes the official course")
 
 
 class CourseOut(CamelModel):
-    id: str
+    id: str = Field(description="Its address: `author/course`")
     title: str
     author: AuthorOut | None = None
     visibility: Literal["private", "public"] = "public"
@@ -129,7 +130,7 @@ class CatalogItemOut(CamelModel):
     """A card of the hub: a whole course, or a lesson that stands alone."""
 
     kind: Literal["course", "lesson"]
-    id: str
+    id: str = Field(description="Its address, which is also the path of its page")
     title: str
     description: str | None
     author: AuthorOut

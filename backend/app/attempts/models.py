@@ -7,7 +7,11 @@ from typing import Any
 from sqlalchemy import BigInteger, ForeignKey, Identity, Index, String, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.content.address import ID_LENGTH
 from app.core.db import Base, utcnow
+
+# The address of a lesson, a separator, and the id of a step.
+TARGET_LENGTH = ID_LENGTH + 1 + 64
 
 IN_PROGRESS = "in_progress"
 FINISHED = "finished"
@@ -36,12 +40,13 @@ class Attempt(Base):
         ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
     kind: Mapped[str] = mapped_column(String(16))
-    # A lesson id, a topic id, or "<lesson id>/<step id>" for practice.
-    target_id: Mapped[str] = mapped_column(String(160))
+    # The address of a lesson or of a topic; for practice, of a lesson and then the
+    # step: "author/course/lesson/step".
+    target_id: Mapped[str] = mapped_column(String(TARGET_LENGTH))
     # The course, or the standalone lesson, the target belongs to. Null on attempts
     # written by the release before courses had owners.
     root_kind: Mapped[str | None] = mapped_column(String(16), default=None)
-    root_id: Mapped[str | None] = mapped_column(String(64), default=None)
+    root_id: Mapped[str | None] = mapped_column(String(ID_LENGTH), default=None)
     content_version: Mapped[str] = mapped_column(String(32))
     seed: Mapped[int] = mapped_column(BigInteger)
     # Exercise specs exactly as generated, solutions included. Never sent to the client.

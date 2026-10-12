@@ -16,9 +16,10 @@ Decision = Literal["block", "dismiss", "lift"]
 class CaseIn(CamelModel):
     target_kind: TargetKind
     target_id: str = Field(
-        max_length=64,
-        description="A user id, a course id or a lesson id. A lesson of a course stands for "
-        "its course: content is moderated as a whole",
+        max_length=200,
+        description="A user id, or the address of a course (`author/course`) or of a lesson "
+        "(`author/course/lesson`). A lesson of a course stands for its course: content is "
+        "moderated as a whole",
     )
     reason: str = Field(min_length=3, max_length=2000)
 

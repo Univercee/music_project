@@ -4,6 +4,7 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import { baseApi, refreshSession, type RefreshOutcome } from '../baseApi';
 import { sessionEnded, sessionStarted, userUpdated } from '../sessionSlice';
 import type {
+  HandleOut,
   LoginIn,
   RegisteredOut,
   RegisterIn,
@@ -21,6 +22,12 @@ export const authApi = baseApi.injectEndpoints({
     // password is chosen on the page it leads to.
     register: build.mutation<RegisteredOut, RegisterIn>({
       query: (body) => ({ url: '/auth/register', method: 'POST', body }),
+    }),
+    // What the registration form asks while it is filled in: a free handle for a
+    // name, or whether a typed one can be had.
+    checkHandle: build.query<HandleOut, { name?: string; handle?: string }>({
+      query: (params) => ({ url: '/auth/handle', params }),
+      keepUnusedDataFor: 0,
     }),
     // What a mailed link is for. Asking does not use the link up, so it is a query;
     // the token goes in the body to stay out of the server's access log.
@@ -91,6 +98,7 @@ export const authApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useCheckHandleQuery,
   useRegisterMutation,
   useVerificationQuery,
   useVerifyEmailMutation,

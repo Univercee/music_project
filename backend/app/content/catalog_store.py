@@ -1,14 +1,17 @@
 """The catalog in PostgreSQL: courses, their topics, and lessons, one row each.
 
 Everything authored has an owner. A course owns its topics and lessons; a lesson
-may also stand alone, outside any course. Ids are global: a lesson or topic id
-names one thing in the whole installation, which is what lets progress and
-attempts refer to them without knowing the course.
+may also stand alone, outside any course. The id of a row is its address
+(`content.address`): `author/course`, `author/course/lesson`, `author/-/lesson`.
+It names one thing in the whole installation, which is what lets progress and
+attempts refer to a lesson or a topic without knowing the course, and it is made
+by the application, never typed by an author.
 
 In memory a course is the same set of documents as in the `content/` directory
-("course.json", "topics/<id>/topic.json", ...). This module converts between
-that form and the rows, so the loader, the validator and the editor work on
-documents wherever they came from, and nothing else knows the table layout.
+("course.json", "topics/<id>/topic.json", ...), where topics and lessons go by the
+last part of their address alone. This module converts between that form and the
+rows, so the loader, the validator and the editor work on documents wherever they
+came from, and nothing else knows the table layout.
 """
 
 from __future__ import annotations
@@ -33,6 +36,7 @@ from sqlalchemy import (
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.content.address import ID_LENGTH, local, within
 from app.content.repository import (
     COURSE_PATH,
     Documents,
@@ -76,7 +80,7 @@ class CourseRow(Base):
         CheckConstraint(_in("moderation_state", MODERATION_STATES), name="known_moderation_state"),
     )
 
-    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    id: Mapped[str] = mapped_column(String(ID_LENGTH), primary_key=True)
     # The author. Nobody else may edit the course.
     owner_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="RESTRICT"), index=True
@@ -107,7 +111,7 @@ class CourseRow(Base):
 class TopicRow(Base):
     __tablename__ = "topics"
 
-    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    id: Mapped[str] = mapped_column(String(ID_LENGTH), primary_key=True)
     course_id: Mapped[str] = mapped_column(ForeignKey("courses.id", ondelete="CASCADE"), index=True)
     body: Mapped[dict[str, Any]] = mapped_column(JSON)
     texts: Mapped[dict[str, Any]] = mapped_column(JSON)
@@ -123,7 +127,7 @@ class LessonRow(Base):
         CheckConstraint("(course_id IS NULL) = (topic_id IS NULL)", name="in_a_topic_or_alone"),
     )
 
-    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    id: Mapped[str] = mapped_column(String(ID_LENGTH), primary_key=True)
     owner_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="RESTRICT"), index=True
     )
@@ -151,15 +155,6 @@ class LessonRow(Base):
     updated_by: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL"), default=None
     )
-
-
-class IdTaken(Exception):
-    """A topic or lesson id that already names something outside this course."""
-
-    def __init__(self, kind: str, key: str) -> None:
-        super().__init__(f"the {kind} id {key!r} is already in use")
-        self.kind = kind
-        self.key = key
 
 
 # ------------------------------------------------------------------------- summaries
@@ -224,14 +219,16 @@ def course_documents(
     for locale, texts in course.texts.items():
         documents[course_i18n_path(locale)] = texts
     for topic in topics:
-        documents[topic_path(topic.id)] = topic.body
+        slug = local(topic.id)
+        documents[topic_path(slug)] = topic.body
         for locale, texts in topic.texts.items():
-            documents[topic_i18n_path(topic.id, locale)] = texts
+            documents[topic_i18n_path(slug, locale)] = texts
     for lesson in lessons:
         assert lesson.topic_id is not None
-        documents[lesson_path(lesson.topic_id, lesson.id)] = lesson.body
+        topic_slug, slug = local(lesson.topic_id), local(lesson.id)
+        documents[lesson_path(topic_slug, slug)] = lesson.body
         for locale, texts in lesson.texts.items():
-            documents[lesson_i18n_path(lesson.topic_id, lesson.id, locale)] = texts
+            documents[lesson_i18n_path(topic_slug, slug, locale)] = texts
     return documents
 
 
@@ -257,8 +254,9 @@ class _Part:
 @dataclass(slots=True)
 class _Split:
     course: _Part
+    # By the names the documents use: the last part of each address.
     topics: dict[str, _Part]
-    # lesson id -> (topic id, documents)
+    # lesson -> (topic, documents)
     lessons: dict[str, tuple[str, _Part]]
 
 
@@ -313,6 +311,9 @@ async def write_course_documents(
 
     New topics and lessons get rows of their own; nothing is deleted. The caller
     holds the course row locked and commits.
+
+    A topic and a lesson are found by their address under this course, so nothing
+    written here can touch a row of another course.
     """
     now = utcnow()
     split = split_documents(changes)
@@ -321,33 +322,31 @@ async def write_course_documents(
     if split.course.texts is not None:
         course.texts = {**course.texts, **split.course.texts}
 
-    for topic_id, part in split.topics.items():
+    for topic_slug, part in split.topics.items():
+        topic_id = within(course.id, topic_slug)
         topic = await session.get(TopicRow, topic_id)
         if topic is None:
             topic = TopicRow(id=topic_id, course_id=course.id, body={}, texts={})
             session.add(topic)
-        elif topic.course_id != course.id:
-            raise IdTaken("topic", topic_id)
         if part.body is not None:
             topic.body = part.body
         if part.texts is not None:
             topic.texts = {**topic.texts, **part.texts}
         topic.updated_at = now
 
-    for lesson_id, (topic_id, part) in split.lessons.items():
+    for lesson_slug, (topic_slug, part) in split.lessons.items():
+        lesson_id = within(course.id, lesson_slug)
         lesson = await session.get(LessonRow, lesson_id)
         if lesson is None:
             lesson = LessonRow(
                 id=lesson_id,
                 owner_id=course.owner_id,
                 course_id=course.id,
-                topic_id=topic_id,
+                topic_id=within(course.id, topic_slug),
                 body={},
                 texts={},
             )
             session.add(lesson)
-        elif lesson.course_id != course.id:
-            raise IdTaken("lesson", lesson_id)
         if part.body is not None:
             lesson.body = part.body
         if part.texts is not None:
@@ -366,20 +365,21 @@ async def _refresh_course(
     """Recompute what is derived from the course's content and mark it changed."""
     topic_ids = list(course.body.get("topics", []))
     topics = {
-        row.id: row
+        local(row.id): row
         for row in await session.scalars(select(TopicRow).where(TopicRow.course_id == course.id))
     }
     # Hidden topics and lessons are not what the hub advertises.
     shown = [
         topics[key] for key in topic_ids if key in topics and not topics[key].body.get("retired")
     ]
-    retired = set(
-        await session.scalars(
+    retired = {
+        local(key)
+        for key in await session.scalars(
             select(LessonRow.id).where(
                 LessonRow.course_id == course.id, LessonRow.body["retired"].as_boolean().is_(True)
             )
         )
-    )
+    }
     lesson_count = sum(
         1 for topic in shown for lesson in topic.body.get("lessons", []) if lesson not in retired
     )
@@ -396,12 +396,13 @@ async def create_course(
     documents: Documents,
     owner_id: uuid.UUID,
     *,
+    course_id: str,
     visibility: str = PRIVATE,
 ) -> CourseRow:
-    """Store a whole course from its documents. The caller commits."""
+    """Store a whole course from its documents, at this address. The caller commits."""
     body = documents[COURSE_PATH]
     course = CourseRow(
-        id=body["id"], owner_id=owner_id, visibility=visibility, body=body, texts={}, version=0
+        id=course_id, owner_id=owner_id, visibility=visibility, body=body, texts={}, version=0
     )
     session.add(course)
     await session.flush()
@@ -415,15 +416,13 @@ async def replace_course(
     """Make the stored course exactly `documents`: rows the documents no longer
     mention are removed. The caller holds the course locked and commits."""
     split = split_documents(documents)
+    kept_lessons = [within(course.id, slug) for slug in split.lessons]
+    kept_topics = [within(course.id, slug) for slug in split.topics]
     await session.execute(
-        delete(LessonRow).where(
-            LessonRow.course_id == course.id, LessonRow.id.notin_(list(split.lessons))
-        )
+        delete(LessonRow).where(LessonRow.course_id == course.id, LessonRow.id.notin_(kept_lessons))
     )
     await session.execute(
-        delete(TopicRow).where(
-            TopicRow.course_id == course.id, TopicRow.id.notin_(list(split.topics))
-        )
+        delete(TopicRow).where(TopicRow.course_id == course.id, TopicRow.id.notin_(kept_topics))
     )
     course.texts = {}
     for topic in await session.scalars(select(TopicRow).where(TopicRow.course_id == course.id)):

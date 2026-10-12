@@ -2,7 +2,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { RhythmValue, Score } from '@/shared/api/types';
 import { createFakeRenderer, renderWithMusic, xOf, yOf } from '@/test/harness';
@@ -98,6 +98,30 @@ describe('a list of notes', () => {
     expect(screen.getByRole('button', { name: 'Remove note 1' })).toBeDisabled();
     await user.click(screen.getByRole('button', { name: 'Add a note' }));
     expect(screen.getByRole('button', { name: 'Add a note' })).toBeDisabled();
+  });
+});
+
+describe('the symbols of note values', () => {
+  it('bring the notation font with them, where no staff is drawn beside them', async () => {
+    // Rhythm cells and palettes have no staff: nothing but the symbols asks for the
+    // renderer, and it is the renderer that registers the font they are written in.
+    const { renderer, drawn } = createFakeRenderer();
+    const ready = vi.spyOn(renderer, 'ready');
+    const loader = vi.fn(async () => {
+      await renderer.ready();
+      return renderer;
+    });
+    renderWithMusic(
+      <RhythmPatternEditor label="Cell 1" value={[{ dur: 'q', dots: 0, rest: false }, { dur: '8', dots: 0, rest: false }]} onChange={() => {}} maxDots={1} />,
+      { loader },
+    );
+    const symbol = screen.getByRole('button', { name: 'Add: quarter note' }).firstElementChild!;
+    expect(symbol).toHaveClass('music-glyph');
+    expect(symbol.textContent).toBe('\uE1D5');
+    await waitFor(() => expect(ready).toHaveBeenCalled());
+    expect(loader).toHaveBeenCalled();
+    // The font was asked for, and no staff was drawn to get it.
+    expect(drawn).toHaveLength(0);
   });
 });
 

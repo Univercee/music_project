@@ -20,13 +20,15 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.authoring.checks import checked
-from app.authoring.drafts import DraftError, from_draft, to_draft
+from app.authoring.drafts import DraftError, from_draft, text_of, to_draft
 from app.authoring.schemas import (
     ContentInvalid,
     ContentTreeOut,
     CourseDraftOut,
     LessonDraftOut,
     LessonNode,
+    NewLessonIn,
+    NewTopicIn,
     ProblemOut,
     PublicationOut,
     SaveCourseIn,
@@ -36,10 +38,10 @@ from app.authoring.schemas import (
     TopicDraftOut,
     TopicNode,
 )
+from app.content.address import within
 from app.content.catalog_store import (
     BLOCKED,
     CourseRow,
-    IdTaken,
     get_course,
     read_course_documents,
     write_course_documents,
@@ -60,6 +62,7 @@ from app.content.repository import (
 )
 from app.content.validation import Problem, find_problems
 from app.core.errors import ConflictError, NotFoundError
+from app.core.slugs import slugify, unique_slug
 
 
 def revision_of(documents: Documents, paths: Sequence[str]) -> str:
@@ -87,8 +90,23 @@ def _invalid(where: str, message: str) -> ContentInvalid:
     return ContentInvalid([Problem(where, message)])
 
 
+def _object(draft: Any, where: str) -> dict[str, Any]:
+    if not isinstance(draft, dict):
+        raise _invalid(where, "a document must be an object")
+    return draft
+
+
+def _field(draft: Any, name: str) -> Any:
+    return draft.get(name) if isinstance(draft, dict) else None
+
+
 class ContentEditor:
-    """Edits one course."""
+    """Edits one course.
+
+    The course is named by its address. Its topics and lessons are named here as
+    its documents name them, by the last part of theirs: the editor works on the
+    documents. A new topic or lesson is named by the editor, after its title.
+    """
 
     def __init__(
         self,
@@ -121,7 +139,7 @@ class ContentEditor:
         if course is None:
             raise NotFoundError("not found", code="course_not_found")
         return ContentTreeOut(
-            id=bundle.course.id,
+            id=self._course_id,
             publication=PublicationOut(
                 visibility=course.visibility,
                 archived=course.archived,
@@ -218,68 +236,115 @@ class ContentEditor:
 
         changes: Documents = {COURSE_PATH: body}
         changes |= {course_i18n_path(locale): texts[locale] for locale in locales}
-        return await self._finish(course, documents, changes, {"course"}, paths, user_id, dry_run)
+        return await self._finish(
+            course, documents, changes, {"course"}, paths, user_id, dry_run, self._course_id
+        )
+
+    async def create_topic(
+        self, payload: NewTopicIn, user_id: uuid.UUID, *, dry_run: bool
+    ) -> SaveOut:
+        """Add a topic: empty, at the end of the course, named after its title."""
+        course, documents, current = await self._begin()
+        locales = current.course.locales
+        topic_id = unique_slug(
+            slugify(
+                text_of(_field(payload.topic, "title"), current.course.default_locale),
+                fallback="topic",
+            ),
+            current.topics,
+        )
+        where = f"topic:{topic_id}"
+        body, texts = self._split({**_object(payload.topic, where), "id": topic_id}, locales, where)
+        if body.get("lessons"):
+            raise _invalid(where, "a new topic starts without lessons; add them afterwards")
+        listing = copy.deepcopy(documents[COURSE_PATH])
+        listing["topics"] = [*listing["topics"], topic_id]
+        changes: Documents = {COURSE_PATH: listing, topic_path(topic_id): body}
+        changes |= {topic_i18n_path(topic_id, locale): texts[locale] for locale in locales}
+        paths = _topic_paths(topic_id, locales)
+        return await self._finish(
+            course, documents, changes, {where}, paths, user_id, dry_run, topic_id
+        )
 
     async def save_topic(
         self, topic_id: str, payload: SaveTopicIn, user_id: uuid.UUID, *, dry_run: bool
     ) -> SaveOut:
-        """Change a topic, or create it. A new topic starts empty, at the end of the course."""
+        """Change a topic: its texts, its check, the order of its lessons."""
         course, documents, current = await self._begin()
+        if topic_id not in current.topics:
+            raise NotFoundError(f"unknown topic: {topic_id}", code="topic_not_found")
         locales = current.course.locales
         paths = _topic_paths(topic_id, locales)
         where = f"topic:{topic_id}"
+        self._check_base(payload.base_revision, documents, paths)
 
         body, texts = self._split(payload.topic, locales, where)
         if body.get("id") != topic_id:
-            raise _invalid(where, f"`id` must be {topic_id!r}")
-        changes: Documents = {}
-        if topic_id in current.topics:
-            self._check_base(payload.base_revision, documents, paths)
-            if sorted(body.get("lessons", [])) != sorted(current.topics[topic_id].lessons):
-                raise _invalid(where, "lessons can be reordered here, not added or removed")
-        else:
-            if body.get("lessons"):
-                raise _invalid(where, "a new topic starts without lessons; add them afterwards")
-            listing = copy.deepcopy(documents[COURSE_PATH])
-            listing["topics"] = [*listing["topics"], topic_id]
-            changes[COURSE_PATH] = listing
-
-        changes[topic_path(topic_id)] = body
+            raise _invalid(where, "`id` cannot be changed")
+        if sorted(body.get("lessons", [])) != sorted(current.topics[topic_id].lessons):
+            raise _invalid(where, "lessons can be reordered here, not added or removed")
+        changes: Documents = {topic_path(topic_id): body}
         changes |= {topic_i18n_path(topic_id, locale): texts[locale] for locale in locales}
-        return await self._finish(course, documents, changes, {where}, paths, user_id, dry_run)
+        return await self._finish(
+            course, documents, changes, {where}, paths, user_id, dry_run, topic_id
+        )
+
+    async def create_lesson(
+        self, payload: NewLessonIn, user_id: uuid.UUID, *, dry_run: bool
+    ) -> SaveOut:
+        """Add a lesson at the end of a topic, named after its title."""
+        course, documents, current = await self._begin()
+        locales = current.course.locales
+        topic_id = payload.topic_id
+        if topic_id not in current.topics:
+            raise NotFoundError(f"unknown topic: {topic_id}", code="topic_not_found")
+        if self._before_new_lesson is not None:
+            await self._before_new_lesson(course.owner_id)
+        lesson_id = unique_slug(
+            slugify(
+                text_of(_field(payload.lesson, "title"), current.course.default_locale),
+                fallback="lesson",
+            ),
+            current.lessons,
+        )
+        where = f"lesson:{lesson_id}"
+        body, texts = self._split(
+            {**_object(payload.lesson, where), "id": lesson_id}, locales, where
+        )
+        topic = copy.deepcopy(documents[topic_path(topic_id)])
+        topic["lessons"] = [*topic.get("lessons", []), lesson_id]
+        changes: Documents = {topic_path(topic_id): topic, lesson_path(topic_id, lesson_id): body}
+        changes |= {
+            lesson_i18n_path(topic_id, lesson_id, locale): texts[locale] for locale in locales
+        }
+        paths = _lesson_paths(topic_id, lesson_id, locales)
+        return await self._finish(
+            course, documents, changes, {where}, paths, user_id, dry_run, lesson_id
+        )
 
     async def save_lesson(
         self, lesson_id: str, payload: SaveLessonIn, user_id: uuid.UUID, *, dry_run: bool
     ) -> SaveOut:
-        """Change a lesson, or create it at the end of the topic named in the payload."""
+        """Change a lesson of the course."""
         course, documents, current = await self._begin()
+        if lesson_id not in current.lessons:
+            raise NotFoundError(f"unknown lesson: {lesson_id}", code="lesson_not_found")
         locales = current.course.locales
         where = f"lesson:{lesson_id}"
+        topic_id = current.lesson_topic[lesson_id]
+        paths = _lesson_paths(topic_id, lesson_id, locales)
+        self._check_base(payload.base_revision, documents, paths)
 
         body, texts = self._split(payload.lesson, locales, where)
         if body.get("id") != lesson_id:
-            raise _invalid(where, f"`id` must be {lesson_id!r}")
-        changes: Documents = {}
-        if lesson_id in current.lessons:
-            topic_id = current.lesson_topic[lesson_id]
-            paths = _lesson_paths(topic_id, lesson_id, locales)
-            self._check_base(payload.base_revision, documents, paths)
-        else:
-            topic_id = payload.topic_id or ""
-            if topic_id not in current.topics:
-                raise NotFoundError(f"unknown topic: {topic_id}", code="topic_not_found")
-            if self._before_new_lesson is not None:
-                await self._before_new_lesson(course.owner_id)
-            paths = _lesson_paths(topic_id, lesson_id, locales)
-            topic = copy.deepcopy(documents[topic_path(topic_id)])
-            topic["lessons"] = [*topic.get("lessons", []), lesson_id]
-            changes[topic_path(topic_id)] = topic
-
-        changes[lesson_path(topic_id, lesson_id)] = body
+            raise _invalid(where, "`id` cannot be changed")
+        changes: Documents = {lesson_path(topic_id, lesson_id): body}
         changes |= {
             lesson_i18n_path(topic_id, lesson_id, locale): texts[locale] for locale in locales
         }
-        return await self._finish(course, documents, changes, {where}, paths, user_id, dry_run)
+        return await self._finish(
+            course, documents, changes, {where}, paths, user_id, dry_run, lesson_id
+        )
 
     # ---------------------------------------------------------------------- helpers
 
@@ -323,8 +388,13 @@ class ContentEditor:
         paths: Sequence[str],
         user_id: uuid.UUID,
         dry_run: bool,
+        saved: str,
     ) -> SaveOut:
-        """Validate the content as it would be after the change; store it unless dry-running."""
+        """Validate the content as it would be after the change; store it unless dry-running.
+
+        `saved` is what the change is about: the course's address, or the name of a
+        topic or lesson in it.
+        """
         candidate = {**documents, **changes}
         try:
             # Loading and checking run generators and graders: CPU work, off the event
@@ -343,14 +413,10 @@ class ContentEditor:
         if dry_run:
             await self._session.rollback()
         else:
-            try:
-                await write_course_documents(self._session, course, changes, user_id)
-            except IdTaken as exc:
-                # Ids are global: this one names a topic or lesson of another course.
-                await self._session.rollback()
-                raise _invalid(f"{exc.kind}:{exc.key}", "this id is already in use") from exc
+            await write_course_documents(self._session, course, changes, user_id)
             await self._session.commit()
         return SaveOut(
+            id=saved if saved == self._course_id else within(self._course_id, saved),
             saved=not dry_run,
             revision=revision_of(candidate, paths),
             content_version=bundle.version,
