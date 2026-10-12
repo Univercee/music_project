@@ -6,13 +6,14 @@ import { RichText } from '@/music/text/RichText';
 import { useListHistoryQuery } from '@/shared/api/endpoints';
 import type { AttemptSummary } from '@/shared/api/types';
 import { useContentLocale } from '@/shared/lib/locale';
+import { useDate } from '@/shared/lib/useDate';
 import { Pager } from '@/shared/ui/Pager';
 import { Alert, Badge, Spinner } from '@/shared/ui/primitives';
 
 /** One finished test as a line: what it was, when, and how it went. */
 export function AttemptLine({ attempt, to }: { attempt: AttemptSummary; to: string }) {
-  const { t, i18n } = useTranslation('history');
-  const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
+  const { t } = useTranslation('history');
+  const date = useDate();
   return (
     <Link
       to={to}
@@ -23,7 +24,7 @@ export function AttemptLine({ attempt, to }: { attempt: AttemptSummary; to: stri
           <RichText text={attempt.title} hints="hover" />
         </span>
         <span className="block text-xs text-muted">
-          {[t(`kind.${attempt.kind}`), date.format(new Date(attempt.finishedAt))].join(' · ')}
+          {[t(`kind.${attempt.kind}`), date(attempt.finishedAt)].join(' · ')}
         </span>
       </span>
       <span className="font-semibold tabular-nums">{Math.round(attempt.score * 100)}%</span>

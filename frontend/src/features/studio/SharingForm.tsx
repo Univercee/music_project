@@ -7,15 +7,14 @@ import {
   useListStudentsQuery,
   useSetGrantsMutation,
 } from '@/shared/api/endpoints';
-import { errorCode } from '@/shared/api/errors';
 import type { Publication, PublicationIn } from '@/shared/api/types';
+import { useErrorMessage } from '@/shared/ui/ApiError';
 import { Button } from '@/shared/ui/Button';
 import { Alert, Card } from '@/shared/ui/primitives';
 
 import { PublicationPanel, type PublicationChoice } from './PublicationPanel';
 
 interface SharingFormProps {
-  kind: 'course' | 'lesson';
   /** The address of the course, or of the lesson that stands alone. */
   id: string;
   publication: Publication;
@@ -39,10 +38,11 @@ const sameSet = (one: string[], other: string[]) =>
  * while it is private. The author sets all of it on screen, and nothing reaches
  * anybody until they save: a tick or a switch made by mistake changes nothing.
  */
-export function SharingForm({ kind, id, publication, publish }: SharingFormProps) {
-  const { t } = useTranslation(['admin', 'common']);
+export function SharingForm({ id, publication, publish }: SharingFormProps) {
+  const { t } = useTranslation('admin');
+  const errorMessage = useErrorMessage();
   const students = useListStudentsQuery();
-  const grants = useGetGrantsQuery({ kind, id });
+  const grants = useGetGrantsQuery(id);
   const [setGrants] = useSetGrantsMutation();
   const [draft, setDraft] = useState<Draft>({});
   const [outcome, setOutcome] = useState<Outcome>({ status: 'idle' });
@@ -78,13 +78,9 @@ export function SharingForm({ kind, id, publication, publish }: SharingFormProps
       }
     }
     if (grantsChanged) {
-      const result = await setGrants({ kind, id, studentIds: current.studentIds });
+      const result = await setGrants({ id, studentIds: current.studentIds });
       if (failed(result)) {
-        const code = errorCode(result.error) ?? 'unknown';
-        setOutcome({
-          status: 'failed',
-          message: t(`common:errors.${code}`, { defaultValue: t('common:errors.unknown') }),
-        });
+        setOutcome({ status: 'failed', message: errorMessage(result.error) });
         return;
       }
     }

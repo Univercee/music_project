@@ -3,43 +3,17 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { HelpArticlePage, HelpEditPage, HelpIndexPage } from '@/pages/HelpPages';
 import type { HelpArticle, HelpIndex } from '@/shared/api/types';
 import { renderWithMusic } from '@/test/harness';
+import { type Route, refuse, serve } from '@/test/server';
 
 import { createStore } from './store';
 
-type Route = unknown | ((body: unknown, url: URL) => unknown);
-
-function serve(routes: Record<string, Route>) {
-  const calls: { key: string; body: unknown }[] = [];
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (request: Request) => {
-      const url = new URL(request.url);
-      const key = `${request.method} ${url.pathname.replace('/api/v1', '')}`;
-      const body = request.method === 'GET' ? null : await request.clone().json().catch(() => null);
-      calls.push({ key: key + url.search, body });
-      const route = routes[key];
-      if (route === undefined) {
-        return Response.json({ error: { code: 'help_not_found', message: '' } }, { status: 404 });
-      }
-      const answer =
-        typeof route === 'function' ? (route as (b: unknown, u: URL) => unknown)(body, url) : route;
-      if (answer instanceof Response) return answer;
-      return answer === null ? new Response(null, { status: 204 }) : Response.json(answer);
-    }),
-  );
-  return calls;
-}
-
-const refuse = (status: number, code: string) =>
-  Response.json({ error: { code, message: code } }, { status });
-
 function show(path: string, routes: Record<string, Route>) {
-  const calls = serve(routes);
+  const calls = serveWith(routes);
   const router = createMemoryRouter(
     [
       { path: '/help', element: <HelpIndexPage /> },
@@ -82,7 +56,6 @@ const article: HelpArticle = {
   canEdit: false,
 };
 
-beforeEach(() => vi.spyOn(window, 'confirm').mockReturnValue(true));
 afterEach(() => vi.unstubAllGlobals());
 
 describe('the table of contents', () => {
@@ -288,15 +261,18 @@ describe('the editor', () => {
       routes({ 'DELETE /help/hub/en': null, 'DELETE /help/hub': null }),
     );
     await user.click(await screen.findByRole('button', { name: 'Delete this translation' }));
-    expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining('other languages stay'));
+    const question = within(screen.getByRole('alertdialog', { name: /other languages stay/ }));
+    expect(calls.some((call) => call.key.startsWith('DELETE'))).toBe(false);
+    await user.click(question.getByRole('button', { name: 'Delete this translation' }));
     await waitFor(() => expect(where(router)).toBe('/help/hub'));
     expect(calls.map((call) => call.key)).toContain('DELETE /help/hub/en');
   });
 
   it('deletes nothing when the editor thinks again', async () => {
-    vi.mocked(window.confirm).mockReturnValue(false);
     const { calls, user } = show('/help/hub/edit?lang=en', routes({ 'DELETE /help/hub': null }));
     await user.click(await screen.findByRole('button', { name: 'Delete the article' }));
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
     expect(calls.some((call) => call.key.startsWith('DELETE'))).toBe(false);
   });
 
@@ -306,6 +282,11 @@ describe('the editor', () => {
       routes({ 'DELETE /help/hub': null }),
     );
     await user.click(await screen.findByRole('button', { name: 'Delete the article' }));
+    await user.click(
+      within(screen.getByRole('alertdialog', { name: /every language/ })).getByRole('button', {
+        name: 'Delete the article',
+      }),
+    );
     await waitFor(() => expect(where(router)).toBe('/help'));
     expect(calls.map((call) => call.key)).toContain('DELETE /help/hub');
   });
@@ -325,3 +306,7 @@ describe('the editor', () => {
     expect(await screen.findByText('You do not have the permission this needs.')).toBeVisible();
   });
 });
+
+function serveWith(routes: Record<string, Route>) {
+  return serve(routes, 'help_not_found');
+}

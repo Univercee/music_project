@@ -1099,6 +1099,8 @@ async def test_the_previous_release_gets_a_handle_for_every_account_back(
 # --------------------------------- 0014: invitations work once; the roles do not overlap
 
 HANDLE_WITH_PASSWORD = "0013"
+# Invitations work once, and still count how often they were used.
+SINGLE_USE = "0014"
 
 
 async def person(engine: AsyncEngine, name: str, role: str) -> uuid.UUID:
@@ -1172,7 +1174,7 @@ async def test_invitations_get_a_week_and_links_follow_the_roles(
                 {"id": uuid.uuid4(), "course": course, "reader": reader},
             )
 
-    await migrate("head")
+    await migrate(SINGLE_USE)
     async with engine.connect() as connection:
         invites = {
             row[0]: (row[1], row[2])
@@ -1223,3 +1225,87 @@ async def test_invitations_get_a_week_and_links_follow_the_roles(
             ),
             {"owner": teacher},
         )
+
+
+# ------------------------- 0015: who accepted an invitation; the official account's name
+
+
+async def test_a_used_invitation_stays_spent_and_says_so_differently(
+    scratch: tuple[AsyncEngine, Migrate],
+) -> None:
+    engine, migrate = scratch
+    await migrate(SINGLE_USE)
+    teacher = await person(engine, "teacher", "teacher")
+    async with engine.begin() as connection:
+        for code, uses in (("fresh", 0), ("used", 1), ("many", 3)):
+            await connection.execute(
+                text(
+                    "INSERT INTO teacher_invites (code, teacher_id, created_at, expires_at, uses) "
+                    "VALUES (:code, :owner, now(), now() + interval '7 days', :uses)"
+                ),
+                {"code": code, "owner": teacher, "uses": uses},
+            )
+
+    async def state(column: str) -> dict[str, object]:
+        async with engine.connect() as connection:
+            rows = await connection.execute(text(f"SELECT code, {column} FROM teacher_invites"))
+            return dict(rows.all())
+
+    await migrate("head")
+    assert await state("accepted_at IS NOT NULL") == {"fresh": False, "used": True, "many": True}
+    # Who it was is not known for those: the count never said.
+    assert set((await state("accepted_by")).values()) == {None}
+    assert "uses" not in await columns(engine, "teacher_invites")
+
+    # An account that accepted an invitation and is then removed leaves it spent.
+    student = await person(engine, "student", "student")
+    async with engine.begin() as connection:
+        await connection.execute(
+            text(
+                "UPDATE teacher_invites SET accepted_at = now(), accepted_by = :student "
+                "WHERE code = 'fresh'"
+            ),
+            {"student": student},
+        )
+        await connection.execute(text("DELETE FROM users WHERE id = :id"), {"id": student})
+    assert (await state("accepted_at IS NOT NULL"))["fresh"] is True
+    assert (await state("accepted_by"))["fresh"] is None
+
+    # The release before gets its count back: once for whatever was accepted.
+    await migrate(f"-{SINGLE_USE}")
+    assert await state("uses") == {"fresh": 1, "used": 1, "many": 1}
+
+
+@pytest.mark.parametrize(
+    ("named", "product", "expected"),
+    [
+        ("FiftyMinutesLearn", None, "ProjectMusic"),
+        ("FiftyMinutesLearn", "Solfeggio School", "Solfeggio School"),
+        # A name somebody gave the account is the account's own.
+        ("Anna's School", "Solfeggio School", "Anna's School"),
+    ],
+)
+async def test_the_official_account_gets_the_products_name_once(
+    scratch: tuple[AsyncEngine, Migrate],
+    monkeypatch: pytest.MonkeyPatch,
+    named: str,
+    product: str | None,
+    expected: str,
+) -> None:
+    engine, migrate = scratch
+    await migrate(SINGLE_USE)
+    async with engine.begin() as connection:
+        await connection.execute(
+            text("UPDATE users SET display_name = :name WHERE id = :id"),
+            {"name": named, "id": OFFICIAL},
+        )
+    if product is None:
+        monkeypatch.delenv("FML_APP_NAME", raising=False)
+    else:
+        monkeypatch.setenv("FML_APP_NAME", product)
+    await migrate("head")
+    async with engine.connect() as connection:
+        name = await connection.scalar(
+            text("SELECT display_name FROM users WHERE id = :id"), {"id": OFFICIAL}
+        )
+    assert name == expected

@@ -8,9 +8,9 @@ import {
   useListInboxQuery,
   usePreviewInviteQuery,
 } from '@/shared/api/endpoints';
-import { errorCode } from '@/shared/api/errors';
 import { cn } from '@/shared/lib/cn';
 import { useContentLocale } from '@/shared/lib/locale';
+import { ApiError } from '@/shared/ui/ApiError';
 import { Button } from '@/shared/ui/Button';
 import { Alert, Card, PageTitle, Spinner } from '@/shared/ui/primitives';
 
@@ -100,11 +100,7 @@ export function JoinPage() {
     <Card className="mx-auto max-w-md space-y-4">
       <h1 className="text-2xl font-bold">{t('join.title')}</h1>
       {failure ? (
-        <Alert tone="bad" live>
-          {t(`common:errors.${errorCode(failure) ?? 'unknown'}`, {
-            defaultValue: t('common:errors.unknown'),
-          })}
-        </Alert>
+        <ApiError error={failure} />
       ) : !preview.data ? (
         <Spinner label={t('common:loading')} />
       ) : joined ? (

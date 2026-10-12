@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
+import { Checkbox } from '@/shared/ui/primitives';
 import type { Student } from '@/shared/api/types';
 
 interface AccessPanelProps {
@@ -33,17 +34,13 @@ export function AccessPanel({ students, value, onChange, disabled }: AccessPanel
       {students.length === 0 ? <p className="text-muted">{t('access.none')}</p> : null}
       <fieldset disabled={disabled} className="space-y-2">
         {students.map((student) => (
-          <label key={student.id} className="flex items-center gap-3">
-            <input
-              type="checkbox"
-              checked={granted.has(student.id)}
-              onChange={(event) => toggle(student.id, event.target.checked)}
-              className="size-4 accent-brand"
-            />
-            <span>
-              {student.name} <span className="text-xs text-muted">{student.email}</span>
-            </span>
-          </label>
+          <Checkbox
+            key={student.id}
+            checked={granted.has(student.id)}
+            onChange={(event) => toggle(student.id, event.target.checked)}
+            label={student.name}
+            hint={student.email}
+          />
         ))}
       </fieldset>
     </section>

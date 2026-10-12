@@ -1,7 +1,7 @@
 {
   "name": "@fml/ui",
   "private": true,
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Harmonic Solfeggio UI kit: tokens, components and a page that shows them all.",
   "type": "module",
   "engines": {

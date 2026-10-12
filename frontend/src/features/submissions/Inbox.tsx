@@ -9,19 +9,14 @@ import {
   useListInboxQuery,
   useReviewInboxItemMutation,
 } from '@/shared/api/endpoints';
-import { errorCode } from '@/shared/api/errors';
 import type { InboxItem } from '@/shared/api/types';
 import { cn } from '@/shared/lib/cn';
 import { useContentLocale } from '@/shared/lib/locale';
+import { useDate } from '@/shared/lib/useDate';
+import { ApiError } from '@/shared/ui/ApiError';
 import { Button } from '@/shared/ui/Button';
 import { Pager } from '@/shared/ui/Pager';
-import { Alert, Badge, Card, Spinner } from '@/shared/ui/primitives';
-
-function useDate() {
-  const { i18n } = useTranslation();
-  const format = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
-  return (iso: string) => format.format(new Date(iso));
-}
+import { Alert, Badge, Card, Checkbox, Spinner, TextArea } from '@/shared/ui/primitives';
 
 function InboxLine({ item }: { item: InboxItem }) {
   const { t } = useTranslation(['teaching', 'history']);
@@ -73,18 +68,14 @@ export function Inbox() {
     <section aria-label={t('inbox.title')}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted">{t('inbox.waiting', { count: inbox.data.unreviewed })}</p>
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={waitingOnly}
-            onChange={(event) => {
-              setWaitingOnly(event.target.checked);
-              setCursors([]);
-            }}
-            className="size-4 accent-brand"
-          />
-          {t('inbox.waitingOnly')}
-        </label>
+        <Checkbox
+          checked={waitingOnly}
+          onChange={(event) => {
+            setWaitingOnly(event.target.checked);
+            setCursors([]);
+          }}
+          label={t('inbox.waitingOnly')}
+        />
       </div>
       {items.length === 0 ? <Alert>{t(waitingOnly ? 'inbox.noneWaiting' : 'inbox.none')}</Alert> : null}
       <ul className="space-y-2">
@@ -110,21 +101,17 @@ function ReviewForm({ item }: { item: InboxItem }) {
   const lang = useContentLocale();
   const [review, reviewing] = useReviewInboxItemMutation();
   const [comment, setComment] = useState(item.comment ?? '');
-  const code = reviewing.error ? (errorCode(reviewing.error) ?? 'unknown') : null;
 
   return (
     <Card className="space-y-3" role="region" aria-label={t('inbox.review')}>
       <h2 className="text-lg font-semibold">{t('inbox.review')}</h2>
-      <label className="block space-y-1">
-        <span className="text-sm font-medium">{t('inbox.comment')}</span>
-        <textarea
-          value={comment}
-          maxLength={4000}
-          rows={3}
-          onChange={(event) => setComment(event.target.value)}
-          className="w-full rounded-lg border border-line bg-surface px-3 py-2"
-        />
-      </label>
+      <TextArea
+        label={t('inbox.comment')}
+        value={comment}
+        maxLength={4000}
+        rows={3}
+        onChange={(event) => setComment(event.target.value)}
+      />
       <div className="flex flex-wrap items-center gap-3">
         <Button
           disabled={reviewing.isLoading}
@@ -147,11 +134,7 @@ function ReviewForm({ item }: { item: InboxItem }) {
           </span>
         ) : null}
       </div>
-      {code ? (
-        <Alert tone="bad" live>
-          {t(`common:errors.${code}`, { defaultValue: t('common:errors.unknown') })}
-        </Alert>
-      ) : null}
+      <ApiError error={reviewing.error} />
     </Card>
   );
 }

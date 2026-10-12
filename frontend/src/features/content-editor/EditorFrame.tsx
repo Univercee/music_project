@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next';
 import { useBlocker } from 'react-router';
 
+import { useConfirm } from '@/shared/ui/confirm';
 import { errorCode, errorDetails } from '@/shared/api/errors';
 import type { EditorProblem, SaveOut } from '@/shared/api/types';
 import { cn } from '@/shared/lib/cn';
@@ -134,11 +135,20 @@ export function EditorFrame<Draft>({
     guard.current = guarded;
   }, [guarded]);
   const blocker = useBlocker(useCallback(() => guard.current, []));
+  const [ask, question] = useConfirm();
+  const leaving = blocker.state === 'blocked';
   useEffect(() => {
-    if (blocker.state !== 'blocked') return;
-    if (window.confirm(t('status.confirmLeave'))) blocker.proceed();
-    else blocker.reset();
-  }, [blocker, t]);
+    if (!leaving) return;
+    ask({
+      title: t('status.confirmLeave'),
+      confirmLabel: t('status.leave'),
+      onConfirm: () => blocker.proceed?.(),
+      onCancel: () => blocker.reset?.(),
+    });
+    // Asked once for each time the way out is blocked, not for each new identity of
+    // what the router hands over.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [leaving]);
   useEffect(() => {
     if (saved !== null) onSaved?.(saved.draft, saved.result);
     // Only a new save should trigger this, not a new callback identity.
@@ -153,6 +163,7 @@ export function EditorFrame<Draft>({
 
   return (
     <ValidityProvider value={reportValidity}>
+      {question}
       <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <h1 className="text-2xl font-bold tracking-tight">{heading}</h1>
         {toolbar}

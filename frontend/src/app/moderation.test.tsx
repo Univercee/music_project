@@ -10,58 +10,11 @@ import { MODERATORS } from '@/shared/lib/roles';
 import { ReportButton } from '@/features/moderation/ReportButton';
 import { PublicationPanel } from '@/features/studio/PublicationPanel';
 import { ModerationPage } from '@/pages/ModerationPage';
-import { sessionStarted } from '@/shared/api/sessionSlice';
 import type { ModeratedUser, ModerationCase, Permission, Role } from '@/shared/api/types';
+import { type Route, refuse, serve } from '@/test/server';
+import { signedIn } from '@/test/session';
 
 import { AppShell } from './AppShell';
-import { createStore } from './store';
-
-function signedIn(role: Role, permissions: Permission[] = []) {
-  const store = createStore(undefined);
-  store.dispatch(
-    sessionStarted({
-      accessToken: 't',
-      expiresIn: 900,
-      user: {
-        id: 'me',
-        email: 'me@example.com',
-        displayName: 'Me',
-        handle: 'me',
-        locale: 'en',
-        role,
-        permissions,
-        settings: {},
-      },
-    }),
-  );
-  return store;
-}
-
-type Route = unknown | ((body: unknown, url: URL) => unknown);
-
-function serve(routes: Record<string, Route>) {
-  const calls: { key: string; body: unknown }[] = [];
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (request: Request) => {
-      const url = new URL(request.url);
-      const key = `${request.method} ${url.pathname.replace('/api/v1', '')}`;
-      const body = request.method === 'GET' ? null : await request.clone().json().catch(() => null);
-      calls.push({ key: key + url.search, body });
-      const route = routes[key];
-      if (route === undefined) {
-        return Response.json({ error: { code: 'not_found', message: '' } }, { status: 404 });
-      }
-      const answer =
-        typeof route === 'function' ? (route as (b: unknown, u: URL) => unknown)(body, url) : route;
-      return answer instanceof Response ? answer : Response.json(answer);
-    }),
-  );
-  return calls;
-}
-
-const refuse = (status: number, code: string) =>
-  Response.json({ error: { code, message: code } }, { status });
 
 const aCase = (overrides: Partial<ModerationCase> = {}): ModerationCase => ({
   id: 'case-1',

@@ -45,11 +45,14 @@ describe('the sections of the application', () => {
   it('own the pages under them', () => {
     const at = (role: Role, pathname: string) => activeSection(sectionsFor(role), pathname);
     expect(at('student', '/')).toBe('hub');
-    expect(at('student', '/courses/c1')).toBe('hub');
-    expect(at('student', '/lessons/l1/test')).toBe('hub');
-    expect(at('student', '/topics/t1/check')).toBe('hub');
+    // A course and what is in it are at their author's address: part of the hub.
+    expect(at('student', '/anna/solfeggio')).toBe('hub');
+    expect(at('student', '/anna/solfeggio/intervals/test')).toBe('hub');
+    expect(at('student', '/anna/solfeggio/topics/basics/check')).toBe('hub');
+    expect(at('teacher', '/anna/-/triads')).toBe('hub');
+    expect(at('admin', '/anna/solfeggio')).toBe('hub');
     expect(at('student', '/history/a1')).toBe('history');
-    expect(at('teacher', '/studio/courses/c1/lessons/l1')).toBe('studio');
+    expect(at('teacher', '/studio/anna/solfeggio/lessons/intervals')).toBe('studio');
     expect(at('teacher', '/teaching/inbox')).toBe('students');
     expect(at('admin', '/moderation')).toBe('moderation');
     expect(at('root', '/access')).toBe('access');

@@ -158,8 +158,15 @@ app             store, роутер, i18n, связывание слоёв
 | Файл | Что даёт приложению | Компоненты кита |
 |---|---|---|
 | `Button.tsx` | `Button` (`primary`, `secondary`, `ghost`, `sound`), `linkButton()` — классы ссылки-действия | `Button` |
-| `primitives.tsx` | `Card`, `Alert`, `Badge`, `Spinner`, `ProgressBar`, `TextField`, `SearchField`, `Select`, `Table`, `PageTitle` | `Card`, `Alert`, `Chip`, `Spinner`, `Progress`, `TextField`, `SearchField`, `Select`, `DataTable` |
+| `primitives.tsx` | `Card`, `Alert`, `Badge`, `Spinner`, `ProgressBar`, `TextField`, `TextArea`, `Checkbox`, `Radio`, `SearchField`, `Select`, `Table`, `PageTitle` | `Card`, `Alert`, `Chip`, `Spinner`, `Progress`, `TextField`, `TextArea`, `Checkbox`, `Radio`, `SearchField`, `Select`, `DataTable` |
+| `confirm.tsx` | `useConfirm()` — спросить перед действием, о котором можно пожалеть | `ConfirmDialog` |
+| `ApiError.tsx` | `ApiError`, `useErrorMessage()` — отказ сервера словами, по коду ошибки | `Alert` |
 | `shell.tsx` | `TopBar`, `BottomTabBar`, `SideNav`, `Icon`, `useDevice()` | одноимённые |
+
+Системные диалоги браузера (`window.confirm`) не используются: вопрос задаёт `useConfirm`.
+Даты пишет один хук — `shared/lib/useDate`. Тесты страниц играют сервер таблицей
+маршрутов из `src/test/server.ts` (`serve`, `refuse`), вошедшую учётную запись даёт
+`src/test/session.ts`.
 
 Имена и варианты в `shared/ui` — словарь приложения («вторичное действие», «плохо»), а не
 кита: страницы не меняются, когда меняется кит. Правило ESLint запрещает импорт `@fml/ui`

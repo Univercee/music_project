@@ -11,7 +11,7 @@ import { errorCode } from '@/shared/api/errors';
 import { useContentLocale } from '@/shared/lib/locale';
 import { homeFor } from '@/shared/lib/roles';
 import { Button } from '@/shared/ui/Button';
-import { Alert, Card, TextField } from '@/shared/ui/primitives';
+import { Alert, Card, Radio, TextField } from '@/shared/ui/primitives';
 
 const ROLES = ['student', 'teacher'] as const;
 type ChosenRole = (typeof ROLES)[number];
@@ -101,19 +101,14 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           <fieldset className="space-y-2">
             <legend className="mb-1 text-sm font-medium">{t('auth.role.title')}</legend>
             {ROLES.map((option) => (
-              <label key={option} className="flex items-start gap-3">
-                <input
-                  type="radio"
-                  name="role"
-                  checked={role === option}
-                  onChange={() => setRole(option)}
-                  className="mt-1 size-4 accent-brand"
-                />
-                <span>
-                  <span className="font-medium">{t(`roles.${option}`)}</span>
-                  <span className="block text-sm text-muted">{t(`auth.role.${option}`)}</span>
-                </span>
-              </label>
+              <Radio
+                key={option}
+                name="role"
+                checked={role === option}
+                onChange={() => setRole(option)}
+                label={t(`roles.${option}`)}
+                hint={t(`auth.role.${option}`)}
+              />
             ))}
           </fieldset>
         ) : null}

@@ -148,7 +148,7 @@ async def verify_email(
     except AppError:
         # Switched off or blocked meanwhile: confirmed, and told why at sign-in.
         return VerifiedOut(session=None)
-    _set_refresh_cookie(response, await service.issue_refresh_token(user.id), settings)
+    _set_refresh_cookie(response, await service.sessions.issue(user.id), settings)
     return VerifiedOut(session=_session(user, settings))
 
 
@@ -164,7 +164,7 @@ async def login(
     data: LoginIn, response: Response, service: AuthServiceDep, settings: SettingsDep
 ) -> SessionOut:
     user = await service.authenticate(data.email, data.password)
-    _set_refresh_cookie(response, await service.issue_refresh_token(user.id), settings)
+    _set_refresh_cookie(response, await service.sessions.issue(user.id), settings)
     return _session(user, settings)
 
 
@@ -177,7 +177,7 @@ async def refresh(
     token = request.cookies.get(REFRESH_COOKIE)
     if not token:
         raise UnauthorizedError("no session", code="invalid_refresh_token")
-    user, new_token = await service.rotate_refresh_token(token)
+    user, new_token = await service.refresh(token)
     _set_refresh_cookie(response, new_token, settings)
     return _session(user, settings)
 
@@ -189,7 +189,7 @@ async def logout(
     _require_same_origin(request, settings)
     token = request.cookies.get(REFRESH_COOKIE)
     if token:
-        await service.revoke_refresh_token(token)
+        await service.sessions.revoke(token)
     _clear_refresh_cookie(response, settings)
 
 

@@ -152,16 +152,16 @@ test('the editor warns before unsaved changes are lost', async ({ page }) => {
   await page.getByLabel('Title (EN)').fill('Notes on the staff, reworded');
   await expect(page.getByTestId('draft-state')).toHaveText('There are unsaved changes');
 
-  let asked = 0;
-  page.on('dialog', (dialog) => {
-    asked += 1;
-    void (asked === 1 ? dialog.dismiss() : dialog.accept());
-  });
+  // Leaving is asked about, in the page itself: first the answer is no...
+  const question = page.getByRole('alertdialog', { name: /unsaved changes/ });
   await page.getByRole('link', { name: 'Course settings' }).click();
+  await question.getByRole('button', { name: 'Cancel' }).click();
+  await expect(question).toHaveCount(0);
   await expect(page.getByLabel('Title (EN)')).toHaveValue('Notes on the staff, reworded'); // stayed
+  // ...then yes.
   await page.getByRole('link', { name: 'Course settings' }).click();
+  await question.getByRole('button', { name: 'Leave without saving' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Course settings' })).toBeVisible();
-  expect(asked).toBe(2);
 
   // Nothing was saved: the lesson still has its title.
   await page.getByRole('link', { name: 'Notes on the staff' }).click();

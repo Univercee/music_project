@@ -55,8 +55,9 @@ async def seed_content(
         if await current_revision(session) is None or not await read_glossaries(session):
             await write_glossaries(session, glossary_documents(documents))
         elif await read_glossaries(session) != glossary_documents(documents):
-            # Not replaced here: replicas of the previous release may still be
-            # serving, and they must be able to read what is stored.
+            # Not replaced here: a term that is gone from the files may still be used
+            # by somebody's lesson, and `content_sync glossary` checks that before it
+            # writes. A start-up must not break what authors wrote.
             logger.warning(
                 "the stored glossaries differ from this release's: run "
                 "`python -m scripts.content_sync glossary` once every replica is updated"

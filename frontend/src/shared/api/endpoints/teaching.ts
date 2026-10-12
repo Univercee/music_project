@@ -8,13 +8,6 @@ import type {
   Student,
   Teacher,
 } from '../types';
-/** A private course or standalone lesson that its author shares with students. */
-interface Shared {
-  kind: 'course' | 'lesson';
-  /** Its address: `author/course`, or `author/-/lesson`. */
-  id: string;
-}
-
 export const teachingApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getShared: build.query<CatalogItem[], string>({
@@ -59,11 +52,12 @@ export const teachingApi = baseApi.injectEndpoints({
       query: (id) => ({ url: `/me/teachers/${id}`, method: 'DELETE' }),
       invalidatesTags: ['Teaching', 'Content'],
     }),
-    getGrants: build.query<Grants, Shared>({
-      query: ({ id }) => `/teaching/grants/${id}`,
+    // What is shared is named by its address: `author/course`, or `author/-/lesson`.
+    getGrants: build.query<Grants, string>({
+      query: (id) => `/teaching/grants/${id}`,
       providesTags: ['Teaching'],
     }),
-    setGrants: build.mutation<Grants, Shared & { studentIds: string[] }>({
+    setGrants: build.mutation<Grants, { id: string; studentIds: string[] }>({
       query: ({ id, studentIds }) => ({
         url: `/teaching/grants/${id}`,
         method: 'PUT',

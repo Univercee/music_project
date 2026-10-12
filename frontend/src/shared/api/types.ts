@@ -41,9 +41,7 @@ export type CatalogPage = Schemas['CatalogPageOut'];
 export type TopicOut = Schemas['TopicOut'];
 export type LessonSummary = Schemas['LessonSummary'];
 export type LessonOut = Schemas['LessonOut'];
-export type StepOut = LessonOut['steps'][number];
 export type TheoryStep = Schemas['TheoryStepOut'];
-export type PracticeStep = Schemas['PracticeStepOut'];
 export type Block = TheoryStep['blocks'][number];
 
 export type ProgressOut = Schemas['ProgressOut'];

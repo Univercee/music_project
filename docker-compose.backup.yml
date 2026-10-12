@@ -25,9 +25,9 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD:-fml}
       PGDATABASE: ${POSTGRES_DB:-fml}
       # Where the copies go. S3_URL is the address of the storage when it is not
-      # Amazon's; the bucket must exist. (S3_BACKET is read too: an early spelling.)
+      # Amazon's; the bucket must exist.
       S3_URL: ${S3_URL:-}
-      S3_BUCKET: ${S3_BUCKET:-${S3_BACKET:-}}
+      S3_BUCKET: ${S3_BUCKET:-}
       S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
       S3_SECRET_KEY: ${S3_SECRET_KEY:-}
       S3_REGION: ${S3_REGION:-us-east-1}

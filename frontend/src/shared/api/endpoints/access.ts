@@ -6,37 +6,6 @@ import type {
   Permission,
   Role,
 } from '../types';
-interface AccountLifecycle {
-  dispatch: (action: never) => unknown;
-  getState: () => unknown;
-  queryFulfilled: Promise<unknown>;
-}
-
-/** Apply a change to an account wherever it is listed, undoing it if the request fails. */
-async function patchAccount(
-  id: string,
-  change: Partial<AccountOut>,
-  { dispatch, getState, queryFulfilled }: AccountLifecycle,
-): Promise<void> {
-  const send = dispatch as (action: unknown) => { undo: () => void };
-  const lists = accessApi.util.selectInvalidatedBy(getState() as never, ['Accounts']);
-  const patches = lists
-    .filter((entry) => entry.endpointName === 'listAccounts')
-    .map((entry) =>
-      send(
-        accessApi.util.updateQueryData('listAccounts', entry.originalArgs as never, (page) => {
-          const account = page.items.find((item) => item.id === id);
-          if (account) Object.assign(account, change);
-        }),
-      ),
-    );
-  try {
-    await queryFulfilled;
-  } catch {
-    for (const patch of patches) patch.undo();
-  }
-}
-
 export const accessApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     listAccounts: build.query<
@@ -55,7 +24,24 @@ export const accessApi = baseApi.injectEndpoints({
         body: { permissions },
       }),
       invalidatesTags: ['Accounts'],
-      onQueryStarted: ({ id, permissions }, lifecycle) => patchAccount(id, { permissions }, lifecycle),
+      async onQueryStarted({ id, permissions }, { dispatch, getState, queryFulfilled }) {
+        const patches = accessApi.util
+          .selectInvalidatedBy(getState(), ['Accounts'])
+          .filter((entry) => entry.endpointName === 'listAccounts')
+          .map((entry) =>
+            dispatch(
+              accessApi.util.updateQueryData('listAccounts', entry.originalArgs, (page) => {
+                const account = page.items.find((item) => item.id === id);
+                if (account) account.permissions = permissions;
+              }),
+            ),
+          );
+        try {
+          await queryFulfilled;
+        } catch {
+          for (const patch of patches) patch.undo();
+        }
+      },
     }),
   }),
 });

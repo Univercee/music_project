@@ -125,8 +125,6 @@ export interface WithOutbox {
   outbox: OutboxState;
 }
 
-export const selectOutboxItems = (state: WithOutbox) => state.outbox.items;
-
 export function selectNextItem(state: WithOutbox): OutboxItem | undefined {
   return state.outbox.items.find((item) => item.status !== 'sending');
 }

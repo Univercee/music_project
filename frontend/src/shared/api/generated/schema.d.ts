@@ -3228,12 +3228,6 @@ export interface components {
              */
             role: "student" | "teacher" | "admin" | "root";
             /**
-             * Roles
-             * @deprecated
-             * @description The role as a list; use `role`. Kept for one release
-             */
-            roles: ("student" | "teacher" | "admin" | "root")[];
-            /**
              * Permissions
              * @description What this account may decide as an admin. Root holds every permission
              */

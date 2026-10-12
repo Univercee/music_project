@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useLeaveTeacherMutation, useListMyTeachersQuery } from '@/shared/api/endpoints';
 import { Button } from '@/shared/ui/Button';
+import { useConfirm } from '@/shared/ui/confirm';
 import { Card } from '@/shared/ui/primitives';
 
 /** The teachers an account is a student of, and the way to stop being one. */
@@ -9,6 +10,7 @@ export function MyTeachers() {
   const { t } = useTranslation('teaching');
   const teachers = useListMyTeachersQuery();
   const [leave, leaving] = useLeaveTeacherMutation();
+  const [ask, question] = useConfirm();
   if (!teachers.data) return null;
 
   return (
@@ -28,17 +30,20 @@ export function MyTeachers() {
               variant="ghost"
               size="sm"
               disabled={leaving.isLoading}
-              onClick={() => {
-                if (window.confirm(t('teachers.confirmLeave', { name: teacher.name }))) {
-                  void leave(teacher.id);
-                }
-              }}
+              onClick={() =>
+                ask({
+                  title: t('teachers.confirmLeave', { name: teacher.name }),
+                  confirmLabel: t('teachers.leave'),
+                  onConfirm: () => void leave(teacher.id),
+                })
+              }
             >
               {t('teachers.leave')}
             </Button>
           </li>
         ))}
       </ul>
+      {question}
     </Card>
   );
 }

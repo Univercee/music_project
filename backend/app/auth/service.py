@@ -1,4 +1,7 @@
-"""Account and session use cases."""
+"""Account use cases: registration, confirmation, signing in, roles and permissions.
+
+The sessions themselves (refresh tokens) are in sessions.py.
+"""
 
 from __future__ import annotations
 
@@ -21,11 +24,11 @@ from app.auth.models import (
     UNUSABLE_PASSWORD,
     AdminPermission,
     EmailVerification,
-    RefreshToken,
     User,
 )
 from app.auth.permissions import PERMISSIONS
 from app.auth.schemas import RegisterIn, UserPatch
+from app.auth.sessions import Sessions
 from app.core import metrics
 from app.core.authz import ROLE_ADMIN, ROLE_ROOT, ROLE_STUDENT, ROLE_TEACHER, ROLES
 from app.core.config import Settings
@@ -43,7 +46,6 @@ from app.core.security import (
     hash_password,
     hash_password_async,
     hash_refresh_token,
-    new_refresh_token,
     verify_password_async,
 )
 
@@ -53,7 +55,6 @@ logger = logging.getLogger(__name__)
 # addresses are registered.
 _DUMMY_HASH = hash_password("timing-equaliser")
 _MAX_SETTINGS_BYTES = 8_192
-_REUSE_GRACE = timedelta(seconds=20)
 # How many handles are made from a name before giving up, when others take them first.
 _HANDLE_TRIES = 8
 # Roles that can be given and taken; `root` is created once, at start-up, and stays.
@@ -65,6 +66,7 @@ class AuthService:
         self._session = session
         self._settings = settings
         self._mailer = mailer
+        self.sessions = Sessions(session, settings)
 
     # ------------------------------------------------------------------- accounts
 
@@ -380,7 +382,7 @@ class AuthService:
     async def require_confirmation_again(self, user: User) -> None:
         """Close the account until its address is confirmed anew, and mail the link."""
         user.email_verified_at = None
-        await self.delete_sessions(user.id)
+        await self.sessions.delete_all(user.id)
         await self.send_verification(user)
 
     # -------------------------------------------------------------------------- roles
@@ -473,83 +475,15 @@ class AuthService:
         """Switch an account off (and end every session of it) or back on."""
         user.disabled_at = utcnow() if disabled else None
         if disabled:
-            await self.delete_sessions(user.id)
+            await self.sessions.delete_all(user.id)
         await self._session.commit()
 
-    # ----------------------------------------------------------------- refresh tokens
+    # ----------------------------------------------------------------------- sessions
 
-    async def issue_refresh_token(self, user_id: uuid.UUID) -> str:
-        token = new_refresh_token()
-        self._session.add(
-            RefreshToken(
-                user_id=user_id,
-                token_hash=hash_refresh_token(token),
-                expires_at=utcnow() + timedelta(days=self._settings.refresh_token_ttl_days),
-            )
-        )
-        await self._session.commit()
-        return token
-
-    async def rotate_refresh_token(self, token: str) -> tuple[User, str]:
-        """Exchange a refresh token for a new one. Each token works exactly once.
-
-        The update is atomic, so two replicas racing on the same token cannot both
-        succeed. A token presented again long after it was used means it leaked or
-        was replayed: every session of that user is revoked. Within the grace period
-        it is just two browser tabs refreshing at once; the loser retries with the
-        cookie the winner received.
-        """
-        token_hash = hash_refresh_token(token)
-        now = utcnow()
-        user_id = await self._session.scalar(
-            update(RefreshToken)
-            .where(
-                RefreshToken.token_hash == token_hash,
-                RefreshToken.revoked_at.is_(None),
-                RefreshToken.expires_at > now,
-            )
-            .values(revoked_at=now)
-            .returning(RefreshToken.user_id)
-        )
-        if user_id is None:
-            used = await self._session.scalar(
-                select(RefreshToken).where(
-                    RefreshToken.token_hash == token_hash, RefreshToken.revoked_at.is_not(None)
-                )
-            )
-            replayed = (
-                used is not None
-                and used.revoked_at is not None
-                and now - used.revoked_at > _REUSE_GRACE
-            )
-            if used is not None and replayed:
-                await self._revoke_all(used.user_id)
-            await self._session.commit()
-            raise UnauthorizedError("session expired, sign in again", code="invalid_refresh_token")
-        user = await self.get_user(user_id)
-        return user, await self.issue_refresh_token(user_id)
-
-    async def revoke_refresh_token(self, token: str) -> None:
-        await self._session.execute(
-            update(RefreshToken)
-            .where(
-                RefreshToken.token_hash == hash_refresh_token(token),
-                RefreshToken.revoked_at.is_(None),
-            )
-            .values(revoked_at=utcnow())
-        )
-        await self._session.commit()
-
-    async def delete_sessions(self, user_id: uuid.UUID) -> None:
-        """End every session of the account: no refresh token of it survives. Does not commit."""
-        await self._session.execute(delete(RefreshToken).where(RefreshToken.user_id == user_id))
-
-    async def _revoke_all(self, user_id: uuid.UUID) -> None:
-        await self._session.execute(
-            update(RefreshToken)
-            .where(RefreshToken.user_id == user_id, RefreshToken.revoked_at.is_(None))
-            .values(revoked_at=utcnow())
-        )
+    async def refresh(self, token: str) -> tuple[User, str]:
+        """Exchange a refresh token for a new one, for an account that may still sign in."""
+        user = await self.get_user(await self.sessions.spend(token))
+        return user, await self.sessions.issue(user.id)
 
 
 def _awaits_password(user: User) -> bool:

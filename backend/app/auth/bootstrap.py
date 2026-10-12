@@ -27,8 +27,6 @@ logger = logging.getLogger(__name__)
 # Arbitrary constant identifying the advisory lock: replicas starting together
 # must not both find the installation without a root.
 _BOOTSTRAP_LOCK = 0x464D4C_03
-# What the product was called before: an official account still named so is renamed.
-FORMER_NAMES = frozenset({"FiftyMinutesLearn"})
 
 
 class BootstrapError(RuntimeError):
@@ -74,7 +72,7 @@ async def _ensure_root(session: AsyncSession, service: AuthService, settings: Se
         session.add(user)
     else:
         # Someone already uses this address: that account becomes the root.
-        await service.delete_sessions(user.id)
+        await service.sessions.delete_all(user.id)
         if user.handle is None:
             # It was a registration nobody had finished: it gets its password here,
             # not behind a link, so its handle is given here too.
@@ -93,11 +91,6 @@ async def _ensure_root(session: AsyncSession, service: AuthService, settings: Se
 
 async def _ensure_official(session: AsyncSession, service: AuthService, settings: Settings) -> None:
     user = await session.get(User, OFFICIAL_USER_ID)
-    # The official account carries the name of the product: it follows a change of that
-    # name for as long as nobody has given it a name of their own.
-    if user is not None and user.display_name in FORMER_NAMES - {settings.app_name}:
-        user.display_name = settings.app_name
-        await session.commit()
     if user is not None and user.password_hash != UNUSABLE_PASSWORD:
         return
     if not settings.official_email or not settings.official_password:

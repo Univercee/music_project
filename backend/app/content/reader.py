@@ -105,7 +105,7 @@ class ContentReader:
         # Only private content of someone else can be something that was shared.
         if viewer is None or viewer == root.owner_id or root.visibility != PRIVATE:
             return root
-        granted = await has_grant(self._session, kind, root.id, root.owner_id, viewer)
+        granted = await has_grant(self._session, kind, root.id, viewer)
         return replace(root, granted=True) if granted else root
 
     async def topic_root(self, topic_id: str) -> Root:

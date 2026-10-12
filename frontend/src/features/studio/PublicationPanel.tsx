@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import type { Publication } from '@/shared/api/types';
-import { Alert } from '@/shared/ui/primitives';
+import { Alert, Checkbox, Radio } from '@/shared/ui/primitives';
 
 /** What the author chooses here: who sees it, and whether it is withdrawn. */
 export interface PublicationChoice {
@@ -59,31 +59,20 @@ export function PublicationPanel({ publication, value, onChange, disabled }: Pub
       <fieldset disabled={disabled} className="space-y-2">
         <legend className="mb-2 text-sm font-medium">{t('publication.choose')}</legend>
         {VISIBILITIES.map((visibility) => (
-          <label key={visibility} className="flex items-start gap-3">
-            <input
-              type="radio"
-              name="visibility"
-              checked={value.visibility === visibility}
-              onChange={() => onChange({ ...value, visibility })}
-              className="mt-1 size-4 accent-brand"
-            />
-            <span>
-              <span className="font-medium">{t(`publication.${visibility}`)}</span>
-              <span className="block text-sm text-muted">
-                {t(`publication.${visibility}Hint`)}
-              </span>
-            </span>
-          </label>
-        ))}
-        <label className="flex items-center gap-3 pt-1">
-          <input
-            type="checkbox"
-            checked={value.archived}
-            onChange={(event) => onChange({ ...value, archived: event.target.checked })}
-            className="size-4 accent-brand"
+          <Radio
+            key={visibility}
+            name="visibility"
+            checked={value.visibility === visibility}
+            onChange={() => onChange({ ...value, visibility })}
+            label={t(`publication.${visibility}`)}
+            hint={t(`publication.${visibility}Hint`)}
           />
-          <span>{t('publication.archiveLabel')}</span>
-        </label>
+        ))}
+        <Checkbox
+          checked={value.archived}
+          onChange={(event) => onChange({ ...value, archived: event.target.checked })}
+          label={t('publication.archiveLabel')}
+        />
       </fieldset>
     </div>
   );

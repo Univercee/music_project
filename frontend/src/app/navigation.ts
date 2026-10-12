@@ -9,12 +9,10 @@ export interface Section {
   /** Key of its name in the `common` translations. */
   label: string;
   icon: IconName;
-  /** Other paths that belong to it: a lesson is part of the hub. */
-  also?: string[];
 }
 
 const SECTIONS: Record<SectionId, Omit<Section, 'id'>> = {
-  hub: { path: '/', label: 'nav.hub', icon: 'overview', also: ['/courses', '/lessons', '/topics'] },
+  hub: { path: '/', label: 'nav.hub', icon: 'overview' },
   history: { path: '/history', label: 'nav.history', icon: 'timer' },
   studio: { path: '/studio', label: 'nav.studio', icon: 'dictation' },
   students: { path: '/teaching', label: 'nav.students', icon: 'user' },
@@ -48,12 +46,28 @@ export function splitSections(sections: readonly Section[], device: Device): { s
 
 const within = (pathname: string, path: string) => pathname === path || pathname.startsWith(`${path}/`);
 
-/** The section a page belongs to; none for the pages outside them (settings, signing in). */
+/** Pages that belong to no section: the account's own, and the ways in. */
+const OUTSIDE = ['/settings', '/login', '/register', '/verify-email', '/join'];
+/** Where the sections of every interface are: none of these is a course's address. */
+const SECTION_PATHS = Object.values(SECTIONS)
+  .map((section) => section.path)
+  .filter((path) => path !== '/');
+
+/**
+ * The section a page belongs to; none for the pages outside them (settings, signing in).
+ *
+ * A course or a lesson is at its author's address (`/anna/solfeggio/intervals`), which
+ * begins with no fixed word: such a page is part of the hub, which leads to it. So the
+ * hub owns every page that is neither another section's nor outside them all.
+ */
 export function activeSection(sections: readonly Section[], pathname: string): string {
-  const match = sections.find((section) =>
-    section.path === '/'
-      ? pathname === '/' || (section.also ?? []).some((path) => within(pathname, path))
-      : within(pathname, section.path),
-  );
-  return match?.id ?? '';
+  const own = sections.find((section) => section.path !== '/' && within(pathname, section.path));
+  if (own) return own.id;
+  const hub = sections.find((section) => section.path === '/');
+  if (!hub) return '';
+  if (pathname === '/') return hub.id;
+  // An address has an author and a course at least: one word alone is nobody's page.
+  const address = pathname.split('/').filter(Boolean).length >= 2;
+  const elsewhere = [...SECTION_PATHS, ...OUTSIDE].some((path) => within(pathname, path));
+  return address && !elsewhere ? hub.id : '';
 }

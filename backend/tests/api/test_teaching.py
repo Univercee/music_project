@@ -98,7 +98,7 @@ async def colleague(app: FastAPI, client: httpx.AsyncClient) -> Headers:
 
 
 async def test_a_student_joins_a_teacher_through_an_invitation(
-    client: httpx.AsyncClient, teacher: Headers, auth: Headers
+    app: FastAPI, client: httpx.AsyncClient, teacher: Headers, auth: Headers
 ) -> None:
     created = await invite(client, teacher)
     code = created["code"]
@@ -120,6 +120,11 @@ async def test_a_student_joins_a_teacher_through_an_invitation(
     [mine] = (await client.get(f"{API}/me/teachers", headers=auth)).json()
     assert mine["id"] == await me(client, teacher) and mine["name"] == "Anna"
     # It is spent: the teacher no longer has it to give, and it opens nothing again.
+    database: Database = app.state.db
+    async with database.session_factory() as session:
+        spent = await session.get(TeacherInvite, code)
+        assert spent is not None and spent.accepted_at is not None
+        assert str(spent.accepted_by) == await me(client, auth)
     assert (await client.get(f"{API}/teaching/invites", headers=teacher)).json() == []
     assert (await client.get(f"{API}/invites/{code}", headers=auth)).status_code == 404
     assert len((await client.get(f"{API}/teaching/students", headers=teacher)).json()) == 1

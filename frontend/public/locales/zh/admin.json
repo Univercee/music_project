@@ -126,7 +126,8 @@
     "needsTopic": "请在课程结构中为新课程选择专题。",
     "confirmLeave": "有未保存的更改。确定不保存就离开吗？",
     "author_required": "未保存：只有作者可以编辑。",
-    "limit_reached": "未保存：您的课时数量已达到一位作者的上限。"
+    "limit_reached": "未保存：您的课时数量已达到一位作者的上限。",
+    "leave": "不保存并离开"
   },
   "problems": {
     "error": "错误",

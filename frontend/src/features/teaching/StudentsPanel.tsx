@@ -8,23 +8,19 @@ import {
   useRemoveStudentMutation,
   useRevokeInviteMutation,
 } from '@/shared/api/endpoints';
-import { errorCode } from '@/shared/api/errors';
 import type { Invite } from '@/shared/api/types';
+import { useDate } from '@/shared/lib/useDate';
+import { ApiError } from '@/shared/ui/ApiError';
 import { Button } from '@/shared/ui/Button';
+import { useConfirm } from '@/shared/ui/confirm';
 import { Alert, Card, Spinner } from '@/shared/ui/primitives';
 
 /** The address a student opens to accept an invitation. */
 export const inviteLink = (code: string) => `${globalThis.location.origin}/join/${code}`;
 
-function useDate() {
-  const { i18n } = useTranslation();
-  const format = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' });
-  return (iso: string) => format.format(new Date(iso));
-}
-
 function InviteRow({ invite }: { invite: Invite }) {
   const { t } = useTranslation('teaching');
-  const date = useDate();
+  const date = useDate('date');
   const [revoke, revoking] = useRevokeInviteMutation();
   const [copied, setCopied] = useState(false);
   const link = inviteLink(invite.code);
@@ -70,12 +66,12 @@ function InviteRow({ invite }: { invite: Invite }) {
 /** A teacher's invitations, each for one student, and the students who joined. */
 export function StudentsPanel() {
   const { t } = useTranslation(['teaching', 'common']);
-  const date = useDate();
+  const date = useDate('date');
   const invites = useListInvitesQuery();
   const students = useListStudentsQuery();
   const [create, creating] = useCreateInviteMutation();
   const [remove, removing] = useRemoveStudentMutation();
-  const code = creating.error ? (errorCode(creating.error) ?? 'unknown') : null;
+  const [ask, question] = useConfirm();
 
   if (invites.isError || students.isError) {
     return <Alert tone="bad">{t('common:errors.loadFailed')}</Alert>;
@@ -92,11 +88,7 @@ export function StudentsPanel() {
           </Button>
         </div>
         <p className="text-sm text-muted">{t('invites.help')}</p>
-        {code ? (
-          <Alert tone="bad" live>
-            {t(`common:errors.${code}`, { defaultValue: t('common:errors.unknown') })}
-          </Alert>
-        ) : null}
+        <ApiError error={creating.error} />
         {invites.data.length === 0 ? <p className="text-muted">{t('invites.none')}</p> : null}
         <ul className="space-y-3">
           {invites.data.map((invite) => (
@@ -124,11 +116,13 @@ export function StudentsPanel() {
                 variant="ghost"
                 size="sm"
                 disabled={removing.isLoading}
-                onClick={() => {
-                  if (window.confirm(t('students.confirmRemove', { name: student.name }))) {
-                    void remove(student.id);
-                  }
-                }}
+                onClick={() =>
+                  ask({
+                    title: t('students.confirmRemove', { name: student.name }),
+                    confirmLabel: t('students.remove'),
+                    onConfirm: () => void remove(student.id),
+                  })
+                }
               >
                 {t('students.remove')}
               </Button>
@@ -136,6 +130,7 @@ export function StudentsPanel() {
           ))}
         </ul>
       </Card>
+      {question}
     </div>
   );
 }

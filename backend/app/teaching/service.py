@@ -61,7 +61,7 @@ def _works(now: object) -> tuple[object, ...]:
     by anybody yet, not expired."""
     return (
         TeacherInvite.revoked_at.is_(None),
-        TeacherInvite.uses == 0,
+        TeacherInvite.accepted_at.is_(None),
         TeacherInvite.expires_at > now,
     )
 
@@ -112,7 +112,7 @@ class TeachingService:
                 TeacherInvite.code == code,
                 TeacherInvite.teacher_id == teacher_id,
                 TeacherInvite.revoked_at.is_(None),
-                TeacherInvite.uses == 0,
+                TeacherInvite.accepted_at.is_(None),
             )
             .values(revoked_at=utcnow())
             .returning(TeacherInvite.code)
@@ -159,7 +159,7 @@ class TeachingService:
             spent = await self._session.scalar(
                 update(TeacherInvite)
                 .where(TeacherInvite.code == invite.code, *_works(now))  # type: ignore[arg-type]
-                .values(uses=1)
+                .values(accepted_at=now, accepted_by=student_id)
                 .returning(TeacherInvite.code)
             )
             if spent is None:

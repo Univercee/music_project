@@ -15,7 +15,7 @@ import type { NoteNaming } from '@/music/i18n/format';
 import { useMusicFormatter } from '@/music/i18n/MusicI18n';
 import { selectUser } from '@/shared/api/sessionSlice';
 import { useAppDispatch } from '@/shared/lib/hooks';
-import { Card, PageTitle, Toggle } from '@/shared/ui/primitives';
+import { Card, PageTitle, Radio, Toggle } from '@/shared/ui/primitives';
 
 const NAMING_OPTIONS: (NoteNaming | 'auto')[] = ['auto', 'letters', 'solfege'];
 
@@ -58,16 +58,13 @@ export function SettingsPage() {
           <p className="text-sm text-muted">{t('settings.naming.help')}</p>
           <div role="radiogroup" aria-label={t('settings.naming.title')} className="space-y-2">
             {NAMING_OPTIONS.map((option) => (
-              <label key={option} className="flex items-center gap-3">
-                <input
-                  type="radio"
-                  name="note-naming"
-                  checked={(settings.noteNaming ?? 'auto') === option}
-                  onChange={() => dispatch(noteNamingChanged(option === 'auto' ? null : option))}
-                  className="size-4 accent-brand"
-                />
-                <span>{t(`settings.naming.${option}`)}</span>
-              </label>
+              <Radio
+                key={option}
+                name="note-naming"
+                checked={(settings.noteNaming ?? 'auto') === option}
+                onChange={() => dispatch(noteNamingChanged(option === 'auto' ? null : option))}
+                label={t(`settings.naming.${option}`)}
+              />
             ))}
           </div>
           <p className="text-sm text-muted">

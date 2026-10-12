@@ -9,10 +9,11 @@ import {
   useGetHelpArticleQuery,
   useSaveHelpArticleMutation,
 } from '@/shared/api/endpoints';
-import { errorCode } from '@/shared/api/errors';
 import type { HelpArticle, HelpAudience } from '@/shared/api/types';
 import { LOCALE_NAMES, LOCALES, type Locale } from '@/shared/lib/locale';
+import { ApiError } from '@/shared/ui/ApiError';
 import { Button } from '@/shared/ui/Button';
+import { useConfirm } from '@/shared/ui/confirm';
 import { Alert, Card, Spinner, TextField } from '@/shared/ui/primitives';
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -46,7 +47,6 @@ function Form({ slug, locale, current, sibling }: FormProps) {
   const valid = SLUG.test(target) && title.trim() !== '' && body.trim() !== '';
   const busy = saving.isLoading || removing.isLoading;
   const failure = saving.error ?? removing.error;
-  const code = failure ? (errorCode(failure) ?? 'unknown') : null;
 
   const submit = async () => {
     const saved = await save({
@@ -60,16 +60,24 @@ function Form({ slug, locale, current, sibling }: FormProps) {
     }
   };
 
+  const [ask, question] = useConfirm();
   const drop = async (whole: boolean) => {
     if (!slug) return;
-    const question = whole ? t('editor.confirmDelete') : t('editor.confirmDeleteTranslation');
-    if (!window.confirm(question)) return;
     const removed = await remove({ slug, locale: whole ? undefined : locale });
     if (!('error' in removed)) await navigate(whole ? '/help' : `/help/${slug}`);
   };
+  // Deleting cannot be taken back: it is asked about first.
+  const askToDrop = (whole: boolean) =>
+    ask({
+      title: whole ? t('editor.confirmDelete') : t('editor.confirmDeleteTranslation'),
+      confirmLabel: whole ? t('editor.delete') : t('editor.deleteTranslation'),
+      destructive: true,
+      onConfirm: () => void drop(whole),
+    });
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
+      {question}
       <Card className="space-y-4">
         {slug === null ? (
           <TextField
@@ -135,21 +143,17 @@ function Form({ slug, locale, current, sibling }: FormProps) {
             </span>
           ) : null}
           {current && (current.locales?.length ?? 0) > 1 ? (
-            <Button variant="ghost" disabled={busy} onClick={() => void drop(false)}>
+            <Button variant="ghost" disabled={busy} onClick={() => askToDrop(false)}>
               {t('editor.deleteTranslation')}
             </Button>
           ) : null}
           {slug && (current ?? sibling) ? (
-            <Button variant="ghost" disabled={busy} onClick={() => void drop(true)}>
+            <Button variant="ghost" disabled={busy} onClick={() => askToDrop(true)}>
               {t('editor.delete')}
             </Button>
           ) : null}
         </div>
-        {code ? (
-          <Alert tone="bad" live>
-            {t(`common:errors.${code}`, { defaultValue: t('common:errors.unknown') })}
-          </Alert>
-        ) : null}
+        <ApiError error={failure} />
       </Card>
 
       <Card role="region" aria-label={t('editor.preview')}>

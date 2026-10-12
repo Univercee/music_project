@@ -23,6 +23,7 @@ import type {
   StudioOut,
 } from '@/shared/api/types';
 import fixture from '@/test/fixtures/editor.json';
+import { refuse, serve } from '@/test/server';
 
 import { createStore } from './store';
 
@@ -52,32 +53,6 @@ const studio = (overrides: Partial<StudioOut> = {}): StudioOut => ({
   maxLessons: 1000,
   ...overrides,
 });
-
-type Route = unknown | ((body: unknown, url: URL) => unknown);
-
-function serve(routes: Record<string, Route>) {
-  const calls: { key: string; body: unknown }[] = [];
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (request: Request) => {
-      const url = new URL(request.url);
-      const key = `${request.method} ${url.pathname.replace('/api/v1', '')}`;
-      const body = request.method === 'GET' ? null : await request.clone().json().catch(() => null);
-      calls.push({ key: key + url.search, body });
-      const route = routes[key];
-      if (route === undefined) {
-        return Response.json({ error: { code: 'not_found', message: '' } }, { status: 404 });
-      }
-      const answer =
-        typeof route === 'function' ? (route as (b: unknown, u: URL) => unknown)(body, url) : route;
-      return answer instanceof Response ? answer : Response.json(answer);
-    }),
-  );
-  return calls;
-}
-
-const refuse = (status: number, code: string, details?: unknown) =>
-  Response.json({ error: { code, message: code, details } }, { status });
 
 function show(path: string) {
   const store = createStore(undefined);

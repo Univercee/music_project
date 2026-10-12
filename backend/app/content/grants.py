@@ -6,10 +6,10 @@ moderator reading something under review. Who may be given access (the author's
 own students) is decided where grants are handed out, in the teaching module;
 here they are only stored and looked up.
 
-A grant counts while the author is a teacher. Opening private work to others is
-something only a teacher does. An author who stops being one loses their students,
-and the grants with them (`teaching.links_follow_the_role`); the check here is the
-same rule, held where access is decided, whatever happened to the rows.
+Only a teacher opens private work to others. That is kept where grants are made
+and where roles change: an author who stops being a teacher loses their students,
+and the grants with them (`teaching.links_follow_the_role`). A grant that exists
+therefore counts, and nothing here asks about roles.
 """
 
 from __future__ import annotations
@@ -22,10 +22,8 @@ from sqlalchemy import CheckConstraint, ForeignKey, Index, String, delete, selec
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.auth.models import User
 from app.content.address import ID_LENGTH
 from app.content.catalog_store import COURSE, CourseRow, LessonRow
-from app.core.authz import ROLE_TEACHER
 from app.core.db import Base, utcnow
 
 
@@ -75,20 +73,12 @@ def _resource(kind: str, key: str) -> tuple[object, object]:
     )
 
 
-def shared_by_a_teacher(owner_id: object) -> object:
-    """A condition: the account that owns the content is a teacher right now."""
-    return select(User.id).where(User.id == owner_id, User.role == ROLE_TEACHER).exists()
-
-
-async def has_grant(
-    session: AsyncSession, kind: str, key: str, owner_id: uuid.UUID, student_id: uuid.UUID
-) -> bool:
-    """Whether the author's grant lets this account see the root right now."""
+async def has_grant(session: AsyncSession, kind: str, key: str, student_id: uuid.UUID) -> bool:
+    """Whether the author gave this account access to the root."""
     found = await session.scalar(
         select(AccessGrant.id).where(
             *_resource(kind, key),  # type: ignore[arg-type]
             AccessGrant.student_id == student_id,
-            shared_by_a_teacher(owner_id),  # type: ignore[arg-type]
         )
     )
     return found is not None

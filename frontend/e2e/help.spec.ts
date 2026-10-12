@@ -101,8 +101,11 @@ test('an editor writes an article; readers see it at once; nobody else can write
   await context.close();
 
   // --- and removes it
-  page.on('dialog', (dialog) => void dialog.accept());
   await page.getByRole('button', { name: 'Delete the article' }).click();
+  await page
+    .getByRole('alertdialog', { name: /Delete the article in every language/ })
+    .getByRole('button', { name: 'Delete the article' })
+    .click();
   await expect(page).toHaveURL(/\/help$/);
   await expect(page.getByRole('link', { name: title })).toHaveCount(0);
   const root = await signInViaApi(request, ROOT.email, ROOT.password);

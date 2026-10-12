@@ -3,13 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import { useDecideCaseMutation, useListCasesQuery } from '@/shared/api/endpoints';
-import { errorCode } from '@/shared/api/errors';
 import type { ModerationCase } from '@/shared/api/types';
 import { pageOf } from '@/shared/lib/address';
 import { cn } from '@/shared/lib/cn';
+import { useDate } from '@/shared/lib/useDate';
+import { ApiError } from '@/shared/ui/ApiError';
 import { Button } from '@/shared/ui/Button';
 import { Pager } from '@/shared/ui/Pager';
-import { Alert, Badge, Spinner, Table, type TableColumn } from '@/shared/ui/primitives';
+import { Alert, Badge, Spinner, Table, type TableColumn, TextArea } from '@/shared/ui/primitives';
 
 const STATUSES = ['open', 'resolved'] as const;
 type Status = (typeof STATUSES)[number];
@@ -18,12 +19,6 @@ type Status = (typeof STATUSES)[number];
 function hrefOf(target: ModerationCase['target']): string | null {
   if (!target.exists || target.kind === 'user') return null;
   return pageOf(target.id);
-}
-
-function useDate() {
-  const { i18n } = useTranslation();
-  const format = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
-  return (iso: string) => format.format(new Date(iso));
 }
 
 /** What the case is about: a user, a course or a lesson, and whose it is. */
@@ -83,23 +78,19 @@ function Decision({ item }: { item: ModerationCase }) {
   const { t } = useTranslation(['moderation', 'common']);
   const [decide, state] = useDecideCaseMutation();
   const [note, setNote] = useState('');
-  const code = state.error ? (errorCode(state.error) ?? 'unknown') : null;
   const send = (decision: 'block' | 'dismiss') =>
     void decide({ id: item.id, decision, note: note.trim() || undefined });
 
   if (!item.canDecide) return <p className="text-sm text-muted">{t('case.noPermission')}</p>;
   return (
     <div className="max-w-2xl space-y-2">
-      <label className="block text-sm font-medium">
-        <span className="mb-1 block">{t('case.note')}</span>
-        <textarea
-          value={note}
-          onChange={(event) => setNote(event.target.value)}
-          rows={2}
-          maxLength={2000}
-          className="w-full rounded-lg border border-line bg-surface px-3 py-2 font-normal"
-        />
-      </label>
+      <TextArea
+        label={t('case.note')}
+        value={note}
+        onChange={(event) => setNote(event.target.value)}
+        rows={2}
+        maxLength={2000}
+      />
       <div className="flex gap-2">
         <Button size="sm" disabled={state.isLoading} onClick={() => send('block')}>
           {t('case.block')}
@@ -113,11 +104,7 @@ function Decision({ item }: { item: ModerationCase }) {
           {t('case.dismiss')}
         </Button>
       </div>
-      {code ? (
-        <Alert tone="bad" live>
-          {t(`common:errors.${code}`, { defaultValue: t('common:errors.unknown') })}
-        </Alert>
-      ) : null}
+      <ApiError error={state.error} />
     </div>
   );
 }

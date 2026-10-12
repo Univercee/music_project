@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useListAccountsQuery, useSetAccountPermissionsMutation } from '@/shared/api/endpoints';
-import { errorCode } from '@/shared/api/errors';
 import type { AccountOut, Permission, Role } from '@/shared/api/types';
+import { ApiError } from '@/shared/ui/ApiError';
 import { Pager } from '@/shared/ui/Pager';
 import {
   Alert,
   Badge,
   Card,
+  Checkbox,
   SearchField,
   Spinner,
   Table,
@@ -168,29 +169,20 @@ function Permissions({ account }: { account: AccountOut }) {
           {t('permissions.of', { name: account.displayName })}
         </legend>
         {PERMISSIONS.map((permission) => (
-          <label key={permission} className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={account.permissions.includes(permission)}
-              onChange={(event) =>
-                void setPermissions({
-                  id: account.id,
-                  permissions: toggled(account.permissions, permission, event.target.checked),
-                })
-              }
-              className="size-4 accent-brand"
-            />
-            {t(`permissions.${permission.replaceAll('.', '_')}`)}
-          </label>
+          <Checkbox
+            key={permission}
+            checked={account.permissions.includes(permission)}
+            onChange={(event) =>
+              void setPermissions({
+                id: account.id,
+                permissions: toggled(account.permissions, permission, event.target.checked),
+              })
+            }
+            label={t(`permissions.${permission.replaceAll('.', '_')}`)}
+          />
         ))}
       </fieldset>
-      {state.error ? (
-        <Alert tone="bad" live className="mt-2">
-          {t(`common:errors.${errorCode(state.error) ?? 'unknown'}`, {
-            defaultValue: t('common:errors.unknown'),
-          })}
-        </Alert>
-      ) : null}
+      <ApiError error={state.error} className="mt-2" />
     </>
   );
 }

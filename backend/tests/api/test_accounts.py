@@ -740,13 +740,13 @@ async def test_removed_registrations_are_counted(
 async def test_the_role_is_chosen_at_registration(client: httpx.AsyncClient, app: FastAPI) -> None:
     student = await me(client, await register(client, "student@example.com"))
     assert student["role"] == "student" and student["permissions"] == []
-    # For clients of the release in which roles were a set: the one role, as a list.
-    assert student["roles"] == ["student"]
+    # One role, said once: the list of roles earlier releases sent is gone.
+    assert "roles" not in student
 
     async with new_client(app) as browser:
         teacher = await me(browser, await register(browser, "teacher@example.com", role="teacher"))
     # One role, not two: a teacher is not also listed as a student.
-    assert teacher["role"] == "teacher" and teacher["roles"] == ["teacher"]
+    assert teacher["role"] == "teacher"
 
 
 @pytest.mark.parametrize("role", ["admin", "root"])
@@ -889,24 +889,11 @@ async def test_the_official_account_is_named_after_the_product(
     database: Database = app.state.db
     assert (await me(client, author))["displayName"] == settings.app_name == "ProjectMusic"
 
-    # An installation that still carries the product's former name is renamed at start...
-    async with database.session_factory() as session, session.begin():
-        official = await session.get(User, OFFICIAL_USER_ID)
-        assert official is not None
-        official.display_name = "FiftyMinutesLearn"
-    await ensure_accounts(database.session_factory, settings, mailer)
-    assert (await me(client, author))["displayName"] == "ProjectMusic"
-
-    # ...to whatever the installation is called, and a name somebody chose is left alone.
+    # The name is given when the account is made. After that it is the account's own:
+    # a start under another product name does not rename it.
     renamed = settings.model_copy(update={"app_name": "Solfeggio School"})
-    async with database.session_factory() as session, session.begin():
-        official = await session.get(User, OFFICIAL_USER_ID)
-        assert official is not None
-        official.display_name = "FiftyMinutesLearn"
     await ensure_accounts(database.session_factory, renamed, mailer)
-    assert (await me(client, author))["displayName"] == "Solfeggio School"
-    await ensure_accounts(database.session_factory, settings, mailer)
-    assert (await me(client, author))["displayName"] == "Solfeggio School"
+    assert (await me(client, author))["displayName"] == "ProjectMusic"
 
 
 async def test_without_credentials_the_official_account_cannot_be_used(

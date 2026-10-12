@@ -24,7 +24,6 @@ from app.content.catalog_store import (
 )
 from app.content.grants import AccessGrant
 from app.content.schemas import AuthorOut, CatalogItemOut, CatalogPageOut
-from app.core.authz import ROLE_TEACHER
 
 MAX_PAGE = 50
 
@@ -144,8 +143,6 @@ async def list_shared(
             model.archived.is_(False),
             model.moderation_state != BLOCKED,
             AccessGrant.student_id == viewer_id,
-            # What cannot be opened is not listed: see content.grants.
-            User.role == ROLE_TEACHER,
         ]
 
     courses = await session.execute(

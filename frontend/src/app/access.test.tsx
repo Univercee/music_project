@@ -16,6 +16,7 @@ import { contentApi } from '@/shared/api/endpoints';
 import { selectCan, selectHasRole, selectRole, sessionStarted } from '@/shared/api/sessionSlice';
 import type { AccountOut, LessonOut, Permission, Role, UserOut } from '@/shared/api/types';
 import { renderWithMusic } from '@/test/harness';
+import { refuse, serve } from '@/test/server';
 
 import { AppShell } from './AppShell';
 import { createStore } from './store';
@@ -87,33 +88,6 @@ function renderApp(who: Who, path: string) {
  * Answers every request from a table of `METHOD path` to a response body or a function
  * of what was sent: the body, and what the address asked.
  */
-function serve(routes: Record<string, unknown>) {
-  const calls: { key: string; body: unknown }[] = [];
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (request: Request) => {
-      const url = new URL(request.url);
-      const key = `${request.method} ${url.pathname.replace('/api/v1', '')}`;
-      const body = request.method === 'GET' ? null : await request.clone().json().catch(() => null);
-      calls.push({ key: key + url.search, body });
-      const route = routes[key];
-      if (route === undefined) return Response.json({ error: { code: 'not_found' } }, { status: 404 });
-      const answer =
-        typeof route === 'function'
-          ? await (route as (body: unknown, query: Record<string, string>) => unknown)(
-              body,
-              Object.fromEntries(url.searchParams),
-            )
-          : route;
-      if (answer instanceof Response) return answer;
-      return answer === null ? new Response(null, { status: 204 }) : Response.json(answer);
-    }),
-  );
-  return calls;
-}
-
-const refuse = (status: number, code: string) =>
-  Response.json({ error: { code, message: code } }, { status });
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -439,10 +413,12 @@ describe('the link in the confirmation mail', () => {
     handle: 'anna',
   };
   /** What the server says when asked whether a typed handle can be had. */
-  const handles = (_body: unknown, request: { handle?: string }) =>
-    request.handle === 'maestro'
-      ? { handle: 'maestro', available: false, reason: 'taken' }
-      : { handle: request.handle, available: true, reason: null };
+  const handles = (_body: unknown, url: URL) => {
+    const handle = url.searchParams.get('handle');
+    return handle === 'maestro'
+      ? { handle, available: false, reason: 'taken' }
+      : { handle, available: true, reason: null };
+  };
   const session = (role: Role) => ({
     session: { accessToken: 't', expiresIn: 900, user: account(role, { email: NEW.email }) },
   });

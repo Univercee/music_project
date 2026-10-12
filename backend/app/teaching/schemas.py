@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
-from typing import Literal
 
 from pydantic import Field
 
@@ -40,9 +39,6 @@ class TeacherOut(CamelModel):
     id: uuid.UUID
     name: str
     since: datetime
-
-
-ResourceKind = Literal["course", "lesson"]
 
 
 class GrantsOut(CamelModel):

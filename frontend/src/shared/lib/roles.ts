@@ -39,10 +39,6 @@ export const homeFor = (role: RoleName | undefined): string => (role ? INTERFACE
 export const hasSideNavigation = (role: RoleName | undefined): boolean =>
   role !== undefined && INTERFACES[role].navigation === 'side';
 
-/** Whether the role's interface has this section. */
-export const hasSection = (role: RoleName | undefined, section: SectionId): boolean =>
-  role !== undefined && INTERFACES[role].sections.includes(section);
-
 /** Those who take lessons and tests, their own or of others: they keep a history of results. */
 export const LEARNERS: readonly RoleName[] = ['student', 'teacher'];
 /** Those who have teachers: they accept invitations and send results. */

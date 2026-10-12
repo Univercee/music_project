@@ -10,8 +10,7 @@ the routers.
 An account has exactly one role, and each role is a job of its own with an
 interface of its own: a student learns, a teacher also writes courses and has
 students, an admin moderates, root manages the accounts. A role does not include
-the ones "below" it: an admin is not a teacher. The order of ROLES matters only
-where one of several has to be picked (`highest_role`). Permissions are
+the ones "below" it: an admin is not a teacher. Permissions are
 attributes of admins, granted one by one; the root account holds every one of
 them without having to be given any.
 """
@@ -19,7 +18,7 @@ them without having to be given any.
 from __future__ import annotations
 
 import uuid
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -31,12 +30,6 @@ ROLE_ADMIN = "admin"
 ROLE_ROOT = "root"
 # From the least to the most trusted.
 ROLES: tuple[str, ...] = (ROLE_STUDENT, ROLE_TEACHER, ROLE_ADMIN, ROLE_ROOT)
-
-
-def highest_role(roles: Iterable[str]) -> str:
-    """The one role to keep out of several. An account with none is a student."""
-    held = set(roles)
-    return next((role for role in reversed(ROLES) if role in held), ROLE_STUDENT)
 
 
 @dataclass(frozen=True)

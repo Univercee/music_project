@@ -4,9 +4,6 @@ Musical terminology is shared by every course and lesson, so it is stored once,
 as documents addressed by path ("glossary/<locale>.json"). `content_meta.revision`
 grows with every change to them, which is how a replica notices that its loaded
 copy is out of date. Courses and lessons are rows of their own (catalog_store.py).
-
-The table also still holds the course documents of the release before the catalog
-existed. They were copied into the catalog by a migration and are no longer read.
 """
 
 from __future__ import annotations

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
+import { Checkbox } from '@/shared/ui/primitives';
 import { LOCALE_NAMES, type Locale } from '@/shared/lib/locale';
 
 export interface Languages {
@@ -40,17 +41,14 @@ export function LanguagePicker({ available, value, onChange }: LanguagePickerPro
         <legend className="mb-1 text-sm font-medium">{t('studio.languages')}</legend>
         <div className="flex flex-wrap gap-x-5 gap-y-2">
           {available.map((locale) => (
-            <label key={locale} className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={value.locales.includes(locale)}
-                // A course or lesson is written in at least one language.
-                disabled={value.locales.length === 1 && value.locales[0] === locale}
-                onChange={(event) => toggle(locale, event.target.checked)}
-                className="size-4 accent-brand"
-              />
-              {nameOf(locale)}
-            </label>
+            <Checkbox
+              key={locale}
+              checked={value.locales.includes(locale)}
+              // A course or lesson is written in at least one language.
+              disabled={value.locales.length === 1 && value.locales[0] === locale}
+              onChange={(event) => toggle(locale, event.target.checked)}
+              label={nameOf(locale)}
+            />
           ))}
         </div>
         <p className="mt-1 text-xs text-muted">{t('studio.languagesHint')}</p>

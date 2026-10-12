@@ -459,7 +459,6 @@ describe('a new lesson', () => {
 
   it('moves on to the saved lesson without asking about unsaved changes', async () => {
     // The template never becomes the saved lesson, so the draft still differs from it.
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     function NewLesson() {
       const navigate = useNavigate();
       return (
@@ -477,7 +476,7 @@ describe('a new lesson', () => {
     await user.type(screen.getByLabelText('Title (EN)'), 'Minor scales');
     await user.click(saveButton());
     expect(await screen.findByText('Elsewhere')).toBeVisible();
-    expect(confirm).not.toHaveBeenCalled();
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
 
   it('is reported as saved on the page that goes on editing it', () => {
@@ -566,26 +565,32 @@ describe('topic and course', () => {
 
 describe('leaving with unsaved changes', () => {
   it('asks first, and stays when the answer is no', async () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     const { user } = editLesson();
     await user.type(screen.getByLabelText('Title (EN)'), '!');
     await user.click(screen.getByRole('link', { name: 'Leave' }));
-    expect(confirm).toHaveBeenCalledTimes(1);
+    const question = await screen.findByRole('alertdialog', { name: /unsaved changes/ });
+    await user.click(within(question).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
     expect(screen.queryByText('Elsewhere')).not.toBeInTheDocument();
+    // What was typed is still there to be saved.
+    expect((screen.getByLabelText('Title (EN)') as HTMLInputElement).value).toMatch(/!$/);
 
-    confirm.mockReturnValue(true);
     await user.click(screen.getByRole('link', { name: 'Leave' }));
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', {
+        name: 'Leave without saving',
+      }),
+    );
     expect(await screen.findByText('Elsewhere')).toBeVisible();
   });
 
   it('does not ask when nothing was changed, or once it has been saved', async () => {
-    const confirm = vi.spyOn(window, 'confirm');
     const { user } = editLesson();
     await user.type(screen.getByLabelText('Title (EN)'), '!');
     await user.click(saveButton());
     await screen.findByText('Saved. Learners see the new version now.');
     await user.click(screen.getByRole('link', { name: 'Leave' }));
     expect(await screen.findByText('Elsewhere')).toBeVisible();
-    expect(confirm).not.toHaveBeenCalled();
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
 });

@@ -4,7 +4,9 @@ import { Alert } from '../components/Alert';
 import { BottomTabBar } from '../components/BottomTabBar';
 import { Button, type ButtonVariant } from '../components/Button';
 import { Card } from '../components/Card';
+import { Checkbox, Radio } from '../components/Checkbox';
 import { Chip } from '../components/Chip';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import { DataTable } from '../components/DataTable';
 import type { IconName } from '../components/Icon';
 import { IconButton, type IconButtonVariant } from '../components/IconButton';
@@ -17,6 +19,7 @@ import { SegmentedControl } from '../components/SegmentedControl';
 import { Select } from '../components/Select';
 import { SideNav } from '../components/SideNav';
 import { Spinner } from '../components/Spinner';
+import { TextArea } from '../components/TextArea';
 import { TextField } from '../components/TextField';
 import { ToolTile } from '../components/ToolTile';
 import { TopBar } from '../components/TopBar';
@@ -48,6 +51,10 @@ const ICON_BUTTONS: { variant: IconButtonVariant; icon: IconName; label: string 
 /** Every component, in every state a learner can meet it in. All of it is live. */
 export function Components() {
   const [query, setQuery] = useState('G-dur соль мажор');
+  const [archived, setArchived] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [answered, setAnswered] = useState('ещё не спрашивали');
   const [reference, setReference] = useState(true);
   const [double, setDouble] = useState(false);
   const [mode, setMode] = useState<Mode>('melody');
@@ -203,6 +210,43 @@ export function Components() {
       <Block title="BottomTabBar" note="Навигация телефона: 3–5 разделов, цель касания 48 px." usage={'<BottomTabBar items={tabs} activeId={id} onSelect={go} />'}>
         <div className={`${styles.frame} ${styles.phone}`}>
           <BottomTabBar label="Разделы" items={TABS} activeId={section} onSelect={setSection} />
+        </div>
+      </Block>
+
+      <Block title="Checkbox · Radio" note="Выбор с подписью: нажимается вся строка, пояснение читается вместе с подписью. Сам флажок — системный, оформленный стилями кита." usage={'<Checkbox label="В архив" hint="…" checked={on} onChange={…} />'}>
+        <div className={styles.stack}>
+          <Checkbox label="В архив" hint="Снять с показа для всех, кроме вас." checked={archived} onChange={(event) => setArchived(event.target.checked)} />
+          <Radio name="showcase-visibility" label="Приватный" hint="Только вы и ваши ученики." checked={!open} onChange={() => setOpen(false)} />
+          <Radio name="showcase-visibility" label="Общедоступный" hint="Показан в хабе и открыт всем." checked={open} onChange={() => setOpen(true)} />
+        </div>
+      </Block>
+
+      <Block title="TextArea" note="Несколько строк текста с подписью и подсказкой: причина, заметка, комментарий." usage={'<TextArea label="Причина" rows={3} value={text} onChange={…} />'}>
+        <TextArea label="Причина" hint="Её увидит модератор." placeholder="Что нужно проверить" />
+      </Block>
+
+      <Block title="ConfirmDialog" note="Вопрос перед действием, о котором можно пожалеть. Забирает клавиатуру, Escape и нажатие мимо означают «нет», фокус возвращается на кнопку." usage={'<ConfirmDialog open={asking} title="Убрать ученика?" confirmLabel="Убрать" cancelLabel="Отмена" onConfirm={…} onCancel={…} />'}>
+        <div className={styles.stack}>
+          <Button variant="ghost" onClick={() => setAsking(true)}>
+            Убрать ученика
+          </Button>
+          <span className="hs-label">Ответ: {answered}</span>
+          <ConfirmDialog
+            open={asking}
+            title="Убрать Анну из учеников?"
+            confirmLabel="Убрать"
+            cancelLabel="Отмена"
+            onConfirm={() => {
+              setAnswered('да');
+              setAsking(false);
+            }}
+            onCancel={() => {
+              setAnswered('нет');
+              setAsking(false);
+            }}
+          >
+            Она потеряет доступ ко всему, чем вы с ней поделились.
+          </ConfirmDialog>
         </div>
       </Block>
 

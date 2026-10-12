@@ -126,7 +126,8 @@
     "needsTopic": "Choose the topic for the new lesson in the course structure.",
     "confirmLeave": "There are unsaved changes. Leave without saving?",
     "author_required": "Not saved: only the author can edit this.",
-    "limit_reached": "Not saved: you already have as many lessons as one author can have."
+    "limit_reached": "Not saved: you already have as many lessons as one author can have.",
+    "leave": "Leave without saving"
   },
   "problems": {
     "error": "Error",

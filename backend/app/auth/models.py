@@ -59,11 +59,6 @@ class User(Base):
     )
 
     @property
-    def roles(self) -> list[str]:
-        """The role as a list, for clients of the release in which roles were a set."""
-        return [self.role]
-
-    @property
     def permission_set(self) -> frozenset[str]:
         """The attributes this account may use. Root has all; only admins have any."""
         if self.role == ROLE_ROOT:

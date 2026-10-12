@@ -31,7 +31,7 @@ function renderShell(role: Role | null, path = '/') {
           { path: '/help', element: <p>The help</p> },
           { path: '/settings', element: <p>The settings</p> },
           { path: '/login', element: <p>The sign-in form</p> },
-          { path: '/courses/:id', element: <p>A course</p> },
+          { path: '/:author/:course', element: <p>A course</p> },
         ],
       },
     ],
@@ -62,7 +62,7 @@ afterEach(async () => {
 describe('the bar', () => {
   it('lists the sections of the account and marks the one the page is in', async () => {
     width(1440);
-    renderShell('teacher', '/courses/c1');
+    renderShell('teacher', '/anna/solfeggio');
     const nav = within(screen.getByRole('navigation', { name: 'Main navigation' }));
     expect(names(nav.getAllByRole('link'))).toEqual(['Studio', 'Students', 'Hub', 'History', 'Glossary', 'Help']);
     expect(nav.getByRole('link', { name: 'Hub' })).toHaveAttribute('aria-current', 'page');

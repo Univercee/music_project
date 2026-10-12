@@ -19,6 +19,9 @@ import type {
   ProgressOut,
 } from '@/shared/api/types';
 import { renderWithMusic } from '@/test/harness';
+import { type Call, serve } from '@/test/server';
+
+const keys = (calls: Call[]) => calls.map((call) => call.key);
 
 import { createStore } from './store';
 
@@ -78,28 +81,6 @@ const progress: ProgressOut = {
   lessons: { [L1]: open, [L2]: { ...open, unlocked: false } },
   topics: { [T1]: { status: 'not_started', unlocked: true, checkUnlocked: false, bestScore: null } },
 };
-
-type Route = unknown | ((url: URL) => unknown);
-
-function serve(routes: Record<string, Route>) {
-  const calls: string[] = [];
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (request: Request) => {
-      const url = new URL(request.url);
-      const key = `${request.method} ${url.pathname.replace('/api/v1', '')}`;
-      calls.push(key + url.search);
-      const route = routes[key];
-      if (route === undefined) {
-        return Response.json({ error: { code: 'not_found', message: '' } }, { status: 404 });
-      }
-      const answer = typeof route === 'function' ? (route as (url: URL) => unknown)(url) : route;
-      if (answer instanceof Promise) return (await answer) as Response;
-      return answer instanceof Response ? answer : Response.json(answer);
-    }),
-  );
-  return calls;
-}
 
 function show(path: string) {
   const store = createStore(undefined);
@@ -189,7 +170,7 @@ describe('the hub', () => {
 
   it('searches on the server, in the language of the content', async () => {
     const calls = serve({
-      'GET /catalog': (url: URL) => ({
+      'GET /catalog': (_: unknown, url: URL) => ({
         items: url.searchParams.get('q') ? [standalone] : [entry({}), standalone],
         nextCursor: null,
       }),
@@ -198,7 +179,7 @@ describe('the hub', () => {
     await screen.findByRole('link', { name: /Solfeggio/ });
 
     await user.type(screen.getByLabelText('Search by title'), 'cho');
-    await waitFor(() => expect(calls.at(-1)).toBe('GET /catalog?lang=en&q=cho'));
+    await waitFor(() => expect(calls.at(-1)?.key).toBe('GET /catalog?lang=en&q=cho'));
     await waitFor(() =>
       expect(screen.queryByRole('link', { name: /Solfeggio/ })).not.toBeInTheDocument(),
     );
@@ -215,7 +196,7 @@ describe('the hub', () => {
 
   it('pages forwards and back', async () => {
     const calls = serve({
-      'GET /catalog': (url: URL) =>
+      'GET /catalog': (_: unknown, url: URL) =>
         url.searchParams.get('cursor')
           ? { items: [standalone], nextCursor: null }
           : { items: [entry({})], nextCursor: '1' },
@@ -226,7 +207,7 @@ describe('the hub', () => {
 
     await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(await screen.findByRole('link', { name: /Chords/ })).toBeVisible();
-    expect(calls.at(-1)).toBe('GET /catalog?lang=en&cursor=1');
+    expect(calls.at(-1)?.key).toBe('GET /catalog?lang=en&cursor=1');
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
 
     await user.click(screen.getByRole('button', { name: 'Previous' }));
@@ -250,7 +231,7 @@ describe('a course', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Solfeggio' })).toBeVisible();
     expect(screen.getByText('by ProjectMusic')).toBeVisible();
-    expect(calls).toEqual(
+    expect(keys(calls)).toEqual(
       expect.arrayContaining([`GET /content/${C1}?lang=en`, `GET /progress/${C1}`]),
     );
     // The first lesson is open; the second and the check wait for it.
@@ -411,7 +392,7 @@ describe('a test or a check', () => {
     show(`/${SOLO}/test`);
     expect(await screen.findByRole('link', { name: '← Hub' })).toBeVisible();
     // The lesson itself, and nothing else of the content.
-    expect(calls.filter((call) => call.includes('/content/'))).toEqual([
+    expect(keys(calls).filter((key) => key.includes('/content/'))).toEqual([
       `GET /content/${SOLO}?lang=en`,
     ]);
   });
@@ -427,6 +408,6 @@ describe('a test or a check', () => {
     const calls = serve({ ...pending, [`GET /content/${C1}`]: course });
     show(`/${C1}/topics/t1/check`);
     expect(screen.getByRole('heading', { level: 1, name: 'Topic check' })).toBeVisible();
-    await waitFor(() => expect(calls).toContain('POST /attempts?lang=en'));
+    await waitFor(() => expect(keys(calls)).toContain('POST /attempts?lang=en'));
   });
 });

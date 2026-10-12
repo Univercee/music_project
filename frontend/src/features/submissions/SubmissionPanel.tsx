@@ -7,10 +7,10 @@ import {
   useListMyTeachersQuery,
   useSendAttemptMutation,
 } from '@/shared/api/endpoints';
-import { errorCode } from '@/shared/api/errors';
 import { selectRole } from '@/shared/api/sessionSlice';
+import { ApiError } from '@/shared/ui/ApiError';
 import { Button } from '@/shared/ui/Button';
-import { Alert, Card } from '@/shared/ui/primitives';
+import { Card, Checkbox } from '@/shared/ui/primitives';
 
 /**
  * Where a finished test went, and the way to send it on.
@@ -33,7 +33,6 @@ export function SubmissionPanel({ attemptId }: { attemptId: string }) {
   const has = new Set(data.sent.map((entry) => entry.teacher.id));
   const others = data.canSend ? (teachers.data ?? []).filter((teacher) => !has.has(teacher.id)) : [];
   const picked = chosen.filter((id) => others.some((teacher) => teacher.id === id));
-  const code = sending.error ? (errorCode(sending.error) ?? 'unknown') : null;
 
   return (
     <Card className="space-y-3" role="region" aria-label={t('send.title')}>
@@ -67,21 +66,18 @@ export function SubmissionPanel({ attemptId }: { attemptId: string }) {
         <fieldset disabled={sending.isLoading} className="space-y-2">
           <legend className="mb-2 text-sm text-muted">{t('send.choose')}</legend>
           {others.map((teacher) => (
-            <label key={teacher.id} className="flex items-center gap-3">
-              <input
-                type="checkbox"
-                checked={picked.includes(teacher.id)}
-                onChange={(event) =>
-                  setChosen(
-                    event.target.checked
-                      ? [...picked, teacher.id]
-                      : picked.filter((id) => id !== teacher.id),
-                  )
-                }
-                className="size-4 accent-brand"
-              />
-              <span>{teacher.name}</span>
-            </label>
+            <Checkbox
+              key={teacher.id}
+              checked={picked.includes(teacher.id)}
+              onChange={(event) =>
+                setChosen(
+                  event.target.checked
+                    ? [...picked, teacher.id]
+                    : picked.filter((id) => id !== teacher.id),
+                )
+              }
+              label={teacher.name}
+            />
           ))}
           <Button
             className="mt-2"
@@ -92,11 +88,7 @@ export function SubmissionPanel({ attemptId }: { attemptId: string }) {
           </Button>
         </fieldset>
       ) : null}
-      {code ? (
-        <Alert tone="bad" live>
-          {t(`common:errors.${code}`, { defaultValue: t('common:errors.unknown') })}
-        </Alert>
-      ) : null}
+      <ApiError error={sending.error} />
     </Card>
   );
 }

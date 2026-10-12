@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ProjectMusic API",
-    "version": "0.11.0"
+    "version": "0.12.0"
   },
   "paths": {
     "/api/v1/auth/register": {
@@ -12440,21 +12440,6 @@
             "title": "Role",
             "description": "The one role of the account: which interface it gets"
           },
-          "roles": {
-            "items": {
-              "type": "string",
-              "enum": [
-                "student",
-                "teacher",
-                "admin",
-                "root"
-              ]
-            },
-            "type": "array",
-            "title": "Roles",
-            "description": "The role as a list; use `role`. Kept for one release",
-            "deprecated": true
-          },
           "permissions": {
             "items": {
               "type": "string",
@@ -12483,7 +12468,6 @@
           "handle",
           "locale",
           "role",
-          "roles",
           "permissions",
           "settings"
         ],

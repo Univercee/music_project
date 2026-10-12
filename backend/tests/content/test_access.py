@@ -20,19 +20,14 @@ from app.content.catalog_store import (
     UNDER_REVIEW,
     VISIBILITIES,
 )
-from app.core.authz import ROLE_ADMIN, ROLE_ROOT, ROLE_STUDENT, ROLE_TEACHER, Subject, highest_role
+from app.core.authz import ROLE_ADMIN, ROLE_ROOT, ROLE_STUDENT, ROLE_TEACHER, Subject
 from app.core.errors import ForbiddenError, NotFoundError
 
 OWNER = uuid.uuid4()
 
 
-def subject(
-    *roles: str, permissions: tuple[str, ...] = (), key: uuid.UUID | None = None
-) -> Subject:
-    # Written as the sets accounts used to hold: what is left of each is its highest role.
-    return Subject(
-        id=key or uuid.uuid4(), role=highest_role(roles), permissions=frozenset(permissions)
-    )
+def subject(role: str, permissions: tuple[str, ...] = (), key: uuid.UUID | None = None) -> Subject:
+    return Subject(id=key or uuid.uuid4(), role=role, permissions=frozenset(permissions))
 
 
 def root(
@@ -46,13 +41,13 @@ def root(
     return Root(kind, "thing", OWNER, visibility, archived, moderation_state, 1, granted)
 
 
-AUTHOR = subject(ROLE_STUDENT, ROLE_TEACHER, key=OWNER)
+AUTHOR = subject(ROLE_TEACHER, key=OWNER)
 STUDENT = subject(ROLE_STUDENT)
-OTHER_TEACHER = subject(ROLE_STUDENT, ROLE_TEACHER)
-ADMIN = subject(ROLE_STUDENT, ROLE_ADMIN)
+OTHER_TEACHER = subject(ROLE_TEACHER)
+ADMIN = subject(ROLE_ADMIN)
 USER_MODERATOR = subject(ROLE_ADMIN, permissions=(MODERATE_USERS, EDIT_HELP))
 CONTENT_MODERATOR = subject(ROLE_ADMIN, permissions=(MODERATE_CONTENT,))
-ROOT = subject(ROLE_ADMIN, ROLE_ROOT)
+ROOT = subject(ROLE_ROOT)
 
 OUTSIDERS = {
     "student": STUDENT,

@@ -98,9 +98,6 @@ class UserOut(CamelModel):
     handle: str = Field(description="The account in addresses: /{handle}/{course}/{lesson}")
     locale: str
     role: Role = Field(description="The one role of the account: which interface it gets")
-    roles: list[Role] = Field(
-        deprecated=True, description="The role as a list; use `role`. Kept for one release"
-    )
     permissions: list[Permission] = Field(
         description="What this account may decide as an admin. Root holds every permission"
     )

@@ -22,9 +22,12 @@ class TeacherInvite(Base):
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
     expires_at: Mapped[datetime]
     revoked_at: Mapped[datetime | None] = mapped_column(default=None)
-    # 0 until somebody joins through it, 1 from then on: it works once. (A count, and
-    # called so, because the release before this one let a code be used many times.)
-    uses: Mapped[int] = mapped_column(default=0)
+    # Empty until a student joins through it; from then on it is spent.
+    accepted_at: Mapped[datetime | None] = mapped_column(default=None)
+    # Who that was. Their account may be gone; the invitation stays spent.
+    accepted_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), default=None
+    )
 
 
 class TeacherStudent(Base):

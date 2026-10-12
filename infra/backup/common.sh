@@ -4,8 +4,7 @@
 LIB=/usr/local/lib/backup
 STATE="${BACKUP_STATE_DIR:-/var/lib/backup}"
 
-# The bucket. "S3_BACKET" is accepted as well: installations were configured with it.
-S3_BUCKET="${S3_BUCKET:-${S3_BACKET:-}}"
+S3_BUCKET="${S3_BUCKET:-}"
 S3_URL="${S3_URL:-}"
 BACKUP_PREFIX="${BACKUP_PREFIX:-projectmusic}"
 BACKUP_RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-30}"

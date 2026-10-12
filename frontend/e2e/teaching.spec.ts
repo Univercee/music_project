@@ -88,11 +88,14 @@ test('a teacher invites a student and shares a private lesson with them', async 
   await expect(student.getByRole('link', { name: 'Take the lesson test' })).toBeVisible();
 
   // --- the student leaves the teacher: the access ends with the link
-  student.on('dialog', (dialog) => void dialog.accept());
   await openSettings(student);
   const teachers = student.getByRole('region', { name: 'My teachers' });
   await expect(teachers.getByText('Test Learner')).toBeVisible();
   await teachers.getByRole('button', { name: 'Leave' }).click();
+  await student
+    .getByRole('alertdialog', { name: /lose access/ })
+    .getByRole('button', { name: 'Leave' })
+    .click();
   await expect(teachers.getByText(/You have no teachers yet/)).toBeVisible();
   await student.goto(`/${lesson}`);
   await expect(student.getByText('There is no such lesson.')).toBeVisible();

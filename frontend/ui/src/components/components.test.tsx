@@ -10,7 +10,9 @@ import { Alert } from './Alert';
 import { BottomTabBar } from './BottomTabBar';
 import { Button, buttonClassName } from './Button';
 import { Card } from './Card';
+import { Checkbox, Radio } from './Checkbox';
 import { Chip } from './Chip';
+import { ConfirmDialog } from './ConfirmDialog';
 import { DataTable } from './DataTable';
 import { Icon, ICON_NAMES } from './Icon';
 import { IconButton } from './IconButton';
@@ -23,6 +25,7 @@ import { SegmentedControl } from './SegmentedControl';
 import { Select } from './Select';
 import { SideNav } from './SideNav';
 import { Spinner } from './Spinner';
+import { TextArea } from './TextArea';
 import { TextField } from './TextField';
 import { ToolTile } from './ToolTile';
 import { TopBar } from './TopBar';
@@ -31,7 +34,7 @@ import { needlePosition, Tuner } from './Tuner';
 
 describe('the public surface', () => {
   it('exports every component of the kit', () => {
-    const names = ['DataTable', 'SideNav', 'Select', 'Alert', 'Spinner', 'TextField', 'BottomTabBar', 'Button', 'Card', 'Chip', 'Icon', 'IconButton', 'LessonCard', 'Meter', 'Progress', 'ResonatorCard', 'ScaleDegree', 'SearchField', 'SegmentedControl', 'ToolTile', 'TopBar', 'Toggle', 'Tuner'];
+    const names = ['Checkbox', 'Radio', 'TextArea', 'ConfirmDialog', 'DataTable', 'SideNav', 'Select', 'Alert', 'Spinner', 'TextField', 'BottomTabBar', 'Button', 'Card', 'Chip', 'Icon', 'IconButton', 'LessonCard', 'Meter', 'Progress', 'ResonatorCard', 'ScaleDegree', 'SearchField', 'SegmentedControl', 'ToolTile', 'TopBar', 'Toggle', 'Tuner'];
     for (const name of names) expect(kit, name).toHaveProperty(name);
     expect(kit.DEVICES).toEqual(['desktop', 'tablet', 'mobile']);
   });
@@ -520,6 +523,125 @@ describe('TopBar without links', () => {
     render(<TopBar brand="Kit" links={[]} activeId="" title="Moderation" />);
     expect(screen.getByText('Moderation')).toBeInTheDocument();
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+  });
+});
+
+describe('Checkbox and Radio', () => {
+  it('are the controls of the browser, named by their label and what it says under it', async () => {
+    const onChange = vi.fn();
+    render(<Checkbox label="Archive" hint="Withdraw it from everyone." onChange={onChange} />);
+    const box = screen.getByRole('checkbox', { name: /Archive/ });
+    expect(box).toHaveAccessibleName(/^Archive\s*Withdraw it from everyone\.$/);
+    // The whole line is the target, not the box alone.
+    await userEvent.click(screen.getByText('Withdraw it from everyone.'));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(box).toBeChecked();
+  });
+
+  it('leave a disabled choice alone', async () => {
+    const onChange = vi.fn();
+    render(<Checkbox label="Archive" disabled onChange={onChange} />);
+    await userEvent.click(screen.getByText('Archive'));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('pick one of a group that shares a name', async () => {
+    render(
+      <>
+        <Radio name="v" label="Private" defaultChecked />
+        <Radio name="v" label="Public" />
+      </>,
+    );
+    await userEvent.click(screen.getByRole('radio', { name: 'Public' }));
+    expect(screen.getByRole('radio', { name: 'Public' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Private' })).not.toBeChecked();
+  });
+});
+
+describe('TextArea', () => {
+  it('is a text box named by its label and described by its hint', async () => {
+    const onChange = vi.fn();
+    render(<TextArea label="Reason" hint="The moderator reads it." rows={4} onChange={onChange} />);
+    const field = screen.getByRole('textbox', { name: 'Reason' });
+    expect(field).toHaveAccessibleDescription('The moderator reads it.');
+    expect(field).toHaveAttribute('rows', '4');
+    await userEvent.type(field, 'Spam');
+    expect(field).toHaveValue('Spam');
+    expect(onChange).toHaveBeenCalled();
+  });
+});
+
+describe('ConfirmDialog', () => {
+  function Asked({ onConfirm, onCancel }: { onConfirm: () => void; onCancel: () => void }) {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <button type="button" onClick={() => setOpen(true)}>
+          Remove
+        </button>
+        <ConfirmDialog
+          open={open}
+          title="Remove Anna?"
+          confirmLabel="Remove her"
+          cancelLabel="Cancel"
+          onConfirm={() => {
+            onConfirm();
+            setOpen(false);
+          }}
+          onCancel={() => {
+            onCancel();
+            setOpen(false);
+          }}
+        >
+          She loses access.
+        </ConfirmDialog>
+      </>
+    );
+  }
+  const ask = async () => {
+    const onConfirm = vi.fn();
+    const onCancel = vi.fn();
+    render(<Asked onConfirm={onConfirm} onCancel={onCancel} />);
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    return { onConfirm, onCancel, dialog: screen.getByRole('alertdialog', { name: 'Remove Anna?' }) };
+  };
+
+  it('asks over the page, starting on the way out, and says what follows', async () => {
+    const { dialog } = await ask();
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(dialog).toHaveAccessibleDescription('She loses access.');
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus();
+  });
+
+  it('does it on yes, and gives the focus back', async () => {
+    const { onConfirm, onCancel, dialog } = await ask();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Remove her' }));
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(onCancel).not.toHaveBeenCalled();
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove' })).toHaveFocus();
+  });
+
+  it('takes Escape and a press beside it for no', async () => {
+    const first = await ask();
+    await userEvent.keyboard('{Escape}');
+    expect(first.onCancel).toHaveBeenCalledTimes(1);
+    expect(first.onConfirm).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    await userEvent.click(screen.getByRole('alertdialog').parentElement!);
+    expect(first.onCancel).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps Tab inside', async () => {
+    const { dialog } = await ask();
+    await userEvent.tab();
+    expect(within(dialog).getByRole('button', { name: 'Remove her' })).toHaveFocus();
+    await userEvent.tab();
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    expect(within(dialog).getByRole('button', { name: 'Remove her' })).toHaveFocus();
   });
 });
 

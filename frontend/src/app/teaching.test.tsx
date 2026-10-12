@@ -3,7 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SharingForm } from '@/features/studio/SharingForm';
 import { AccessPanel } from '@/features/teaching/AccessPanel';
@@ -11,66 +11,17 @@ import { MyTeachers } from '@/features/teaching/MyTeachers';
 import { inviteLink } from '@/features/teaching/StudentsPanel';
 import { HubPage } from '@/pages/HubPage';
 import { JoinPage, TeachingPage } from '@/pages/TeachingPages';
-import { sessionStarted } from '@/shared/api/sessionSlice';
 import type {
   CatalogItem,
   Invite,
   Publication,
   PublicationIn,
-  Role,
   Student,
   Teacher,
 } from '@/shared/api/types';
 import { renderWithMusic } from '@/test/harness';
-
-import { createStore } from './store';
-
-function signedIn(role: Role = 'teacher') {
-  const store = createStore(undefined);
-  store.dispatch(
-    sessionStarted({
-      accessToken: 't',
-      expiresIn: 900,
-      user: {
-        id: 'me',
-        email: 'me@example.com',
-        displayName: 'Me',
-        handle: 'me',
-        locale: 'en',
-        role,
-        permissions: [],
-        settings: {},
-      },
-    }),
-  );
-  return store;
-}
-
-type Route = unknown | ((body: unknown) => unknown);
-
-function serve(routes: Record<string, Route>) {
-  const calls: { key: string; body: unknown }[] = [];
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (request: Request) => {
-      const url = new URL(request.url);
-      const key = `${request.method} ${url.pathname.replace('/api/v1', '')}`;
-      const body = request.method === 'GET' ? null : await request.clone().json().catch(() => null);
-      calls.push({ key: key + url.search, body });
-      const route = routes[key];
-      if (route === undefined) {
-        return Response.json({ error: { code: 'not_found', message: '' } }, { status: 404 });
-      }
-      const answer = typeof route === 'function' ? (route as (b: unknown) => unknown)(body) : route;
-      if (answer instanceof Response) return answer;
-      return answer === null ? new Response(null, { status: 204 }) : Response.json(answer);
-    }),
-  );
-  return calls;
-}
-
-const refuse = (status: number, code: string) =>
-  Response.json({ error: { code, message: code } }, { status });
+import { type Route, refuse, serve } from '@/test/server';
+import { signedIn } from '@/test/session';
 
 const invite: Invite = {
   code: 'abcdefgh2345',
@@ -85,7 +36,6 @@ const anna: Student = {
 };
 const boris: Student = { ...anna, id: 's2', name: 'Boris', email: 'boris@example.com' };
 
-beforeEach(() => vi.spyOn(window, 'confirm').mockReturnValue(true));
 afterEach(() => vi.unstubAllGlobals());
 
 describe('the students page', () => {
@@ -98,7 +48,7 @@ describe('the students page', () => {
     // The page has tabs, which are links: it lives in a router.
     const router = createMemoryRouter([{ path: '/', element: <TeachingPage /> }]);
     render(
-      <Provider store={signedIn()}>
+      <Provider store={signedIn('teacher')}>
         <RouterProvider router={router} />
       </Provider>,
     );
@@ -146,16 +96,20 @@ describe('the students page', () => {
     expect(students.getByText(/boris@example.com · since/)).toBeVisible();
 
     await user.click(students.getAllByRole('button', { name: 'Remove' })[1]!);
-    expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining('Boris'));
+    // Asked first, by name, and nothing is done until the answer.
+    const question = within(screen.getByRole('alertdialog', { name: /Remove Boris/ }));
+    expect(calls.some((call) => call.key.startsWith('DELETE'))).toBe(false);
+    await user.click(question.getByRole('button', { name: 'Remove' }));
     await waitFor(() =>
       expect(calls.map((call) => call.key)).toContain('DELETE /teaching/students/s2'),
     );
   });
 
   it('does not remove a student when the teacher thinks again', async () => {
-    vi.mocked(window.confirm).mockReturnValue(false);
     const { calls, user } = show();
     await user.click((await screen.findAllByRole('button', { name: 'Remove' }))[0]!);
+    await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
     expect(calls.some((call) => call.key.startsWith('DELETE'))).toBe(false);
   });
 
@@ -239,7 +193,8 @@ describe('my teachers', () => {
     expect(await screen.findByText('Vera')).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Leave' }));
     // Leaving takes shared lessons away: it is said before it is done.
-    expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining('lose access'));
+    const question = within(screen.getByRole('alertdialog', { name: /lose access/ }));
+    await user.click(question.getByRole('button', { name: 'Leave' }));
     await waitFor(() => expect(calls.map((call) => call.key)).toContain('DELETE /me/teachers/t1'));
   });
 
@@ -293,10 +248,10 @@ describe('sharing a private lesson', () => {
     });
     const form = () => (
       <Provider store={store}>
-        <SharingForm kind="lesson" id="me/-/solo" publication={publication} publish={publish} />
+        <SharingForm id="me/-/solo" publication={publication} publish={publish} />
       </Provider>
     );
-    const store = signedIn();
+    const store = signedIn('teacher');
     const view = render(form());
     const sent = () => calls.filter((call) => call.key.startsWith('PUT'));
     return { order, sent, publish, user: userEvent.setup() };

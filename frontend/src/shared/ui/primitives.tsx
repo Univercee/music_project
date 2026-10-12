@@ -7,12 +7,15 @@
 import {
   Alert as KitAlert,
   Card as KitCard,
+  Checkbox as KitCheckbox,
   Chip,
   DataTable,
   Progress,
+  Radio as KitRadio,
   SearchField as KitSearchField,
   Select as KitSelect,
   Spinner as KitSpinner,
+  TextArea as KitTextArea,
   TextField as KitTextField,
   Toggle as KitToggle,
   type AlertTone,
@@ -75,6 +78,21 @@ interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
 
 export function TextField(props: TextFieldProps) {
   return <KitTextField {...props} />;
+}
+
+/** Several lines of text with their label: a reason, a note, a comment. */
+export function TextArea(props: ComponentProps<typeof KitTextArea>) {
+  return <KitTextArea {...props} />;
+}
+
+/** Something that is so or is not, with its label; the whole line is pressed. */
+export function Checkbox(props: ComponentProps<typeof KitCheckbox>) {
+  return <KitCheckbox {...props} />;
+}
+
+/** One of several that exclude each other: those of a group share a `name`. */
+export function Radio(props: ComponentProps<typeof KitRadio>) {
+  return <KitRadio {...props} />;
 }
 
 /** A search box. Its label is its accessible name; it is not shown. */
