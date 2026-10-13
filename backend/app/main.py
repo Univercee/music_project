@@ -39,7 +39,7 @@ def _operation_id(route: APIRoute) -> str:
 
 
 # The release, as the API, the metrics and the reports of failures name it.
-RELEASE = "0.14.2"
+RELEASE = "0.15.0"
 
 
 def create_app(settings: Settings | None = None, mailer: Mailer | None = None) -> FastAPI:

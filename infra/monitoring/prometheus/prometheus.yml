@@ -1,8 +1,11 @@
 # What Prometheus reads, and how often. Alerts are in rules/, their tests in tests/.
 
 global:
-  scrape_interval: 15s
-  evaluation_interval: 30s
+  # Twice a minute is enough for alerts that wait five minutes and dashboards that draw
+  # hours, and half the work of four times a minute: for Prometheus, for every exporter,
+  # and for the backend, which adds up the numbers of its workers at each scrape.
+  scrape_interval: 30s
+  evaluation_interval: 1m
 
 rule_files:
   - /etc/prometheus/rules/*.yml
@@ -33,11 +36,15 @@ scrape_configs:
   # Present on a Linux server only (`--profile host`). A target that does not exist
   # fails to resolve and is simply absent: no alert watches these two jobs' `up`.
   - job_name: containers
+    # The exporter of containers looks at them every 30 s itself; asking it more often
+    # than once a minute returns the same numbers.
+    scrape_interval: 1m
     dns_sd_configs:
       - names: ["cadvisor"]
         type: A
         port: 8080
   - job_name: host
+    scrape_interval: 1m
     dns_sd_configs:
       - names: ["node-exporter"]
         type: A

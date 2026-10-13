@@ -179,3 +179,56 @@ def test_every_interface_of_monitoring_is_published_on_the_loopback_only() -> No
     published = re.findall(r'- "([^"]*\$\{[A-Z_]+PORT[^"]*)"', text)
     assert len(published) >= 4
     assert all(port.startswith("127.0.0.1:") for port in published), published
+
+
+def seconds(duration: str) -> int:
+    return int(duration[:-1]) * {"s": 1, "m": 60, "h": 3600}[duration[-1]]
+
+
+def test_monitoring_cannot_take_the_processor_from_the_application() -> None:
+    text = (ROOT / "docker-compose.monitoring.yml").read_text("utf-8")
+    shares = {
+        size: float(default)
+        for size, default in re.findall(r"&cpus-(\w+) \$\{MONITORING_CPUS_[A-Z]+:-([\d.]+)\}", text)
+    }
+    assert set(shares) == {"large", "medium", "small"}
+
+    services = re.split(
+        r"\n  (?=[a-z][a-z-]*:\n)", text.split("\nservices:\n")[1].split("\nvolumes:\n")[0]
+    )
+    taken = 0.0
+    for service in services:
+        name = service.split(":")[0].strip()
+        if "\n    image:" not in service and "\n    build:" not in service:
+            continue  # the application's own service, with settings added to it here
+        share = re.search(r"\n    cpus: (?:\*cpus-(\w+)|([\d.]+))\n", service + "\n")
+        assert share, f"{name} may take as much of the processor as it likes"
+        if 'restart: "no"' not in service:  # what runs once and ends is not counted
+            taken += shares[share[1]] if share[1] else float(share[2])
+    # A server with two cores, 80 % of it at most, and a tenth of it the application's own.
+    assert taken <= 2 * 0.8 - 0.2, taken
+
+
+def test_nothing_is_asked_more_often_than_it_can_answer() -> None:
+    prometheus = (MONITORING / "prometheus" / "prometheus.yml").read_text("utf-8")
+    intervals = [seconds(found) for found in re.findall(r"scrape_interval: (\w+)", prometheus)]
+    longest = max(intervals)
+
+    compose = (ROOT / "docker-compose.monitoring.yml").read_text("utf-8")
+    housekeeping = re.search(r"--housekeeping_interval=(\w+)", compose)
+    containers = re.search(
+        r"job_name: containers\n(?:\s*#.*\n)*\s*scrape_interval: (\w+)", prometheus
+    )
+    assert housekeeping and containers
+    assert seconds(containers[1]) >= seconds(housekeeping[1])
+
+    # A rate needs two points at least: every window holds two scrapes, with one to spare.
+    windows = re.findall(r"\[(\d+[smh])\]", "\n".join(path.read_text("utf-8") for path in RULES))
+    assert windows and min(seconds(window) for window in windows) >= 3 * longest
+
+    # Grafana takes its shortest step, and four of them for `$__rate_interval`, from here.
+    datasources = (
+        MONITORING / "grafana" / "provisioning" / "datasources" / "datasources.yml"
+    ).read_text("utf-8")
+    step = re.search(r"timeInterval: (\w+)", datasources)
+    assert step and seconds(step[1]) == longest

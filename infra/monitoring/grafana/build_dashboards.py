@@ -44,7 +44,9 @@ datasources:
     isDefault: true
     editable: false
     jsonData:
-      timeInterval: 15s
+      # The longest time between two scrapes (prometheus.yml): rates on the dashboards
+      # are taken over four of these, so that they always have points to work with.
+      timeInterval: 1m
 
   - name: Loki
     uid: loki

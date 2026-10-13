@@ -19,6 +19,20 @@ x-logging: &logging
     max-size: "10m"
     max-file: "3"
 
+# How much of the processor each service here may take: a share of one core. Monitoring
+# watches the application and must not take the machine from it, whatever goes wrong
+# inside a tool. The defaults add up to 1.3 cores for all of monitoring together: on a
+# server with two cores that leaves the application its own, and the machine below 80 %.
+# A service that reaches its share is slowed down, not stopped. Raise them on a larger
+# server (docs/monitoring.md, "Ресурсы и ограничения").
+x-cpus:
+  # What works all the time: storing metrics and logs, drawing dashboards, taking reports.
+  large: &cpus-large ${MONITORING_CPUS_LARGE:-0.15}
+  # What collects: the reader of logs, the exporter of containers, a database.
+  medium: &cpus-medium ${MONITORING_CPUS_MEDIUM:-0.10}
+  # What answers a question twice a minute.
+  small: &cpus-small ${MONITORING_CPUS_SMALL:-0.05}
+
 services:
   # ---------------------------------------------------------------- the application
   backend:
@@ -49,6 +63,7 @@ services:
       - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
     restart: unless-stopped
     logging: *logging
+    cpus: *cpus-large
 
   postgres-exporter:
     image: quay.io/prometheuscommunity/postgres-exporter:v0.17.1
@@ -61,6 +76,7 @@ services:
         condition: service_healthy
     restart: unless-stopped
     logging: *logging
+    cpus: *cpus-small
 
   nginx-exporter:
     image: nginx/nginx-prometheus-exporter:1.4.2
@@ -71,6 +87,7 @@ services:
       - gateway
     restart: unless-stopped
     logging: *logging
+    cpus: *cpus-small
 
   # Containers and the host itself. For a Linux server: on Docker Desktop they see
   # the virtual machine, not the computer, so they are left out unless asked for
@@ -80,7 +97,14 @@ services:
     profiles: [host]
     command:
       - --docker_only=true
+      # It looks at every container this often, and for new ones that often: left to
+      # itself it does both far more often, which makes it the heaviest exporter.
       - --housekeeping_interval=30s
+      - --global_housekeeping_interval=2m
+      # Only what the dashboards and the alerts read: processor and memory of each
+      # container. Everything else it can measure costs a walk through the kernel's
+      # tables for every container, every time.
+      - --disable_metrics=advtcp,cpu_topology,cpuset,disk,diskIO,hugetlb,memory_numa,network,oom_event,percpu,perf_event,pressure,process,referenced_memory,resctrl,sched,tcp,udp
     volumes:
       - /:/rootfs:ro
       - /var/run:/var/run:ro
@@ -91,6 +115,7 @@ services:
       - /dev/kmsg
     restart: unless-stopped
     logging: *logging
+    cpus: *cpus-medium
 
   node-exporter:
     image: prom/node-exporter:v1.9.1
@@ -102,6 +127,7 @@ services:
     pid: host
     restart: unless-stopped
     logging: *logging
+    cpus: *cpus-small
 
   # ----------------------------------------------------------------------------- logs
   loki:
@@ -117,6 +143,7 @@ services:
       - loki-data:/loki
     restart: unless-stopped
     logging: *logging
+    cpus: *cpus-large
 
   alloy:
     image: grafana/alloy:v1.10.2
@@ -137,6 +164,7 @@ services:
       - loki
     restart: unless-stopped
     logging: *logging
+    cpus: *cpus-medium
 
   # --------------------------------------------------------------------------- alerts
   alertmanager:
@@ -158,6 +186,7 @@ services:
       - "127.0.0.1:${ALERTMANAGER_PORT:-9093}:9093"
     restart: unless-stopped
     logging: *logging
+    cpus: *cpus-small
 
   # ----------------------------------------------------------------------- dashboards
   grafana:
@@ -192,6 +221,7 @@ services:
       - loki
     restart: unless-stopped
     logging: *logging
+    cpus: *cpus-large
 
   # ------------------------------------------------------- errors of the application
   # GlitchTip speaks the protocol of Sentry's SDKs. It has a database of its own: a
@@ -211,11 +241,13 @@ services:
       retries: 20
     restart: unless-stopped
     logging: *logging
+    cpus: *cpus-medium
 
   glitchtip-cache:
     image: valkey/valkey:8-alpine
     restart: unless-stopped
     logging: *logging
+    cpus: *cpus-small
 
   # Applies GlitchTip's own migrations, once per start, before its other two services.
   glitchtip-migrate:
@@ -241,6 +273,7 @@ services:
         condition: service_healthy
     restart: "no"
     logging: *logging
+    cpus: 0.5
 
   # The pages, the API and the address reports are sent to.
   glitchtip:
@@ -258,6 +291,7 @@ services:
       - "127.0.0.1:${GLITCHTIP_PORT:-8002}:8000"
     restart: unless-stopped
     logging: *logging
+    cpus: *cpus-large
 
   # Processes what was received: groups reports into issues, sends notifications,
   # removes what is older than the retention period.
@@ -270,6 +304,7 @@ services:
     depends_on: *glitchtip-needs
     restart: unless-stopped
     logging: *logging
+    cpus: *cpus-large
 
 volumes:
   prometheus-data:
