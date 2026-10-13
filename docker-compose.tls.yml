@@ -1,0 +1,72 @@
+# TLS at the gateway, with a certificate that is issued and renewed by itself:
+#
+#   docker compose -f docker-compose.prod.yml -f docker-compose.tls.yml up --build -d
+#   docker compose -f docker-compose.prod.yml -f docker-compose.hosts.yml -f docker-compose.tls.yml up --build -d
+#
+# Last in the list: docker-compose.hosts.yml replaces the gateway's volumes, and this
+# file adds to them.
+#
+# The gateway then listens on 80 and 443 instead of GATEWAY_PORT. The `certs` service
+# gets one certificate for every name of the installation from Let's Encrypt by the
+# HTTP challenge: the names must already point at this machine, and port 80 must be
+# reachable from the internet. Set TLS_EMAIL; with FML_BASE_DOMAIN the names are the
+# domain and its app., admin. and dev., otherwise list them in TLS_DOMAINS.
+# See docs/operations.md, "TLS".
+
+services:
+  certs:
+    build:
+      context: ./infra
+      dockerfile: tls/Dockerfile
+    environment:
+      # The authority writes here before a certificate expires unrenewed.
+      TLS_EMAIL: ${TLS_EMAIL:?set TLS_EMAIL to an address the certificate authority can write to}
+      # The names of the certificate, if not those of FML_BASE_DOMAIN: "a.example.com b.example.com".
+      TLS_DOMAINS: ${TLS_DOMAINS:-}
+      BASE_DOMAIN: ${FML_BASE_DOMAIN:-}
+      # Another ACME authority than Let's Encrypt's own; its staging one for a rehearsal:
+      # https://acme-staging-v02.api.letsencrypt.org/directory
+      ACME_SERVER: ${TLS_ACME_SERVER:-}
+      TLS_CHECK_HOURS: ${TLS_CHECK_HOURS:-12}
+      TLS_RETRY_SECONDS: ${TLS_RETRY_SECONDS:-300}
+    volumes:
+      - tls-live:/etc/tls/live
+      - tls-account:/etc/letsencrypt
+      - tls-challenge:/var/www/acme
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  gateway:
+    # 80 and 443 in place of the plain port: nothing is served without TLS but the
+    # authority's challenge and the redirect.
+    ports: !override
+      - "${TLS_HTTP_PORT:-80}:80"
+      - "${TLS_HTTPS_PORT:-443}:443"
+    volumes:
+      - ./infra/gateway/tls.conf:/etc/nginx/templates/tls.conf.template:ro
+      - ./infra/gateway/reload-on-new-certificate.envsh:/docker-entrypoint.d/40-reload-on-new-certificate.envsh:ro
+      - tls-live:/etc/tls/live:ro
+      - tls-challenge:/var/www/acme:ro
+    depends_on:
+      certs:
+        condition: service_healthy
+
+  # The session cookie is for HTTPS only from now on.
+  migrate:
+    environment:
+      FML_COOKIE_SECURE: "true"
+  backend:
+    environment:
+      FML_COOKIE_SECURE: "true"
+
+volumes:
+  # The certificate the gateway serves.
+  tls-live:
+  # The account with the authority and everything it issued: lose it, and the next
+  # start asks for a new certificate (the authority limits how often that can be done).
+  tls-account:
+  tls-challenge:

@@ -138,9 +138,25 @@ jobs:
         run: |
           docker compose -f docker-compose.yml -f docker-compose.backup.yml config --quiet
           docker compose --env-file .env.e2e -f docker-compose.prod.yml -f docker-compose.backup.yml -f docker-compose.monitoring.yml config --quiet
+      - name: Every stack accepts the TLS overlay
+        env:
+          TLS_EMAIL: ci@example.com
+        run: |
+          docker compose --env-file .env.e2e -f docker-compose.prod.yml -f docker-compose.tls.yml config --quiet
+          docker compose --env-file .env.e2e-hosts -f docker-compose.prod.yml -f docker-compose.hosts.yml -f docker-compose.tls.yml -f docker-compose.monitoring.yml config --quiet
+          docker compose -f docker-compose.yml -f docker-compose.tls.yml config --quiet
       - name: The production stack accepts the hosts overlay, with monitoring behind the gateway
         run: |
           docker compose --env-file .env.e2e-hosts -f docker-compose.prod.yml -f docker-compose.hosts.yml -f docker-compose.monitoring.yml config --quiet
+
+  # The certificates, end to end: issued by a test authority that asks the gateway for
+  # the challenge as the real one does, taken up and renewed without a restart.
+  tls:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Issue, serve and renew a certificate
+        run: sh infra/tls/test.sh
 
   # The backup, end to end: a copy of a database goes to S3-compatible storage in a
   # container and comes back equal; old copies are removed; failures are failures.

@@ -1,0 +1,148 @@
+#!/bin/sh
+# What the certificate container does:
+#
+#   run          keep the gateway's certificate issued and renewed (the default)
+#   renew-now    get a new certificate at once, whatever the age of the one in use
+#   status       say which certificate the gateway has, and until when
+#
+# The certificate is one, for every name of the installation, got from an ACME
+# authority (Let's Encrypt unless told otherwise) by the HTTP challenge: the
+# authority asks each name for a file, and the gateway serves it from a folder this
+# container writes to. No access to DNS is needed, and no wildcard is asked for.
+#
+# The gateway cannot start without a certificate, and no certificate can be had
+# without the gateway. So a container that finds none makes one of its own first
+# (good for a day, trusted by nobody): the gateway starts on it, answers the
+# challenge, and takes the real one when it comes, without a restart.
+set -eu
+
+LIB=/usr/local/lib/tls
+LIVE=/etc/tls/live
+STATE=/var/lib/tls
+WEBROOT=/var/www/acme
+NAME=gateway
+ISSUED="/etc/letsencrypt/live/$NAME"
+
+log() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $*"; }
+die() {
+    log "ERROR $*"
+    exit 1
+}
+
+# The names: given, or those of an installation on hosts of its own.
+names() {
+    given="$(echo "${TLS_DOMAINS:-}" | tr ',' ' ')"
+    if [ -z "$(echo "$given" | tr -d ' ')" ] && [ -n "${BASE_DOMAIN:-}" ]; then
+        given="$BASE_DOMAIN app.$BASE_DOMAIN admin.$BASE_DOMAIN dev.$BASE_DOMAIN"
+    fi
+    echo "$given" | tr -s ' ' '\n' | sed '/^$/d'
+}
+
+require_settings() {
+    [ -n "$(names)" ] || die "no names to get a certificate for: set TLS_DOMAINS, or FML_BASE_DOMAIN"
+    [ -n "${TLS_EMAIL:-}" ] || die "TLS_EMAIL is not set: the authority writes there before a certificate expires"
+}
+
+placeholder() {
+    log "no certificate yet: the gateway starts on one of our own until the real one comes"
+    openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=placeholder" \
+        -keyout "$LIVE/privkey.pem" -out "$LIVE/fullchain.pem" 2> /dev/null
+    touch "$LIVE/.placeholder"
+}
+
+# Hand the gateway what the authority issued, if it is not what the gateway has. The
+# chain goes last: it is the file the gateway watches, and the key is there by then.
+deploy() {
+    [ -s "$ISSUED/fullchain.pem" ] || return 0
+    if cmp -s "$ISSUED/fullchain.pem" "$LIVE/fullchain.pem"; then
+        return 0
+    fi
+    cp -L "$ISSUED/privkey.pem" "$LIVE/privkey.pem.new"
+    cp -L "$ISSUED/fullchain.pem" "$LIVE/fullchain.pem.new"
+    chmod 0600 "$LIVE/privkey.pem.new"
+    mv "$LIVE/privkey.pem.new" "$LIVE/privkey.pem"
+    mv "$LIVE/fullchain.pem.new" "$LIVE/fullchain.pem"
+    rm -f "$LIVE/.placeholder"
+    log "the gateway has a new certificate, good until $(date -u -d "@$(expiry)" +%Y-%m-%d)"
+}
+
+expiry() { python3 "$LIB/expiry.py" "$LIVE/fullchain.pem"; }
+
+write_metrics() {
+    waiting=0
+    [ -f "$LIVE/.placeholder" ] && waiting=1
+    {
+        echo "# HELP fml_tls_certificate_expiry_timestamp_seconds When the gateway's certificate stops being valid."
+        echo "# TYPE fml_tls_certificate_expiry_timestamp_seconds gauge"
+        echo "fml_tls_certificate_expiry_timestamp_seconds $(expiry)"
+        echo "# HELP fml_tls_certificate_placeholder 1 while the gateway runs on a certificate of our own, waiting for a real one."
+        echo "# TYPE fml_tls_certificate_placeholder gauge"
+        echo "fml_tls_certificate_placeholder $waiting"
+        echo "# HELP fml_tls_last_attempt_status 1 if the last time the authority was asked went well, 0 if not."
+        echo "# TYPE fml_tls_last_attempt_status gauge"
+        echo "fml_tls_last_attempt_status $1"
+    } > "$STATE/tls.prom.new"
+    mv "$STATE/tls.prom.new" "$STATE/tls.prom"
+}
+
+# Ask the authority. Without --force-renewal it answers only when there is something
+# to do: no certificate yet, other names than the certificate has, or under a month left.
+ask() {
+    set -- certonly --webroot -w "$WEBROOT" --cert-name "$NAME" \
+        --non-interactive --agree-tos -m "$TLS_EMAIL" \
+        --keep-until-expiring --renew-with-new-domains "$@"
+    for name in $(names); do
+        set -- "$@" -d "$name"
+    done
+    [ -n "${ACME_SERVER:-}" ] && set -- "$@" --server "$ACME_SERVER"
+    # For an authority that runs in a test and signs itself (infra/tls/test.sh). Never
+    # with a real one: it would be asked without knowing that it is the one answering.
+    [ "${ACME_INSECURE:-}" = "true" ] && set -- "$@" --no-verify-ssl
+    certbot "$@"
+}
+
+attempt() {
+    if ask "$@" > "$STATE/last.log" 2>&1; then
+        deploy
+        write_metrics 1
+        return 0
+    fi
+    log "the authority did not give a certificate:"
+    tail -n 8 "$STATE/last.log" | sed 's/^/    /'
+    write_metrics 0
+    return 1
+}
+
+command="${1:-run}"
+case "$command" in
+    status)
+        [ -f "$LIVE/.placeholder" ] && echo "waiting for a certificate: the gateway is on one of our own"
+        echo "names: $(names | tr '\n' ' ')"
+        echo "valid until: $(date -u -d "@$(expiry)" +%Y-%m-%dT%H:%M:%SZ)"
+        exit 0
+        ;;
+    renew-now)
+        require_settings
+        attempt --force-renewal
+        exit $?
+        ;;
+    run) ;;
+    *)
+        die "unknown command '$command': run, renew-now or status"
+        ;;
+esac
+
+require_settings
+[ -s "$LIVE/fullchain.pem" ] || placeholder
+write_metrics 1
+python3 "$LIB/metrics.py" "$STATE" "${TLS_METRICS_PORT:-9000}" &
+
+log "keeping a certificate for: $(names | tr '\n' ' ')"
+while :; do
+    if attempt; then
+        sleep "$((${TLS_CHECK_HOURS:-12} * 3600))"
+    else
+        # The gateway may not be up yet, or a name may not point here yet.
+        sleep "${TLS_RETRY_SECONDS:-300}"
+    fi
+done

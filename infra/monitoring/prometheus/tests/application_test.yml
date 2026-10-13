@@ -55,6 +55,11 @@ tests:
         values: "86400x40"
       - series: fml_backup_last_status{database="fml"}
         values: "1x40"
+      # A certificate with two months left.
+      - series: fml_tls_certificate_expiry_timestamp_seconds
+        values: "5184000x40"
+      - series: fml_tls_certificate_placeholder
+        values: "0x40"
     alert_rule_test:
       - eval_time: 15m
         alertname: AllBackendsDown
@@ -82,6 +87,10 @@ tests:
         alertname: BackupTooOld
       - eval_time: 15m
         alertname: BackupFailed
+      - eval_time: 15m
+        alertname: CertificateExpiresSoon
+      - eval_time: 15m
+        alertname: CertificateNotIssued
 
   # ------------------------------------------------------------------- availability
   - name: one replica down warns, and the application is not called down
@@ -358,6 +367,53 @@ tests:
               summary: The database has no recent copy
               description: "The newest copy of fml is 2h 30m 0s old: two scheduled copies were missed."
               runbook: backup-failing
+
+  # ------------------------------------------------------------------- certificates
+  - name: a certificate that is not being renewed is critical two weeks before its end
+    interval: 1h
+    input_series:
+      # Expires twenty days after the start of the test, and is never replaced.
+      - series: fml_tls_certificate_expiry_timestamp_seconds
+        values: "1728000x200"
+      - series: fml_tls_certificate_placeholder
+        values: "0x200"
+    alert_rule_test:
+      # Nineteen days left: renewal is being tried, and that is not yet an alert.
+      - eval_time: 1d
+        alertname: CertificateExpiresSoon
+      - eval_time: 7d
+        alertname: CertificateExpiresSoon
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: The certificate is not being renewed
+              description: "The gateway's certificate expires in 13d 0h 0m 0s and has not been renewed."
+              runbook: certificate-failing
+
+  - name: a gateway left on its own certificate is critical, a moment of waiting is not
+    interval: 1m
+    input_series:
+      - series: fml_tls_certificate_expiry_timestamp_seconds
+        values: "86400x60"
+      - series: fml_tls_certificate_placeholder
+        values: "1x60"
+    alert_rule_test:
+      # Every installation starts like this, for the minute the first certificate takes.
+      - eval_time: 10m
+        alertname: CertificateNotIssued
+      - eval_time: 45m
+        alertname: CertificateNotIssued
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: The gateway has no real certificate
+              description: "No certificate has been issued yet: the gateway runs on one of its own, which no browser trusts."
+              runbook: certificate-failing
+      # Its own certificate lasts a day: that is not "expires soon", there is a truer alert.
+      - eval_time: 45m
+        alertname: CertificateExpiresSoon
 
   - name: a backup container that stopped reporting is not forgotten
     interval: 1m

@@ -1,0 +1,59 @@
+# A stack that exists only to test the certificates (infra/tls/test.sh): the gateway
+# with the same TLS configuration as in production, the `certs` service, and Pebble,
+# the test authority of Let's Encrypt, which asks the gateway for the challenge the
+# way the real one does. Nothing here is a secret, and nothing leaves the machine.
+
+name: fml-tls-test
+
+services:
+  # An ACME authority that signs itself and forgets everything when it stops.
+  pebble:
+    image: ghcr.io/letsencrypt/pebble:2.8.0
+    command: ["-config", "/test/pebble.json"]
+    environment:
+      # Answer at once, and let a challenge be asked again without waiting.
+      PEBBLE_VA_NOSLEEP: "1"
+      PEBBLE_AUTHZREUSE: "0"
+    volumes:
+      - ./infra/tls/test/pebble.json:/test/pebble.json:ro
+
+  certs:
+    build:
+      context: ./infra
+      dockerfile: tls/Dockerfile
+    environment:
+      TLS_EMAIL: certs@fml.test
+      # No list of names: they follow from the domain, as with docker-compose.hosts.yml.
+      BASE_DOMAIN: fml.test
+      ACME_SERVER: https://pebble:14000/dir
+      ACME_INSECURE: "true"
+      TLS_RETRY_SECONDS: "3"
+    volumes:
+      - tls-live:/etc/tls/live
+      - tls-account:/etc/letsencrypt
+      - tls-challenge:/var/www/acme
+    depends_on:
+      - pebble
+
+  gateway:
+    image: nginx:1.29-alpine
+    environment:
+      TLS_RELOAD_CHECK_SECONDS: "2"
+    volumes:
+      - ./infra/tls/test/inner.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./infra/gateway/tls.conf:/etc/nginx/templates/tls.conf.template:ro
+      - ./infra/gateway/reload-on-new-certificate.envsh:/docker-entrypoint.d/40-reload-on-new-certificate.envsh:ro
+      - tls-live:/etc/tls/live:ro
+      - tls-challenge:/var/www/acme:ro
+    depends_on:
+      certs:
+        condition: service_healthy
+    networks:
+      default:
+        # The names of the installation: the authority finds the gateway by them.
+        aliases: [fml.test, app.fml.test, admin.fml.test, dev.fml.test]
+
+volumes:
+  tls-live:
+  tls-account:
+  tls-challenge:

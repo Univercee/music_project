@@ -51,6 +51,13 @@ scrape_configs:
         type: A
         port: 9000
 
+  # The gateway's certificate (docker-compose.tls.yml). Absent when TLS ends elsewhere.
+  - job_name: certs
+    dns_sd_configs:
+      - names: ["certs"]
+        type: A
+        port: 9000
+
   # Monitoring watches itself: a silent Loki or Alertmanager is found out here.
   - job_name: prometheus
     static_configs:

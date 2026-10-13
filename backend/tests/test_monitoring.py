@@ -25,14 +25,15 @@ DASHBOARDS = sorted((MONITORING / "grafana" / "dashboards").glob("*.json"))
 RULES = sorted((MONITORING / "prometheus" / "rules").glob("*.yml"))
 
 # Metrics of the exporters and of the monitoring tools themselves, by prefix.
-# `fml_backup_` comes from the backup container (infra/backup/common.sh), not the backend.
-EXPORTED = ("pg_", "nginx_", "node_", "container_", "loki_", "fml_backup_", "up")
+# `fml_backup_` comes from the backup container (infra/backup/common.sh) and `fml_tls_`
+# from the certificates container (infra/tls/entrypoint.sh), not from the backend.
+EXPORTED = ("pg_", "nginx_", "node_", "container_", "loki_", "fml_backup_", "fml_tls_", "up")
 # Words of PromQL and LogQL that look like metric names to the pattern below.
 WORDS = {
     "sum", "rate", "increase", "by", "le", "max", "min", "count", "topk", "or", "and", "on",
     "histogram_quantile", "absent", "vector", "changes", "count_over_time", "json", "ge", "if",
     "end", "else", "without", "avg", "group_left", "ignoring", "unless", "bool", "offset",
-    "time", "max_over_time",
+    "time", "max_over_time", "min_over_time",
 }  # fmt: skip
 
 

@@ -1,0 +1,17 @@
+# Read by the nginx image when the gateway starts (docker-compose.tls.yml): from then
+# on, a certificate that changes on disk is taken up without a restart. The `certs`
+# service replaces the file when the authority issues or renews; nginx reads
+# certificates only when it starts or is told to reload.
+(
+    certificate=/etc/tls/live/fullchain.pem
+    seen="$(md5sum "$certificate" 2> /dev/null | cut -d ' ' -f 1)"
+    while sleep "${TLS_RELOAD_CHECK_SECONDS:-30}"; do
+        now="$(md5sum "$certificate" 2> /dev/null | cut -d ' ' -f 1)"
+        if [ -n "$now" ] && [ "$now" != "$seen" ]; then
+            if nginx -s reload 2> /dev/null; then
+                echo "the certificate changed: nginx reloaded"
+                seen="$now"
+            fi
+        fi
+    done
+) &
