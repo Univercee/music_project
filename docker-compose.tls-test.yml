@@ -17,6 +17,17 @@ services:
     volumes:
       - ./infra/tls/test/pebble.json:/test/pebble.json:ro
 
+  # A second authority, to change to: an installation rehearses with one (Let's
+  # Encrypt's staging) and then moves to another (the real one).
+  pebble-other:
+    image: ghcr.io/letsencrypt/pebble:2.8.0
+    command: ["-config", "/test/pebble.json"]
+    environment:
+      PEBBLE_VA_NOSLEEP: "1"
+      PEBBLE_AUTHZREUSE: "0"
+    volumes:
+      - ./infra/tls/test/pebble.json:/test/pebble.json:ro
+
   certs:
     build:
       context: ./infra

@@ -22,6 +22,10 @@ STATE=/var/lib/tls
 WEBROOT=/var/www/acme
 NAME=gateway
 ISSUED="/etc/letsencrypt/live/$NAME"
+# The authority asked, said in every request. Left unsaid, certbot goes on asking
+# the one the certificate in hand came from: an installation that rehearsed with a
+# staging authority would stay with it after the setting was taken away.
+AUTHORITY="${ACME_SERVER:-https://acme-v02.api.letsencrypt.org/directory}"
 
 log() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $*"; }
 die() {
@@ -94,7 +98,7 @@ ask() {
     for name in $(names); do
         set -- "$@" -d "$name"
     done
-    [ -n "${ACME_SERVER:-}" ] && set -- "$@" --server "$ACME_SERVER"
+    set -- "$@" --server "$AUTHORITY"
     # For an authority that runs in a test and signs itself (infra/tls/test.sh). Never
     # with a real one: it would be asked without knowing that it is the one answering.
     [ "${ACME_INSECURE:-}" = "true" ] && set -- "$@" --no-verify-ssl
@@ -118,6 +122,8 @@ case "$command" in
     status)
         [ -f "$LIVE/.placeholder" ] && echo "waiting for a certificate: the gateway is on one of our own"
         echo "names: $(names | tr '\n' ' ')"
+        echo "authority: $AUTHORITY"
+        echo "issued by: $(openssl x509 -noout -issuer -in "$LIVE/fullchain.pem" | sed 's/^issuer= *//')"
         echo "valid until: $(date -u -d "@$(expiry)" +%Y-%m-%dT%H:%M:%SZ)"
         exit 0
         ;;
@@ -138,6 +144,7 @@ write_metrics 1
 python3 "$LIB/metrics.py" "$STATE" "${TLS_METRICS_PORT:-9000}" &
 
 log "keeping a certificate for: $(names | tr '\n' ' ')"
+log "the authority asked: $AUTHORITY"
 while :; do
     if attempt; then
         sleep "$((${TLS_CHECK_HOURS:-12} * 3600))"

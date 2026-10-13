@@ -53,7 +53,7 @@ serial() { served fml.test serial; }
 trap 'compose down --volumes --remove-orphans > /dev/null 2>&1' EXIT
 compose down --volumes --remove-orphans > /dev/null 2>&1 || true
 compose build --quiet certs
-compose up -d --wait --quiet-pull pebble certs gateway > /dev/null 2>&1
+compose up -d --wait --quiet-pull pebble pebble-other certs gateway > /dev/null 2>&1
 
 # --- the gateway is up before any authority has answered, and the real certificate follows
 until_is "the authority's certificate is served, without a restart of the gateway" \
@@ -98,6 +98,21 @@ tool '/bin/sh /usr/local/lib/tls/entrypoint.sh renew-now' > /dev/null
 until_is "a renewed certificate replaces the one in use, again without a restart" \
     '[ "$(serial)" != "$first" ] && echo renewed || echo same' "renewed"
 
+# --- another authority is asked as soon as the setting names it
+# (as when a rehearsal with a staging authority is over, and the real one takes its place)
+whole_issuer() { served fml.test issuer; }
+rehearsal="$(whole_issuer)"
+compose exec -T -e ACME_SERVER=https://pebble-other:14000/dir certs \
+    /bin/sh /usr/local/lib/tls/entrypoint.sh renew-now > /dev/null
+until_is "a certificate of the authority now named replaces that of the one before" \
+    '[ "$(whole_issuer)" != "$rehearsal" ] && echo other || echo same' "other"
+check "the container says which authority it asks" \
+    "$(compose exec -T -e ACME_SERVER=https://pebble-other:14000/dir certs /bin/sh /usr/local/lib/tls/entrypoint.sh status | grep '^authority: ')" \
+    "authority: https://pebble-other:14000/dir"
+check "and unless told otherwise, that is Let's Encrypt itself" \
+    "$(compose exec -T -e ACME_SERVER= certs /bin/sh /usr/local/lib/tls/entrypoint.sh status | grep '^authority: ')" \
+    "authority: https://acme-v02.api.letsencrypt.org/directory"
+
 # --- what monitoring reads
 metrics="$(tool 'wget -q -O - http://127.0.0.1:9000/metrics')"
 check "it reports that a real certificate is in use" \
@@ -108,7 +123,7 @@ expires="$(echo "$metrics" | grep '^fml_tls_certificate_expiry_timestamp_seconds
 check "and when it expires: later than now" "$([ "$expires" -gt "$(date +%s)" ] && echo later || echo not)" "later"
 
 # --- a refusal is a failure that is said, and the certificate in use stays
-compose stop pebble > /dev/null 2>&1
+compose stop pebble pebble-other > /dev/null 2>&1
 before="$(serial)"
 if tool '/bin/sh /usr/local/lib/tls/entrypoint.sh renew-now' > /dev/null 2>&1; then
     echo "FAIL  an authority that does not answer was taken for a success"
