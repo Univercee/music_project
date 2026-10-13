@@ -38,17 +38,23 @@ member = organization.organization_users.get(user=user)
 team.members.add(member)
 
 
-def project(slug: str, title: str, platform: str) -> ProjectKey:
-    found, _ = Project.objects.get_or_create(
-        slug=slug, organization=organization, defaults={"name": title, "platform": platform}
-    )
+def project(title: str, platform: str) -> ProjectKey:
+    """The project of one side of the application, made once.
+
+    Found by its platform, of which the organization has one each. Not by a slug:
+    GlitchTip writes the slug itself, from the name, so a slug given here is never
+    found again, and every run made another project with another address.
+    """
+    found = Project.objects.filter(organization=organization, platform=platform).order_by("id").first()
+    if found is None:
+        found = Project.objects.create(organization=organization, name=title, platform=platform)
     found.teams.add(team)
-    key = ProjectKey.objects.filter(project=found).first()
+    key = ProjectKey.objects.filter(project=found).order_by("id").first()
     return key or ProjectKey.objects.create(project=found)
 
 
-backend = project("backend", f"{name}: backend", "python-fastapi")
-frontend = project("frontend", f"{name}: browser", "javascript-react")
+backend = project(f"{name}: backend", "python-fastapi")
+frontend = project(f"{name}: browser", "javascript-react")
 
 # The backend reports from inside the stack, by the service's name.
 internal = f"http://{backend.public_key_hex}@glitchtip:8000/{backend.project_id}"
