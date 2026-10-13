@@ -17,7 +17,8 @@
     "glossary": "术语表",
     "help": "帮助",
     "account": "账户",
-    "more": "更多"
+    "more": "更多",
+    "tools": "工具"
   },
   "status": {
     "completed": "已完成",
@@ -173,7 +174,8 @@
     "help_not_found": "没有这篇文章。",
     "handle_taken": "这个地址名称已被占用，请换一个。",
     "handle_reserved": "不能使用这个地址名称，请换一个。",
-    "try_again": "刚刚创建了同名的内容，请再试一次。"
+    "try_again": "刚刚创建了同名的内容，请再试一次。",
+    "developer_required": "仅开发者可用。"
   },
   "settings": {
     "title": "设置",
@@ -218,6 +220,7 @@
     "student": "学生",
     "teacher": "教师",
     "admin": "管理员",
+    "developer": "开发者",
     "root": "Root"
   },
   "hub": {

@@ -35,6 +35,10 @@ export const authApi = baseApi.injectEndpoints({
       query: (token) => ({ url: '/auth/verification', method: 'POST', body: { token } }),
       keepUnusedDataFor: 0,
     }),
+    // The way into the tools at dev.: the server sets the cookie the gateway asks for.
+    openDevSession: build.mutation<void, void>({
+      query: () => ({ url: '/auth/dev-session', method: 'POST' }),
+    }),
     // Confirms the address. With a password (an account that has none yet) it also signs in.
     verifyEmail: build.mutation<VerifiedOut, VerifyEmailIn>({
       query: (body) => ({ url: '/auth/verify-email', method: 'POST', body }),
@@ -88,6 +92,7 @@ export const authApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useOpenDevSessionMutation,
   useCheckHandleQuery,
   useRegisterMutation,
   useVerificationQuery,

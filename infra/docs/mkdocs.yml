@@ -1,0 +1,32 @@
+# The documentation site (infra/docs/Dockerfile). Pages are the repository's Markdown.
+site_name: ProjectMusic — документация
+docs_dir: pages
+use_directory_urls: true
+theme:
+  name: material
+  language: ru
+  features:
+    - navigation.sections
+    - content.code.copy
+  # No requests to other sites: the fonts are the system's.
+  font: false
+plugins:
+  - search:
+      lang: ru
+markdown_extensions:
+  - tables
+  - admonition
+  - toc:
+      permalink: true
+nav:
+  - Обзор: index.md
+  - Архитектура: architecture.md
+  - Роли и доступ: access-control.md
+  - Эксплуатация: operations.md
+  - Мониторинг: monitoring.md
+  - Контент:
+      - Написание курсов: content-authoring.md
+      - Редактор заданий: exercise-editor.md
+      - Справка в приложении: help.md
+  - UI-кит: ui-kit.md
+  - История изменений: changelog.md

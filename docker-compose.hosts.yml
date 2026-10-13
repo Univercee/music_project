@@ -1,0 +1,61 @@
+# The parts of the installation on hosts of their own, over the production stack:
+#
+#   example.com          the front page and the way in
+#   app.example.com      learning and the studio
+#   admin.example.com    moderation and the accounts
+#   dev.example.com      what developers read: metrics, logs, documentation, Storybook
+#
+#   docker compose -f docker-compose.prod.yml -f docker-compose.hosts.yml up --build -d
+#   docker compose -f docker-compose.yml -f docker-compose.hosts.yml up --build -d    # development
+#
+# Over the development stack the interface is still Vite with hot reload, and the pages
+# get no content policy (Vite's own scripts would not pass it); everything else is the same.
+#
+# Set FML_BASE_DOMAIN (example.com) and FML_PUBLIC_URL (https://example.com), and point
+# the domain and its three subdomains at the gateway. One sign-in serves every host:
+# the session cookie is for the whole domain. See docs/operations.md, "Поддомены".
+#
+# The tools at dev. are behind the gateway's check of who is asking; with
+# docker-compose.monitoring.yml in the stack, Grafana, Prometheus and Alertmanager
+# are among them (set the variables under "hosts" in .env.example).
+
+x-domain: &domain
+  FML_BASE_DOMAIN: ${FML_BASE_DOMAIN:?set FML_BASE_DOMAIN to the domain of the installation, like example.com}
+
+services:
+  migrate:
+    environment: *domain
+
+  backend:
+    environment: *domain
+
+  gateway:
+    environment:
+      BASE_DOMAIN: ${FML_BASE_DOMAIN:?set FML_BASE_DOMAIN}
+      # Who may reach admin. and dev. at all: "all", or one network (203.0.113.0/24).
+      ADMIN_ALLOW_FROM: ${ADMIN_ALLOW_FROM:-all}
+    # In place of what the stack under this file mounts (prod.conf as a template, or
+    # dev.conf as the configuration itself): a server per host. Replaced, not added to:
+    # both would otherwise be loaded, or the template would have nowhere to be written.
+    volumes: !override
+      - ./infra/gateway/hosts.conf:/etc/nginx/templates/default.conf.template:ro
+      - ./infra/gateway/snippets:/etc/nginx/snippets:ro
+    depends_on:
+      docs:
+        condition: service_healthy
+      storybook:
+        condition: service_healthy
+
+  # The component library of the UI kit, built from frontend/ui.
+  storybook:
+    build:
+      context: ./frontend
+      target: storybook
+    restart: unless-stopped
+
+  # docs/, README.md and CHANGELOG.md as a site.
+  docs:
+    build:
+      context: .
+      dockerfile: infra/docs/Dockerfile
+    restart: unless-stopped

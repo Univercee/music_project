@@ -138,6 +138,9 @@ jobs:
         run: |
           docker compose -f docker-compose.yml -f docker-compose.backup.yml config --quiet
           docker compose --env-file .env.e2e -f docker-compose.prod.yml -f docker-compose.backup.yml -f docker-compose.monitoring.yml config --quiet
+      - name: The production stack accepts the hosts overlay, with monitoring behind the gateway
+        run: |
+          docker compose --env-file .env.e2e-hosts -f docker-compose.prod.yml -f docker-compose.hosts.yml -f docker-compose.monitoring.yml config --quiet
 
   # The backup, end to end: a copy of a database goes to S3-compatible storage in a
   # container and comes back equal; old copies are removed; failures are failures.
@@ -189,4 +192,44 @@ jobs:
           name: playwright-report
           path: |
             frontend/playwright-report
+            frontend/test-results
+
+  # The same images with the parts of the installation on hosts of their own: one
+  # sign-in for every host, each role on its own, the tools behind the gateway's check.
+  e2e-hosts:
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    env:
+      BACKEND_REPLICAS: "2"
+      STACK: docker compose -p fml-hosts --env-file .env.e2e-hosts -f docker-compose.prod.yml -f docker-compose.hosts.yml -f docker-compose.e2e.yml
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the stack
+        run: $STACK up --build --detach --wait
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: corepack enable
+      - name: Install test tools
+        working-directory: frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+      - name: End-to-end tests of hosts
+        working-directory: frontend
+        run: pnpm e2e:hosts
+        env:
+          CI: "true"
+          E2E_STACK: ${{ env.STACK }}
+
+      - name: Logs
+        if: failure()
+        run: $STACK logs --no-color --tail 200
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report-hosts
+          path: |
+            frontend/playwright-report-hosts
             frontend/test-results

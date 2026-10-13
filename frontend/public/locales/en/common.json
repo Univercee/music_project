@@ -17,7 +17,8 @@
     "glossary": "Glossary",
     "help": "Help",
     "account": "Account",
-    "more": "More"
+    "more": "More",
+    "tools": "Tools"
   },
   "status": {
     "completed": "Completed",
@@ -177,7 +178,8 @@
     "help_not_found": "There is no such article.",
     "handle_taken": "Somebody already has this name in addresses. Choose another.",
     "handle_reserved": "This name in addresses cannot be used. Choose another.",
-    "try_again": "Something of the same name was created a moment ago. Try again."
+    "try_again": "Something of the same name was created a moment ago. Try again.",
+    "developer_required": "This is for developers."
   },
   "settings": {
     "title": "Settings",
@@ -224,6 +226,7 @@
     "student": "Student",
     "teacher": "Teacher",
     "admin": "Administrator",
+    "developer": "Developer",
     "root": "Root"
   },
   "hub": {

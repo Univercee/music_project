@@ -38,6 +38,10 @@ services:
       - --storage.tsdb.path=/prometheus
       - --storage.tsdb.retention.time=${PROMETHEUS_RETENTION:-15d}
       - --web.enable-lifecycle
+      # Where people open it: its own port, or behind the gateway at dev.<domain>/prometheus/
+      # (docker-compose.hosts.yml). The gateway strips the prefix, so the routes stay at /.
+      - --web.external-url=${PROMETHEUS_EXTERNAL_URL:-http://localhost:9090}
+      - --web.route-prefix=/
     volumes:
       - ./infra/monitoring/prometheus:/etc/prometheus:ro
       - prometheus-data:/prometheus
@@ -145,6 +149,8 @@ services:
       TG_BOT_ADMIN_ID: ${TG_BOT_ADMIN_ID:-}
       FML_PUBLIC_URL: ${FML_PUBLIC_URL:-http://localhost:8080}
       FML_APP_NAME: ${FML_APP_NAME:-ProjectMusic}
+      # Where people open it; behind the gateway: https://dev.<domain>/alertmanager/.
+      ALERTMANAGER_EXTERNAL_URL: ${ALERTMANAGER_EXTERNAL_URL:-}
     volumes:
       - ./infra/monitoring/alertmanager:/etc/alertmanager:ro
       - alertmanager-data:/alertmanager
@@ -164,6 +170,17 @@ services:
       GF_ANALYTICS_REPORTING_ENABLED: "false"
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
       GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/application.json
+      # Behind the gateway at dev.<domain>/grafana/ (docker-compose.hosts.yml): set the
+      # address and let the gateway say who is asking. It names the account that the
+      # backend let through, and Grafana signs that account in: no second password.
+      # Leave these alone when Grafana is opened on its own port.
+      GF_SERVER_ROOT_URL: ${GRAFANA_ROOT_URL:-}
+      GF_SERVER_SERVE_FROM_SUB_PATH: ${GRAFANA_SERVE_FROM_SUB_PATH:-false}
+      GF_AUTH_PROXY_ENABLED: ${GRAFANA_AUTH_PROXY:-false}
+      GF_AUTH_PROXY_HEADER_NAME: X-WEBAUTH-USER
+      GF_AUTH_PROXY_HEADER_PROPERTY: email
+      GF_AUTH_PROXY_AUTO_SIGN_UP: "true"
+      GF_USERS_AUTO_ASSIGN_ORG_ROLE: ${GRAFANA_DEVELOPER_ROLE:-Editor}
     volumes:
       - ./infra/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./infra/monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro

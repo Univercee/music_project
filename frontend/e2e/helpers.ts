@@ -28,7 +28,10 @@ const REPOSITORY = fileURLToPath(new URL('../..', import.meta.url));
  * operates the installation does (`scripts.roles`). Nobody changes a role through
  * the application, root included, so the tests cannot either.
  */
-export function setRoleOnServer(email: string, role: 'student' | 'teacher' | 'admin'): void {
+export function setRoleOnServer(
+  email: string,
+  role: 'student' | 'teacher' | 'admin' | 'developer',
+): void {
   const [command, ...stack] = STACK.split(/\s+/);
   execFileSync(
     command!,
@@ -127,7 +130,7 @@ export function solve(exercise: Exercise, tempo = 72): Answer {
 }
 
 /** Where the interface of each role starts: the page an account lands on after signing in. */
-const HOME_HEADING = /^(Hub|Studio|Moderation|Access)$/;
+const HOME_HEADING = /^(Hub|Studio|Moderation|Access|Tools)$/;
 
 // -------------------------------------------------------------------------- mail
 

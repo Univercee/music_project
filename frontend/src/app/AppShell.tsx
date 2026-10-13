@@ -10,15 +10,16 @@ import { APP_NAME } from '@/shared/lib/brand';
 import { cn } from '@/shared/lib/cn';
 import { useOnline } from '@/shared/lib/hooks';
 import { hasSideNavigation } from '@/shared/lib/roles';
+import { browser, isElsewhere } from '@/shared/lib/site';
 import { Badge, Spinner } from '@/shared/ui/primitives';
 import { BottomTabBar, SideNav, TopBar, useDevice } from '@/shared/ui/shell';
 
 import { HeaderMenu, MenuAction, MenuLink } from './HeaderMenu';
-import { activeSection, sectionsFor, splitSections } from './navigation';
+import { activeSection, hrefOf, sectionsFor, splitSections } from './navigation';
 
 type Menu = 'more' | 'account';
 
-const ROLE_TONES = { teacher: 'ok', admin: 'warn', root: 'bad' } as const;
+const ROLE_TONES = { teacher: 'ok', admin: 'warn', developer: 'info', root: 'bad' } as const;
 
 /**
  * The frame around every page.
@@ -60,7 +61,11 @@ export function AppShell() {
   const activeLabel = sections.find((section) => section.id === active)?.label;
   const go = (id: string) => {
     const section = sections.find((candidate) => candidate.id === id);
-    if (section) void navigate(section.path);
+    if (!section) return;
+    // A section of another part of the installation is on another host.
+    const href = hrefOf(section);
+    if (isElsewhere(href)) browser.leave(href);
+    else void navigate(href);
   };
 
   return (
@@ -74,7 +79,7 @@ export function AppShell() {
       <div ref={header} className="sticky top-0 z-20">
         <TopBar
           brand={APP_NAME}
-          links={side ? [] : sections.map((section) => ({ id: section.id, label: t(section.label), href: section.path }))}
+          links={side ? [] : sections.map((section) => ({ id: section.id, label: t(section.label), href: hrefOf(section) }))}
           title={side && activeLabel ? t(activeLabel) : undefined}
           activeId={active}
           onNavigate={go}
@@ -97,7 +102,7 @@ export function AppShell() {
           <HeaderMenu label={t('nav.more')} header={header} onClose={close}>
             <nav aria-label={t('nav.more')} className="flex flex-col gap-1">
               {more.map((section) => (
-                <MenuLink key={section.id} to={section.path} icon={section.icon} onClick={close}>
+                <MenuLink key={section.id} to={hrefOf(section)} icon={section.icon} onClick={close}>
                   {t(section.label)}
                 </MenuLink>
               ))}
@@ -143,7 +148,7 @@ export function AppShell() {
           <aside className="sticky top-16 h-[calc(100dvh-4rem)] w-56 shrink-0 self-start overflow-y-auto lg:w-60">
             <SideNav
               label={t('nav.main')}
-              items={sections.map((section) => ({ id: section.id, label: t(section.label), icon: section.icon, href: section.path }))}
+              items={sections.map((section) => ({ id: section.id, label: t(section.label), icon: section.icon, href: hrefOf(section) }))}
               activeId={active}
               onSelect={go}
             />
@@ -168,7 +173,7 @@ export function AppShell() {
         <div className="fixed inset-x-0 bottom-0 z-20">
           <BottomTabBar
             label={t('nav.main')}
-            items={shown.map((section) => ({ id: section.id, label: t(section.label), icon: section.icon, href: section.path }))}
+            items={shown.map((section) => ({ id: section.id, label: t(section.label), icon: section.icon, href: hrefOf(section) }))}
             activeId={active}
             onSelect={go}
           />

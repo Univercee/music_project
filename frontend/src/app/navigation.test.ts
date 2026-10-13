@@ -11,7 +11,8 @@ describe('the sections of the application', () => {
     expect(ids('student')).toEqual(['hub', 'history', 'glossary', 'help']);
     expect(ids('teacher')).toEqual(['studio', 'students', 'hub', 'history', 'glossary', 'help']);
     expect(ids('admin')).toEqual(['moderation', 'hub', 'glossary', 'help']);
-    expect(ids('root')).toEqual(['access', 'moderation', 'hub', 'help']);
+    expect(ids('developer')).toEqual(['tools']);
+    expect(ids('root')).toEqual(['access', 'moderation', 'hub', 'help', 'tools']);
     expect(ids(undefined)).toEqual([]);
   });
 
@@ -36,9 +37,12 @@ describe('the sections of the application', () => {
   });
 
   it('leave nothing over when a device has room for them all', () => {
-    for (const role of ['student', 'admin', 'root'] as const) {
-      expect(splitSections(sectionsFor(role), 'tablet').more, role).toEqual([]);
+    for (const role of ['student', 'admin', 'developer', 'root'] as const) {
       expect(splitSections(sectionsFor(role), 'mobile').more, role).toEqual([]);
+    }
+    // In the bar of a tablet. (Root's five are down the side there, where all fit.)
+    for (const role of ['student', 'admin', 'developer'] as const) {
+      expect(splitSections(sectionsFor(role), 'tablet').more, role).toEqual([]);
     }
   });
 

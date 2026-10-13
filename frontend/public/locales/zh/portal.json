@@ -1,0 +1,31 @@
+{
+  "title": "工具",
+  "subtitle": "系统关于自身的信息，以及它的组成部分。",
+  "oneAddress": "此系统运行在单一地址上：各部分拥有独立主机时，工具由开发者主机提供。在这里，它们位于监控栈的端口上。",
+  "tools": {
+    "grafana": {
+      "name": "Grafana",
+      "about": "指标仪表盘和所有服务的日志。"
+    },
+    "prometheus": {
+      "name": "Prometheus",
+      "about": "指标本身、采集目标和规则。"
+    },
+    "alertmanager": {
+      "name": "Alertmanager",
+      "about": "正在触发的告警及其静默。"
+    },
+    "docs": {
+      "name": "文档",
+      "about": "架构、运维、访问控制和更新日志。"
+    },
+    "storybook": {
+      "name": "Storybook",
+      "about": "UI 组件库的所有组件及其状态。"
+    },
+    "api": {
+      "name": "API 参考",
+      "about": "应用的所有接口：可阅读，可试用。"
+    }
+  }
+}

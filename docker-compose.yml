@@ -101,6 +101,12 @@ services:
 
   gateway:
     image: nginx:1.29-alpine
+    # Read only by hosts.conf, when docker-compose.hosts.yml is laid over this stack:
+    # the interface is Vite's dev server, whose own scripts a content policy would stop.
+    environment:
+      AUTH_RATE_LIMIT: ${AUTH_RATE_LIMIT:-6000r/m}
+      FRONTEND_UPSTREAM: http://frontend:5173
+      GATEWAY_CSP: ""
     volumes:
       - ./infra/gateway/dev.conf:/etc/nginx/conf.d/default.conf:ro
     ports:

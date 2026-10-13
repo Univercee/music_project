@@ -1,10 +1,13 @@
 import type { Role } from '@/shared/api/types';
 import { INTERFACES, type SectionId } from '@/shared/lib/roles';
+import { isHere, urlOf, type Part } from '@/shared/lib/site';
 import type { Device, IconName } from '@/shared/ui/shell';
 
 /** A section of the application, as the bars and the menu list it. */
 export interface Section {
   id: SectionId;
+  /** The part of the installation its pages are in: maybe another host than this one. */
+  part: Part;
   path: string;
   /** Key of its name in the `common` translations. */
   label: string;
@@ -12,14 +15,15 @@ export interface Section {
 }
 
 const SECTIONS: Record<SectionId, Omit<Section, 'id'>> = {
-  hub: { path: '/', label: 'nav.hub', icon: 'overview' },
-  history: { path: '/history', label: 'nav.history', icon: 'timer' },
-  studio: { path: '/studio', label: 'nav.studio', icon: 'dictation' },
-  students: { path: '/teaching', label: 'nav.students', icon: 'user' },
-  moderation: { path: '/moderation', label: 'nav.moderation', icon: 'verified' },
-  access: { path: '/access', label: 'nav.access', icon: 'lock' },
-  glossary: { path: '/glossary', label: 'nav.glossary', icon: 'library' },
-  help: { path: '/help', label: 'nav.help', icon: 'help' },
+  hub: { part: 'app', path: '/', label: 'nav.hub', icon: 'overview' },
+  history: { part: 'app', path: '/history', label: 'nav.history', icon: 'timer' },
+  studio: { part: 'app', path: '/studio', label: 'nav.studio', icon: 'dictation' },
+  students: { part: 'app', path: '/teaching', label: 'nav.students', icon: 'user' },
+  moderation: { part: 'admin', path: '/moderation', label: 'nav.moderation', icon: 'verified' },
+  access: { part: 'admin', path: '/access', label: 'nav.access', icon: 'lock' },
+  glossary: { part: 'app', path: '/glossary', label: 'nav.glossary', icon: 'library' },
+  help: { part: 'app', path: '/help', label: 'nav.help', icon: 'help' },
+  tools: { part: 'dev', path: '/portal', label: 'nav.tools', icon: 'tune' },
 };
 
 /**
@@ -44,6 +48,9 @@ export function splitSections(sections: readonly Section[], device: Device): { s
   return { shown: sections.slice(0, count), more: sections.slice(count) };
 }
 
+/** Where a section is, from this page: a path, or a whole address on another host. */
+export const hrefOf = (section: Section): string => urlOf(section.part, section.path);
+
 const within = (pathname: string, path: string) => pathname === path || pathname.startsWith(`${path}/`);
 
 /** Pages that belong to no section: the account's own, and the ways in. */
@@ -61,9 +68,11 @@ const SECTION_PATHS = Object.values(SECTIONS)
  * hub owns every page that is neither another section's nor outside them all.
  */
 export function activeSection(sections: readonly Section[], pathname: string): string {
-  const own = sections.find((section) => section.path !== '/' && within(pathname, section.path));
+  // A section on another host is never where this page is.
+  const here = sections.filter((section) => isHere(section.part));
+  const own = here.find((section) => section.path !== '/' && within(pathname, section.path));
   if (own) return own.id;
-  const hub = sections.find((section) => section.path === '/');
+  const hub = here.find((section) => section.path === '/');
   if (!hub) return '';
   if (pathname === '/') return hub.id;
   // An address has an author and a course at least: one word alone is nobody's page.

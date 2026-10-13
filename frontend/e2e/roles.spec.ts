@@ -65,9 +65,10 @@ test('root gets the accounts and moderation', async ({ page }) => {
   await signIn(page, ROOT.email, ROOT.password);
 
   await expect(page).toHaveURL(/\/access$/);
-  await expect(sections(page)).toHaveText(['Access', 'Moderation', 'Hub', 'Help']);
+  // Root goes everywhere: the tools of the developers are among its sections.
+  await expect(sections(page)).toHaveText(['Access', 'Moderation', 'Hub', 'Help', 'Tools']);
   await expect(page.getByRole('banner').getByText('Root')).toBeVisible();
-  await expect(page.getByRole('complementary').getByRole('link')).toHaveCount(4);
+  await expect(page.getByRole('complementary').getByRole('link')).toHaveCount(5);
   await expect(page.getByRole('banner').getByRole('link')).toHaveCount(0);
   await expect(
     page.getByRole('complementary').getByRole('link', { name: 'Access' }),
@@ -77,4 +78,27 @@ test('root gets the accounts and moderation', async ({ page }) => {
   await expect(page).toHaveURL(/\/access$/);
   await page.getByRole('link', { name: 'Moderation' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Moderation' })).toBeVisible();
+});
+
+test('a developer gets the tools, and no part of the product', async ({ page, request }) => {
+  const email = uniqueEmail();
+  const headers = await registerViaApi(request, email);
+  setRoleOnServer(email, 'developer');
+  // Nothing of the product is a developer's, in the API as in the interface.
+  expect((await request.get(`${API}/authoring`, { headers })).status()).toBe(403);
+  expect((await request.get(`${API}/moderation/cases`, { headers })).status()).toBe(403);
+
+  await signIn(page, email);
+  await expect(page).toHaveURL(/\/portal$/);
+  await expect(sections(page)).toHaveText(['Tools']);
+  await expect(page.getByRole('banner').getByText('Developer')).toBeVisible();
+  // At one address the tools have no gateway in front of them: the page says so, and
+  // offers what the application itself serves.
+  await expect(page.getByText(/This installation is at one address/)).toBeVisible();
+  await expect(page.getByRole('link', { name: /API reference/ })).toBeVisible();
+
+  for (const path of ['/', '/studio', '/history', '/moderation', '/access']) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/portal$/);
+  }
 });

@@ -49,9 +49,38 @@ def create_access_token(user_id: uuid.UUID, settings: Settings) -> str:
 def decode_access_token(token: str, settings: Settings) -> uuid.UUID:
     try:
         payload = jwt.decode(token, settings.secret_key, algorithms=[_ALGORITHM])
+        if "use" in payload:
+            # A token made for something else (see `create_dev_token`) opens nothing here.
+            raise ValueError("not an access token")
         return uuid.UUID(payload["sub"])
     except (jwt.PyJWTError, KeyError, ValueError) as exc:
         raise UnauthorizedError("invalid or expired access token", code="invalid_token") from exc
+
+
+_DEV_USE = "dev"
+
+
+def create_dev_token(user_id: uuid.UUID, settings: Settings) -> str:
+    """What the gateway is shown for the tools at dev. (see auth/router.py): it says
+    who asked, and is good for that one use and for a working day."""
+    now = datetime.now(UTC)
+    payload = {
+        "sub": str(user_id),
+        "use": _DEV_USE,
+        "iat": now,
+        "exp": now + timedelta(hours=settings.dev_session_hours),
+    }
+    return jwt.encode(payload, settings.secret_key, algorithm=_ALGORITHM)
+
+
+def decode_dev_token(token: str, settings: Settings) -> uuid.UUID:
+    try:
+        payload = jwt.decode(token, settings.secret_key, algorithms=[_ALGORITHM])
+        if payload.get("use") != _DEV_USE:
+            raise ValueError("not a token for the tools")
+        return uuid.UUID(payload["sub"])
+    except (jwt.PyJWTError, KeyError, ValueError) as exc:
+        raise UnauthorizedError("no session for the tools", code="invalid_token") from exc
 
 
 def new_refresh_token() -> str:

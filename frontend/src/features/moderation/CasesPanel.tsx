@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
 
 import { useDecideCaseMutation, useListCasesQuery } from '@/shared/api/endpoints';
 import type { ModerationCase } from '@/shared/api/types';
 import { pageOf } from '@/shared/lib/address';
 import { cn } from '@/shared/lib/cn';
+import { urlOf } from '@/shared/lib/site';
 import { useDate } from '@/shared/lib/useDate';
 import { ApiError } from '@/shared/ui/ApiError';
 import { Button } from '@/shared/ui/Button';
@@ -40,9 +40,14 @@ function Target({ item }: { item: ModerationCase }) {
       ) : null}
       {whose ? <span className="mt-1 block text-xs font-normal text-muted">{whose}</span> : null}
       {href ? (
-        <Link to={href} className="mt-1 inline-block text-sm font-medium text-brand hover:underline">
+        // The course is in the learning part, which may be another host: a link of
+        // the browser serves both.
+        <a
+          href={urlOf('app', href)}
+          className="mt-1 inline-block text-sm font-medium text-brand hover:underline"
+        >
           {t('case.view')}
-        </Link>
+        </a>
       ) : null}
     </>
   );

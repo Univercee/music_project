@@ -23,8 +23,14 @@ export const PERMISSIONS: Permission[] = [
   'help.edit',
 ];
 
-const ROLE_FILTERS: (Role | 'all')[] = ['all', 'student', 'teacher', 'admin'];
-const ROLE_TONES = { student: 'neutral', teacher: 'ok', admin: 'warn', root: 'bad' } as const;
+const ROLE_FILTERS: (Role | 'all')[] = ['all', 'student', 'teacher', 'admin', 'developer'];
+const ROLE_TONES = {
+  student: 'neutral',
+  teacher: 'ok',
+  admin: 'warn',
+  developer: 'info',
+  root: 'bad',
+} as const;
 
 function toggled<T>(list: T[], value: T, on: boolean): T[] {
   return on ? [...new Set([...list, value])] : list.filter((item) => item !== value);

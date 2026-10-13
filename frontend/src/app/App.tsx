@@ -1,4 +1,4 @@
-import { Suspense, useEffect, type ReactNode } from 'react';
+import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Provider, useSelector } from 'react-redux';
 import { RouterProvider } from 'react-router';
@@ -16,7 +16,7 @@ import { hasRememberedLocale, isLocale, useContentLocale } from '@/shared/lib/lo
 import { Spinner } from '@/shared/ui/primitives';
 
 import { ErrorBoundary } from './CrashPage';
-import { router } from './router';
+import { createRouter } from './router';
 import { connectStore, type AppStore } from './store';
 
 const SESSION_RETRY_MS = 3_000;
@@ -96,6 +96,9 @@ function StoreConnection({ store }: { store: AppStore }) {
 }
 
 export function App({ store }: { store: AppStore }) {
+  // The pages follow from the host the application was opened at, which is known by
+  // now (main.tsx) and does not change while the page lives.
+  const [router] = useState(createRouter);
   return (
     <ErrorBoundary>
     <Provider store={store}>

@@ -9,9 +9,11 @@ import {
 } from '@/shared/api/endpoints';
 import { errorCode } from '@/shared/api/errors';
 import { useContentLocale } from '@/shared/lib/locale';
-import { homeFor } from '@/shared/lib/roles';
+import { browser, isElsewhere } from '@/shared/lib/site';
 import { Button } from '@/shared/ui/Button';
 import { Alert, Card, Radio, TextField } from '@/shared/ui/primitives';
+
+import { afterSignIn } from './destination';
 
 const ROLES = ['student', 'teacher'] as const;
 type ChosenRole = (typeof ROLES)[number];
@@ -32,7 +34,11 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const state = mode === 'login' ? loginState : registerState;
   const code = state.error ? (errorCode(state.error) ?? 'unknown') : null;
   // The page that asked for the sign-in, if one did.
-  const returnTo = (location.state as { from?: string } | null)?.from;
+  // Where the sign-in was asked from: a page of another host says so in the address,
+  // a page of this one in the router's state.
+  const returnTo =
+    new URLSearchParams(location.search).get('next') ??
+    (location.state as { from?: string } | null)?.from;
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -42,7 +48,10 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
     }
     const signedIn = await login({ email, password });
     // Back to where the sign-in was asked for, or to where the interface of this role starts.
-    if (signedIn.data) await navigate(returnTo ?? homeFor(signedIn.data.user.role), { replace: true });
+    if (!signedIn.data) return;
+    const to = afterSignIn(signedIn.data.user.role, returnTo);
+    if (isElsewhere(to)) browser.leave(to);
+    else await navigate(to, { replace: true });
   };
 
   // Asked for: the rest (the password) happens on the page the mailed link leads to. The

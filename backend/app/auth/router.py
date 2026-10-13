@@ -3,6 +3,14 @@
 The refresh token is an httpOnly cookie scoped to this router's path, so page
 scripts can never read it. The endpoints that act on the cookie alone (refresh,
 logout) accept only same-origin requests, which rules out CSRF.
+
+When the parts of the installation have hosts of their own (`base_domain`), the
+cookie is for all of them: one sign-in, at whichever host, is a session at every
+one. Each host still asks its own `/api`, so "same origin" means what it meant.
+
+The tools at dev. (Grafana and the rest) are not pages of the application and hold
+no access token. Their way in is a cookie of that host alone, asked for by an
+account that may have it and shown to the gateway with every request (`gate`).
 """
 
 from __future__ import annotations
@@ -23,6 +31,7 @@ from app.auth.schemas import (
     RegisterIn,
     ResendVerificationIn,
     SessionOut,
+    SiteOut,
     UserOut,
     UserPatch,
     VerificationIn,
@@ -31,13 +40,17 @@ from app.auth.schemas import (
     VerifyEmailIn,
 )
 from app.auth.service import require_active
+from app.core.authz import ROLE_DEVELOPER, ROLE_ROOT
 from app.core.config import Settings
 from app.core.errors import AppError, ForbiddenError, UnauthorizedError
 from app.core.schema import SLUG_PATTERN
-from app.core.security import create_access_token
+from app.core.security import create_access_token, create_dev_token, decode_dev_token
 
 REFRESH_COOKIE = "fml_refresh"
 _COOKIE_PATH = "/api/v1/auth"
+DEV_COOKIE = "fml_dev"
+# Who may use the tools at dev.: those whose work it is, and root, who goes everywhere.
+_TOOL_ROLES = (ROLE_DEVELOPER, ROLE_ROOT)
 
 router = APIRouter(tags=["auth"])
 
@@ -48,6 +61,7 @@ def _set_refresh_cookie(response: Response, token: str, settings: Settings) -> N
         token,
         max_age=settings.refresh_token_ttl_days * 86_400,
         path=_COOKIE_PATH,
+        domain=settings.cookie_domain,
         httponly=True,
         secure=settings.cookie_secure,
         samesite="strict",
@@ -58,6 +72,7 @@ def _clear_refresh_cookie(response: Response, settings: Settings) -> None:
     response.delete_cookie(
         REFRESH_COOKIE,
         path=_COOKIE_PATH,
+        domain=settings.cookie_domain,
         httponly=True,
         secure=settings.cookie_secure,
         samesite="strict",
@@ -191,6 +206,65 @@ async def logout(
     if token:
         await service.sessions.revoke(token)
     _clear_refresh_cookie(response, settings)
+    _clear_dev_cookie(response, settings)
+
+
+def _clear_dev_cookie(response: Response, settings: Settings) -> None:
+    response.delete_cookie(
+        DEV_COOKIE, path="/", httponly=True, secure=settings.cookie_secure, samesite="strict"
+    )
+
+
+@router.post("/auth/dev-session", status_code=status.HTTP_204_NO_CONTENT)
+async def open_dev_session(user: CurrentUser, response: Response, settings: SettingsDep) -> None:
+    """Let the asker into the tools at dev.: sets the cookie the gateway asks for.
+
+    The cookie is for the host that asked and no other (it has no domain), so it is
+    asked for from dev. itself. Developers and root only.
+    """
+    if user.role not in _TOOL_ROLES:
+        raise ForbiddenError("the developer role is required", code="developer_required")
+    response.set_cookie(
+        DEV_COOKIE,
+        create_dev_token(user.id, settings),
+        max_age=settings.dev_session_hours * 3600,
+        path="/",
+        httponly=True,
+        secure=settings.cookie_secure,
+        samesite="strict",
+    )
+
+
+@router.get("/auth/gate", status_code=status.HTTP_204_NO_CONTENT)
+async def gate(
+    request: Request, response: Response, service: AuthServiceDep, settings: SettingsDep
+) -> None:
+    """What the gateway asks before it passes a request on to a tool at dev.
+
+    204 with the account's e-mail in `X-Auth-User` (Grafana signs that account in),
+    401 otherwise. The account is read each time, so an account that stops being a
+    developer, or is blocked, is out with its next request.
+    """
+    token = request.cookies.get(DEV_COOKIE)
+    if not token:
+        raise UnauthorizedError("no session for the tools", code="not_authenticated")
+    user = await service.get_user(decode_dev_token(token, settings))
+    if user.role not in _TOOL_ROLES:
+        raise UnauthorizedError("no session for the tools", code="not_authenticated")
+    response.headers["X-Auth-User"] = user.email
+    response.headers["X-Auth-Role"] = user.role
+
+
+@router.get("/site", response_model=SiteOut, tags=["site"])
+async def site(settings: SettingsDep) -> SiteOut:
+    """Where the parts of the installation are. The same for everybody, signed in or not."""
+    return SiteOut(
+        subdomains=bool(settings.base_domain),
+        home=settings.public_url.rstrip("/"),
+        app=settings.host_url("app"),
+        admin=settings.host_url("admin"),
+        dev=settings.host_url("dev"),
+    )
 
 
 @router.get("/users/me", response_model=UserOut)

@@ -49,6 +49,11 @@ ssh -L 3000:localhost:3000 -L 9090:localhost:9090 -L 9093:localhost:9093 -L 8002
 авторизацией. Открывать эти порты в интернет напрямую нельзя: у Prometheus и Alertmanager
 нет входа по паролю, а Alloy и cAdvisor читают сокет Docker.
 
+Когда части установки разнесены по хостам, Grafana, Prometheus и Alertmanager открываются
+на `dev.<домен>` (`/grafana/`, `/prometheus/`, `/alertmanager/`) под учётной записью
+приложения — для разработчика и root, без отдельных паролей; порты на loopback для этого
+не нужны. Настройки — [operations.md](operations.md), «Поддомены».
+
 ### Telegram
 
 1. Создайте бота у [@BotFather](https://t.me/BotFather) и запишите токен в `TG_BOT_TOKEN`.

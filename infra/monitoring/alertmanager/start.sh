@@ -25,5 +25,6 @@ fi
 exec /bin/alertmanager \
     --config.file="$config" \
     --storage.path=/alertmanager \
-    --web.external-url="http://localhost:${ALERTMANAGER_PORT:-9093}" \
+    --web.external-url="${ALERTMANAGER_EXTERNAL_URL:-http://localhost:${ALERTMANAGER_PORT:-9093}}" \
+    --web.route-prefix=/ \
     "$@"

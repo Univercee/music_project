@@ -41,8 +41,15 @@ async function ready(
  * author of the official course, so that the tests can sign in as them.
  */
 export default async function globalSetup(config: FullConfig): Promise<void> {
-  const baseURL = config.projects[0]?.use.baseURL;
-  const api = await request.newContext({ baseURL });
+  // The API is asked at the address the tests are run against, unless the run says
+  // another way to reach it: hosts that only a browser can resolve are reached by
+  // number, and named in the request (playwright.hosts.config.ts).
+  const baseURL = process.env.E2E_API_URL ?? config.projects[0]?.use.baseURL;
+  const host = process.env.E2E_API_HOST;
+  const api = await request.newContext({
+    baseURL,
+    ...(host ? { extraHTTPHeaders: { Host: host } } : {}),
+  });
   try {
     await ready(api, baseURL, ROOT);
     await ready(api, baseURL, AUTHOR);

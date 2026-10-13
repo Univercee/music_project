@@ -16,6 +16,8 @@ import { defineConfig, devices } from '@playwright/test';
  */
 export default defineConfig({
   testDir: './e2e',
+  // The tests of hosts have a stack and a configuration of their own.
+  testIgnore: '**/hosts/**',
   globalSetup: './e2e/global-setup.ts',
   timeout: 90_000,
   expect: { timeout: 10_000 },

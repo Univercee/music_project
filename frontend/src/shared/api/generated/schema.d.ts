@@ -170,6 +170,73 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/dev-session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open Dev Session
+         * @description Let the asker into the tools at dev.: sets the cookie the gateway asks for.
+         *
+         *     The cookie is for the host that asked and no other (it has no domain), so it is
+         *     asked for from dev. itself. Developers and root only.
+         */
+        post: operations["open_dev_session"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/gate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Gate
+         * @description What the gateway asks before it passes a request on to a tool at dev.
+         *
+         *     204 with the account's e-mail in `X-Auth-User` (Grafana signs that account in),
+         *     401 otherwise. The account is read each time, so an account that stops being a
+         *     developer, or is blocked, is out with its next request.
+         */
+        get: operations["gate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/site": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Site
+         * @description Where the parts of the installation are. The same for everybody, signed in or not.
+         */
+        get: operations["site"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/me": {
         parameters: {
             query?: never;
@@ -1334,7 +1401,7 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "student" | "teacher" | "admin" | "root";
+            role: "student" | "teacher" | "admin" | "developer" | "root";
             /** Permissions */
             permissions: ("moderation.users.decide" | "moderation.content.decide" | "help.edit")[];
             /**
@@ -2897,6 +2964,37 @@ export interface components {
             user: components["schemas"]["UserOut"];
         };
         /**
+         * SiteOut
+         * @description Where the parts of the installation are, for pages that link from one to another.
+         */
+        SiteOut: {
+            /**
+             * Subdomains
+             * @description Each part has a host of its own. Otherwise all four addresses are one
+             */
+            subdomains: boolean;
+            /**
+             * Home
+             * @description The front page, signing in and registration
+             */
+            home: string;
+            /**
+             * App
+             * @description Learning and the studio
+             */
+            app: string;
+            /**
+             * Admin
+             * @description Moderation and the accounts
+             */
+            admin: string;
+            /**
+             * Dev
+             * @description What developers read: metrics, logs, documentation
+             */
+            dev: string;
+        };
+        /**
          * StaffResponse
          * @description Notes are entered on a staff.
          *
@@ -3226,7 +3324,7 @@ export interface components {
              * @description The one role of the account: which interface it gets
              * @enum {string}
              */
-            role: "student" | "teacher" | "admin" | "root";
+            role: "student" | "teacher" | "admin" | "developer" | "root";
             /**
              * Permissions
              * @description What this account may decide as an admin. Root holds every permission
@@ -4732,6 +4830,197 @@ export interface operations {
             };
         };
     };
+    open_dev_session: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    gate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    site: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     get_me: {
         parameters: {
             query?: never;
@@ -4871,7 +5160,7 @@ export interface operations {
             query?: {
                 /** @description Part of a name or e-mail */
                 q?: string | null;
-                role?: ("student" | "teacher" | "admin" | "root") | null;
+                role?: ("student" | "teacher" | "admin" | "developer" | "root") | null;
                 cursor?: string | null;
                 limit?: number;
             };

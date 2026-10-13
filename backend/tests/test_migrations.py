@@ -1309,3 +1309,32 @@ async def test_the_official_account_gets_the_products_name_once(
             text("SELECT display_name FROM users WHERE id = :id"), {"id": OFFICIAL}
         )
     assert name == expected
+
+
+# ----------------------------------------------------------- 0016: the developer role
+
+ACCEPTED_INVITES = "0015"
+
+
+async def test_the_database_takes_a_developer_and_gives_the_role_back_as_student(
+    scratch: tuple[AsyncEngine, Migrate],
+) -> None:
+    engine, migrate = scratch
+    await migrate(ACCEPTED_INVITES)
+    # The release before this one knows four roles, and so does its database.
+    with pytest.raises(IntegrityError, match="ck_users_known_role"):
+        await person(engine, "early", "developer")
+
+    await migrate("head")
+    await person(engine, "dev", "developer")
+    await person(engine, "anna", "teacher")
+    with pytest.raises(IntegrityError, match="ck_users_known_role"):
+        await person(engine, "nobody", "operator")
+
+    # Going back, a developer gets the interface that gives away nothing.
+    await migrate(f"-{ACCEPTED_INVITES}")
+    async with engine.connect() as connection:
+        rows = await connection.execute(
+            text("SELECT handle, role FROM users WHERE handle IN ('dev', 'anna')")
+        )
+        assert dict(rows.all()) == {"dev": "student", "anna": "teacher"}

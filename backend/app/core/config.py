@@ -5,6 +5,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 from typing import Self
+from urllib.parse import urlsplit, urlunsplit
 
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -59,6 +60,14 @@ class Settings(BaseSettings):
     mail_from: str = ""
     # Where people reach the application: the base of the links sent by mail.
     public_url: str = "http://localhost:8080"
+    # The domain of the installation when its parts have hosts of their own: with
+    # "example.com", learning and the studio are at app.example.com, moderation and
+    # the accounts at admin.example.com, what developers read at dev.example.com, and
+    # example.com itself (which `public_url` must then be) has the front page and the
+    # way in. Empty: everything at one address, which is how a developer's machine runs.
+    base_domain: str = ""
+    # How long a developer's way into the tools at dev. lasts before they ask again.
+    dev_session_hours: int = 8
     email_verification_ttl_hours: int = 48
     # Least time between two confirmation mails to the same account.
     email_resend_seconds: int = 60
@@ -86,6 +95,30 @@ class Settings(BaseSettings):
         if self.environment == "production" and self.secret_key == _DEV_SECRET:
             raise ValueError("FML_SECRET_KEY must be set in production")
         return self
+
+    @model_validator(mode="after")
+    def _the_public_url_is_at_the_base_domain(self) -> Self:
+        if self.base_domain and urlsplit(self.public_url).hostname != self.base_domain:
+            raise ValueError(
+                "FML_PUBLIC_URL must be at FML_BASE_DOMAIN: the front page and the way in "
+                "are at the domain itself"
+            )
+        return self
+
+    @property
+    def cookie_domain(self) -> str | None:
+        """The domain the session cookie is for: every host of the installation, so one
+        sign-in serves them all. None: only the host that set it."""
+        return self.base_domain or None
+
+    def host_url(self, part: str) -> str:
+        """Where a part of the installation is: `app`, `admin` or `dev`. With no hosts
+        of their own, they are all where everything is."""
+        if not self.base_domain:
+            return self.public_url.rstrip("/")
+        url = urlsplit(self.public_url)
+        port = f":{url.port}" if url.port else ""
+        return urlunsplit((url.scheme, f"{part}.{self.base_domain}{port}", "", "", ""))
 
 
 @lru_cache

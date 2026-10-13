@@ -9,7 +9,7 @@ from pydantic import ConfigDict, EmailStr, Field
 from app.auth.handles import Handle
 from app.core.schema import CamelModel
 
-Role = Literal["student", "teacher", "admin", "root"]
+Role = Literal["student", "teacher", "admin", "developer", "root"]
 Permission = Literal["moderation.users.decide", "moderation.content.decide", "help.edit"]
 
 
@@ -36,6 +36,18 @@ class HandleOut(CamelModel):
     reason: Literal["taken", "reserved", "invalid"] | None = Field(
         default=None, description="Why not, when it is not available"
     )
+
+
+class SiteOut(CamelModel):
+    """Where the parts of the installation are, for pages that link from one to another."""
+
+    subdomains: bool = Field(
+        description="Each part has a host of its own. Otherwise all four addresses are one"
+    )
+    home: str = Field(description="The front page, signing in and registration")
+    app: str = Field(description="Learning and the studio")
+    admin: str = Field(description="Moderation and the accounts")
+    dev: str = Field(description="What developers read: metrics, logs, documentation")
 
 
 class RegisteredOut(CamelModel):

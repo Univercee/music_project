@@ -201,6 +201,51 @@ $STACK start backend                             # 5.
   S3-совместимого хранилища в контейнере, копия → восстановление → сравнение, удаление
   старых копий, ошибки при неверном ключе. То же делает CI (job `backup`).
 
+## Поддомены
+
+Части установки разносятся по хостам файлом `docker-compose.hosts.yml` поверх
+production-стека (что где — README, «Поддомены»).
+
+1. **DNS.** Основной домен и три поддомена (`app`, `admin`, `dev`) указывают на gateway.
+2. **TLS** завершается перед gateway, как и без поддоменов: балансировщик или прокси с
+   сертификатом на все четыре имени (одним wildcard или четырьмя обычными). Он должен
+   передавать `X-Forwarded-Proto: https` — по нему gateway строит перенаправления между
+   хостами. `FML_COOKIE_SECURE=true`.
+3. **Настройки:** `FML_BASE_DOMAIN=example.com`, `FML_PUBLIC_URL=https://example.com`
+   (обязательно на самом домене: там главная и вход, туда ведут ссылки из писем).
+   Необязательно: `ADMIN_ALLOW_FROM` — сеть, из которой пускают на `admin.` и `dev.`;
+   `FML_DEV_SESSION_HOURS` — срок входа в инструменты.
+4. **Запуск:** `docker compose -f docker-compose.prod.yml -f docker-compose.hosts.yml up --build -d`.
+   К стеку добавляются образы документации (`infra/docs`) и Storybook.
+5. **Мониторинг за gateway** (если в стеке `docker-compose.monitoring.yml`): задайте
+   `GRAFANA_ROOT_URL=https://dev.example.com/grafana/`, `GRAFANA_SERVE_FROM_SUB_PATH=true`,
+   `GRAFANA_AUTH_PROXY=true`, `PROMETHEUS_EXTERNAL_URL=https://dev.example.com/prometheus/`,
+   `ALERTMANAGER_EXTERNAL_URL=https://dev.example.com/alertmanager/`. Grafana тогда входит
+   под адресом почты того, кого пропустил gateway (роль в Grafana — `GRAFANA_DEVELOPER_ROLE`,
+   по умолчанию `Editor`). **Порт Grafana при этом нельзя открывать наружу:** она верит
+   заголовку с именем пользователя, и доверять ему можно, только пока до неё добирается
+   один gateway.
+6. **Разработчики** назначаются, как администраторы:
+   `docker compose exec backend python -m scripts.roles set EMAIL developer`.
+
+`docker-compose.hosts.yml` накладывается и на стенд разработчика (`docker-compose.yml`):
+gateway тогда отдаёт Vite с горячей перезагрузкой и не ставит политику содержимого (свои
+скрипты Vite её не прошли бы). Что у стеков разное — адрес интерфейса и политику — задаёт
+каждый стек сам (`FRONTEND_UPSTREAM`, `GATEWAY_CSP` у сервиса `gateway`), поэтому файл
+хостов один на оба. Нужен Docker Compose не старше 2.24.
+
+Production-стек не запустится с ключом-заглушкой: `FML_SECRET_KEY must be set in
+production` в логе `migrate` означает, что в `.env` остался `dev-only-change-me`.
+
+Старые адреса основного домена (`/автор/курс…`, `/studio`, `/moderation`, …) gateway
+перенаправляет на новые хосты (только открытые страницы: файлы, из которых страница
+собрана, остаются на своём хосте); ссылки из уже отправленных писем ведут на основной домен и
+продолжают работать. При переходе на поддомены всем придётся войти заново: прежняя cookie
+была выставлена без домена.
+
+Миграция `0016` добавляет роль `developer` в список допустимых. Она совместима с
+предыдущим релизом. При откате разработчики становятся учениками.
+
 ## Логирование и мониторинг
 
 Метрики, логи, алерты в Telegram и трекер ошибок — отдельный compose-файл

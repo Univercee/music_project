@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ProjectMusic API",
-    "version": "0.12.0"
+    "version": "0.13.0"
   },
   "paths": {
     "/api/v1/auth/register": {
@@ -655,6 +655,214 @@
         }
       }
     },
+    "/api/v1/auth/dev-session": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Open Dev Session",
+        "description": "Let the asker into the tools at dev.: sets the cookie the gateway asks for.\n\nThe cookie is for the host that asked and no other (it has no domain), so it is\nasked for from dev. itself. Developers and root only.",
+        "operationId": "open_dev_session",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/gate": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Gate",
+        "description": "What the gateway asks before it passes a request on to a tool at dev.\n\n204 with the account's e-mail in `X-Auth-User` (Grafana signs that account in),\n401 otherwise. The account is read each time, so an account that stops being a\ndeveloper, or is blocked, is out with its next request.",
+        "operationId": "gate",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/site": {
+      "get": {
+        "tags": [
+          "auth",
+          "site"
+        ],
+        "summary": "Site",
+        "description": "Where the parts of the installation are. The same for everybody, signed in or not.",
+        "operationId": "site",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/users/me": {
       "get": {
         "tags": [
@@ -858,6 +1066,7 @@
                     "student",
                     "teacher",
                     "admin",
+                    "developer",
                     "root"
                   ],
                   "type": "string"
@@ -7880,6 +8089,7 @@
               "student",
               "teacher",
               "admin",
+              "developer",
               "root"
             ],
             "title": "Role"
@@ -11669,6 +11879,46 @@
         "title": "SessionOut",
         "description": "The access token lives in client memory; the refresh token travels in a cookie."
       },
+      "SiteOut": {
+        "properties": {
+          "subdomains": {
+            "type": "boolean",
+            "title": "Subdomains",
+            "description": "Each part has a host of its own. Otherwise all four addresses are one"
+          },
+          "home": {
+            "type": "string",
+            "title": "Home",
+            "description": "The front page, signing in and registration"
+          },
+          "app": {
+            "type": "string",
+            "title": "App",
+            "description": "Learning and the studio"
+          },
+          "admin": {
+            "type": "string",
+            "title": "Admin",
+            "description": "Moderation and the accounts"
+          },
+          "dev": {
+            "type": "string",
+            "title": "Dev",
+            "description": "What developers read: metrics, logs, documentation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "subdomains",
+          "home",
+          "app",
+          "admin",
+          "dev"
+        ],
+        "title": "SiteOut",
+        "description": "Where the parts of the installation are, for pages that link from one to another."
+      },
       "StaffResponse": {
         "properties": {
           "kind": {
@@ -12435,6 +12685,7 @@
               "student",
               "teacher",
               "admin",
+              "developer",
               "root"
             ],
             "title": "Role",

@@ -1,7 +1,7 @@
 {
   "name": "fml-frontend",
   "private": true,
-  "version": "0.12.0",
+  "version": "0.13.0",
   "type": "module",
   "packageManager": "pnpm@12.9.1",
   "engines": {
@@ -16,6 +16,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
+    "e2e:hosts": "playwright test --config playwright.hosts.config.ts",
     "samples": "node scripts/fetch-piano-samples.mjs",
     "gen:api": "openapi-typescript ../backend/openapi.json -o src/shared/api/generated/schema.d.ts",
     "check:api": "openapi-typescript ../backend/openapi.json -o src/shared/api/generated/schema.d.ts --check"

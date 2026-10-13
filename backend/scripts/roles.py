@@ -2,7 +2,7 @@
 
     python -m scripts.roles set anna@example.com teacher
 
-An account has one role: `student`, `teacher` or `admin`. Setting it replaces the
+An account has one role: `student`, `teacher`, `admin` or `developer`. Setting it replaces the
 one the account had; an admin who gets another role loses the admin permissions.
 The root role is not set here: there is one root, created from the environment
 (see scripts/root.py).

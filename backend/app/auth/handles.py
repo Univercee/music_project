@@ -34,8 +34,8 @@ Handle = Annotated[
 RESERVED = frozenset(
     {
         # pages
-        "access", "glossary", "help", "history", "join", "login", "moderation", "register",
-        "settings", "studio", "teaching", "verify-email",
+        "access", "glossary", "help", "history", "join", "login", "moderation", "portal",
+        "register", "settings", "studio", "teaching", "verify-email",
         # served beside them
         "api", "assets", "locales", "static", "fonts",
         # too easily mistaken for the installation speaking

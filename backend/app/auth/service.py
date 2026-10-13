@@ -30,7 +30,14 @@ from app.auth.permissions import PERMISSIONS
 from app.auth.schemas import RegisterIn, UserPatch
 from app.auth.sessions import Sessions
 from app.core import metrics
-from app.core.authz import ROLE_ADMIN, ROLE_ROOT, ROLE_STUDENT, ROLE_TEACHER, ROLES
+from app.core.authz import (
+    ROLE_ADMIN,
+    ROLE_DEVELOPER,
+    ROLE_ROOT,
+    ROLE_STUDENT,
+    ROLE_TEACHER,
+    ROLES,
+)
 from app.core.config import Settings
 from app.core.db import utcnow
 from app.core.errors import (
@@ -58,7 +65,7 @@ _MAX_SETTINGS_BYTES = 8_192
 # How many handles are made from a name before giving up, when others take them first.
 _HANDLE_TRIES = 8
 # Roles that can be given and taken; `root` is created once, at start-up, and stays.
-ASSIGNABLE_ROLES: tuple[str, ...] = (ROLE_STUDENT, ROLE_TEACHER, ROLE_ADMIN)
+ASSIGNABLE_ROLES: tuple[str, ...] = (ROLE_STUDENT, ROLE_TEACHER, ROLE_ADMIN, ROLE_DEVELOPER)
 
 
 class AuthService:

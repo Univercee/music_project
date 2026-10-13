@@ -8,8 +8,9 @@ action or a permission is therefore one more registration, not a hunt through
 the routers.
 
 An account has exactly one role, and each role is a job of its own with an
-interface of its own: a student learns, a teacher also writes courses and has
-students, an admin moderates, root manages the accounts. A role does not include
+interface of its own: a student learns, a teacher writes courses and has
+students, an admin moderates, a developer watches the installation run, root manages
+the accounts. A role does not include
 the ones "below" it: an admin is not a teacher. Permissions are
 attributes of admins, granted one by one; the root account holds every one of
 them without having to be given any.
@@ -27,9 +28,11 @@ from app.core.errors import ForbiddenError, NotFoundError
 ROLE_STUDENT = "student"
 ROLE_TEACHER = "teacher"
 ROLE_ADMIN = "admin"
+# Reads what the installation says about itself (metrics, logs, the documentation)
+# and nothing of the product.
+ROLE_DEVELOPER = "developer"
 ROLE_ROOT = "root"
-# From the least to the most trusted.
-ROLES: tuple[str, ...] = (ROLE_STUDENT, ROLE_TEACHER, ROLE_ADMIN, ROLE_ROOT)
+ROLES: tuple[str, ...] = (ROLE_STUDENT, ROLE_TEACHER, ROLE_ADMIN, ROLE_DEVELOPER, ROLE_ROOT)
 
 
 @dataclass(frozen=True)

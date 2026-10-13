@@ -1,0 +1,31 @@
+{
+  "title": "Tools",
+  "subtitle": "What the installation says about itself, and what it is built from.",
+  "oneAddress": "This installation is at one address: the tools are served at the host of the developers when it has hosts of its own. Here they are on the ports of the monitoring stack.",
+  "tools": {
+    "grafana": {
+      "name": "Grafana",
+      "about": "Dashboards of metrics and the logs of every service."
+    },
+    "prometheus": {
+      "name": "Prometheus",
+      "about": "The metrics themselves, the targets and the rules."
+    },
+    "alertmanager": {
+      "name": "Alertmanager",
+      "about": "Alerts that are firing, and silences."
+    },
+    "docs": {
+      "name": "Documentation",
+      "about": "Architecture, operations, access control and the changelog."
+    },
+    "storybook": {
+      "name": "Storybook",
+      "about": "Every component of the UI kit, in every state."
+    },
+    "api": {
+      "name": "API reference",
+      "about": "Every endpoint of the application, to read and to try."
+    }
+  }
+}

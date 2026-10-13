@@ -4,7 +4,8 @@ import { useNavigate } from 'react-router';
 
 import { useVerifyEmailMutation } from '@/shared/api/endpoints';
 import { errorCode } from '@/shared/api/errors';
-import { homeFor } from '@/shared/lib/roles';
+import { homeUrl } from '@/shared/lib/roles';
+import { browser, isElsewhere } from '@/shared/lib/site';
 import { Button } from '@/shared/ui/Button';
 import { Alert, TextField } from '@/shared/ui/primitives';
 
@@ -47,7 +48,11 @@ export function SetPasswordForm({ token, email, handle: suggested }: SetPassword
       ...(handle.chosen ? { handle: handle.chosen } : {}),
     });
     const user = confirmed.data?.session?.user;
-    if (user) await navigate(homeFor(user.role), { replace: true });
+    if (!user) return;
+    // Signed in: on to where this role works, which may be another host.
+    const to = homeUrl(user.role);
+    if (isElsewhere(to)) browser.leave(to);
+    else await navigate(to, { replace: true });
   };
 
   const code = state.error ? (errorCode(state.error) ?? 'unknown') : null;

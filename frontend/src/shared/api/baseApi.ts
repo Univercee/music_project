@@ -49,11 +49,18 @@ async function requestRefresh(api: BaseQueryApi): Promise<RefreshOutcome> {
     api.dispatch(sessionEnded());
     return 'signed-out';
   }
-  const attempt = () => rawBaseQuery({ url: '/auth/refresh', method: 'POST' }, api, {});
+  // keepalive: the answer carries the next cookie, and the token just sent no longer
+  // works. If the person leaves the page before the answer comes (a link to another
+  // host of the installation), the browser must still take the cookie, or the session
+  // is lost with the request.
+  const attempt = () =>
+    rawBaseQuery({ url: '/auth/refresh', method: 'POST', keepalive: true }, api, {});
   let result = await attempt();
-  if (result.error?.status === 401 && !hasLocks()) {
-    // Without the cross-tab lock another tab may have rotated the cookie a moment
-    // ago; the browser now holds the new one, so one more try can succeed.
+  if (result.error?.status === 401) {
+    // Somebody else may have rotated the cookie a moment ago: another tab where the
+    // browser has no lock to share, or a page of another host of the installation,
+    // which the lock (one per host) does not cover. The browser holds the new cookie
+    // by now, or will in a moment, so one more try can succeed.
     await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
     result = await attempt();
   }

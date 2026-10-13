@@ -1,22 +1,25 @@
 import { describe, expect, it } from 'vitest';
 
-import { homeFor, INTERFACES, LEARNERS, MODERATORS, ROLES } from './roles';
+import { DEVELOPERS, homeUrl, INTERFACES, LEARNERS, MODERATORS, ROLES } from './roles';
 
 describe('the interface of each role', () => {
   it('is defined for every role, and starts with the page the role lands on', () => {
     expect(Object.keys(INTERFACES).sort()).toEqual([...ROLES].sort());
-    expect(homeFor('student')).toBe('/');
-    expect(homeFor('teacher')).toBe('/studio');
-    expect(homeFor('admin')).toBe('/moderation');
-    expect(homeFor('root')).toBe('/access');
-    expect(homeFor(undefined)).toBe('/');
+    expect(homeUrl('student')).toBe('/');
+    expect(homeUrl('teacher')).toBe('/studio');
+    expect(homeUrl('admin')).toBe('/moderation');
+    expect(homeUrl('developer')).toBe('/portal');
+    expect(homeUrl('root')).toBe('/access');
+    expect(homeUrl(undefined)).toBe('/');
   });
 
   it('gives each role its own work and nobody else\'s', () => {
     expect(INTERFACES.student.sections).toEqual(['hub', 'history', 'glossary', 'help']);
     expect(INTERFACES.teacher.sections).toEqual(['studio', 'students', 'hub', 'history', 'glossary', 'help']);
     expect(INTERFACES.admin.sections).toEqual(['moderation', 'hub', 'glossary', 'help']);
-    expect(INTERFACES.root.sections).toEqual(['access', 'moderation', 'hub', 'help']);
+    expect(INTERFACES.developer.sections).toEqual(['tools']);
+    // Root goes everywhere, the tools of the developers included.
+    expect(INTERFACES.root.sections).toEqual(['access', 'moderation', 'hub', 'help', 'tools']);
     // No role includes another: an admin has no studio, a teacher does not moderate.
     expect(INTERFACES['admin'].sections.includes('studio')).toBe(false);
     expect(INTERFACES['root'].sections.includes('studio')).toBe(false);
@@ -24,8 +27,16 @@ describe('the interface of each role', () => {
     expect(INTERFACES['admin'].sections.includes('access')).toBe(false);
   });
 
-  it('lets everyone see what is published, so that it can be learned or reported', () => {
-    for (const role of ROLES) expect(INTERFACES[role].sections.includes('hub'), role).toBe(true);
+  it('lets everyone who has a part in the product see what is published', () => {
+    // To learn it or to report it. A developer has no part in the product.
+    for (const role of ROLES) {
+      expect(INTERFACES[role].sections.includes('hub'), role).toBe(role !== 'developer');
+    }
+  });
+
+  it('lets developers and root into the tools, and nobody else', () => {
+    expect(DEVELOPERS).toEqual(['developer', 'root']);
+    for (const role of ROLES) expect(INTERFACES[role].sections.includes('tools'), role).toBe(DEVELOPERS.includes(role));
   });
 
   it('knows who learns and who moderates', () => {

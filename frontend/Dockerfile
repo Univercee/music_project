@@ -43,3 +43,16 @@ COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 8080
 HEALTHCHECK --interval=10s --timeout=3s --retries=3 \
     CMD ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+
+# ---- storybook: the component library of the UI kit, as static pages ----
+# Served to developers at dev.<domain>/storybook/ (docker-compose.hosts.yml).
+FROM deps AS storybook-build
+COPY . .
+RUN pnpm -C ui build-storybook --output-dir /storybook
+
+FROM nginxinc/nginx-unprivileged:1.29-alpine AS storybook
+COPY storybook.nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=storybook-build /storybook /usr/share/nginx/html/storybook
+EXPOSE 8080
+HEALTHCHECK --interval=10s --timeout=3s --retries=3 \
+    CMD ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]

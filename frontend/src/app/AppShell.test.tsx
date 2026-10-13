@@ -223,7 +223,7 @@ describe('the interface of each role', () => {
     ['student', ['Hub', 'History', 'Glossary', 'Help']],
     ['teacher', ['Studio', 'Students', 'Hub', 'History', 'Glossary', 'Help']],
     ['admin', ['Moderation', 'Hub', 'Glossary', 'Help']],
-    ['root', ['Access', 'Moderation', 'Hub', 'Help']],
+    ['root', ['Access', 'Moderation', 'Hub', 'Help', 'Tools']],
   ])('gives a %s its own sections and nobody else\'s', (role, sections) => {
     width(1440);
     renderShell(role);
@@ -261,7 +261,7 @@ describe('the interface of those who work in tables', () => {
 
   it.each<[Role, string[]]>([
     ['admin', ['Moderation', 'Hub', 'Glossary', 'Help']],
-    ['root', ['Access', 'Moderation', 'Hub', 'Help']],
+    ['root', ['Access', 'Moderation', 'Hub', 'Help', 'Tools']],
   ])('lists the sections of %s down the side of the page, not in the bar', (role, sections) => {
     width(1440);
     renderShell(role, '/help');
@@ -287,7 +287,7 @@ describe('the interface of those who work in tables', () => {
   it('has room for every section on a tablet too: nothing is left for a menu', () => {
     width(800);
     renderShell('root');
-    expect(side().getAllByRole('link')).toHaveLength(4);
+    expect(side().getAllByRole('link')).toHaveLength(5);
     expect(screen.queryByRole('button', { name: 'More' })).not.toBeInTheDocument();
   });
 
