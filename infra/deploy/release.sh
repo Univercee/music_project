@@ -54,9 +54,9 @@ up() {
     # Nothing is built here: the images came with the deployment. One that did not is
     # an error, not a reason to build on the server.
     docker compose up --detach --no-build --remove-orphans --wait --wait-timeout "${DEPLOY_WAIT_SECONDS:-300}"
-    # The images of the release before, now used by nothing. Only this installation's.
-    project="$(setting COMPOSE_PROJECT_NAME)"
-    docker image prune --force --filter "label=com.docker.compose.project=${project:-fml-prod}" > /dev/null
+    # The images of the release before: the loaded ones took their names, and no
+    # container uses them any more. Dangling images are used by nothing, whoever's.
+    docker image prune --force > /dev/null
     log "running: $(docker compose ps --format '{{.Service}}' | sort -u | tr '\n' ' ')"
 }
 

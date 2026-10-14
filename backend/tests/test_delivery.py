@@ -25,6 +25,22 @@ def jobs() -> dict[str, str]:
     return {match[1]: body[match.start() : end] for match, end in zip(starts, ends, strict=True)}
 
 
+def condition_of(job: str) -> str:
+    """The `if` of a job, on one line, without the `${{ }}` around it."""
+    found = re.search(r"\n    if: (?:>-\n)?(.+?)\n    [a-z-]+:", job, re.DOTALL)
+    assert found, "the job has no condition"
+    text = " ".join(found[1].split())
+    return text.removeprefix("${{").removesuffix("}}").strip()
+
+
+def inputs() -> dict[str, str]:
+    """The choices of a run by hand, and the type of each."""
+    block = WORKFLOW.split("workflow_dispatch:\n    inputs:\n", 1)[1].split("\n\n", 1)[0]
+    return dict(
+        re.findall(r"^      ([a-z0-9-]+):\n(?:        .*\n)*?        type: (\w+)", block, re.M)
+    )
+
+
 def test_pushes_to_the_branch_of_the_repository_are_tested() -> None:
     assert re.search(r"push:\n\s+branches: \[master\]", WORKFLOW)
     assert "pull_request:" in WORKFLOW
@@ -35,10 +51,13 @@ def test_only_what_passed_every_check_is_deployed() -> None:
     needs = set(re.search(r"needs: \[([^\]]+)\]", deploy)[1].replace(" ", "").split(","))  # type: ignore[index]
     checks = set(jobs()) - {"deploy", "changes"}
     assert needs == checks, checks ^ needs
-    condition = re.search(r"if: \$\{\{(.+)\}\}", deploy)[1]  # type: ignore[index]
+    condition = condition_of(deploy)
     assert "!failure()" in condition and "!cancelled()" in condition
-    assert "github.event_name == 'push'" in condition
     assert "github.ref == 'refs/heads/master'" in condition
+    # A push, or a run by hand that asks for it; never a pull request.
+    assert "github.event_name == 'push'" in condition
+    assert "(github.event_name == 'workflow_dispatch' && inputs.deploy)" in condition
+    assert "pull_request" not in condition
 
 
 def test_a_deployment_is_never_cut_short_by_the_next_push() -> None:
@@ -122,3 +141,22 @@ def test_what_the_images_run_at_start_is_executable_in_the_repository() -> None:
     ).stdout.splitlines()
     modes = {line.split("\t")[1]: line.split()[0] for line in listed}
     assert modes == dict.fromkeys(sorted(mounted), "100755"), modes
+
+
+def test_a_run_by_hand_can_leave_out_any_check_and_deploys_only_when_asked() -> None:
+    checks = sorted(set(jobs()) - {"deploy", "changes"})
+    assert inputs() == dict.fromkeys([*checks, "deploy"], "boolean"), inputs()
+    for name in checks:
+        assert f"(github.event_name != 'workflow_dispatch' || inputs.{name})" in condition_of(
+            jobs()[name]
+        ), name
+    # Unticked, nothing reaches the server by mistake.
+    deploy = re.search(r"\n      deploy:\n((?:        .*\n)+)", WORKFLOW)
+    assert deploy and "default: false" in deploy[1]
+
+
+def test_a_check_left_out_does_not_stop_those_after_it() -> None:
+    # A job waiting for one that was not run is skipped too, unless it says otherwise.
+    for name in ("e2e", "e2e-hosts"):
+        condition = condition_of(jobs()[name])
+        assert condition.startswith("!failure() && !cancelled()"), name

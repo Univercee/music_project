@@ -76,13 +76,23 @@ done
 log "building with $COMPOSE_FILE"
 build build --quiet
 
-# The images built here, which Compose marks with the project; those of others
-# (postgres, grafana, …) the server pulls itself.
-images=""
-for image in $(build config --images | sort -u); do
-    project="$(docker image inspect --format '{{index .Config.Labels "com.docker.compose.project"}}' "$image" 2> /dev/null || true)"
-    [ "$project" = "$COMPOSE_PROJECT_NAME" ] && images="$images $image"
-done
+# The images built here: of the services that have a `build`, under their `image` or the
+# name Compose gives them (project-service). Those of others (postgres, grafana, …) the
+# server pulls itself. Read from the configuration as Compose writes it out: services
+# two spaces in, their keys four, and the next section of the file at the margin.
+images="$(build config | awk -v project="$COMPOSE_PROJECT_NAME" '
+    /^services:$/ { inside = 1; next }
+    /^[^ ]/ { inside = 0 }
+    !inside { next }
+    /^  [^ ][^:]*:$/ { service = substr($1, 1, length($1) - 1); order[++count] = service }
+    /^    build:/ { built[service] = 1 }
+    /^    image: / { image[service] = $2 }
+    END {
+        for (i = 1; i <= count; i++) {
+            s = order[i]
+            if (built[s]) printf " %s", (s in image ? image[s] : project "-" s)
+        }
+    }')"
 [ -n "$images" ] || {
     echo "ship: ERROR no image was built" >&2
     exit 1

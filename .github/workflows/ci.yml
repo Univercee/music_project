@@ -1,11 +1,47 @@
 # Every push and pull request is tested; a push to master that passes is deployed
-# (the last job, docs/deployment.md).
+# (the last job, docs/deployment.md). Run by hand (Actions -> CI -> Run workflow), it
+# does the jobs that are ticked: a job left out counts as passed, so a deployment can
+# go without the checks it does not need.
 name: CI
 
 on:
   push:
     branches: [master]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      backend:
+        description: "Backend: lint, types, migrations, tests"
+        type: boolean
+        default: true
+      frontend:
+        description: "Frontend and the UI kit: lint, types, tests, build"
+        type: boolean
+        default: true
+      monitoring:
+        description: "Configuration of monitoring, the gateway and the stacks"
+        type: boolean
+        default: true
+      tls:
+        description: "Certificates, end to end"
+        type: boolean
+        default: true
+      backup:
+        description: "Backups, end to end"
+        type: boolean
+        default: true
+      e2e:
+        description: "End-to-end tests, and the deployment's own test"
+        type: boolean
+        default: true
+      e2e-hosts:
+        description: "End-to-end tests of the hosts"
+        type: boolean
+        default: true
+      deploy:
+        description: "Deploy to the server (from master only)"
+        type: boolean
+        default: false
 
 # A pull request's newer push replaces the run of the older one. Runs of master wait
 # for each other instead: one of them may be deploying.
@@ -40,6 +76,7 @@ jobs:
           echo "backup=$(touched 'infra/backup/|docker-compose\.backup\.yml' && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
   backend:
+    if: (github.event_name != 'workflow_dispatch' || inputs.backend)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -89,6 +126,7 @@ jobs:
           uv run pytest
 
   frontend:
+    if: (github.event_name != 'workflow_dispatch' || inputs.frontend)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -128,6 +166,7 @@ jobs:
   # versions docker-compose.monitoring.yml runs. What the tools cannot know (that a
   # dashboard asks only for metrics somebody exports) is in backend/tests/test_monitoring.py.
   monitoring:
+    if: (github.event_name != 'workflow_dispatch' || inputs.monitoring)
     runs-on: ubuntu-latest
     env:
       P: ${{ github.workspace }}/infra/monitoring
@@ -184,7 +223,7 @@ jobs:
   # the challenge as the real one does, taken up and renewed without a restart.
   tls:
     needs: changes
-    if: needs.changes.outputs.tls == 'true'
+    if: needs.changes.outputs.tls == 'true' && (github.event_name != 'workflow_dispatch' || inputs.tls)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -195,7 +234,7 @@ jobs:
   # container and comes back equal; old copies are removed; failures are failures.
   backup:
     needs: changes
-    if: needs.changes.outputs.backup == 'true'
+    if: needs.changes.outputs.backup == 'true' && (github.event_name != 'workflow_dispatch' || inputs.backup)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -204,6 +243,8 @@ jobs:
 
   e2e:
     needs: [backend, frontend]
+    # Also when the jobs it waits for were left out by hand.
+    if: ${{ !failure() && !cancelled() && (github.event_name != 'workflow_dispatch' || inputs.e2e) }}
     runs-on: ubuntu-latest
     env:
       BACKEND_REPLICAS: "2"
@@ -253,6 +294,7 @@ jobs:
   # sign-in for every host, each role on its own, the tools behind the gateway's check.
   e2e-hosts:
     needs: [backend, frontend]
+    if: ${{ !failure() && !cancelled() && (github.event_name != 'workflow_dispatch' || inputs.e2e-hosts) }}
     runs-on: ubuntu-latest
     env:
       BACKEND_REPLICAS: "2"
@@ -295,7 +337,9 @@ jobs:
   deploy:
     needs: [backend, frontend, monitoring, tls, backup, e2e, e2e-hosts]
     # A job left out because nothing of it changed is no failure.
-    if: ${{ !failure() && !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+    if: >-
+      ${{ !failure() && !cancelled() && github.ref == 'refs/heads/master'
+      && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy)) }}
     runs-on: ubuntu-latest
     environment: production
     concurrency:
