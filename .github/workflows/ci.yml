@@ -1,15 +1,44 @@
+# Every push and pull request is tested; a push to master that passes is deployed
+# (the last job, docs/deployment.md).
 name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
 
+# A pull request's newer push replaces the run of the older one. Runs of master wait
+# for each other instead: one of them may be deploying.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # What changed since the commit before: the slow end-to-end checks of the parts that
+  # change seldom run only when they did. Unknown (a new branch), everything runs.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      tls: ${{ steps.diff.outputs.tls }}
+      backup: ${{ steps.diff.outputs.backup }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BEFORE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2> /dev/null; then
+            files="$(git diff --name-only "$BEFORE" HEAD)"
+          else
+            files="(everything)"
+          fi
+          echo "$files"
+          touched() { echo "$files" | grep -Eq "^(\(everything\)|\.github/|docker-compose\.prod\.yml|$1)"; }
+          echo "tls=$(touched 'infra/tls/|infra/gateway/|docker-compose\.(tls|tls-test|hosts)\.yml' && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "backup=$(touched 'infra/backup/|docker-compose\.backup\.yml' && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
   backend:
     runs-on: ubuntu-latest
     defaults:
@@ -148,10 +177,14 @@ jobs:
       - name: The production stack accepts the hosts overlay, with monitoring behind the gateway
         run: |
           docker compose --env-file .env.e2e-hosts -f docker-compose.prod.yml -f docker-compose.hosts.yml -f docker-compose.monitoring.yml config --quiet
+      - name: Scripts of the deployment
+        run: docker run --rm -v "$PWD/infra/deploy:/mnt:ro" koalaman/shellcheck:v0.10.0 -s sh /mnt/ship.sh /mnt/release.sh /mnt/test.sh /mnt/test-ssh.sh
 
   # The certificates, end to end: issued by a test authority that asks the gateway for
   # the challenge as the real one does, taken up and renewed without a restart.
   tls:
+    needs: changes
+    if: needs.changes.outputs.tls == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -161,6 +194,8 @@ jobs:
   # The backup, end to end: a copy of a database goes to S3-compatible storage in a
   # container and comes back equal; old copies are removed; failures are failures.
   backup:
+    needs: changes
+    if: needs.changes.outputs.backup == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -198,6 +233,10 @@ jobs:
           E2E_BASE_URL: http://localhost:8090
           # The tests make admins the way an operator does: by a command on the server.
           E2E_STACK: ${{ env.STACK }}
+      # The deployment's own scripts, on a stack of their own: the images are those
+      # just built, so this costs little more than the start.
+      - name: A deployment, with this machine for the server
+        run: sh infra/deploy/test.sh
 
       - name: Logs
         if: failure()
@@ -249,3 +288,39 @@ jobs:
           path: |
             frontend/playwright-report-hosts
             frontend/test-results
+
+  # A push to master that passed everything goes to the server (docs/deployment.md).
+  # The images are built here and sent over SSH: the server builds nothing. To go back
+  # to a release, run this job again in the run of that commit.
+  deploy:
+    needs: [backend, frontend, monitoring, tls, backup, e2e, e2e-hosts]
+    # A job left out because nothing of it changed is no failure.
+    if: ${{ !failure() && !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: The way to the server
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          HOST: ${{ vars.DEPLOY_HOST }}
+          USER: ${{ vars.DEPLOY_USER }}
+          PORT: ${{ vars.DEPLOY_PORT || '22' }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # The server's own key, pinned: a machine that answers in its place is refused.
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s\n' "Host server" "  HostName $HOST" "  User $USER" "  Port $PORT" \
+            "  IdentityFile ~/.ssh/deploy_key" "  IdentitiesOnly yes" \
+            "  StrictHostKeyChecking yes" "  BatchMode yes" "  ServerAliveInterval 30" > ~/.ssh/config
+      - name: Deploy
+        env:
+          DEPLOY_TARGET: server
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH || 'music_project' }}
+        run: sh infra/deploy/ship.sh

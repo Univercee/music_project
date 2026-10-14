@@ -23,6 +23,7 @@ nav:
   - Архитектура: architecture.md
   - Роли и доступ: access-control.md
   - Эксплуатация: operations.md
+  - Деплой: deployment.md
   - Мониторинг: monitoring.md
   - Контент:
       - Написание курсов: content-authoring.md
