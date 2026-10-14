@@ -9,6 +9,7 @@ deployment is never cut short, and that the server's settings stay on the server
 from __future__ import annotations
 
 import re
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -101,3 +102,23 @@ def test_the_example_settings_name_the_files_of_an_installation() -> None:
     assert files, "COMPOSE_FILE is missing from .env.example"
     for name in files[1].split(":"):
         assert (ROOT / name).is_file(), name
+
+
+def test_what_the_images_run_at_start_is_executable_in_the_repository() -> None:
+    # nginx runs a file of /docker-entrypoint.d only if it may be executed, and says so
+    # in one line of its log: on a Linux server the mode is the one git keeps.
+    mounted = {
+        source
+        for compose in ROOT.glob("docker-compose*.yml")
+        for source in re.findall(r"- \./(\S+?):/docker-entrypoint\.d/", compose.read_text("utf-8"))
+    }
+    assert mounted
+    listed = subprocess.run(
+        ["git", "ls-files", "-s", *sorted(mounted)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.splitlines()
+    modes = {line.split("\t")[1]: line.split()[0] for line in listed}
+    assert modes == dict.fromkeys(sorted(mounted), "100755"), modes

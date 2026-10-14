@@ -268,6 +268,8 @@ test('a teacher starts a course of their own', async ({ page, request }) => {
 
   // A topic is added from the course structure.
   await page.getByRole('link', { name: '+ Add a topic' }).click();
+  // The course's own form has a "Title (EN)" and a "Save" too: wait for the topic's.
+  await expect(page.getByRole('heading', { level: 1, name: 'New topic' })).toBeVisible();
   await page.getByLabel('Title (EN)').fill('First topic');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByText('Saved. Learners see the new version now.')).toBeVisible();
