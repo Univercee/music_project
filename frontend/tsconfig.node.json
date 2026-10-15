@@ -14,6 +14,9 @@
     "noUnusedParameters": true,
 
     "verbatimModuleSyntax": true,
+    // The build's configuration names the files it imports, as Node's own loader of
+    // TypeScript requires (Vite's "native" configuration loader).
+    "allowImportingTsExtensions": true,
     "skipLibCheck": true,
     "noEmit": true
   },

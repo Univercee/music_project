@@ -82,8 +82,11 @@ describe('knowing that there may be a session', () => {
   it('is remembered for this address alone when one address holds everything', () => {
     rememberSession('account');
     expect(mayHaveSession()).toBe(true);
-    expect(document.cookie).not.toContain('fml_signed_in');
+    // A cookie of this address, which the static pages beside the application read
+    // (site/session.ts); src/shared/api/sessionHint.test.ts shows it names no domain.
+    expect(document.cookie).toContain('fml_signed_in=1');
     rememberSession(null);
+    expect(document.cookie).not.toContain('fml_signed_in');
     expect(mayHaveSession()).toBe(false);
   });
 

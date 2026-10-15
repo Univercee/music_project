@@ -15,7 +15,7 @@ import { resolve } from 'node:path';
 
 import type { Plugin } from 'vite';
 
-import { LOCALE_NAMES, LOCALES, type Locale } from '../src/shared/lib/locales';
+import { LOCALE_NAMES, LOCALES, type Locale } from '../src/shared/lib/locales.ts';
 
 /** Where the template lands in the build, relative to the root: it is not served from there. */
 const TEMPLATE_OUT = 'site/index.html';

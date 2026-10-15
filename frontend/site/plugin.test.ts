@@ -29,9 +29,8 @@ describe('the static front page', () => {
     expect(html).toMatch(new RegExp(`href="/${locale}/" hreflang="${locale}"[^>]*aria-current="page"`));
     expect(html).not.toMatch(/lorem|ipsum/i);
     // It leads into the application only through the addresses the gateway knows.
-    for (const href of html.match(/href="\/[^"#]*"/g) ?? []) {
-      expect(href).toMatch(/^href="\/((en|ru|zh)\/|learn|login|register|site\/site\.css|favicon\.svg)?"$/);
-    }
+    const known = new RegExp(`^href="/((${LOCALES.join('|')})/|learn|login|register|site/site\\.css|favicon\\.svg)?"$`);
+    for (const href of html.match(/href="\/[^"#]*"/g) ?? []) expect(href).toMatch(known);
   });
 
   it('says that public lessons need no account, in every language', () => {

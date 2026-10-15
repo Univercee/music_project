@@ -3,6 +3,8 @@
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.test.tsbuildinfo"
   },
-  // Tests read the course's real glossaries from ../content.
-  "include": ["src"]
+  // Tests read the course's real glossaries from ../content. The static site's tests that
+  // need a page are here too; its build plugin's test runs in Node (tsconfig.node.json).
+  "include": ["src", "site/**/*.test.ts"],
+  "exclude": ["site/plugin.test.ts"]
 }

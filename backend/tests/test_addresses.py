@@ -39,16 +39,39 @@ def test_no_handle_can_be_the_first_word_of_a_page() -> None:
     assert pages <= RESERVED, f"reserve these in app/auth/handles.py: {sorted(pages - RESERVED)}"
 
 
+def languages() -> list[str]:
+    """The languages of the installation, as frontend/src/shared/lib/locales.ts lists them."""
+    found = re.search(r"LOCALES = \[([^\]]*)\]", LOCALES.read_text("utf-8"))
+    assert found, "the list of languages was not found: has locales.ts changed shape?"
+    listed = re.findall(r"'([^']+)'", found.group(1))
+    assert {"en", "ru"} <= set(listed)
+    return listed
+
+
 def test_the_static_site_is_no_handle_either() -> None:
     """The landing and other static pages are at /{language}/..., and lead into the
     application through /learn (frontend/site, infra/gateway)."""
-    found = re.search(r"LOCALES = \[([^\]]*)\]", LOCALES.read_text("utf-8"))
-    assert found, "the list of languages was not found: has locales.ts changed shape?"
-    languages = re.findall(r"'([^']+)'", found.group(1))
-    assert {"en", "ru"} <= set(languages)
-    for language in languages:
+    for language in languages():
         assert len(language) < MIN_LENGTH or language in RESERVED, language
     assert "learn" in RESERVED
+
+
+def test_the_servers_of_the_static_site_know_every_language() -> None:
+    """nginx cannot read locales.ts, so the languages are spelled out in its files:
+    a page per language (`location ~ ^/(en|ru|zh)`), the cookie of the one chosen, and
+    the browser's own. A language added to the list and not there gets a 404."""
+    expected = set(languages())
+    for path in (ROOT / "frontend" / "nginx.conf", ROOT / "infra" / "gateway" / "hosts.conf"):
+        text = path.read_text("utf-8")
+        alternatives = re.findall(r"\(((?:[a-z]{2,3}\|)+[a-z]{2,3})\)", text)
+        assert alternatives, f"{path.name}: no list of languages was found"
+        for found in alternatives:
+            assert set(found.split("|")) == expected, f"{path.name}: ({found})"
+    gateway = (ROOT / "infra" / "gateway" / "hosts.conf").read_text("utf-8")
+    browser = re.search(r"map \$http_accept_language \$browser_language \{(.*?)\}", gateway, re.S)
+    assert browser, "hosts.conf: the language of the browser is not looked up any more"
+    # English is the default; every other language is recognised in Accept-Language.
+    assert set(re.findall(r'"~\*\^(\w+)"', browser[1])) == expected - {"en"}
 
 
 def test_what_the_gateway_serves_beside_the_pages_is_reserved_too() -> None:
