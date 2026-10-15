@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
 import { pageOf } from '@/shared/lib/address';
 import { Link } from 'react-router';
 
 import { RichText } from '@/music/text/RichText';
 import { useGetCatalogQuery, useGetSharedQuery } from '@/shared/api/endpoints';
+import { selectSignedIn } from '@/shared/api/sessionSlice';
 import type { CatalogItem } from '@/shared/api/types';
 import { useContentLocale } from '@/shared/lib/locale';
 import { Alert, Badge, PageTitle, SearchField, Spinner } from '@/shared/ui/primitives';
@@ -65,8 +67,10 @@ export function HubPage() {
   const catalog = useGetCatalogQuery({ lang, q: query || undefined, cursor: cursors.at(-1) });
   const items = catalog.data?.items;
   const next = catalog.data?.nextCursor;
-  // Private things a teacher shared with this account: they are in nobody's hub.
-  const shared = useGetSharedQuery(lang);
+  // Private things a teacher shared with this account: they are in nobody's hub. Without
+  // an account nothing was shared with anybody.
+  const signedIn = useSelector(selectSignedIn);
+  const shared = useGetSharedQuery(lang, { skip: !signedIn });
 
   return (
     <>

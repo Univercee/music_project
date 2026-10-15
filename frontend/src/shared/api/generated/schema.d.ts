@@ -125,8 +125,37 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Login */
+        /**
+         * Login
+         * @description Sign in. What was done here as a guest (public lessons tried without an account)
+         *     moves into the account.
+         */
         post: operations["login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/guest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Guest
+         * @description A session for doing something in public lessons without an account: answering,
+         *     taking a test, resuming where one left off.
+         *
+         *     Asked for only when there is something to keep, not to read. A browser that has a
+         *     session gets that one back, so this never signs anybody out. What the guest does
+         *     moves into the account it later signs in to, or registers, in the same browser.
+         */
+        post: operations["guest"];
         delete?: never;
         options?: never;
         head?: never;
@@ -406,7 +435,8 @@ export interface paths {
          * List History
          * @description The history: every finished run of a lesson test or topic check, latest first.
          *
-         *     A lesson can be taken any number of times; each run is kept and listed here.
+         *     A lesson can be taken any number of times; each run is kept and listed here. A
+         *     guest has none to show: its runs become history in the account it signs in to.
          */
         get: operations["list_history"];
         put?: never;
@@ -487,7 +517,10 @@ export interface paths {
         };
         /**
          * Get Course Progress
-         * @description Status and unlock state of every lesson and topic of a course, for the signed-in learner.
+         * @description Status and unlock state of every lesson and topic of a course, for the learner.
+         *
+         *     Without an account nothing is done yet: what is open is what a learner starting
+         *     the course may open (in a course that opens in order, its first lesson).
          */
         get: operations["get_course_progress"];
         put?: never;
@@ -1257,8 +1290,8 @@ export interface paths {
         };
         /**
          * Get Help Index
-         * @description The table of contents. A student sees the articles for students; a teacher
-         *     and an editor see those for teachers as well.
+         * @description The table of contents. A student, and anybody without an account, sees the
+         *     articles for students; a teacher and an editor see those for teachers as well.
          */
         get: operations["get_help_index"];
         put?: never;
@@ -1401,7 +1434,7 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "student" | "teacher" | "admin" | "developer" | "root";
+            role: "student" | "teacher" | "admin" | "developer" | "root" | "guest";
             /** Permissions */
             permissions: ("moderation.users.decide" | "moderation.content.decide" | "help.edit")[];
             /**
@@ -2106,6 +2139,14 @@ export interface components {
         GrantsOut: {
             /** Studentids */
             studentIds: string[];
+        };
+        /** GuestIn */
+        GuestIn: {
+            /**
+             * Locale
+             * @default en
+             */
+            locale: string;
         };
         /**
          * HandleOut
@@ -3314,17 +3355,17 @@ export interface components {
             displayName: string;
             /**
              * Handle
-             * @description The account in addresses: /{handle}/{course}/{lesson}
+             * @description The account in addresses: /{handle}/{course}/{lesson}. None for a guest
              */
-            handle: string;
+            handle: string | null;
             /** Locale */
             locale: string;
             /**
              * Role
-             * @description The one role of the account: which interface it gets
+             * @description The one role of the account: which interface it gets. `guest`: public lessons tried without an account, see POST /auth/guest
              * @enum {string}
              */
-            role: "student" | "teacher" | "admin" | "developer" | "root";
+            role: "student" | "teacher" | "admin" | "developer" | "root" | "guest";
             /**
              * Permissions
              * @description What this account may decide as an admin. Root holds every permission
@@ -4702,6 +4743,75 @@ export interface operations {
             };
         };
     };
+    guest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     refresh: {
         parameters: {
             query?: never;
@@ -5160,7 +5270,7 @@ export interface operations {
             query?: {
                 /** @description Part of a name or e-mail */
                 q?: string | null;
-                role?: ("student" | "teacher" | "admin" | "developer" | "root") | null;
+                role?: ("student" | "teacher" | "admin" | "developer" | "root" | "guest") | null;
                 cursor?: string | null;
                 limit?: number;
             };

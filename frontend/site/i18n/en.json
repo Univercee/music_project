@@ -1,0 +1,110 @@
+{
+  "meta": {
+    "title": "{{app}} — solfeggio online",
+    "description": "Solfeggio lessons with theory, interactive and ear-training exercises. Public lessons need no account. A studio for teachers."
+  },
+  "nav": {
+    "how": "How a lesson works",
+    "features": "Features",
+    "try": "Try it",
+    "langs": "Languages",
+    "signIn": "Sign in",
+    "continue": "Continue",
+    "start": "Start",
+    "language": "Language"
+  },
+  "hero": {
+    "eyebrow": "Solfeggio for students and teachers",
+    "title1": "Learn to",
+    "title2": "<em>hear music</em>",
+    "lead": "Lessons with theory and interactive exercises: notes, rhythm, intervals, chords and ear dictations. Public lessons and tests can be taken right away, no account needed.",
+    "start": "Start without an account",
+    "piano": "Play the keys",
+    "scroll": "Scroll"
+  },
+  "marquee": {
+    "w1": "Notes",
+    "w2": "Rhythm",
+    "w3": "Intervals",
+    "w4": "Chords",
+    "w5": "Dictations"
+  },
+  "about": {
+    "kicker": "The platform",
+    "title": "For those who learn and those who teach",
+    "sub": "The role is chosen at registration, and each has an interface of its own: a student starts with the course catalogue, a teacher with the studio. The staff, the keyboard and the sound work right in the browser."
+  },
+  "student": {
+    "tag": "For students",
+    "title": "Learn step by step",
+    "i1": "<b>No account needed</b> — public lessons and tests can be taken right away; register, and what you did is kept in your account.",
+    "i2": "<b>Courses and lessons in the catalogue</b> — the authors' public material, and what your teacher opened for you.",
+    "i3": "<b>Theory and exercises</b> on the staff, on the keyboard and by ear; answers are checked at once.",
+    "i4": "<b>A test after each lesson and a check after each topic</b> show what you have learned.",
+    "i5": "<b>A history of attempts</b>: open any of them again, with the answers and solutions.",
+    "i6": "<b>Results for your teacher</b> — send your test and get a comment.",
+    "link": "Start learning"
+  },
+  "teacher": {
+    "tag": "For teachers",
+    "title": "Create courses and teach students",
+    "i1": "<b>A studio</b> for your own courses and standalone lessons: topics, steps, tests, the order they open in.",
+    "i2": "<b>A graphical exercise editor</b> with a notation editor, a rhythm editor and a preview through the student's eyes.",
+    "i3": "<b>Several languages in one course</b>: texts are entered at once for every language you chose.",
+    "i4": "<b>Private or for everyone</b>: only you and your students see your material until you publish it in the catalogue.",
+    "i5": "<b>Students by invitation link</b>, and access to private courses for those you choose.",
+    "i6": "<b>Your students' results</b> in the inbox: mark them as read and leave a comment.",
+    "link": "Become an author"
+  },
+  "steps": {
+    "kicker": "Step by step",
+    "title": "How a lesson works",
+    "s1": "Theory",
+    "s1text": "A short explanation with musical examples you can listen to. Terms explain themselves in a tooltip.",
+    "s2": "Practice",
+    "s2text": "Exercises right after the explanation: find a note, build an interval, tap a rhythm, write a dictation.",
+    "s3": "Lesson test",
+    "s3text": "A test ends the lesson. The result stays in your history, where you can open it again with your answers.",
+    "s4": "Topic check",
+    "s4text": "A check after each topic brings together what you learned across several lessons."
+  },
+  "features": {
+    "kicker": "Features",
+    "title": "Everything for learning solfeggio",
+    "f1": "Staff and sound",
+    "f1text": "Notes, rhythms and chords are shown on the staff and played right in the browser — with a metronome and a count of plays.",
+    "f2": "Ear training",
+    "f2text": "Intervals, chords and scales by ear, melodic and rhythmic dictations.",
+    "f3": "A glossary of terms",
+    "f3text": "Terms in the theory are highlighted: the explanation appears on hover or tap.",
+    "f4": "The teacher's studio",
+    "f4text": "Your own courses and lessons in a graphical editor: staff, rhythm, a preview through the student's eyes.",
+    "f5": "Students and results",
+    "f5text": "Invitation links, access to private lessons, test results with the teacher's comments."
+  },
+  "piano": {
+    "kicker": "Try it",
+    "title": "Play right here",
+    "sub": "Press the keys with the mouse, a finger or the computer keyboard — the notes you play appear on the staff.",
+    "hint": "White keys — <kbd>A</kbd> … <kbd>;</kbd> · black — <kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd>",
+    "label": "Piano"
+  },
+  "depth": {
+    "title": "See the <span>notes</span><br>and hear them"
+  },
+  "langs": {
+    "kicker": "Languages",
+    "title": "Learn in your own language",
+    "sub": "The interface is translated into several languages, and a course's author chooses which languages to teach it in. A student sees the course in their language when there is a translation."
+  },
+  "cta": {
+    "kicker": "Start now",
+    "title": "Your first lesson is waiting",
+    "text": "Try public lessons right away. Register as a student to keep your progress, or as a teacher to create your own courses and teach students.",
+    "try": "Try without an account",
+    "register": "Register"
+  },
+  "footer": {
+    "rights": "© {{year}} {{app}}"
+  }
+}

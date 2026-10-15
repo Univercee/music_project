@@ -1,5 +1,4 @@
-import type { Role } from '@/shared/api/types';
-import { INTERFACES, type SectionId } from '@/shared/lib/roles';
+import { INTERFACES, VISITOR_SECTIONS, type RoleName, type SectionId } from '@/shared/lib/roles';
 import { isHere, urlOf, type Part } from '@/shared/lib/site';
 import type { Device, IconName } from '@/shared/ui/shell';
 
@@ -28,12 +27,12 @@ const SECTIONS: Record<SectionId, Omit<Section, 'id'>> = {
 
 /**
  * The sections of a role's interface, most used first (shared/lib/roles.ts says
- * which). Settings are not one of them: they belong to the account, and are
- * reached from its menu.
+ * which); without one, a visitor's. Settings are not one of them: they belong to
+ * the account, and are reached from its menu.
  */
-export function sectionsFor(role: Role | undefined): Section[] {
-  if (!role) return [];
-  return INTERFACES[role].sections.map((id) => ({ id, ...SECTIONS[id] }));
+export function sectionsFor(role: RoleName | undefined): Section[] {
+  const ids = role ? INTERFACES[role].sections : VISITOR_SECTIONS;
+  return ids.map((id) => ({ id, ...SECTIONS[id] }));
 }
 
 /**

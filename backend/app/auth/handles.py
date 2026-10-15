@@ -36,8 +36,9 @@ RESERVED = frozenset(
         # pages
         "access", "glossary", "help", "history", "join", "login", "moderation", "portal",
         "register", "settings", "studio", "teaching", "verify-email",
-        # served beside them
-        "api", "assets", "locales", "static", "fonts",
+        # served beside them; the static site is under a language ("/en/"), which is
+        # shorter than a handle can be, and goes into the application through /learn
+        "api", "assets", "locales", "static", "fonts", "learn",
         # too easily mistaken for the installation speaking
         "admin", "administrator", "support", "system", "official", "moderator",
         # words addresses may need later

@@ -109,6 +109,7 @@ docker compose ... up -d --build frontend backend
 | `fml_auth_logins_total{result}` | входы по исходу: `ok`, `invalid_credentials`, `email_not_verified`, … |
 | `fml_auth_registrations_total{role}` | регистрации |
 | `fml_auth_registrations_expired_total` | регистрации, удалённые из-за того, что по ссылке не перешли |
+| `fml_auth_guests_total{event}` | гости (общедоступные уроки без аккаунта): `created`, `merged` — перешли в аккаунт при входе, `expired` — удалены за неиспользованием |
 | `fml_attempts_finished_total{kind,passed}` | завершённые практики и тесты |
 | `fml_authoring_validation_seconds`, `fml_authoring_validations_waiting` | проверка черновиков учителей: время и очередь |
 | `fml_content_cache_events_total{event}` | попадания и промахи кэша контента |

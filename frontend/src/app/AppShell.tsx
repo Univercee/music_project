@@ -3,14 +3,16 @@ import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 import { Outlet, useLocation, useMatches, useNavigate } from 'react-router';
 
+import { signInUrl } from '@/features/auth/destination';
 import { LanguageSwitcher } from '@/features/settings/LanguageSwitcher';
 import { useLogoutMutation } from '@/shared/api/endpoints';
-import { selectSessionStatus, selectUser } from '@/shared/api/sessionSlice';
+import { selectRole, selectSignedIn, selectUser } from '@/shared/api/sessionSlice';
 import { APP_NAME } from '@/shared/lib/brand';
 import { cn } from '@/shared/lib/cn';
 import { useOnline } from '@/shared/lib/hooks';
 import { hasSideNavigation } from '@/shared/lib/roles';
 import { browser, isElsewhere } from '@/shared/lib/site';
+import { linkButton } from '@/shared/ui/Button';
 import { Badge, Spinner } from '@/shared/ui/primitives';
 import { BottomTabBar, SideNav, TopBar, useDevice } from '@/shared/ui/shell';
 
@@ -30,14 +32,17 @@ const ROLE_TONES = { teacher: 'ok', admin: 'warn', developer: 'info', root: 'bad
  * The roles that work in tables (admin, root) have their sections down the side of
  * the page instead of in the bar, and a wide page beside them.
  * What concerns the account (its settings, the language, signing out) is in the
- * account's menu, behind the avatar. A visitor who is not signed in has no account
- * block at all: the bar shows them the choice of language and nothing else.
+ * account's menu, behind the avatar. A visitor who is not signed in, and a guest (who
+ * tries public lessons without an account), have no account block at all: they get
+ * what is public (the courses, the terms, the help), the way to sign in, and the
+ * choice of language.
  */
 export function AppShell() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
-  const signedIn = useSelector(selectSessionStatus) === 'authenticated';
+  const location = useLocation();
+  const { pathname } = location;
+  const signedIn = useSelector(selectSignedIn);
   const user = useSelector(selectUser);
   const online = useOnline();
   const device = useDevice();
@@ -51,8 +56,8 @@ export function AppShell() {
   const close = useCallback(() => setOpened(null), []);
   const toggle = (menu: Menu) => setOpened(open === menu ? null : { menu, at: pathname });
 
-  // Which interface this is: the sections follow the account's one role.
-  const role = signedIn ? user?.role : undefined;
+  // Which interface this is: the sections follow the account's one role (a visitor's without one).
+  const role = useSelector(selectRole);
   const sections = sectionsFor(role);
   const active = activeSection(sections, pathname);
   // Down the side there is room for every section: nothing is left for a menu.
@@ -91,9 +96,20 @@ export function AppShell() {
           menuLabel={t('nav.more')}
           menuIcon="menu"
           menuOpen={open === 'more'}
-          // A visitor has no account to show: only the language, which they may need to read the form.
+          // A visitor has no account to show: the way in, and the language they may need to read it.
           account={signedIn}
-          actions={signedIn ? undefined : <LanguageSwitcher />}
+          actions={
+            signedIn ? undefined : (
+              <div className="flex items-center gap-2">
+                {pathname === '/login' || pathname === '/register' ? null : (
+                  <a href={signInUrl(location)} className={linkButton('secondary')}>
+                    {t('nav.signIn')}
+                  </a>
+                )}
+                <LanguageSwitcher />
+              </div>
+            )
+          }
           onAccount={() => toggle('account')}
           accountLabel={t('nav.account')}
           accountOpen={open === 'account'}
@@ -161,7 +177,7 @@ export function AppShell() {
             'mx-auto w-full min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8',
             wide || side ? 'max-w-7xl' : 'max-w-4xl',
             // Room for the tab bar, which lies over the page.
-            device === 'mobile' && signedIn && 'pb-24',
+            device === 'mobile' && sections.length > 0 && 'pb-24',
           )}
         >
           <Suspense fallback={<Spinner label="…" />}>
@@ -169,7 +185,7 @@ export function AppShell() {
           </Suspense>
         </main>
       </div>
-      {device === 'mobile' && signedIn ? (
+      {device === 'mobile' && sections.length > 0 ? (
         <div className="fixed inset-x-0 bottom-0 z-20">
           <BottomTabBar
             label={t('nav.main')}

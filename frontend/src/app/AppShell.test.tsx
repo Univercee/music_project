@@ -152,14 +152,18 @@ describe('the account menu', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('is not there for a visitor: the bar holds the choice of language and nothing else', async () => {
-    renderShell(null, '/login');
+  it.each<[string, Role | null]>([
+    ['a visitor', null],
+    ['a guest', 'guest'],
+  ])('is not there for %s: the bar holds what is public, the way in and the language', async (_, role) => {
+    renderShell(role);
     const bar = within(screen.getByRole('banner'));
     expect(bar.queryByRole('button', { name: 'Account' })).not.toBeInTheDocument();
-    expect(bar.queryByRole('button', { name: 'More' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(bar.queryAllByRole('button')).toHaveLength(0);
+    // What anybody may read: the courses, the terms, the help.
+    const nav = within(screen.getByRole('navigation', { name: 'Main navigation' }));
+    expect(nav.getAllByRole('link').map((link) => link.textContent)).toEqual(['Hub', 'Glossary', 'Help']);
+    expect(bar.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
 
     // The language is right there, on every device.
     const language = bar.getByRole('combobox', { name: 'Language' });
@@ -167,6 +171,11 @@ describe('the account menu', () => {
     await userEvent.click(screen.getByRole('option', { name: 'Русский' }));
     await waitFor(() => expect(i18n.language).toBe('ru'));
     // (These tests load English only, so the page itself does not change here.)
+  });
+
+  it('does not offer the way in on the pages that are it', () => {
+    renderShell(null, '/login');
+    expect(within(screen.getByRole('banner')).queryByRole('link', { name: 'Sign in' })).not.toBeInTheDocument();
   });
 
   it('keeps the language out of the bar once signed in: it is in the account menu', () => {
@@ -248,10 +257,12 @@ describe('the interface of each role', () => {
 });
 
 describe('a phone', () => {
-  it('has no tab bar for a visitor', () => {
+  it('gives a visitor the tabs of what is public', () => {
     width(390);
     renderShell(null);
-    expect(screen.queryAllByRole('navigation')).toHaveLength(0);
+    // The bar's links are in the page too (hidden on a phone): the tabs come after them.
+    const tabs = within(screen.getAllByRole('navigation', { name: 'Main navigation' }).at(-1)!);
+    expect(tabs.getAllByRole('link').map((link) => link.textContent)).toEqual(['Hub', 'Glossary', 'Help']);
   });
 });
 

@@ -487,8 +487,15 @@ ID и название, заполните шаги и тест, сохрани�
 2. Добавьте код языка в `locales` в `course.json`.
 3. Создайте `content/glossary/<язык>.json` и по файлу `<язык>.json` в каждой папке `i18n`.
 4. Добавьте переводы интерфейса: `frontend/public/locales/<язык>/*.json`.
-5. Добавьте язык в `LOCALES` и `LOCALE_NAMES` в `frontend/src/shared/lib/locale.ts`.
-6. Проверьте валидатором и загрузите в базу: `content_sync import --force`.
+5. Добавьте язык в `LOCALES` и `LOCALE_NAMES` в `frontend/src/shared/lib/locales.ts`.
+6. Главная страница сайта: `frontend/site/i18n/<язык>.json` со всеми ключами
+   (`pnpm test` проверит, что их столько же, сколько в других языках).
+7. Шлюз и раздача: код языка в регулярных выражениях `(en|ru|zh)` в
+   `infra/gateway/hosts.conf` (там же `map $http_accept_language`) и `frontend/nginx.conf`.
+   Код длиной в две буквы не совпадёт ни с одним именем в адресах (не короче трёх), более
+   длинный внесите в `RESERVED` в `backend/app/auth/handles.py`
+   (`tests/test_addresses.py` это проверяет).
+8. Проверьте валидатором и загрузите в базу: `content_sync import --force`.
 
 Валидатор покажет все ключи, которым не хватает перевода. После загрузки новый язык
 появится и в полях редактора.

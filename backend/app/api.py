@@ -6,16 +6,18 @@ from fastapi import APIRouter, Request
 from pydantic import BaseModel
 from sqlalchemy import text
 
+from app.attempts.guests import adopt_attempts
 from app.attempts.hooks import on_finished
 from app.attempts.router import router as attempts_router
 from app.auth.access_router import router as access_router
-from app.auth.hooks import on_role_changed
+from app.auth.hooks import on_guest_merged, on_role_changed
 from app.auth.router import router as auth_router
 from app.authoring.router import router as authoring_router
 from app.content.router import router as content_router
 from app.core.db import Database
 from app.help.router import router as help_router
 from app.moderation.router import router as moderation_router
+from app.progress.guests import adopt_progress
 from app.progress.router import router as progress_router
 from app.submissions.router import inbox_router
 from app.submissions.router import router as submissions_router
@@ -42,6 +44,9 @@ api_router.include_router(help_router)
 on_finished(send_to_author)
 # A teacher has students and a student has teachers; neither keeps them in another role.
 on_role_changed(links_follow_the_role)
+# What a guest did in public lessons moves into the account it signs in to: auth/guests.py.
+on_guest_merged(adopt_attempts)
+on_guest_merged(adopt_progress)
 
 
 class Health(BaseModel):

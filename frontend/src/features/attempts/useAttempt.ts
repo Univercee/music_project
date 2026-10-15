@@ -9,7 +9,7 @@ import {
   type AnswerDelivery,
   type WithOutbox,
 } from '@/features/outbox/outboxSlice';
-import { useGetAttemptQuery, useStartAttemptMutation } from '@/shared/api/endpoints';
+import { ensureSession, useGetAttemptQuery, useStartAttemptMutation } from '@/shared/api/endpoints';
 import type { Answer, AttemptKind, AttemptOut } from '@/shared/api/types';
 import { useAppDispatch } from '@/shared/lib/hooks';
 import { useContentLocale } from '@/shared/lib/locale';
@@ -29,6 +29,9 @@ export interface UseAttempt {
  * The server resumes an open attempt rather than creating another one, so a page
  * reload continues with the same questions and saved answers. The attempt is
  * read from the API cache, which answer deliveries from the outbox keep current.
+ *
+ * Without an account, opening one first makes a guest (`ensureSession`): what it
+ * does is kept, and moves into the account it signs in to.
  */
 export function useAttempt(kind: AttemptKind, targetId: string): UseAttempt {
   const lang = useContentLocale();
@@ -40,10 +43,13 @@ export function useAttempt(kind: AttemptKind, targetId: string): UseAttempt {
   const attemptId = opened?.target === target ? opened.id : null;
 
   const open = useCallback(
-    (restart: boolean) => start({ kind, targetId, restart, lang }).unwrap(),
+    async (restart: boolean) => {
+      await dispatch(ensureSession(lang)).unwrap();
+      return start({ kind, targetId, restart, lang }).unwrap();
+    },
     // Changing the language re-reads the attempt (below); it must not start a new one.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [start, kind, targetId],
+    [start, kind, targetId, dispatch],
   );
 
   useEffect(() => {

@@ -22,6 +22,7 @@ from app.core.schema import SLUG_PATTERN
 
 ROOT = Path(__file__).resolve().parents[2]
 ROUTER = ROOT / "frontend" / "src" / "app" / "router.tsx"
+LOCALES = ROOT / "frontend" / "src" / "shared" / "lib" / "locales.ts"
 
 
 def first_words_of_pages() -> set[str]:
@@ -36,6 +37,18 @@ def test_no_handle_can_be_the_first_word_of_a_page() -> None:
     pages = first_words_of_pages()
     assert {"studio", "help", "login", "settings"} <= pages
     assert pages <= RESERVED, f"reserve these in app/auth/handles.py: {sorted(pages - RESERVED)}"
+
+
+def test_the_static_site_is_no_handle_either() -> None:
+    """The landing and other static pages are at /{language}/..., and lead into the
+    application through /learn (frontend/site, infra/gateway)."""
+    found = re.search(r"LOCALES = \[([^\]]*)\]", LOCALES.read_text("utf-8"))
+    assert found, "the list of languages was not found: has locales.ts changed shape?"
+    languages = re.findall(r"'([^']+)'", found.group(1))
+    assert {"en", "ru"} <= set(languages)
+    for language in languages:
+        assert len(language) < MIN_LENGTH or language in RESERVED, language
+    assert "learn" in RESERVED
 
 
 def test_what_the_gateway_serves_beside_the_pages_is_reserved_too() -> None:

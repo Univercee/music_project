@@ -2,8 +2,9 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 
 import { baseApi, refreshSession, type RefreshOutcome } from '../baseApi';
-import { sessionEnded, sessionStarted, userUpdated } from '../sessionSlice';
+import { sessionEnded, sessionStarted, userUpdated, type WithSession } from '../sessionSlice';
 import type {
+  GuestIn,
   HandleOut,
   LoginIn,
   RegisteredOut,
@@ -45,7 +46,11 @@ export const authApi = baseApi.injectEndpoints({
       async onQueryStarted(_, { dispatch, queryFulfilled }) {
         try {
           const { session } = (await queryFulfilled).data;
-          if (session) dispatch(sessionStarted(session));
+          if (session) {
+            dispatch(sessionStarted(session));
+            // A guest's work in this browser became the new account's.
+            dispatch(baseApi.util.invalidateTags(['Progress', 'Attempt', 'History']));
+          }
         } catch {
           // Shown by the page.
         }
@@ -59,8 +64,22 @@ export const authApi = baseApi.injectEndpoints({
       async onQueryStarted(_, { dispatch, queryFulfilled }) {
         try {
           dispatch(sessionStarted((await queryFulfilled).data));
+          // What was done as a guest is now the account's: progress and history are read again.
+          dispatch(baseApi.util.invalidateTags(['Progress', 'Attempt', 'History']));
         } catch {
           // Shown by the form.
+        }
+      },
+    }),
+    // A guest's session, for doing something in public lessons without an account
+    // (see `ensureSession`). The server gives back the session the browser has, if any.
+    startGuest: build.mutation<SessionOut, GuestIn>({
+      query: (body) => ({ url: '/auth/guest', method: 'POST', body }),
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+        try {
+          dispatch(sessionStarted((await queryFulfilled).data));
+        } catch {
+          // Whoever asked shows it.
         }
       },
     }),
@@ -102,6 +121,26 @@ export const {
   useLogoutMutation,
   useUpdateMeMutation,
 } = authApi;
+
+let guestStarting: Promise<unknown> | null = null;
+
+/**
+ * Make sure there is a session before doing something in a lesson: an answer, a test.
+ * Without an account that is a guest's, asked for once however many parts of a page
+ * want it at the same moment: two requests would make two guests.
+ */
+export const ensureSession = createAsyncThunk<void, string, { state: WithSession }>(
+  'session/ensure',
+  async (locale, { dispatch, getState }) => {
+    if (getState().session.status === 'authenticated') return;
+    guestStarting ??= dispatch(authApi.endpoints.startGuest.initiate({ locale }))
+      .unwrap()
+      .finally(() => {
+        guestStarting = null;
+      });
+    await guestStarting;
+  },
+);
 
 /** On startup: turn the refresh cookie, if there is one, into a session. */
 export const restoreSession = createAsyncThunk<RefreshOutcome>('session/restore', (_, thunkApi) =>

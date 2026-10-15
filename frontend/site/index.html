@@ -1,0 +1,332 @@
+<!doctype html>
+<!--
+  The front page, one per language: the build (site/plugin.ts) writes {{key}} with the
+  text of site/i18n/<language>.json, escaped, and {{{key}}} as it is (the dictionaries
+  are ours, and some texts carry <em>, <b>, <kbd>). {{lang}}, {{app}}, {{year}} and the
+  {{{…}}} lists below are the plugin's own.
+-->
+<html lang="{{lang}}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{meta.title}}</title>
+    <meta name="description" content="{{meta.description}}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="{{meta.title}}" />
+    <meta property="og:description" content="{{meta.description}}" />
+    <meta property="og:locale" content="{{lang}}" />
+    <link rel="canonical" href="/{{lang}}/" />
+    {{{alternates}}}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/site/site.css" />
+    <script type="module" src="/site/main.ts"></script>
+  </head>
+
+  <body>
+    <div class="loader" aria-hidden="true">
+      <div>
+        <div class="loader-staff"><i></i><i></i><i></i><i></i><i></i><span class="loader-note">♪</span></div>
+        <div class="loader-count"><span>0</span>%</div>
+      </div>
+    </div>
+
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div class="bg-fallback" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="progress" aria-hidden="true"></div>
+    <div class="cursor-dot" aria-hidden="true"></div>
+    <div class="cursor-ring" aria-hidden="true"><span></span></div>
+
+    <header class="nav">
+      <a class="logo" href="#top" aria-label="{{app}}"><span class="logo-mark"><span>♪</span></span><span class="logo-name">{{app}}</span></a>
+      <nav class="nav-links">
+        <a href="#how">{{nav.how}}</a>
+        <a href="#features">{{nav.features}}</a>
+        <a href="#piano">{{nav.try}}</a>
+        <a href="#langs">{{nav.langs}}</a>
+      </nav>
+      <div class="nav-end">
+        <nav class="lang-switch" aria-label="{{nav.language}}">{{{languageLinks}}}</nav>
+        <!-- Who is signed in is known from a cookie the application sets (site/session.ts). -->
+        <a class="nav-signin" href="/login" data-visitor>{{nav.signIn}}</a>
+        <a class="btn btn-primary btn-sm" href="/learn" data-magnetic data-visitor>{{nav.start}}</a>
+        <a class="btn btn-primary btn-sm" href="/learn" data-magnetic data-member hidden>{{nav.continue}}</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" id="top">
+        <div class="hero-inner">
+          <span class="eyebrow"><span class="dot"></span>{{hero.eyebrow}}</span>
+          <h1>
+            <span class="line">{{{hero.title1}}}</span>
+            <span class="line">{{{hero.title2}}}</span>
+          </h1>
+          <p class="lead">{{hero.lead}}</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="/learn" data-magnetic
+              >{{hero.start}}
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5" /></svg
+            ></a>
+            <a class="btn btn-ghost" href="#piano" data-magnetic>{{hero.piano}}</a>
+          </div>
+        </div>
+        <div class="scroll-cue"><span class="mouse"></span>{{hero.scroll}}</div>
+      </section>
+
+      <div class="marquee-wrap">
+        <div class="marquee">
+          <div class="mq-row">
+            <div class="mq-inner">
+              <div class="mq-track">
+                <span>Do</span><i>✦</i><span>Re</span><i>✦</i><span>Mi</span><i>✦</i><span>Fa</span><i>✦</i><span>Sol</span><i>✦</i><span>La</span><i>✦</i><span>Si</span><i>✦</i>
+              </div>
+              <div class="mq-track" aria-hidden="true">
+                <span>Do</span><i>✦</i><span>Re</span><i>✦</i><span>Mi</span><i>✦</i><span>Fa</span><i>✦</i><span>Sol</span><i>✦</i><span>La</span><i>✦</i><span>Si</span><i>✦</i>
+              </div>
+            </div>
+          </div>
+          <div class="mq-row outline">
+            <div class="mq-inner">
+              <div class="mq-track">
+                <span>{{marquee.w1}}</span><i>♪</i><span>{{marquee.w2}}</span><i>♪</i><span>{{marquee.w3}}</span><i>♪</i><span>{{marquee.w4}}</span><i>♪</i><span>{{marquee.w5}}</span><i>♪</i>
+              </div>
+              <div class="mq-track" aria-hidden="true">
+                <span>{{marquee.w1}}</span><i>♪</i><span>{{marquee.w2}}</span><i>♪</i><span>{{marquee.w3}}</span><i>♪</i><span>{{marquee.w4}}</span><i>♪</i><span>{{marquee.w5}}</span><i>♪</i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="container">
+          <div class="kicker">{{about.kicker}}</div>
+          <h2 class="h2" data-split>{{about.title}}</h2>
+          <p class="sub" data-reveal>{{about.sub}}</p>
+          <div class="roles">
+            <article class="role student" data-reveal>
+              <div class="role-head">
+                <span class="role-icon" aria-hidden="true">♪</span>
+                <div>
+                  <span class="role-tag">{{student.tag}}</span>
+                  <h3>{{student.title}}</h3>
+                </div>
+              </div>
+              <ul class="role-list">
+                <li>{{{student.i1}}}</li>
+                <li>{{{student.i2}}}</li>
+                <li>{{{student.i3}}}</li>
+                <li>{{{student.i4}}}</li>
+                <li>{{{student.i5}}}</li>
+                <li>{{{student.i6}}}</li>
+              </ul>
+              <a class="role-link" href="/learn"
+                >{{student.link}}
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5" /></svg
+              ></a>
+            </article>
+            <article class="role teacher" data-reveal>
+              <div class="role-head">
+                <span class="role-icon" aria-hidden="true">𝄞</span>
+                <div>
+                  <span class="role-tag">{{teacher.tag}}</span>
+                  <h3>{{teacher.title}}</h3>
+                </div>
+              </div>
+              <ul class="role-list">
+                <li>{{{teacher.i1}}}</li>
+                <li>{{{teacher.i2}}}</li>
+                <li>{{{teacher.i3}}}</li>
+                <li>{{{teacher.i4}}}</li>
+                <li>{{{teacher.i5}}}</li>
+                <li>{{{teacher.i6}}}</li>
+              </ul>
+              <a class="role-link" href="/register"
+                >{{teacher.link}}
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5" /></svg
+              ></a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="steps" id="how">
+        <div class="steps-pin">
+          <div class="steps-head">
+            <div>
+              <div class="kicker">{{steps.kicker}}</div>
+              <h2 class="h2" data-split>{{steps.title}}</h2>
+            </div>
+            <div class="steps-progress"><div class="bar"></div></div>
+          </div>
+          <div class="steps-track">
+            <article class="panel">
+              <span class="num">01</span>
+              <div class="viz">
+                <svg class="viz-staff" width="300" height="120" viewBox="0 0 300 120" aria-hidden="true">
+                  <line x1="0" x2="300" y1="20" y2="20" />
+                  <line x1="0" x2="300" y1="40" y2="40" />
+                  <line x1="0" x2="300" y1="60" y2="60" />
+                  <line x1="0" x2="300" y1="80" y2="80" />
+                  <line x1="0" x2="300" y1="100" y2="100" />
+                  <ellipse class="n" cx="50" cy="90" rx="11" ry="8" style="animation-delay: 0s" />
+                  <ellipse class="n" cx="110" cy="70" rx="11" ry="8" style="animation-delay: 0.25s" />
+                  <ellipse class="n st" cx="170" cy="50" rx="10" ry="7" style="animation-delay: 0.5s" />
+                  <ellipse class="n" cx="230" cy="30" rx="11" ry="8" style="animation-delay: 0.75s" />
+                </svg>
+              </div>
+              <div>
+                <h3>{{steps.s1}}</h3>
+                <p>{{steps.s1text}}</p>
+              </div>
+            </article>
+            <article class="panel">
+              <span class="num">02</span>
+              <div class="viz">
+                <div class="choices" aria-hidden="true"><span class="choice">Do</span><span class="choice correct">Mi</span><span class="choice">Sol</span></div>
+              </div>
+              <div>
+                <h3>{{steps.s2}}</h3>
+                <p>{{steps.s2text}}</p>
+              </div>
+            </article>
+            <article class="panel">
+              <span class="num">03</span>
+              <div class="viz">
+                <div class="ring" aria-hidden="true">
+                  <svg width="130" height="130" viewBox="0 0 130 130">
+                    <defs>
+                      <linearGradient id="ringGrad" x1="0" x2="1">
+                        <stop offset="0" stop-color="#8f84d6" />
+                        <stop offset="1" stop-color="#cbe9af" />
+                      </linearGradient>
+                    </defs>
+                    <circle class="bgc" cx="65" cy="65" r="52" />
+                    <circle class="fg" cx="65" cy="65" r="52" />
+                  </svg>
+                  <b>84%</b>
+                </div>
+              </div>
+              <div>
+                <h3>{{steps.s3}}</h3>
+                <p>{{steps.s3text}}</p>
+              </div>
+            </article>
+            <article class="panel">
+              <span class="num">04</span>
+              <div class="viz">
+                <div class="medal-wrap" aria-hidden="true"><div class="medal">𝄞</div></div>
+              </div>
+              <div>
+                <h3>{{steps.s4}}</h3>
+                <p>{{steps.s4text}}</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="features">
+        <div class="container">
+          <div class="kicker">{{features.kicker}}</div>
+          <h2 class="h2" data-split>{{features.title}}</h2>
+          <div class="features-grid">
+            <article class="card wide">
+              <span class="tag">01</span><span class="glyph" aria-hidden="true">𝄞</span>
+              <h3>{{features.f1}}</h3>
+              <p>{{features.f1text}}</p>
+            </article>
+            <article class="card">
+              <span class="tag">02</span><span class="glyph" aria-hidden="true">♫</span>
+              <h3>{{features.f2}}</h3>
+              <p>{{features.f2text}}</p>
+            </article>
+            <article class="card">
+              <span class="tag">03</span><span class="glyph" aria-hidden="true">♯</span>
+              <h3>{{features.f3}}</h3>
+              <p>{{features.f3text}}</p>
+            </article>
+            <article class="card">
+              <span class="tag">04</span><span class="glyph" aria-hidden="true">𝄢</span>
+              <h3>{{features.f4}}</h3>
+              <p>{{features.f4text}}</p>
+            </article>
+            <article class="card">
+              <span class="tag">05</span><span class="glyph" aria-hidden="true">♭</span>
+              <h3>{{features.f5}}</h3>
+              <p>{{features.f5text}}</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="piano">
+        <div class="container center">
+          <div class="kicker">{{piano.kicker}}</div>
+          <h2 class="h2" data-split>{{piano.title}}</h2>
+          <p class="sub" data-reveal>{{piano.sub}}</p>
+          <div class="stage">
+            <div class="mini-staff" aria-hidden="true">
+              <div class="lines">
+                <i style="top: 30px"></i><i style="top: 42px"></i><i style="top: 54px"></i><i style="top: 66px"></i><i style="top: 78px"></i>
+              </div>
+              <span class="clef">𝄞</span>
+              <div class="notes"></div>
+            </div>
+            <div class="piano-wrap">
+              <div class="piano">
+                <div class="keys" role="group" aria-label="{{piano.label}}"></div>
+              </div>
+            </div>
+          </div>
+          <p class="hint">{{{piano.hint}}}</p>
+        </div>
+      </section>
+
+      <section class="depth">
+        <div class="depth-sticky">
+          <h2>{{{depth.title}}}</h2>
+        </div>
+      </section>
+
+      <section class="section" id="langs">
+        <div class="container langs">
+          <div>
+            <div class="kicker">{{langs.kicker}}</div>
+            <h2 class="h2" data-split>{{langs.title}}</h2>
+            <p class="sub" data-reveal>{{langs.sub}}</p>
+            <div class="lang-list" data-reveal>{{{languageChips}}}</div>
+          </div>
+          <div class="cube-wrap" aria-hidden="true">
+            <div class="cube">{{{cubeFaces}}}</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cta" id="cta">
+        <div class="rings"><i></i><i></i><i></i><i></i></div>
+        <div class="cta-inner">
+          <div class="kicker kicker-center">{{cta.kicker}}</div>
+          <h2>{{cta.title}}</h2>
+          <p>{{cta.text}}</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="/learn" data-magnetic
+              >{{cta.try}}
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5" /></svg
+            ></a>
+            <a class="btn btn-ghost" href="/register" data-magnetic data-visitor>{{cta.register}}</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container foot">
+        <a class="logo" href="#top"><span class="logo-mark"><span>♪</span></span>{{app}}</a>
+        <nav><a href="#how">{{nav.how}}</a><a href="#features">{{nav.features}}</a><a href="#langs">{{nav.langs}}</a></nav>
+        <span>{{footer.rights}}</span>
+      </div>
+    </footer>
+  </body>
+</html>

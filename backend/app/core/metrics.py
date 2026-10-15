@@ -69,6 +69,13 @@ REGISTRATIONS_EXPIRED = Counter(
     "fml_auth_registrations_expired_total",
     "Registrations removed because their link was never opened",
 )
+GUESTS = Counter(
+    "fml_auth_guests_total",
+    "Guests (public lessons tried without an account): created, merged into an account at "
+    "sign-in, not merged because the merge failed (the sign-in went on), removed after "
+    "going unused",
+    ["event"],
+)
 ATTEMPTS_FINISHED = Counter(
     "fml_attempts_finished_total", "Practice and tests finished", ["kind", "passed"]
 )

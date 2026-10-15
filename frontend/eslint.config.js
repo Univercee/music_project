@@ -77,7 +77,12 @@ export default tseslint.config(
     rules: { 'no-restricted-imports': 'off' },
   },
   {
-    files: ['*.config.{js,ts}', 'e2e/**/*.ts', 'scripts/**/*.mjs'],
+    // The static front page: a page of its own, apart from the application.
+    files: ['site/**/*.ts'],
+    languageOptions: { globals: globals.browser },
+  },
+  {
+    files: ['*.config.{js,ts}', 'e2e/**/*.ts', 'scripts/**/*.mjs', 'site/plugin.ts', 'site/**/*.test.ts'],
     languageOptions: { globals: globals.node },
   },
 );

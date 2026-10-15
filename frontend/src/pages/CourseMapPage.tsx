@@ -4,6 +4,7 @@ import { checkOf, pageOf, useCourseAddress } from '@/shared/lib/address';
 
 import { ReportButton } from '@/features/moderation/ReportButton';
 import { RichText } from '@/music/text/RichText';
+import { GuestNotice } from '@/features/auth/GuestNotice';
 import { useGetCourseProgressQuery, useGetCourseQuery } from '@/shared/api/endpoints';
 import { errorStatus } from '@/shared/api/errors';
 import type { LessonProgress, LessonSummary, TopicOut, TopicProgress } from '@/shared/api/types';
@@ -175,6 +176,7 @@ export function CourseMapPage() {
         <RichText text={course.data.title} hints />
       </PageTitle>
       <ReportButton kind="course" id={courseId} className="mb-6" />
+      <GuestNotice className="mb-6" />
       <div className="space-y-6">
         {course.data.topics.map((topic) => (
           <TopicSection

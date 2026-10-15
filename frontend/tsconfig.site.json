@@ -1,0 +1,10 @@
+{
+  // The static front page (site/): code of its own, which shares nothing with the application.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.site.tsbuildinfo"
+  },
+  "include": ["site"],
+  // The build's plugin runs in Node: tsconfig.node.json checks it.
+  "exclude": ["site/plugin.ts", "site/**/*.test.ts"]
+}

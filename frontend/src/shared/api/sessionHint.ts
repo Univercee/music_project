@@ -10,6 +10,10 @@
  * (one sign-in at the front), so the flag must be too: a cookie of the whole
  * domain, which a page of any host can read. Without it a host nobody signed in at
  * would not try, and would send a signed-in person back to the sign-in form.
+ *
+ * Its value says whose the session is: `1` an account's, `guest` a guest's (public
+ * lessons tried without an account). The static pages of the front read it to offer
+ * "continue" instead of "sign in", which a guest has yet to do.
  */
 import { baseDomain } from '@/shared/lib/site';
 
@@ -18,26 +22,33 @@ const COOKIE = 'fml_signed_in';
 // As long as a refresh token lives: a flag that outlives it only costs one request.
 const COOKIE_SECONDS = 30 * 86_400;
 
-const hasCookie = () => document.cookie.split('; ').includes(`${COOKIE}=1`);
+/** Whose session this browser holds: an account's, a guest's, or none. */
+export type SessionKind = 'account' | 'guest' | null;
+
+const VALUES: Record<'account' | 'guest', string> = { account: '1', guest: 'guest' };
+
+const hasCookie = () =>
+  document.cookie.split('; ').some((pair) => Object.values(VALUES).some((value) => pair === `${COOKIE}=${value}`));
 
 export function mayHaveSession(): boolean {
   try {
-    return localStorage.getItem(KEY) === '1' || hasCookie();
+    return localStorage.getItem(KEY) !== null || hasCookie();
   } catch {
     return true; // storage unavailable: ask the server
   }
 }
 
-export function rememberSession(signedIn: boolean): void {
+export function rememberSession(kind: SessionKind): void {
   try {
-    if (signedIn) localStorage.setItem(KEY, '1');
+    if (kind) localStorage.setItem(KEY, VALUES[kind]);
     else localStorage.removeItem(KEY);
   } catch {
     // Without storage the app simply asks the server on every start.
   }
   const domain = baseDomain();
   if (domain) {
-    const age = signedIn ? COOKIE_SECONDS : 0;
-    document.cookie = `${COOKIE}=1; Domain=${domain}; Path=/; Max-Age=${age}; SameSite=Lax`;
+    const value = kind ? VALUES[kind] : '';
+    const age = kind ? COOKIE_SECONDS : 0;
+    document.cookie = `${COOKIE}=${value}; Domain=${domain}; Path=/; Max-Age=${age}; SameSite=Lax`;
   }
 }

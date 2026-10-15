@@ -146,12 +146,16 @@ async def test_an_article_only_in_another_language_is_still_shown(
     assert exact.status_code == 404
 
 
-async def test_the_documentation_is_for_accounts_only(
+async def test_without_an_account_the_documentation_is_the_students(
     client: httpx.AsyncClient, library: None
 ) -> None:
-    assert (await client.get(f"{API}/help")).status_code == 401
-    assert (await client.get(f"{API}/help/hub")).status_code == 401
-    assert (await client.get(f"{API}/help/Not_A_Slug", headers={})).status_code in (401, 422)
+    index = (await client.get(f"{API}/help")).json()
+    assert index["canEdit"] is False
+    assert [item["slug"] for item in index["articles"]] == ["hub", "tests"]
+    assert (await client.get(f"{API}/help/hub")).status_code == 200
+    assert (await client.get(f"{API}/help/studio")).status_code == 404
+    # Writing still needs an account.
+    assert (await client.delete(f"{API}/help/hub")).status_code == 401
 
 
 # ------------------------------------------------------------------------- editing

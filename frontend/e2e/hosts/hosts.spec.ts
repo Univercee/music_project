@@ -5,7 +5,17 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 
-import { COURSE, PASSWORD, register, ROOT, setRoleOnServer, signOut, uniqueEmail } from '../helpers';
+import {
+  completePractice,
+  COURSE,
+  nextAttempt,
+  PASSWORD,
+  register,
+  ROOT,
+  setRoleOnServer,
+  signOut,
+  uniqueEmail,
+} from '../helpers';
 
 const PORT = process.env.E2E_HOSTS_PORT ?? '8091';
 const FRONT = `http://fml.localhost:${PORT}`;
@@ -28,10 +38,27 @@ async function signIn(page: Page, email: string, password = PASSWORD): Promise<v
 
 const sections = (page: Page) => page.getByRole('navigation', { name: 'Main navigation' });
 
-test('a visitor finds the front page at the domain, and the ways in', async ({ page }) => {
+test('a visitor finds the front page at the domain, in their language, and the ways in', async ({ page }) => {
+  // Under the policy of the front, which allows nothing from elsewhere and no inline script.
+  const problems: string[] = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') problems.push(message.text());
+  });
+
+  // The browser asks for English (playwright.hosts.config.ts): the domain sends it to that page.
   await page.goto(FRONT);
-  await expect(page.getByRole('heading', { level: 1, name: /solfeggio you can hear/ })).toBeVisible();
-  await page.getByRole('link', { name: 'Sign in' }).click();
+  await expect(page).toHaveURL(`${FRONT}/en/`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Learn\s+to\s+hear\s+music/);
+  expect(problems).toEqual([]);
+
+  // Into learning, without an account.
+  await page.getByRole('link', { name: 'Start without an account' }).click();
+  await expect(page).toHaveURL(`${APP}/`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Hub' })).toBeVisible();
+
+  await page.goto(`${FRONT}/en/`);
+  await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click();
   await expect(page).toHaveURL(`${FRONT}/login`);
 
   // A page of the application sends a visitor to that one form, to come back after.
@@ -53,7 +80,8 @@ test('a student signs in at the front and learns at app.; the session is one for
 
   // Back at the front, signed in: the way on, not the forms.
   await page.goto(FRONT);
-  await expect(page.getByRole('link', { name: 'Continue' })).toHaveAttribute('href', `${APP}/`);
+  await page.getByRole('link', { name: 'Continue' }).click();
+  await expect(page).toHaveURL(`${APP}/`);
   await page.goto(`${FRONT}/login`);
   await expect(page).toHaveURL(`${APP}/`);
 
@@ -63,10 +91,11 @@ test('a student signs in at the front and learns at app.; the session is one for
   await page.goto(`${DEV}/docs/`);
   await expect(page).toHaveURL(`${APP}/`);
 
-  // Signing out at one host is signing out at all of them.
+  // Signing out at one host is signing out at all of them. The hub it was on is public:
+  // it stays, as a visitor sees it.
   await signOut(page);
-  // The page it was on needs an account: it leads to the sign-in form by itself.
-  await expect(page).toHaveURL(new RegExp(`^${FRONT}/login\\?next=`));
+  await expect(page).toHaveURL(`${APP}/`);
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Sign in' })).toBeVisible();
   await page.goto(`${APP}/history`);
   await expect(page).toHaveURL(`${FRONT}/login?next=${encodeURIComponent(`${APP}/history`)}`);
   await submitSignIn(page, email);
@@ -129,7 +158,7 @@ test('root goes into every part with the one account it has', async ({ page }) =
 test('a developer has the tools and no part in the product', async ({ page }) => {
   const email = await register(page);
   await signOut(page);
-  await expect(page).toHaveURL(new RegExp(`^${FRONT}/login`));
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Sign in' })).toBeVisible();
   // Made a developer the only way there is: on the server.
   setRoleOnServer(email, 'developer');
 
@@ -180,4 +209,35 @@ test('the tools let nobody in without the account for them', async ({ page, brow
   await expect(teacher).toHaveURL(`${APP}/studio`);
   expect(refused?.status()).not.toBe(500);
   await context.close();
+});
+
+test('the language chosen on the front page is the one learning starts in', async ({ page }) => {
+  await page.goto(`${FRONT}/en/`);
+  await page.getByRole('link', { name: 'RU', exact: true }).click();
+  await expect(page).toHaveURL(`${FRONT}/ru/`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Научитесь\s+слышать\s+музыку/);
+  // The choice is kept for the whole domain: the domain itself, and the application.
+  await page.goto(FRONT);
+  await expect(page).toHaveURL(`${FRONT}/ru/`);
+  await page.goto(`${APP}/`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Хаб' })).toBeVisible();
+});
+
+test('a guest who signs in at the front keeps what was done at app.', async ({ page }) => {
+  const email = await register(page);
+  await signOut(page);
+
+  // As a guest: the first practice of the first lesson.
+  await page.goto(`${APP}/${COURSE.id}/notes-on-the-staff`);
+  const next = page.getByRole('button', { name: 'Next', exact: true });
+  await next.click();
+  const attempt = nextAttempt(page);
+  await next.click();
+  await completePractice(page, await attempt);
+
+  // Signed in at the front, in the same browser: the session cookie is the whole domain's.
+  await signIn(page, email);
+  await expect(page).toHaveURL(`${APP}/`);
+  await page.goto(`${APP}/${COURSE.id}`);
+  await expect(page.getByRole('link', { name: /Notes on the staff/ })).toContainText('In progress');
 });

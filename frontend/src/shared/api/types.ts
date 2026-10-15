@@ -64,6 +64,7 @@ export type AccountPageOut = Schemas['AccountPageOut'];
 export type RegisterIn = Schemas['RegisterIn'];
 export type HandleOut = Schemas['HandleOut'];
 export type LoginIn = Schemas['LoginIn'];
+export type GuestIn = Schemas['GuestIn'];
 
 // ---- content editor (admins). A draft is a content document with its texts inlined.
 export type LocalizedText = Schemas['LocalizedText'];

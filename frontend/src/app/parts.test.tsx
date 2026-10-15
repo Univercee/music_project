@@ -1,5 +1,5 @@
 /** The installation on hosts of its own: which pages each host has, and the ways between them. */
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -9,7 +9,7 @@ import { afterSignIn, signInUrl } from '@/features/auth/destination';
 import { mayHaveSession, rememberSession } from '@/shared/api/sessionHint';
 import { sessionEnded } from '@/shared/api/sessionSlice';
 import type { Role } from '@/shared/api/types';
-import { homeUrl } from '@/shared/lib/roles';
+import { homeUrl, type RoleName } from '@/shared/lib/roles';
 import { browser, isHere, isOwnUrl, loadSite, partHere, setSite, urlOf, type Part } from '@/shared/lib/site';
 import { serve } from '@/test/server';
 import { signedIn } from '@/test/session';
@@ -75,31 +75,41 @@ describe('where the parts are', () => {
 
 describe('knowing that there may be a session', () => {
   afterEach(() => {
-    rememberSession(false);
+    rememberSession(null);
     document.cookie = 'fml_signed_in=; Max-Age=0; Path=/';
   });
 
   it('is remembered for this address alone when one address holds everything', () => {
-    rememberSession(true);
+    rememberSession('account');
     expect(mayHaveSession()).toBe(true);
     expect(document.cookie).not.toContain('fml_signed_in');
-    rememberSession(false);
+    rememberSession(null);
     expect(mayHaveSession()).toBe(false);
   });
 
   it('is known at every host when the parts have hosts: the sign-in was at another', () => {
     // The test page is at "localhost", so that is the domain here.
     setSite({ subdomains: true, ...HOSTS, home: HERE });
-    rememberSession(true);
+    rememberSession('account');
     // As a page of another host finds it: nothing of its own, and the cookie of the domain.
     localStorage.clear();
     expect(document.cookie).toContain('fml_signed_in=1');
     expect(mayHaveSession()).toBe(true);
 
     // Signed out, at whichever host: no host tries any more.
-    rememberSession(false);
+    rememberSession(null);
     expect(document.cookie).not.toContain('fml_signed_in');
     expect(mayHaveSession()).toBe(false);
+  });
+
+  it('says whose it is: a guest is kept too, but is not greeted as signed in', () => {
+    setSite({ subdomains: true, ...HOSTS, home: HERE });
+    rememberSession('guest');
+    localStorage.clear();
+    // The static pages of the front offer "continue" for `1` only.
+    expect(document.cookie).toContain('fml_signed_in=guest');
+    expect(document.cookie).not.toContain('fml_signed_in=1');
+    expect(mayHaveSession()).toBe(true);
   });
 });
 
@@ -143,7 +153,7 @@ describe('where each role works', () => {
 });
 
 describe('the sections across hosts', () => {
-  const links = (role: Role) => Object.fromEntries(sectionsFor(role).map((section) => [section.id, hrefOf(section)]));
+  const links = (role: RoleName) => Object.fromEntries(sectionsFor(role).map((section) => [section.id, hrefOf(section)]));
 
   it('lead to another host when their pages are there', () => {
     at('admin');
@@ -188,18 +198,38 @@ describe('the pages of each host', () => {
     return { router, user: userEvent.setup() };
   }
 
-  it('the front has the front page and the ways in, and no page of the application', async () => {
+  it('the front page is not one of the application: served there anyway, it points the way on', async () => {
+    // The gateway serves the static site at the front (frontend/site). This application
+    // shows its page only where it was loaded at `/` itself, so as not to reload for ever.
     at('home');
     open('home', '/', null);
-    expect(await screen.findByRole('heading', { level: 1, name: /solfeggio you can hear/ })).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Create an account' })).toHaveAttribute('href', '/register');
-    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
+    const main = within(await screen.findByRole('main'));
+    expect(await main.findByRole('link', { name: 'Hub' })).toHaveAttribute('href', 'https://app.example.com/');
+    expect(main.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
+    expect(left).toEqual([]);
   });
 
-  it('the front shows whoever is signed in the way to their work', async () => {
+  it('the application shows a visitor what is public, without asking to sign in', async () => {
+    at('app');
+    open('app', '/', null);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Hub' })).toBeVisible();
+    expect(left).toEqual([]);
+  });
+
+  it('a guest is sent to sign in from a page that needs an account: that is what keeps its work', async () => {
+    at('app');
+    open('app', '/history', 'guest');
+    await waitFor(() =>
+      expect(left).toEqual([`https://example.com/login?next=${encodeURIComponent(`${HERE}/history`)}`]),
+    );
+  });
+
+  it('a guest may still sign in and register', async () => {
     at('home');
-    open('home', '/', 'teacher');
-    expect(await screen.findByRole('link', { name: 'Continue' })).toHaveAttribute('href', 'https://app.example.com/studio');
+    const { router } = open('home', '/register', 'guest');
+    expect(await screen.findByRole('heading', { level: 1 })).toBeVisible();
+    expect(router.state.location.pathname).toBe('/register');
+    expect(left).toEqual([]);
   });
 
   it('an address of the application is not a page of the front', async () => {

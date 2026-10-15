@@ -91,6 +91,17 @@ class Sessions:
         )
         await self._session.commit()
 
+    async def owner(self, token: str) -> uuid.UUID | None:
+        """Whose live session this token is, without using it up. None: nobody's."""
+        user_id: uuid.UUID | None = await self._session.scalar(
+            select(RefreshToken.user_id).where(
+                RefreshToken.token_hash == hash_refresh_token(token),
+                RefreshToken.revoked_at.is_(None),
+                RefreshToken.expires_at > utcnow(),
+            )
+        )
+        return user_id
+
     async def delete_all(self, user_id: uuid.UUID) -> None:
         """End every session of the account: no refresh token of it survives. Does not commit."""
         await self._session.execute(delete(RefreshToken).where(RefreshToken.user_id == user_id))

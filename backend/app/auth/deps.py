@@ -11,7 +11,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.auth.models import User
 from app.auth.service import AuthService
-from app.core.authz import Subject
+from app.core.authz import ANONYMOUS, ROLE_GUEST, Subject
 from app.core.config import Settings
 from app.core.db import SessionDep
 from app.core.errors import ForbiddenError, UnauthorizedError
@@ -61,6 +61,47 @@ async def get_current_user(
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+async def get_account(user: CurrentUser) -> User:
+    """The current user, if it is an account: a guest is refused.
+
+    A guest (public lessons tried without an account, auth/guests.py) has a session
+    like anybody, so `CurrentUser` lets it through. What is kept in an account (its
+    history, what it sent, what is shared with it) depends on this instead. A route
+    for a role or a permission needs neither: no guest holds one.
+    """
+    if user.role == ROLE_GUEST:
+        raise ForbiddenError("this is kept in an account", code="account_required")
+    return user
+
+
+AccountUser = Annotated[User, Depends(get_account)]
+
+
+async def get_maybe_user(
+    request: Request,
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
+    service: AuthServiceDep,
+    settings: SettingsDep,
+) -> User | None:
+    """The account, for what anybody may read: public courses and lessons, help.
+
+    No session at all is somebody without an account (`None`, see `subject_of`). A
+    session that is wrong or expired is still refused, as everywhere: the client then
+    renews it and asks again, and is answered as the account it is.
+    """
+    if credentials is None:
+        return None
+    return await get_current_user(request, credentials, service, settings)
+
+
+MaybeUser = Annotated[User | None, Depends(get_maybe_user)]
+
+
+def subject_of(user: User | None) -> Subject:
+    """Who a request acts as: the account, or anybody (`ANONYMOUS`)."""
+    return user.subject if user is not None else ANONYMOUS
 
 
 def get_viewer_id(

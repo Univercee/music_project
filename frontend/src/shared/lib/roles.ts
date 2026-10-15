@@ -1,3 +1,5 @@
+import type { Role } from '@/shared/api/types';
+
 import { urlOf, type Part } from './site';
 
 /**
@@ -12,6 +14,14 @@ import { urlOf, type Part } from './site';
  */
 export const ROLES = ['student', 'teacher', 'admin', 'developer', 'root'] as const;
 export type RoleName = (typeof ROLES)[number];
+
+/**
+ * The interface a session gets. A guest (public lessons tried without an account,
+ * see the server's auth/guests.py) has none of its own: it is shown what a visitor
+ * is, and keeps what it does until it signs in.
+ */
+export const interfaceOf = (role: Role | undefined): RoleName | undefined =>
+  role === 'guest' ? undefined : role;
 
 /** A section of the application: an entry of the navigation and the pages under it. */
 export type SectionId = 'hub' | 'history' | 'studio' | 'students' | 'moderation' | 'access' | 'glossary' | 'help' | 'tools';
@@ -46,6 +56,9 @@ export const INTERFACES: Record<RoleName, RoleInterface> = {
  */
 export const homeUrl = (role: RoleName | undefined): string =>
   role ? urlOf(INTERFACES[role].part, INTERFACES[role].home) : urlOf('home', '/');
+
+/** What anybody without an account sees: what is public, and what explains it. */
+export const VISITOR_SECTIONS: readonly SectionId[] = ['hub', 'glossary', 'help'];
 
 /** Whether the role's sections are listed down the side of the page, not in the bar. */
 export const hasSideNavigation = (role: RoleName | undefined): boolean =>

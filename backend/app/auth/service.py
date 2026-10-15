@@ -16,7 +16,7 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth import handles
+from app.auth import guests, handles
 from app.auth.hooks import role_hooks
 from app.auth.mail import verification_mail
 from app.auth.models import (
@@ -33,6 +33,7 @@ from app.core import metrics
 from app.core.authz import (
     ROLE_ADMIN,
     ROLE_DEVELOPER,
+    ROLE_GUEST,
     ROLE_ROOT,
     ROLE_STUDENT,
     ROLE_TEACHER,
@@ -218,6 +219,8 @@ class AuthService:
         return user
 
     async def update_user(self, user: User, patch: UserPatch) -> User:
+        if patch.display_name is not None and guests.is_guest(user):
+            raise ForbiddenError("a guest has no name to change", code="account_required")
         if patch.display_name is not None:
             user.display_name = patch.display_name.strip()
         if patch.locale is not None:
@@ -412,6 +415,8 @@ class AuthService:
         user = await self.require_by_email(email)
         if user.role == ROLE_ROOT:
             raise ValueError("the root account keeps its role")
+        if user.role == ROLE_GUEST:
+            raise ValueError("a guest is not an account: it has no role to change")
         await self.change_role(user, role)
         await self._session.commit()
         return user
@@ -451,13 +456,18 @@ class AuthService:
             raise NotFoundError("no such account", code="user_not_found")
         if user.role == ROLE_ROOT:
             raise ForbiddenError("the root account cannot be changed", code="root_immutable")
+        if user.role == ROLE_GUEST:
+            raise NotFoundError("no such account", code="user_not_found")
         return user
 
     async def list_accounts(
         self, *, query: str | None, role: str | None, cursor: str | None, limit: int
     ) -> tuple[list[User], str | None]:
-        """Accounts ordered by e-mail; `cursor` is the last e-mail of the previous page."""
-        statement = select(User).order_by(User.email).limit(limit + 1)
+        """Accounts ordered by e-mail; `cursor` is the last e-mail of the previous page.
+        Guests are not accounts anybody manages, and are not listed."""
+        statement = (
+            select(User).where(User.role != ROLE_GUEST).order_by(User.email).limit(limit + 1)
+        )
         if query:
             pattern = f"%{query.lower()}%"
             statement = statement.where(
@@ -491,6 +501,44 @@ class AuthService:
         """Exchange a refresh token for a new one, for an account that may still sign in."""
         user = await self.get_user(await self.sessions.spend(token))
         return user, await self.sessions.issue(user.id)
+
+    # ------------------------------------------------------------------------ guests
+
+    async def guest_session(self, token: str | None, locale: str) -> tuple[User, str]:
+        """A session for somebody about to do something in a public lesson.
+
+        The session the browser already has, if it has one that works (of a guest or of
+        an account: this is never a way out of one); otherwise a new guest's.
+        """
+        if token and await self.sessions.owner(token) is not None:
+            return await self.refresh(token)
+        guest = await guests.create(self._session, locale)
+        return guest, await self.sessions.issue(guest.id)
+
+    async def adopt_guest(self, token: str | None, user: User) -> None:
+        """Move into `user` what was done as the guest whose session `token` is, if it
+        is one: the browser that signs in, or finishes a registration, was the guest's.
+
+        Signing in comes first: if the merge fails, the account is entered all the same,
+        and the guest is left as it was (it goes when unused, see `purge_idle_guests`).
+        The failure is logged and counted (`fml_auth_guests_total{event="merge_failed"}`).
+        """
+        if not token or guests.is_guest(user):
+            return
+        owner = await self.sessions.owner(token)
+        if owner is None or owner == user.id:
+            return
+        try:
+            await guests.merge_into(self._session, owner, user.id)
+        except Exception:
+            logger.exception("what guest %s did was not moved into account %s", owner, user.id)
+            metrics.GUESTS.labels("merge_failed").inc()
+            await self._session.rollback()
+            # The rollback expired the account as loaded; the sign-in goes on with it.
+            await self._session.refresh(user)
+
+    async def purge_idle_guests(self) -> int:
+        return await guests.purge_idle(self._session, self._settings.guest_ttl_days)
 
 
 def _awaits_password(user: User) -> bool:

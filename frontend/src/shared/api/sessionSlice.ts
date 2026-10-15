@@ -1,6 +1,8 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
-import type { Permission, Role, SessionOut, UserOut } from './types';
+import { interfaceOf, type RoleName } from '@/shared/lib/roles';
+
+import type { Permission, SessionOut, UserOut } from './types';
 
 /**
  * The signed-in session. The access token lives only here, in memory: it is never
@@ -48,16 +50,28 @@ export const selectAccessToken = (state: WithSession) => state.session.accessTok
 export const selectUser = (state: WithSession) => state.session.user;
 
 /**
- * What the signed-in account may do. These only decide what the interface offers;
- * the server checks every request against the account as it is at that moment.
+ * A guest: public lessons tried without an account. It has a session (what it does
+ * is kept, and moves into the account it signs in to) but no account: it is shown
+ * what a visitor is.
  */
-export const selectRole = (state: WithSession): Role | undefined => state.session.user?.role;
+export const selectIsGuest = (state: WithSession) => state.session.user?.role === 'guest';
+
+/** Signed in to an account: a session that is not a guest's. */
+export const selectSignedIn = (state: WithSession) =>
+  state.session.status === 'authenticated' && !selectIsGuest(state);
+
+/**
+ * What the signed-in account may do; nothing for a visitor or a guest. These only
+ * decide what the interface offers; the server checks every request against the
+ * account as it is at that moment.
+ */
+export const selectRole = (state: WithSession): RoleName | undefined => interfaceOf(state.session.user?.role);
 
 /** Whether the account's one role is this one, or one of these. */
 export const selectHasRole =
-  (...roles: Role[]) =>
+  (...roles: RoleName[]) =>
   (state: WithSession) => {
-    const role = state.session.user?.role;
+    const role = selectRole(state);
     return role !== undefined && roles.includes(role);
   };
 

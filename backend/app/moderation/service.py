@@ -15,7 +15,7 @@ from app.content.access import require_view
 from app.content.catalog_store import BLOCKED, OK, UNDER_REVIEW, CourseRow, LessonRow
 from app.content.hub import pick
 from app.content.reader import ContentReader, ReaderDep
-from app.core.authz import ROLE_ROOT, Subject, allowed, authorize
+from app.core.authz import ROLE_GUEST, ROLE_ROOT, Subject, allowed, authorize
 from app.core.db import SessionDep, utcnow
 from app.core.errors import ConflictError, ForbiddenError, NotFoundError
 from app.moderation.models import (
@@ -100,7 +100,8 @@ class ModerationService:
         except ValueError:
             raise _not_found(USER) from None
         user = await self._session.get(User, user_id)
-        if user is None:
+        # A guest is no account (auth/guests.py): nobody to report, nothing to block.
+        if user is None or user.role == ROLE_GUEST:
             raise _not_found(USER)
         if user.id == actor.id:
             raise ConflictError("you cannot report yourself", code="own_account")
@@ -271,12 +272,13 @@ class ModerationService:
     async def users(
         self, actor: Subject, *, query: str | None, cursor: str | None, limit: int
     ) -> ModeratedUserPageOut:
-        """Accounts an admin can report, by name or e-mail. Root is not among them."""
+        """Accounts an admin can report, by name or e-mail. Root is not among them, nor
+        guests, which are no accounts (auth/guests.py)."""
         authorize(actor, "read", MODERATION, code="admin_required")
         limit = min(limit, MAX_PAGE)
         statement = (
             select(User)
-            .where(User.role != ROLE_ROOT, User.email_verified_at.is_not(None))
+            .where(User.role.not_in((ROLE_ROOT, ROLE_GUEST)), User.email_verified_at.is_not(None))
             .order_by(User.email)
             .limit(limit + 1)
         )

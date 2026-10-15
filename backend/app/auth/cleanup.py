@@ -1,4 +1,4 @@
-"""Forgetting registrations nobody finished.
+"""Forgetting registrations nobody finished, and guests nobody uses.
 
 A registration is an address somebody typed. It becomes an account when the link
 mailed to it is opened; if the link expires unopened, the row is removed (see
@@ -27,13 +27,16 @@ async def purge_once(
     session_factory: async_sessionmaker[AsyncSession], settings: Settings, mailer: Mailer
 ) -> int:
     async with session_factory() as session:
-        return await AuthService(session, settings, mailer).purge_expired_registrations()
+        service = AuthService(session, settings, mailer)
+        removed = await service.purge_expired_registrations()
+        return removed + await service.purge_idle_guests()
 
 
 async def purge_periodically(
     session_factory: async_sessionmaker[AsyncSession], settings: Settings, mailer: Mailer
 ) -> None:
-    """Remove expired registrations now and then every `registration_cleanup_minutes`.
+    """Remove expired registrations and idle guests (auth/guests.py) now and then every
+    `registration_cleanup_minutes`.
 
     Runs until cancelled. A failure (the database was away) is logged and the next
     round is tried as usual: nothing here is urgent.

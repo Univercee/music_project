@@ -155,7 +155,10 @@ test('language and progress survive a reload', async ({ page, request }) => {
 test('signing out ends the session', async ({ page }) => {
   const email = await register(page);
   await signOut(page);
-  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  // The hub is public: it stays, now as a visitor sees it, with the way back in.
+  await expect(page.getByRole('heading', { level: 1, name: 'Hub' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Account' })).toHaveCount(0);
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Sign in' })).toBeVisible();
 
   await page.goto('/settings');
   await expect(page).toHaveURL(/\/login$/); // protected pages send visitors to sign in

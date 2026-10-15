@@ -13,7 +13,7 @@ import { MyTeachers } from '@/features/teaching/MyTeachers';
 import { STUDENTS } from '@/shared/lib/roles';
 import type { NoteNaming } from '@/music/i18n/format';
 import { useMusicFormatter } from '@/music/i18n/MusicI18n';
-import { selectUser } from '@/shared/api/sessionSlice';
+import { selectRole, selectUser } from '@/shared/api/sessionSlice';
 import { useAppDispatch } from '@/shared/lib/hooks';
 import { Card, PageTitle, Radio, Toggle } from '@/shared/ui/primitives';
 
@@ -24,6 +24,7 @@ export function SettingsPage() {
   const dispatch = useAppDispatch();
   const settings = useSelector(selectSettings);
   const user = useSelector(selectUser);
+  const role = useSelector(selectRole);
   const formatter = useMusicFormatter();
 
   return (
@@ -46,7 +47,7 @@ export function SettingsPage() {
         ) : null}
 
         {/* Only a student has teachers of their own. */}
-        {user && STUDENTS.includes(user.role) ? <MyTeachers /> : null}
+        {role && STUDENTS.includes(role) ? <MyTeachers /> : null}
 
         <Card className="space-y-3">
           <h2 className="text-lg font-semibold">{t('settings.language')}</h2>

@@ -2,21 +2,24 @@ import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 import { Outlet, useLocation, useSearchParams } from 'react-router';
 
-import { selectRole, selectSessionStatus } from '@/shared/api/sessionSlice';
-import type { Role } from '@/shared/api/types';
-import { homeUrl } from '@/shared/lib/roles';
+import { selectIsGuest, selectRole, selectSessionStatus } from '@/shared/api/sessionSlice';
+import { homeUrl, type RoleName } from '@/shared/lib/roles';
 import { Spinner } from '@/shared/ui/primitives';
 
 import { afterSignIn, GoTo, signInUrl } from './destination';
 
-/** Routes below need a signed-in account; others are sent to sign in and brought back after. */
+/**
+ * Routes below need a signed-in account; others are sent to sign in and brought back
+ * after. A guest is sent too: signing in is what keeps what it did.
+ */
 export function RequireAuth() {
   const { t } = useTranslation();
   const status = useSelector(selectSessionStatus);
+  const guest = useSelector(selectIsGuest);
   const location = useLocation();
 
   if (status === 'unknown') return <Spinner label={t('loading')} />;
-  if (status === 'anonymous') {
+  if (status === 'anonymous' || guest) {
     return <GoTo to={signInUrl(location)} state={{ from: location.pathname }} />;
   }
   return <Outlet />;
@@ -27,10 +30,16 @@ export function RequireAuth() {
  * of their own, on whichever host that is: the pages are not something they are
  * refused, they simply are not part of their application. This only keeps the
  * pages out of sight; the API checks every request.
+ *
+ * With `visitors`, they are also for anybody without an account (a visitor, a
+ * guest): what is public. An account of another role still goes to its own home.
  */
-export function RequireRole({ roles }: { roles: readonly Role[] }) {
+export function RequireRole({ roles, visitors = false }: { roles: readonly RoleName[]; visitors?: boolean }) {
+  const { t } = useTranslation();
+  const status = useSelector(selectSessionStatus);
   const role = useSelector(selectRole);
-  const allowed = role !== undefined && roles.includes(role);
+  if (visitors && status === 'unknown') return <Spinner label={t('loading')} />;
+  const allowed = role === undefined ? visitors : roles.includes(role);
   return allowed ? <Outlet /> : <GoTo to={homeUrl(role)} />;
 }
 

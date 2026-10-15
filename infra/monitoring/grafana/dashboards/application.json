@@ -795,8 +795,8 @@
     {
       "id": 17,
       "type": "timeseries",
-      "title": "Registrations",
-      "description": "Asked for, by role; and those forgotten because the mailed link expired unopened.",
+      "title": "Registrations and guests",
+      "description": "Asked for, by role; and those forgotten because the mailed link expired unopened. Guests try public lessons without an account: created, merged into the account they signed in to, removed after going unused.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -825,6 +825,15 @@
           },
           "expr": "sum(increase(fml_auth_registrations_expired_total[$__rate_interval]))",
           "legendFormat": "never finished, removed"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (event) (increase(fml_auth_guests_total[$__rate_interval]))",
+          "legendFormat": "guests {{event}}"
         }
       ],
       "fieldConfig": {

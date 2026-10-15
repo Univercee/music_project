@@ -73,6 +73,9 @@ class Settings(BaseSettings):
     email_resend_seconds: int = 60
     # How often a process removes registrations whose link expired unopened. 0: never.
     registration_cleanup_minutes: int = 60
+    # A guest (public lessons tried without an account) nobody has used for this long is
+    # removed with what it did. Removed by the same task as expired registrations.
+    guest_ttl_days: int = 30
     # How long a teacher's invitation works, if nobody uses it before.
     invite_ttl_days: int = 7
 

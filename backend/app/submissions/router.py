@@ -7,7 +7,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 
-from app.auth.deps import CurrentUser, require_role
+from app.auth.deps import AccountUser, CurrentUser, require_role
 from app.auth.models import User
 from app.core.authz import ROLE_STUDENT, ROLE_TEACHER
 from app.submissions.schemas import (
@@ -39,7 +39,7 @@ def _locale(lang: str | None, user: User) -> str:
 
 @router.get("/attempts/{attempt_id}/submissions", response_model=AttemptSubmissionsOut)
 async def get_attempt_submissions(
-    attempt_id: uuid.UUID, user: CurrentUser, service: SubmissionDep
+    attempt_id: uuid.UUID, user: AccountUser, service: SubmissionDep
 ) -> AttemptSubmissionsOut:
     """Which teachers one of the asker's attempts was sent to, and whether it can be sent."""
     return await service.of_attempt(user.id, attempt_id)
@@ -64,7 +64,7 @@ async def send_attempt(
 
 
 @router.get("/me/submissions", response_model=list[MySubmissionOut])
-async def list_my_submissions(user: CurrentUser, service: SubmissionDep) -> list[MySubmissionOut]:
+async def list_my_submissions(user: AccountUser, service: SubmissionDep) -> list[MySubmissionOut]:
     """Everything the asker's results were sent to, with what the teachers answered."""
     return await service.mine(user.id)
 

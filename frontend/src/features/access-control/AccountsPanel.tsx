@@ -30,6 +30,8 @@ const ROLE_TONES = {
   admin: 'warn',
   developer: 'info',
   root: 'bad',
+  // The server lists no guests here; the type of a role names them all the same.
+  guest: 'neutral',
 } as const;
 
 function toggled<T>(list: T[], value: T, on: boolean): T[] {

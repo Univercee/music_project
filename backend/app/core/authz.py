@@ -32,7 +32,20 @@ ROLE_ADMIN = "admin"
 # and nothing of the product.
 ROLE_DEVELOPER = "developer"
 ROLE_ROOT = "root"
-ROLES: tuple[str, ...] = (ROLE_STUDENT, ROLE_TEACHER, ROLE_ADMIN, ROLE_DEVELOPER, ROLE_ROOT)
+# Somebody trying public lessons without an account. The row exists only to own what
+# they did (attempts, progress), so that it can move into an account at sign-in; it has
+# no address, no password and no interface of its own (see auth/guests.py).
+ROLE_GUEST = "guest"
+ROLES: tuple[str, ...] = (
+    ROLE_STUDENT,
+    ROLE_TEACHER,
+    ROLE_ADMIN,
+    ROLE_DEVELOPER,
+    ROLE_ROOT,
+    ROLE_GUEST,
+)
+# Not a role anybody has: who a request is from when it carries no session at all.
+ROLE_VISITOR = "visitor"
 
 
 @dataclass(frozen=True)
@@ -54,6 +67,11 @@ class Subject:
     def can(self, permission: str) -> bool:
         """Whether this admin holds the attribute. Root holds all of them."""
         return self.is_root or (self.role == ROLE_ADMIN and permission in self.permissions)
+
+
+# A request without a session. Its id is nobody's, so no rule that compares owners
+# ever matches it, and it holds no permission: it sees what everybody may see.
+ANONYMOUS = Subject(id=uuid.UUID(int=0), role=ROLE_VISITOR)
 
 
 Rule = Callable[[Subject, Any], bool]

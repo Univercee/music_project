@@ -9,7 +9,7 @@ from pydantic import ConfigDict, EmailStr, Field
 from app.auth.handles import Handle
 from app.core.schema import CamelModel
 
-Role = Literal["student", "teacher", "admin", "developer", "root"]
+Role = Literal["student", "teacher", "admin", "developer", "root", "guest"]
 Permission = Literal["moderation.users.decide", "moderation.content.decide", "help.edit"]
 
 
@@ -107,9 +107,14 @@ class UserOut(CamelModel):
     id: uuid.UUID
     email: str
     display_name: str
-    handle: str = Field(description="The account in addresses: /{handle}/{course}/{lesson}")
+    handle: str | None = Field(
+        description="The account in addresses: /{handle}/{course}/{lesson}. None for a guest"
+    )
     locale: str
-    role: Role = Field(description="The one role of the account: which interface it gets")
+    role: Role = Field(
+        description="The one role of the account: which interface it gets. `guest`: public "
+        "lessons tried without an account, see POST /auth/guest"
+    )
     permissions: list[Permission] = Field(
         description="What this account may decide as an admin. Root holds every permission"
     )
@@ -120,6 +125,10 @@ class UserPatch(CamelModel):
     display_name: str | None = Field(default=None, min_length=1, max_length=80)
     locale: str | None = Field(default=None, max_length=16)
     settings: dict[str, Any] | None = None
+
+
+class GuestIn(CamelModel):
+    locale: str = Field(default="en", max_length=16)
 
 
 class SessionOut(CamelModel):

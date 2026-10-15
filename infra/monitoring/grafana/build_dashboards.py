@@ -206,10 +206,11 @@ app.series("Requests by replica", [(f'sum by (instance) (rate(http_requests_tota
 
 app.row("People")
 app.series("Sign-ins by result", [(f'sum by (result) (increase(fml_auth_logins_total[{RATE}]))', "{{result}}")], stack=True, width=8)
-app.series("Registrations", [
+app.series("Registrations and guests", [
     (f'sum by (role) (increase(fml_auth_registrations_total[{RATE}]))', "{{role}}"),
     (f'sum(increase(fml_auth_registrations_expired_total[{RATE}]))', "never finished, removed"),
-], width=8, description="Asked for, by role; and those forgotten because the mailed link expired unopened.")
+    (f'sum by (event) (increase(fml_auth_guests_total[{RATE}]))', "guests {{event}}"),
+], width=8, description="Asked for, by role; and those forgotten because the mailed link expired unopened. Guests try public lessons without an account: created, merged into the account they signed in to, removed after going unused.")
 app.series("Practice and tests finished", [(f'sum by (kind, passed) (increase(fml_attempts_finished_total[{RATE}]))', "{{kind}} passed={{passed}}")], stack=True, width=8)
 
 app.row("Inside")

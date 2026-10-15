@@ -168,9 +168,12 @@ test('a blocked user is signed out and cannot come back until the block is lifte
   await card.getByRole('button', { name: 'Block' }).click();
   await expect(row.getByText('Blocked', { exact: true })).toBeVisible();
 
-  // Their open session ends with the next thing they ask the server for.
+  // Their open session ends with the next thing they ask the server for: the public hub
+  // they were on stays, as a visitor sees it, and signing in says why it does not work.
   await victim.reload();
-  await expect(victim.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  await expect(victim.getByRole('banner').getByRole('link', { name: 'Sign in' })).toBeVisible();
+  await expect(victim.getByRole('button', { name: 'Account' })).toHaveCount(0);
+  await victim.goto('/login');
   await victim.getByLabel('E-mail').fill(email);
   await victim.getByLabel('Password').fill('correct horse battery staple');
   await victim.getByRole('button', { name: 'Sign in' }).click();

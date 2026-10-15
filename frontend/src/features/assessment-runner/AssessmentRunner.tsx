@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { AttemptItem } from '@/features/attempts/AttemptItem';
 import { AnswersReview, ScoreCard } from '@/features/attempts/AttemptReview';
 import { useAttempt, useUndeliveredAnswers } from '@/features/attempts/useAttempt';
+import { GuestNotice } from '@/features/auth/GuestNotice';
 import { SubmissionPanel } from '@/features/submissions/SubmissionPanel';
 import { useFinishAttemptMutation } from '@/shared/api/endpoints';
 import { errorCode } from '@/shared/api/errors';
@@ -190,6 +191,7 @@ function Results({ attempt, onRetry, onPassed, back }: ResultsProps) {
         {attempt.passed ? onPassed : null}
       </ScoreCard>
       <SubmissionPanel attemptId={attempt.id} />
+      <GuestNotice />
       <AnswersReview attempt={attempt} title={t('assessment.review')} />
     </div>
   );

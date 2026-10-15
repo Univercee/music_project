@@ -18,7 +18,8 @@
     "help": "Help",
     "account": "Account",
     "more": "More",
-    "tools": "Tools"
+    "tools": "Tools",
+    "signIn": "Sign in"
   },
   "status": {
     "completed": "Completed",
@@ -227,7 +228,8 @@
     "teacher": "Teacher",
     "admin": "Administrator",
     "developer": "Developer",
-    "root": "Root"
+    "root": "Root",
+    "guest": "Guest"
   },
   "hub": {
     "title": "Hub",
@@ -276,5 +278,9 @@
   },
   "dialog": {
     "cancel": "Cancel"
+  },
+  "guest": {
+    "notice": "Public lessons and tests need no account. Sign in or register in this browser, and what you did here is kept in your account.",
+    "register": "Register"
   }
 }

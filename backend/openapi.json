@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ProjectMusic API",
-    "version": "0.17.0"
+    "version": "0.18.0"
   },
   "paths": {
     "/api/v1/auth/register": {
@@ -444,12 +444,95 @@
           "auth"
         ],
         "summary": "Login",
+        "description": "Sign in. What was done here as a guest (public lessons tried without an account)\nmoves into the account.",
         "operationId": "login",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/LoginIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/guest": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Guest",
+        "description": "A session for doing something in public lessons without an account: answering,\ntaking a test, resuming where one left off.\n\nAsked for only when there is something to keep, not to read. A browser that has a\nsession gets that one back, so this never signs anybody out. What the guest does\nmoves into the account it later signs in to, or registers, in the same browser.",
+        "operationId": "guest",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuestIn"
               }
             }
           },
@@ -1067,7 +1150,8 @@
                     "teacher",
                     "admin",
                     "developer",
-                    "root"
+                    "root",
+                    "guest"
                   ],
                   "type": "string"
                 },
@@ -1975,7 +2059,7 @@
           "attempts"
         ],
         "summary": "List History",
-        "description": "The history: every finished run of a lesson test or topic check, latest first.\n\nA lesson can be taken any number of times; each run is kept and listed here.",
+        "description": "The history: every finished run of a lesson test or topic check, latest first.\n\nA lesson can be taken any number of times; each run is kept and listed here. A\nguest has none to show: its runs become history in the account it signs in to.",
         "operationId": "list_history",
         "security": [
           {
@@ -2464,7 +2548,7 @@
           "progress"
         ],
         "summary": "Get Course Progress",
-        "description": "Status and unlock state of every lesson and topic of a course, for the signed-in learner.",
+        "description": "Status and unlock state of every lesson and topic of a course, for the learner.\n\nWithout an account nothing is done yet: what is open is what a learner starting\nthe course may open (in a course that opens in order, its first lesson).",
         "operationId": "get_course_progress",
         "security": [
           {
@@ -7327,7 +7411,7 @@
           "help"
         ],
         "summary": "Get Help Index",
-        "description": "The table of contents. A student sees the articles for students; a teacher\nand an editor see those for teachers as well.",
+        "description": "The table of contents. A student, and anybody without an account, sees the\narticles for students; a teacher and an editor see those for teachers as well.",
         "operationId": "get_help_index",
         "security": [
           {
@@ -8090,7 +8174,8 @@
               "teacher",
               "admin",
               "developer",
-              "root"
+              "root",
+              "guest"
             ],
             "title": "Role"
           },
@@ -9761,6 +9846,19 @@
         ],
         "title": "GrantsOut",
         "description": "Which of the author's students may see a private course or lesson."
+      },
+      "GuestIn": {
+        "properties": {
+          "locale": {
+            "type": "string",
+            "maxLength": 16,
+            "title": "Locale",
+            "default": "en"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "GuestIn"
       },
       "HandleOut": {
         "properties": {
@@ -12671,9 +12769,16 @@
             "title": "Displayname"
           },
           "handle": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Handle",
-            "description": "The account in addresses: /{handle}/{course}/{lesson}"
+            "description": "The account in addresses: /{handle}/{course}/{lesson}. None for a guest"
           },
           "locale": {
             "type": "string",
@@ -12686,10 +12791,11 @@
               "teacher",
               "admin",
               "developer",
-              "root"
+              "root",
+              "guest"
             ],
             "title": "Role",
-            "description": "The one role of the account: which interface it gets"
+            "description": "The one role of the account: which interface it gets. `guest`: public lessons tried without an account, see POST /auth/guest"
           },
           "permissions": {
             "items": {

@@ -1,13 +1,14 @@
-import { createBrowserRouter, useLocation, type RouteObject } from 'react-router';
+import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { createBrowserRouter, Link, useLocation, type RouteObject } from 'react-router';
 
 import { GoTo } from '@/features/auth/destination';
 import { RequireAnonymous, RequireAuth, RequireRole, ToHome } from '@/features/auth/RequireAuth';
 import { LoginPage, NotFoundPage, RegisterPage, VerifyEmailPage } from '@/pages/AuthPages';
 import { CourseMapPage } from '@/pages/CourseMapPage';
 import { HubPage } from '@/pages/HubPage';
-import { LandingPage } from '@/pages/LandingPage';
 import { DEVELOPERS, LEARNERS, MEMBERS, MODERATORS, STUDENTS } from '@/shared/lib/roles';
-import { partHere, urlOf, type Part } from '@/shared/lib/site';
+import { browser, partHere, urlOf, type Part } from '@/shared/lib/site';
 
 import { AppShell } from './AppShell';
 import { RouteCrash } from './CrashPage';
@@ -31,12 +32,16 @@ const portalPage = () => import('@/pages/PortalPage');
  * own a part has only its pages; at one address the parts are simply all there.
  *
  * `/` belongs to a different page in each part: the front page at the domain
- * itself, the hub at `app.`, and at `admin.` and `dev.` nothing of its own, so it
- * leads to where the account's role starts.
+ * itself (static, not this application's), the hub at `app.`, and at `admin.` and
+ * `dev.` nothing of its own, so it leads to where the account's role starts.
  */
 
-/** `app`: learning, and the studio of those who teach. */
-const LESSONS: RouteObject[] = [
+/**
+ * `app`: what is published, read and taken by anybody: with an account, as a guest
+ * (public lessons tried without one), or just looking. The server shows each only
+ * what it may see.
+ */
+const PUBLISHED: RouteObject[] = [
   { path: '/', element: <HubPage /> },
   // Content lives at its address: /author/course/lesson (shared/lib/address.ts).
   // `:course` is "-" for a lesson that stands alone. Every other page starts
@@ -55,6 +60,22 @@ const LESSONS: RouteObject[] = [
     path: '/:author/:course/topics/:topic/check',
     lazy: async () => ({ Component: (await lessonPages()).TopicCheckPage }),
   },
+  {
+    path: '/glossary',
+    lazy: async () => ({ Component: (await glossaryPage()).GlossaryPage }),
+  },
+  {
+    path: '/help',
+    lazy: async () => ({ Component: (await helpPages()).HelpIndexPage }),
+  },
+  {
+    path: '/help/:slug',
+    lazy: async () => ({ Component: (await helpPages()).HelpArticlePage }),
+  },
+];
+
+/** `app`: what needs an account: a history, teachers or students, the studio. */
+const ACCOUNT_LEARNING: RouteObject[] = [
   {
     // Only a student has teachers of their own.
     element: <RequireRole roles={STUDENTS} />,
@@ -81,22 +102,10 @@ const LESSONS: RouteObject[] = [
     ],
   },
   {
-    path: '/glossary',
-    lazy: async () => ({ Component: (await glossaryPage()).GlossaryPage }),
-  },
-  {
-    path: '/help',
-    lazy: async () => ({ Component: (await helpPages()).HelpIndexPage }),
-  },
-  {
     // Refused by the server for anyone without the right to edit.
     path: '/help/new',
     handle: { wide: true },
     lazy: async () => ({ Component: (await helpPages()).HelpEditPage }),
-  },
-  {
-    path: '/help/:slug',
-    lazy: async () => ({ Component: (await helpPages()).HelpArticlePage }),
   },
   {
     path: '/help/:slug/edit',
@@ -163,8 +172,12 @@ const LESSONS: RouteObject[] = [
   },
 ];
 
-/** What is published is for everybody who has a part in the product: not for a developer. */
-const LEARNING: RouteObject[] = [{ element: <RequireRole roles={MEMBERS} />, children: LESSONS }];
+/**
+ * Learning is for everybody who has a part in the product, and for anybody without
+ * an account; not for a developer, whose work is the installation itself.
+ */
+const LEARNING: RouteObject[] = [{ element: <RequireRole roles={MEMBERS} visitors />, children: PUBLISHED }];
+const MEMBERS_ONLY: RouteObject[] = [{ element: <RequireRole roles={MEMBERS} />, children: ACCOUNT_LEARNING }];
 
 /** The account's own page. It is wherever the account works: at every host but the front. */
 const ACCOUNT: RouteObject[] = [
@@ -222,6 +235,35 @@ const ENTRANCE: RouteObject[] = [
   { path: '/verify-email', element: <VerifyEmailPage /> },
 ];
 
+/**
+ * The front page is not a page of the application: the gateway serves the static
+ * site there (frontend/site, a page per language). Asked for from inside the
+ * application, it is loaded from the server.
+ */
+function FrontPage() {
+  const { t } = useTranslation();
+  // Loaded at `/` itself, the server gave this application instead of the static site
+  // (a gateway without it, a developer's machine): loading again would do the same.
+  const servedHere = OPENED_AT === '/';
+  useEffect(() => {
+    if (!servedHere) browser.leave('/');
+  }, [servedHere]);
+  if (!servedHere) return null;
+  return (
+    <nav className="flex flex-col items-start gap-3">
+      <a href={urlOf('app', '/')} className="underline">
+        {t('nav.hub')}
+      </a>
+      <Link to="/login" className="underline">
+        {t('nav.signIn')}
+      </Link>
+    </nav>
+  );
+}
+
+/** Where this page was first loaded, before the router moved anywhere. */
+const OPENED_AT = globalThis.location?.pathname;
+
 /** A way in asked for at a host that has none: it is at the front of the installation. */
 function AtTheFront() {
   const { pathname, search } = useLocation();
@@ -240,12 +282,13 @@ const START: RouteObject = { path: '/', element: <ToHome /> };
 function pagesOf(part: Part | null): RouteObject[] {
   switch (part) {
     case null:
-      // One address: everything, as one application.
-      return [signedIn([...LEARNING, ...ACCOUNT, ...MODERATION, ...TOOLS]), ...ENTRANCE];
+      // One address: everything, as one application. Its front page is the hub; the
+      // static site is beside it, under a language (/en/).
+      return [...LEARNING, signedIn([...MEMBERS_ONLY, ...ACCOUNT, ...MODERATION, ...TOOLS]), ...ENTRANCE];
     case 'home':
-      return [{ path: '/', element: <LandingPage /> }, ...ENTRANCE];
+      return [{ path: '/', element: <FrontPage /> }, ...ENTRANCE];
     case 'app':
-      return [signedIn([...LEARNING, ...ACCOUNT]), ...ELSEWHERE];
+      return [...LEARNING, signedIn([...MEMBERS_ONLY, ...ACCOUNT]), ...ELSEWHERE];
     case 'admin':
       return [signedIn([START, ...ACCOUNT, ...MODERATION]), ...ELSEWHERE];
     case 'dev':

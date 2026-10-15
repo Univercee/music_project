@@ -19,7 +19,7 @@ import {
   type SettingsState,
 } from '@/features/settings/settingsSlice';
 import { baseApi } from '@/shared/api/baseApi';
-import { rememberSession } from '@/shared/api/sessionHint';
+import { rememberSession, type SessionKind } from '@/shared/api/sessionHint';
 import { sessionReducer } from '@/shared/api/sessionSlice';
 import { createPersistence, type Migration } from '@/shared/lib/persistence';
 
@@ -92,17 +92,26 @@ export function connectStore(store: AppStore): () => void {
     }),
   );
   const stopListening = flushWhenOnline(store.dispatch);
-  // Note on this device whether a session exists, so the next start knows whether to restore one.
+  // Note on this device whether a session exists, and whose, so the next start knows
+  // whether to restore one (and the front's static pages, whom they greet).
   let status = store.getState().session.status;
+  let kind = sessionKind(store.getState());
   const unsubscribe = store.subscribe(() => {
-    const next = store.getState().session.status;
-    if (next === status) return;
-    status = next;
-    if (next !== 'unknown') rememberSession(next === 'authenticated');
+    const state = store.getState();
+    const next = sessionKind(state);
+    if (state.session.status === status && next === kind) return;
+    status = state.session.status;
+    kind = next;
+    if (status !== 'unknown') rememberSession(next);
   });
   return () => {
     detach();
     stopListening();
     unsubscribe();
   };
+}
+
+function sessionKind(state: RootState): SessionKind {
+  if (state.session.status !== 'authenticated') return null;
+  return state.session.user?.role === 'guest' ? 'guest' : 'account';
 }

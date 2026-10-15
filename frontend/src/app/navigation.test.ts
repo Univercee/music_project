@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Role } from '@/shared/api/types';
+import type { RoleName as Role } from '@/shared/lib/roles';
 
 import { activeSection, sectionsFor, splitSections } from './navigation';
 
@@ -13,7 +13,8 @@ describe('the sections of the application', () => {
     expect(ids('admin')).toEqual(['moderation', 'hub', 'glossary', 'help']);
     expect(ids('developer')).toEqual(['tools']);
     expect(ids('root')).toEqual(['access', 'moderation', 'hub', 'help', 'tools']);
-    expect(ids(undefined)).toEqual([]);
+    // Without an account: what is public, and what explains it.
+    expect(ids(undefined)).toEqual(['hub', 'glossary', 'help']);
   });
 
   it('each lead somewhere, under a name and an icon', () => {

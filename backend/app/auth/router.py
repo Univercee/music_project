@@ -25,6 +25,7 @@ from app.auth.deps import AuthServiceDep, CurrentUser, SettingsDep
 from app.auth.handles import MAX_LENGTH, MIN_LENGTH
 from app.auth.models import UNUSABLE_PASSWORD, User
 from app.auth.schemas import (
+    GuestIn,
     HandleOut,
     LoginIn,
     RegisteredOut,
@@ -147,7 +148,11 @@ async def verification(data: VerificationIn, service: AuthServiceDep) -> Verific
 
 @router.post("/auth/verify-email", response_model=VerifiedOut)
 async def verify_email(
-    data: VerifyEmailIn, response: Response, service: AuthServiceDep, settings: SettingsDep
+    data: VerifyEmailIn,
+    request: Request,
+    response: Response,
+    service: AuthServiceDep,
+    settings: SettingsDep,
 ) -> VerifiedOut:
     """Confirm the address a link was mailed to.
 
@@ -163,6 +168,7 @@ async def verify_email(
     except AppError:
         # Switched off or blocked meanwhile: confirmed, and told why at sign-in.
         return VerifiedOut(session=None)
+    await service.adopt_guest(request.cookies.get(REFRESH_COOKIE), user)
     _set_refresh_cookie(response, await service.sessions.issue(user.id), settings)
     return VerifiedOut(session=_session(user, settings))
 
@@ -176,10 +182,38 @@ async def resend_verification(data: ResendVerificationIn, service: AuthServiceDe
 
 @router.post("/auth/login", response_model=SessionOut)
 async def login(
-    data: LoginIn, response: Response, service: AuthServiceDep, settings: SettingsDep
+    data: LoginIn,
+    request: Request,
+    response: Response,
+    service: AuthServiceDep,
+    settings: SettingsDep,
 ) -> SessionOut:
+    """Sign in. What was done here as a guest (public lessons tried without an account)
+    moves into the account."""
     user = await service.authenticate(data.email, data.password)
+    await service.adopt_guest(request.cookies.get(REFRESH_COOKIE), user)
     _set_refresh_cookie(response, await service.sessions.issue(user.id), settings)
+    return _session(user, settings)
+
+
+@router.post("/auth/guest", response_model=SessionOut)
+async def guest(
+    data: GuestIn,
+    request: Request,
+    response: Response,
+    service: AuthServiceDep,
+    settings: SettingsDep,
+) -> SessionOut:
+    """A session for doing something in public lessons without an account: answering,
+    taking a test, resuming where one left off.
+
+    Asked for only when there is something to keep, not to read. A browser that has a
+    session gets that one back, so this never signs anybody out. What the guest does
+    moves into the account it later signs in to, or registers, in the same browser.
+    """
+    _require_same_origin(request, settings)
+    user, token = await service.guest_session(request.cookies.get(REFRESH_COOKIE), data.locale)
+    _set_refresh_cookie(response, token, settings)
     return _session(user, settings)
 
 

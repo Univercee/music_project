@@ -4,10 +4,19 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
+import { staticSite } from './site/plugin';
+
+const fromHere = (path: string) => fileURLToPath(new URL(path, import.meta.url));
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    // The static front page, a page per language: site/plugin.ts.
+    staticSite({ dir: fromHere('./site'), appName: process.env.VITE_APP_NAME?.trim() || 'ProjectMusic' }),
+  ],
   resolve: {
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    alias: { '@': fromHere('./src') },
   },
   server: {
     host: true,
@@ -25,11 +34,15 @@ export default defineConfig({
   build: {
     target: 'es2022',
     sourcemap: true,
+    rollupOptions: {
+      // The application, and the template of the static site (written out per language).
+      input: { app: fromHere('./index.html'), site: fromHere('./site/index.html') },
+    },
   },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,tsx}', 'site/**/*.test.ts'],
     css: false,
     restoreMocks: true,
   },

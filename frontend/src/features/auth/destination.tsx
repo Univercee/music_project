@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Navigate } from 'react-router';
 
 import type { Role } from '@/shared/api/types';
-import { homeUrl } from '@/shared/lib/roles';
+import { homeUrl, interfaceOf } from '@/shared/lib/roles';
 import { browser, isElsewhere, isHere, isOwnUrl, urlOf } from '@/shared/lib/site';
 import { Spinner } from '@/shared/ui/primitives';
 
@@ -14,7 +14,7 @@ import { Spinner } from '@/shared/ui/primitives';
  * through the sign-in form, and is ignored.
  */
 export function afterSignIn(role: Role, asked?: string | null): string {
-  return asked && isOwnUrl(asked) ? asked : homeUrl(role);
+  return asked && isOwnUrl(asked) ? asked : homeUrl(interfaceOf(role));
 }
 
 /**

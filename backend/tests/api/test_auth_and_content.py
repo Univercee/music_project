@@ -35,14 +35,14 @@ async def test_errors_share_one_shape(client: httpx.AsyncClient, auth: Headers) 
     assert invalid.json()["error"]["code"] == "validation_error"
 
     assert (await client.get(f"{API}/no-such-route")).json()["error"]["code"] == "not_found"
-    unsigned = await client.get(f"{API}/progress/{COURSE}")
+    unsigned = await client.get(f"{API}/attempts")
     assert unsigned.json()["error"]["code"] == "not_authenticated"
 
 
 # ----------------------------------------------------------------------- content
 
 
-async def test_content_is_for_signed_in_accounts(client: httpx.AsyncClient) -> None:
+async def test_public_content_is_read_without_an_account(client: httpx.AsyncClient) -> None:
     for path in (
         f"/content/{COURSE}",
         f"/content/{COURSE}/notes-on-the-staff",
@@ -50,8 +50,14 @@ async def test_content_is_for_signed_in_accounts(client: httpx.AsyncClient) -> N
         "/catalog",
     ):
         response = await client.get(f"{API}{path}")
+        assert response.status_code == 200, path
+    # A session that does not work is refused even here: the client renews it first.
+    broken = await client.get(f"{API}/content/{COURSE}", headers={"Authorization": "Bearer x"})
+    assert broken.status_code == 401
+    # Whatever is done there needs a session: a guest's, at least (test_guests.py).
+    for method, path in (("POST", "/attempts"), ("PUT", f"/progress/{COURSE}/x/position")):
+        response = await client.request(method, f"{API}{path}", json={})
         assert response.status_code == 401, path
-        assert response.json()["error"]["code"] == "not_authenticated"
 
 
 async def test_course_tree_is_localized(client: httpx.AsyncClient, auth: Headers) -> None:

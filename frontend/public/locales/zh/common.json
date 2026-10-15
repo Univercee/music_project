@@ -18,7 +18,8 @@
     "help": "帮助",
     "account": "账户",
     "more": "更多",
-    "tools": "工具"
+    "tools": "工具",
+    "signIn": "登录"
   },
   "status": {
     "completed": "已完成",
@@ -221,7 +222,8 @@
     "teacher": "教师",
     "admin": "管理员",
     "developer": "开发者",
-    "root": "Root"
+    "root": "Root",
+    "guest": "访客"
   },
   "hub": {
     "title": "课程广场",
@@ -268,5 +270,9 @@
   },
   "dialog": {
     "cancel": "取消"
+  },
+  "guest": {
+    "notice": "公开的课程和测试无需注册即可学习。在此浏览器中登录或注册，你已完成的内容将保存到账户中。",
+    "register": "注册"
   }
 }

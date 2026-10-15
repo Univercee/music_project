@@ -1,4 +1,5 @@
-"""What else happens when an account is given another role.
+"""What else happens when an account is given another role, or a guest becomes part
+of an account.
 
 A role is a job of its own: a teacher has students, a student has teachers, and
 neither has both. What an account held because of the role it had (its students,
@@ -31,3 +32,25 @@ def on_role_changed(hook: RoleHook) -> RoleHook:
 
 def role_hooks() -> tuple[RoleHook, ...]:
     return tuple(_role_hooks)
+
+
+# (session, the guest, the account it becomes part of)
+MergeHook = Callable[[AsyncSession, uuid.UUID, uuid.UUID], Awaitable[None]]
+
+_merge_hooks: list[MergeHook] = []
+
+
+def on_guest_merged(hook: MergeHook) -> MergeHook:
+    """Register what moves from a guest into an account at sign-in (auth/guests.py).
+
+    What a guest did (attempts, progress) is kept by modules above this one, which
+    move their own rows. A hook runs inside the transaction that then removes the
+    guest. Registering the same one twice has no effect.
+    """
+    if hook not in _merge_hooks:
+        _merge_hooks.append(hook)
+    return hook
+
+
+def merge_hooks() -> tuple[MergeHook, ...]:
+    return tuple(_merge_hooks)

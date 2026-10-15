@@ -14,7 +14,7 @@ from app.attempts.schemas import (
     HistoryPageOut,
 )
 from app.attempts.service import AttemptServiceDep
-from app.auth.deps import CurrentUser
+from app.auth.deps import AccountUser, CurrentUser
 from app.core.db import SessionDep
 
 router = APIRouter(prefix="/attempts", tags=["attempts"])
@@ -34,7 +34,7 @@ async def start_attempt(
 
 @router.get("", response_model=HistoryPageOut)
 async def list_history(
-    user: CurrentUser,
+    user: AccountUser,
     session: SessionDep,
     kind: Annotated[Literal["lesson_test", "topic_check"] | None, Query()] = None,
     target_id: Annotated[
@@ -46,7 +46,8 @@ async def list_history(
 ) -> HistoryPageOut:
     """The history: every finished run of a lesson test or topic check, latest first.
 
-    A lesson can be taken any number of times; each run is kept and listed here.
+    A lesson can be taken any number of times; each run is kept and listed here. A
+    guest has none to show: its runs become history in the account it signs in to.
     """
     locale = (lang or user.locale or "en").split("-")[0].lower()
     return await history(

@@ -15,6 +15,7 @@ from app.attempts.models import FINISHED, Attempt
 from app.attempts.service import AttemptService, AttemptServiceDep
 from app.auth.models import User
 from app.content.catalog_store import COURSE, PRIVATE, CourseRow, LessonRow
+from app.core.authz import ROLE_GUEST
 from app.core.db import SessionDep, utcnow
 from app.core.errors import ConflictError, NotFoundError, UnprocessableError
 from app.submissions.models import AUTO, MANUAL, Submission
@@ -62,6 +63,10 @@ async def send_to_author(session: AsyncSession, attempt: Attempt) -> None:
         return
     owner_id, visibility = root
     if visibility != PRIVATE or owner_id == attempt.user_id:
+        return
+    # Guests see only what is public, so they never get here; and if one did, a guest
+    # is nobody's student and nobody to read a result from.
+    if await session.scalar(select(User.role).where(User.id == attempt.user_id)) == ROLE_GUEST:
         return
     await session.execute(
         insert(Submission)
