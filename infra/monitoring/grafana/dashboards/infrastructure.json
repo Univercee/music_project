@@ -3,7 +3,7 @@
   "title": "Infrastructure",
   "description": "PostgreSQL, the gateway, the containers and the server, and monitoring itself.",
   "tags": [
-    "projectmusic",
+    "easymusic",
     "infrastructure"
   ],
   "schemaVersion": 41,

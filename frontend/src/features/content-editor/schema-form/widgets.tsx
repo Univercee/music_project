@@ -18,7 +18,7 @@ import { KEY_SIGNATURES } from '@/music/theory/keys';
 import type { RhythmValue, Score } from '@/shared/api/types';
 import { Button } from '@/shared/ui/Button';
 
-import { ItemControls, Select, TextInput } from '../fields';
+import { Checkbox, ItemControls, Select, TextInput } from '../fields';
 
 import type { JsonSchema } from './schema';
 
@@ -154,15 +154,7 @@ function OptionIdsWidget({ label, value, onChange, root }: WidgetProps) {
       {ids.length === 0 ? <p className="text-sm text-muted">{t('schema.noOptions')}</p> : null}
       <div className="flex flex-wrap gap-x-5 gap-y-2">
         {ids.map((id) => (
-          <label key={id} className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={chosen.includes(id)}
-              onChange={(event) => toggle(id, event.target.checked)}
-              className="size-4 accent-brand"
-            />
-            {id}
-          </label>
+          <Checkbox key={id} label={id} checked={chosen.includes(id)} onChange={(checked) => toggle(id, checked)} />
         ))}
       </div>
     </fieldset>
@@ -211,21 +203,18 @@ function IntervalSetWidget({ label, value, onChange }: WidgetProps) {
       <legend className="mb-1 text-sm font-medium">{label}</legend>
       <div className="grid gap-x-5 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
         {all.map((interval) => (
-          <label key={interval.id} className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={chosen.includes(interval.id)}
-              onChange={(event) =>
-                onChange(
-                  event.target.checked
-                    ? all.map((item) => item.id).filter((id) => id === interval.id || chosen.includes(id))
-                    : chosen.filter((id) => id !== interval.id),
-                )
-              }
-              className="size-4 accent-brand"
-            />
-            {interval.name}
-          </label>
+          <Checkbox
+            key={interval.id}
+            label={interval.name}
+            checked={chosen.includes(interval.id)}
+            onChange={(checked) =>
+              onChange(
+                checked
+                  ? all.map((item) => item.id).filter((id) => id === interval.id || chosen.includes(id))
+                  : chosen.filter((id) => id !== interval.id),
+              )
+            }
+          />
         ))}
       </div>
     </fieldset>

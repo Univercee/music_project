@@ -34,7 +34,7 @@ const L2 = `${C1}/l2`;
 // Lessons that stand alone have "-" where a course would be.
 const SOLO = 'anna/-/solo';
 const CHORDS = 'anna/-/chords';
-const OFFICIAL = { id: 'o1', name: 'ProjectMusic', handle: 'projectmusic', official: true };
+const OFFICIAL = { id: 'o1', name: 'EasyMusic', handle: 'easymusic', official: true };
 
 const course: CourseOut = {
   id: C1,
@@ -157,7 +157,7 @@ describe('the hub', () => {
     expect(courseCard).toHaveAttribute('href', `/${C1}`);
     expect(within(courseCard).getByText('Course')).toBeVisible();
     expect(within(courseCard).getByText('Official')).toBeVisible();
-    expect(courseCard).toHaveTextContent('1 topic · 2 lessons · by ProjectMusic');
+    expect(courseCard).toHaveTextContent('1 topic · 2 lessons · by EasyMusic');
 
     const lessonCard = screen.getByRole('link', { name: /Chords/ });
     expect(lessonCard).toHaveAttribute('href', `/${CHORDS}`);
@@ -230,7 +230,7 @@ describe('a course', () => {
     show(`/${C1}`);
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Solfeggio' })).toBeVisible();
-    expect(screen.getByText('by ProjectMusic')).toBeVisible();
+    expect(screen.getByText('by EasyMusic')).toBeVisible();
     expect(keys(calls)).toEqual(
       expect.arrayContaining([`GET /content/${C1}?lang=en`, `GET /progress/${C1}`]),
     );

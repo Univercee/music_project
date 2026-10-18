@@ -37,7 +37,7 @@ export const Default: Story = {};
 export const WithHeadingAndBadge: Story = {
   args: {
     heading: 'Администратор',
-    footer: 'ProjectMusic 0.11',
+    footer: 'EasyMusic 0.11',
     items: [
       { id: 'accounts', label: 'Учётные записи', icon: 'lock' },
       { id: 'cases', label: 'Модерация', icon: 'verified', badge: <Chip tone="warning">3</Chip> },

@@ -10,6 +10,8 @@ COPY docs ./pages
 COPY README.md ./pages/index.md
 COPY CHANGELOG.md ./pages/changelog.md
 COPY frontend/ui/README.md ./pages/ui-kit.md
+# The logo of the application, as everywhere (frontend/public/favicon.svg).
+COPY frontend/public/favicon.svg ./pages/assets/logo.svg
 # The pages now lie side by side: links that went through folders go straight.
 RUN sed -i -E 's#\]\(docs/#](#g; s#\]\(frontend/ui/README\.md#](ui-kit.md#g; s#\]\(CHANGELOG\.md#](changelog.md#g' pages/index.md \
     && sed -i -E 's#\]\(\.\./README\.md#](index.md#g; s#\]\(\.\./frontend/ui/README\.md#](ui-kit.md#g; s#\]\(\.\./CHANGELOG\.md#](changelog.md#g' pages/*.md \

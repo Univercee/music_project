@@ -70,7 +70,7 @@ apiVersion: 1
 
 providers:
   - name: fml
-    folder: ProjectMusic
+    folder: EasyMusic
     type: file
     disableDeletion: true
     allowUiUpdates: false
@@ -86,7 +86,7 @@ class Board:
             "uid": uid,
             "title": title,
             "description": description,
-            "tags": ["projectmusic", *tags],
+            "tags": ["easymusic", *tags],
             "schemaVersion": 41,
             "version": 1,
             "editable": False,
@@ -215,6 +215,10 @@ app.series("Practice and tests finished", [(f'sum by (kind, passed) (increase(fm
 
 app.row("Inside")
 app.series("Mail", [(f'sum by (result) (increase(fml_mail_sent_total[{RATE}]))', "{{result}}")], width=8, description="Nobody signs in without the confirmation mail: 'failed' must stay at zero.")
+app.series("Feedback and the team's chat", [
+    (f'sum by (kind) (increase(fml_feedback_total[{RATE}]))', "written: {{kind}}"),
+    (f'sum by (result) (increase(fml_notifications_total[{RATE}]))', "to the chat: {{result}}"),
+], width=8, description="What people wrote through the form in the foot of the page, and its copies to the team's Telegram chat. A message whose copy 'failed' is in the inbox at admin. all the same.")
 app.series("Database pool", [('sum by (state) (fml_db_pool_connections)', "{{state}}")], width=8, stack=True, description="Connections of every replica's pool. 'overflow' in use for long means the pool is too small.")
 app.series("Content cache", [
     (f'sum(rate(fml_content_cache_events_total{{event="hit"}}[{RATE}])) / sum(rate(fml_content_cache_events_total[{RATE}]))', "hit ratio"),

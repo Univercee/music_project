@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ExerciseView } from '@/exercises/ExerciseView';
 import type { ItemResult, PreviewOut } from '@/shared/api/types';
 import { Button } from '@/shared/ui/Button';
-import { Alert } from '@/shared/ui/primitives';
+import { Alert, Select } from '@/shared/ui/primitives';
 
 import { useEditorEnv } from './EditorContext';
 
@@ -93,23 +93,21 @@ export function ItemPreview({ item }: { item: Json }) {
           </Button>
         ) : null}
         {locales.length > 1 ? (
-          <label className="flex items-center gap-2 text-sm">
-            <span className="text-muted">{t('preview.language')}</span>
-            <select
+          <div className="flex items-center gap-2 text-sm">
+            <span aria-hidden className="text-muted">
+              {t('preview.language')}
+            </span>
+            <Select
+              label={t('preview.language')}
+              size="sm"
               value={locale}
-              onChange={(event) => {
-                setLocale(event.target.value);
-                if (state.status === 'shown') void run(seed, event.target.value);
+              options={locales.map((code) => ({ value: code, label: code.toUpperCase(), lang: code }))}
+              onChange={(code) => {
+                setLocale(code);
+                if (state.status === 'shown') void run(seed, code);
               }}
-              className="h-8 rounded-lg border border-line bg-surface px-2 text-sm"
-            >
-              {locales.map((code) => (
-                <option key={code} value={code}>
-                  {code.toUpperCase()}
-                </option>
-              ))}
-            </select>
-          </label>
+            />
+          </div>
         ) : null}
         {state.status === 'shown' ? (
           <Button variant="ghost" size="sm" onClick={() => setState({ status: 'idle' })}>

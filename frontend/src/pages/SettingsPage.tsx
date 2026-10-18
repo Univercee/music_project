@@ -15,7 +15,7 @@ import type { NoteNaming } from '@/music/i18n/format';
 import { useMusicFormatter } from '@/music/i18n/MusicI18n';
 import { selectRole, selectUser } from '@/shared/api/sessionSlice';
 import { useAppDispatch } from '@/shared/lib/hooks';
-import { Card, PageTitle, Radio, Toggle } from '@/shared/ui/primitives';
+import { Card, PageTitle, Radio, Slider, Toggle } from '@/shared/ui/primitives';
 
 const NAMING_OPTIONS: (NoteNaming | 'auto')[] = ['auto', 'letters', 'solfege'];
 
@@ -87,15 +87,16 @@ export function SettingsPage() {
 
         <Card className="space-y-3">
           <h2 className="text-lg font-semibold">{t('settings.volume')}</h2>
-          <input
-            type="range"
+          <Slider
+            label={t('settings.volume')}
+            hideLabel
             min={0}
             max={100}
             step={5}
             value={Math.round(settings.volume * 100)}
-            onChange={(event) => dispatch(volumeChanged(Number(event.target.value) / 100))}
-            aria-label={t('settings.volume')}
-            className="w-full max-w-sm accent-brand"
+            format={(percent) => `${percent} %`}
+            onChange={(percent) => dispatch(volumeChanged(percent / 100))}
+            className="w-full max-w-sm"
           />
         </Card>
 

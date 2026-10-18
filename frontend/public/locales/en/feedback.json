@@ -1,0 +1,47 @@
+{
+  "title": "Write to us",
+  "lead": "Found an error, or have an idea? Tell us: the message goes straight to the team.",
+  "kind": {
+    "label": "What it is about",
+    "bug": "An error",
+    "idea": "An idea or a wish",
+    "other": "Something else"
+  },
+  "message": {
+    "label": "Message",
+    "hint": "What happened, and what you expected instead. Up to 4000 characters."
+  },
+  "contact": {
+    "label": "E-mail for an answer (optional)",
+    "hint": "Without an account we have no other way to answer you."
+  },
+  "page": "We will attach the address of the page you came from: {{page}}",
+  "send": "Send",
+  "sent": "Thank you! Your message has been sent.",
+  "again": "Write another",
+  "back": "Back to the page",
+  "inbox": {
+    "title": "Feedback",
+    "lead": "What people wrote through the form at the foot of every page. A copy of each went to the team's chat.",
+    "filter": "Which messages",
+    "open": "Not handled",
+    "handled": "Handled",
+    "all": "All",
+    "waiting": "{{count}} not handled",
+    "caption": "Messages",
+    "when": "When",
+    "kind": "About",
+    "message": "Message",
+    "from": "From",
+    "visitor": "a visitor",
+    "guest": "a guest",
+    "answerAt": "answer at {{contact}}",
+    "page": "Page",
+    "notNotified": "Not copied to the chat",
+    "handle": "Mark handled",
+    "reopen": "Open again",
+    "empty": "Nothing here.",
+    "previous": "Newer",
+    "next": "Older"
+  }
+}

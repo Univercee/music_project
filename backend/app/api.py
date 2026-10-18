@@ -15,6 +15,9 @@ from app.auth.router import router as auth_router
 from app.authoring.router import router as authoring_router
 from app.content.router import router as content_router
 from app.core.db import Database
+from app.feedback.router import inbox_router as feedback_inbox_router
+from app.feedback.router import router as feedback_router
+from app.feedback.service import adopt_feedback
 from app.help.router import router as help_router
 from app.moderation.router import router as moderation_router
 from app.progress.guests import adopt_progress
@@ -39,6 +42,8 @@ api_router.include_router(teaching_router)
 api_router.include_router(submissions_router)
 api_router.include_router(inbox_router)
 api_router.include_router(help_router)
+api_router.include_router(feedback_router)
+api_router.include_router(feedback_inbox_router)
 
 # A finished test of private content goes to its author: see submissions.service.
 on_finished(send_to_author)
@@ -46,6 +51,7 @@ on_finished(send_to_author)
 on_role_changed(links_follow_the_role)
 # What a guest did in public lessons moves into the account it signs in to: auth/guests.py.
 on_guest_merged(adopt_attempts)
+on_guest_merged(adopt_feedback)
 on_guest_merged(adopt_progress)
 
 

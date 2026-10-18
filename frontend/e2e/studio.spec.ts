@@ -103,7 +103,7 @@ test('the author writes a lesson; learners do not see it while it is hidden', as
   // Edit it again: a second step, added from a template and reordered.
   await page.getByRole('button', { name: '+ Practice step' }).click();
   const added = page.locator('[data-step]').nth(1);
-  await expect(added.getByLabel('Exercise type')).toHaveValue('note-identify');
+  await expect(added.getByLabel('Exercise type')).toHaveText('Name the note');
   await added.getByLabel('Title (EN)').fill('Read a note');
   await page.getByRole('button', { name: 'Move up: Step 2' }).click();
   await expect(state).toHaveText('There are unsaved changes');

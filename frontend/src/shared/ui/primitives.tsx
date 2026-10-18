@@ -14,6 +14,7 @@ import {
   Radio as KitRadio,
   SearchField as KitSearchField,
   Select as KitSelect,
+  Slider as KitSlider,
   Spinner as KitSpinner,
   TextArea as KitTextArea,
   TextField as KitTextField,
@@ -25,7 +26,8 @@ import {
   type IconName,
   type SelectProps,
 } from '@fml/ui';
-import type { ComponentProps, HTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
+import type { ComponentProps, HTMLAttributes, ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   // plain: the pages space the content of their cards themselves.
@@ -71,13 +73,13 @@ export function ProgressBar({ value, label }: { value: number; label: string }) 
   return <Progress value={Math.min(1, Math.max(0, value)) * 100} label={label} tone="lavender" />;
 }
 
-interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
-  label: string;
-  hint?: string;
-}
-
-export function TextField(props: TextFieldProps) {
-  return <KitTextField {...props} />;
+/**
+ * One line of text with its label. A password field has a button that shows what was
+ * typed, named in the reader's language.
+ */
+export function TextField(props: ComponentProps<typeof KitTextField>) {
+  const { t } = useTranslation('common');
+  return <KitTextField showPasswordLabel={t('field.showPassword')} hidePasswordLabel={t('field.hidePassword')} {...props} />;
 }
 
 /** Several lines of text with their label: a reason, a note, a comment. */
@@ -103,6 +105,11 @@ export function SearchField(props: Omit<ComponentProps<typeof KitSearchField>, '
 /** A setting that takes effect at once: on or off, with its label and a line about it. */
 export function Toggle(props: ComponentProps<typeof KitToggle>) {
   return <KitToggle {...props} />;
+}
+
+/** A value on a scale, set by dragging or with the arrows: the volume. */
+export function Slider(props: ComponentProps<typeof KitSlider>) {
+  return <KitSlider {...props} />;
 }
 
 /** One choice from a short list, in a list drawn by the kit (not the system's). */

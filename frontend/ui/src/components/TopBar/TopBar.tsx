@@ -15,6 +15,10 @@ export interface TopBarLink {
 export interface TopBarProps {
   /** The name of the product, beside the logo. */
   brand: string;
+  /** Where the logo leads (the product's front page). Without it the logo is no link. */
+  brandHref?: string;
+  /** What the logo's link is called for assistive technology: "EasyMusic, the front page". */
+  brandLabel?: string;
   /** Sections, most important first: a tablet shows the first four, a phone none. */
   links: readonly TopBarLink[];
   activeId: string;
@@ -55,6 +59,8 @@ export interface TopBarProps {
  */
 export function TopBar({
   brand,
+  brandHref,
+  brandLabel,
   links,
   activeId,
   onNavigate,
@@ -74,22 +80,25 @@ export function TopBar({
   className,
 }: TopBarProps) {
   const current = links.find((link) => link.id === activeId);
+  // The logo, and on a phone the section that stands in for it, lead to the front page.
+  const Brand = brandHref ? 'a' : 'div';
+  const link = brandHref ? { href: brandHref, 'aria-label': brandLabel, title: brandLabel } : {};
   return (
     <header className={cx(styles.bar, className)}>
-      <div className={styles.brand}>
+      <Brand className={styles.brand} {...link}>
         <Icon name="logo" size={24} className={styles.logo} />
         <span className={styles.name}>{brand}</span>
         {badge}
-      </div>
-      <div className={styles.section}>
+      </Brand>
+      <Brand className={styles.section} {...link}>
         <span className={styles.tile}>
-          <Icon name="library" size={18} />
+          <Icon name="logo" size={18} />
         </span>
         <span className={styles.sectionText}>
           <span className={styles.sectionTitle}>{current?.label ?? title ?? brand}</span>
           <span className={styles.sectionBrand}>{brand}</span>
         </span>
-      </div>
+      </Brand>
 
       {links.length > 0 ? (
       <nav aria-label={navLabel} className={styles.nav}>

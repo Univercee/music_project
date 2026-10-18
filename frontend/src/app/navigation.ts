@@ -19,6 +19,7 @@ const SECTIONS: Record<SectionId, Omit<Section, 'id'>> = {
   studio: { part: 'app', path: '/studio', label: 'nav.studio', icon: 'dictation' },
   students: { part: 'app', path: '/teaching', label: 'nav.students', icon: 'user' },
   moderation: { part: 'admin', path: '/moderation', label: 'nav.moderation', icon: 'verified' },
+  feedback: { part: 'admin', path: '/feedback/inbox', label: 'nav.feedback', icon: 'message' },
   access: { part: 'admin', path: '/access', label: 'nav.access', icon: 'lock' },
   glossary: { part: 'app', path: '/glossary', label: 'nav.glossary', icon: 'library' },
   help: { part: 'app', path: '/help', label: 'nav.help', icon: 'help' },
@@ -53,7 +54,7 @@ export const hrefOf = (section: Section): string => urlOf(section.part, section.
 const within = (pathname: string, path: string) => pathname === path || pathname.startsWith(`${path}/`);
 
 /** Pages that belong to no section: the account's own, and the ways in. */
-const OUTSIDE = ['/settings', '/login', '/register', '/verify-email', '/join'];
+const OUTSIDE = ['/settings', '/login', '/register', '/verify-email', '/join', '/feedback'];
 /** Where the sections of every interface are: none of these is a course's address. */
 const SECTION_PATHS = Object.values(SECTIONS)
   .map((section) => section.path)

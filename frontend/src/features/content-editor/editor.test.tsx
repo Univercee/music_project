@@ -19,6 +19,7 @@ import type {
 } from '@/shared/api/types';
 import fixture from '@/test/fixtures/editor.json';
 import { renderWithMusic as render } from '@/test/harness';
+import { choose } from '@/test/select';
 
 import { EditorEnvProvider, type EditorEnv } from './EditorContext';
 import { EditorFrame, type SaveResult } from './EditorFrame';
@@ -366,16 +367,16 @@ describe('the steps of a lesson', () => {
   it('switches what a practice step gives, starting from a valid template', async () => {
     const { user, sent } = editLesson();
     const practice = await openStep(user, 3); // "Read the notes": a note-identify generator
-    expect(practice.getByLabelText('Exercise type')).toHaveValue('note-identify');
+    expect(practice.getByLabelText('Exercise type')).toHaveTextContent('Name the note');
     expect(practice.getByLabelText('How many')).toHaveValue(6);
 
-    await user.selectOptions(practice.getByLabelText('Exercise type'), 'interval-ear');
+    await choose(user, practice.getByLabelText('Exercise type'), 'Interval by ear');
     await user.click(saveButton());
     let step = sent().steps[2]!;
     expect(step).toMatchObject({ id: 'read-notes', kind: 'practice' }); // the step itself is kept
     expect(step.kind === 'practice' && step.generator).toEqual(env.templates.generators['interval-ear']);
 
-    await user.selectOptions(practice.getByLabelText('What to give'), 'exercise');
+    await choose(user, practice.getByLabelText('What to give'), 'One fixed exercise');
     await user.type(practice.getByLabelText('Question (EN)'), 'Which interval?');
     await user.click(saveButton());
     step = sent().steps[2]!;
@@ -521,7 +522,7 @@ describe('topic and course', () => {
     );
     expect(screen.getByLabelText('Title (RU)')).toHaveValue('Основы нотной записи');
     await user.click(screen.getByRole('button', { name: 'Move down: Notes on the staff' }));
-    await user.click(screen.getByLabelText('Hidden from learners'));
+    await user.click(screen.getByRole('checkbox', { name: /^Hidden from learners/ }));
     await user.click(saveButton());
     expect(save.mock.lastCall![0]).toMatchObject({
       id: 'notation-basics',
@@ -554,7 +555,7 @@ describe('topic and course', () => {
         )}
       </EditorFrame>,
     );
-    await user.selectOptions(screen.getByLabelText('How lessons open'), 'free');
+    await choose(user, screen.getByLabelText('How lessons open'), 'Everything is open at once');
     await user.click(saveButton());
     expect(save.mock.lastCall![0]).toMatchObject({ unlock: 'free', topics: ['notation-basics'] });
     expect(screen.getByText('Basics')).toBeVisible();

@@ -1,2 +1,2 @@
 export { Icon, type IconProps } from './Icon';
-export { ICON_NAMES, type IconName } from './icons';
+export { ICON_NAMES, LOGO_BARS, type IconName } from './icons';

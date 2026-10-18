@@ -35,11 +35,16 @@ class Settings(BaseSettings):
     # Changing these later does not touch an existing root.
     # The name of the product: in mails, in the API's title, and the name of the account
     # that authors the official course. The interface gets the same value at build time.
-    app_name: str = "ProjectMusic"
+    app_name: str = "EasyMusic"
 
     # Where failures of the application are reported (a DSN of GlitchTip or Sentry).
     # Empty: nowhere. See core/error_reporting.py for what a report carries.
     error_reporting_dsn: str = ""
+
+    # Where what people report through the application is sent (core/notify.py): a bot
+    # of @BotFather and the numeric id of a chat. Empty: the reports are only stored.
+    telegram_bot_token: str = ""
+    telegram_chat_id: str = ""
 
     root_email: str = ""
     root_password: str = ""

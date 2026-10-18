@@ -26,7 +26,7 @@ const DEV = `http://dev.fml.localhost:${PORT}`;
 /** Fill in the sign-in form the page is at. */
 async function submitSignIn(page: Page, email: string, password = PASSWORD): Promise<void> {
   await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Password').fill(password);
+  await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
 }
 
@@ -80,7 +80,7 @@ test('a student signs in at the front and learns at app.; the session is one for
 
   // Back at the front, signed in: the way on, not the forms.
   await page.goto(FRONT);
-  await page.getByRole('link', { name: 'Continue' }).click();
+  await page.getByRole('link', { name: 'Continue', exact: true }).click();
   await expect(page).toHaveURL(`${APP}/`);
   await page.goto(`${FRONT}/login`);
   await expect(page).toHaveURL(`${APP}/`);
@@ -130,7 +130,7 @@ test('root goes into every part with the one account it has', async ({ page }) =
   await signIn(page, ROOT.email, ROOT.password);
   await expect(page).toHaveURL(`${ADMIN}/access`);
   await expect(page.getByRole('table', { name: 'Accounts' })).toBeVisible();
-  await expect(sections(page).getByRole('link')).toHaveText(['Access', 'Moderation', 'Hub', 'Help', 'Tools']);
+  await expect(sections(page).getByRole('link')).toHaveText(['Access', 'Moderation', 'Feedback', 'Hub', 'Help', 'Tools']);
 
   // Learning, on its host.
   await sections(page).getByRole('link', { name: 'Hub' }).click();
@@ -143,7 +143,7 @@ test('root goes into every part with the one account it has', async ({ page }) =
   await page.getByRole('link', { name: /Documentation/ }).click();
   await expect(page).toHaveURL(`${DEV}/docs/`);
   await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
-  await expect(page).toHaveTitle(/ProjectMusic/);
+  await expect(page).toHaveTitle(/EasyMusic/);
 
   await page.goto(`${DEV}/storybook/`);
   await expect(page).toHaveTitle(/Storybook/);

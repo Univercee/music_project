@@ -3,40 +3,21 @@ import { useTranslation } from 'react-i18next';
 
 import type { LocalizedText } from '@/shared/api/types';
 import { cn } from '@/shared/lib/cn';
+import { Checkbox as KitCheckbox, Select as KitSelect, TextArea, TextField } from '@/shared/ui/primitives';
 
 import { useEditorEnv, useReportValidity } from './EditorContext';
 
-const control =
-  'w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted';
-
 /**
- * A labelled control. The label names it and the hint describes it, separately,
- * so a screen reader announces the name alone and the hint after it.
+ * A control whose name is shown above it but which the kit names itself (its Select is
+ * a button with a list, named by `aria-label`): the name is shown, and read once.
  */
-function Field({
-  id,
-  label,
-  hint,
-  className,
-  children,
-}: {
-  id: string;
-  label: string;
-  hint?: string;
-  className?: string;
-  children: ReactNode;
-}) {
+function Labelled({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1 block text-sm font-medium">
+      <span aria-hidden className="mb-1.5 block text-sm font-semibold text-ink">
         {label}
-      </label>
+      </span>
       {children}
-      {hint ? (
-        <p id={`${id}-hint`} className="mt-1 text-xs text-muted">
-          {hint}
-        </p>
-      ) : null}
     </div>
   );
 }
@@ -51,29 +32,18 @@ interface TextInputProps {
   className?: string;
 }
 
-export function TextInput({
-  label,
-  value,
-  onChange,
-  hint,
-  disabled,
-  invalid,
-  className,
-}: TextInputProps) {
-  const id = useId();
+export function TextInput({ label, value, onChange, hint, disabled, invalid, className }: TextInputProps) {
   return (
-    <Field id={id} label={label} hint={hint} className={className}>
-      <input
-        id={id}
-        aria-describedby={hint ? `${id}-hint` : undefined}
-        type="text"
-        value={value}
-        disabled={disabled}
-        aria-invalid={invalid || undefined}
-        onChange={(event) => onChange(event.target.value)}
-        className={cn(control, 'h-10', invalid && 'border-bad', disabled && 'opacity-60')}
-      />
-    </Field>
+    <TextField
+      label={label}
+      hint={hint}
+      type="text"
+      value={value}
+      disabled={disabled}
+      invalid={invalid}
+      onChange={(event) => onChange(event.target.value)}
+      className={className}
+    />
   );
 }
 
@@ -87,29 +57,18 @@ interface NumberInputProps {
   className?: string;
 }
 
-export function NumberInput({
-  label,
-  value,
-  onChange,
-  min,
-  max,
-  step,
-  className,
-}: NumberInputProps) {
-  const id = useId();
+export function NumberInput({ label, value, onChange, min, max, step, className }: NumberInputProps) {
   return (
-    <Field id={id} label={label} className={className}>
-      <input
-        id={id}
-        type="number"
-        value={Number.isFinite(value) ? value : ''}
-        min={min}
-        max={max}
-        step={step}
-        onChange={(event) => onChange(event.target.valueAsNumber)}
-        className={cn(control, 'h-10')}
-      />
-    </Field>
+    <TextField
+      label={label}
+      type="number"
+      value={Number.isFinite(value) ? value : ''}
+      min={min}
+      max={max}
+      step={step}
+      onChange={(event) => onChange(event.target.valueAsNumber)}
+      className={className}
+    />
   );
 }
 
@@ -121,29 +80,11 @@ interface SelectProps<Value extends string> {
   className?: string;
 }
 
-export function Select<Value extends string>({
-  label,
-  value,
-  options,
-  onChange,
-  className,
-}: SelectProps<Value>) {
-  const id = useId();
+export function Select<Value extends string>({ label, value, options, onChange, className }: SelectProps<Value>) {
   return (
-    <Field id={id} label={label} className={className}>
-      <select
-        id={id}
-        value={value}
-        onChange={(event) => onChange(event.target.value as Value)}
-        className={cn(control, 'h-10')}
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </Field>
+    <Labelled label={label} className={className}>
+      <KitSelect label={label} value={value} options={options} onChange={onChange} fullWidth />
+    </Labelled>
   );
 }
 
@@ -158,29 +99,7 @@ export function Checkbox({
   checked: boolean;
   onChange: (checked: boolean) => void;
 }) {
-  const id = useId();
-  return (
-    <div className="flex items-start gap-3">
-      <input
-        id={id}
-        type="checkbox"
-        checked={checked}
-        aria-describedby={hint ? `${id}-hint` : undefined}
-        onChange={(event) => onChange(event.target.checked)}
-        className="mt-1 size-4 accent-brand"
-      />
-      <div>
-        <label htmlFor={id} className="text-sm font-medium">
-          {label}
-        </label>
-        {hint ? (
-          <p id={`${id}-hint`} className="text-xs text-muted">
-            {hint}
-          </p>
-        ) : null}
-      </div>
-    </div>
-  );
+  return <KitCheckbox label={label} hint={hint} checked={checked} onChange={(event) => onChange(event.target.checked)} />;
 }
 
 interface LocalizedFieldProps {
@@ -208,39 +127,42 @@ export function LocalizedField({ label, value, onChange, multiline, hint }: Loca
 
   return (
     <fieldset>
-      <legend className="mb-1 text-sm font-medium">{label}</legend>
+      <legend className="mb-1.5 text-sm font-semibold text-ink">{label}</legend>
       <div className="space-y-2">
         {locales.map((locale) => {
+          // Each language's field is named for assistive technology; the code beside it says it on screen.
           const name = `${label} (${locale.toUpperCase()})`;
-          const shared = {
-            'aria-label': name,
-            value: texts[locale] ?? '',
-            lang: locale,
-            className: control,
-          };
           return (
             <div key={locale} className="flex items-start gap-2">
               <span
                 aria-hidden
                 title={locale === defaultLocale ? name : undefined}
                 className={cn(
-                  'mt-2 w-9 shrink-0 rounded-md px-1 py-0.5 text-center text-xs font-semibold uppercase',
+                  'mt-3 w-9 shrink-0 rounded-md px-1 py-0.5 text-center text-xs font-semibold uppercase',
                   locale === defaultLocale ? 'bg-brand-soft text-brand' : 'bg-sunken text-muted',
                 )}
               >
                 {locale}
               </span>
               {multiline ? (
-                <textarea
-                  {...shared}
+                <TextArea
+                  label={name}
+                  hideLabel
+                  lang={locale}
                   rows={4}
+                  value={texts[locale] ?? ''}
                   onChange={(event) => set(locale, event.target.value)}
+                  className="flex-1"
                 />
               ) : (
-                <input
-                  {...shared}
+                <TextField
+                  label={name}
+                  hideLabel
+                  lang={locale}
                   type="text"
+                  value={texts[locale] ?? ''}
                   onChange={(event) => set(locale, event.target.value)}
+                  className="flex-1"
                 />
               )}
             </div>
@@ -299,28 +221,29 @@ export function JsonField({ label, value, onChange, hint, rows = 6 }: JsonFieldP
   }, [report, id, error]);
 
   return (
-    <Field id={id} label={label} hint={hint}>
-      <textarea
+    <div>
+      <TextArea
         id={id}
-        aria-describedby={hint ? `${id}-hint` : undefined}
+        label={label}
+        hint={hint}
         value={state.text}
         rows={rows}
         spellCheck={false}
-        aria-invalid={error !== null || undefined}
+        monospace
+        invalid={error !== null}
         onChange={(event) => {
           const text = event.target.value;
           setState((previous) => ({ ...previous, text }));
           const next = parse(text);
           if (next.ok) onChange(next.value);
         }}
-        className={cn(control, 'font-mono text-xs leading-relaxed', error && 'border-bad')}
       />
       {error ? (
         <p role="alert" className="mt-1 text-xs text-bad">
           {t('status.invalidJson', { message: error })}
         </p>
       ) : null}
-    </Field>
+    </div>
   );
 }
 

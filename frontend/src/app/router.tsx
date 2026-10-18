@@ -26,6 +26,7 @@ const historyPages = () => import('@/pages/HistoryPages');
 const glossaryPage = () => import('@/pages/GlossaryPage');
 const helpPages = () => import('@/pages/HelpPages');
 const portalPage = () => import('@/pages/PortalPage');
+const feedbackPages = () => import('@/pages/FeedbackPages');
 
 /**
  * The pages of each part of the installation (shared/lib/site.ts). On hosts of its
@@ -205,7 +206,19 @@ const MODERATION: RouteObject[] = [
         path: '/moderation',
         lazy: async () => ({ Component: (await moderationPage()).ModerationPage }),
       },
+      {
+        path: '/feedback/inbox',
+        lazy: async () => ({ Component: (await feedbackPages()).FeedbackInboxPage }),
+      },
     ],
+  },
+];
+
+/** At every host, for anybody: a message to the team, linked from the foot of every page. */
+const FEEDBACK: RouteObject[] = [
+  {
+    path: '/feedback',
+    lazy: async () => ({ Component: (await feedbackPages()).FeedbackPage }),
   },
 ];
 
@@ -284,15 +297,15 @@ function pagesOf(part: Part | null): RouteObject[] {
     case null:
       // One address: everything, as one application. Its front page is the hub; the
       // static site is beside it, under a language (/en/).
-      return [...LEARNING, signedIn([...MEMBERS_ONLY, ...ACCOUNT, ...MODERATION, ...TOOLS]), ...ENTRANCE];
+      return [...LEARNING, ...FEEDBACK, signedIn([...MEMBERS_ONLY, ...ACCOUNT, ...MODERATION, ...TOOLS]), ...ENTRANCE];
     case 'home':
-      return [{ path: '/', element: <FrontPage /> }, ...ENTRANCE];
+      return [{ path: '/', element: <FrontPage /> }, ...FEEDBACK, ...ENTRANCE];
     case 'app':
-      return [...LEARNING, signedIn([...MEMBERS_ONLY, ...ACCOUNT]), ...ELSEWHERE];
+      return [...LEARNING, ...FEEDBACK, signedIn([...MEMBERS_ONLY, ...ACCOUNT]), ...ELSEWHERE];
     case 'admin':
-      return [signedIn([START, ...ACCOUNT, ...MODERATION]), ...ELSEWHERE];
+      return [...FEEDBACK, signedIn([START, ...ACCOUNT, ...MODERATION]), ...ELSEWHERE];
     case 'dev':
-      return [signedIn([START, ...ACCOUNT, ...TOOLS]), ...ELSEWHERE];
+      return [...FEEDBACK, signedIn([START, ...ACCOUNT, ...TOOLS]), ...ELSEWHERE];
   }
 }
 

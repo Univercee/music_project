@@ -30,7 +30,7 @@ docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up -d
 | Переменная | Зачем | По умолчанию |
 |---|---|---|
 | `GRAFANA_ADMIN_PASSWORD` | пароль пользователя `admin` в Grafana | `admin` — **замените** |
-| `TG_BOT_TOKEN`, `TG_BOT_ADMIN_ID` | бот и чат для алертов | не заданы: алерты никуда не уходят |
+| `TG_BOT_TOKEN`, `TG_BOT_ADMIN_ID` | бот и чат для алертов и для копий обратной связи ([operations.md](operations.md), «Обратная связь») | не заданы: алерты никуда не уходят, обратная связь только сохраняется |
 | `FML_ERROR_REPORTING_DSN` | куда бэкенд шлёт свои сбои | пусто: никуда |
 | `FML_FRONTEND_ERROR_REPORTING_DSN` | куда страница шлёт ошибки браузера (задаётся **при сборке** фронтенда) | пусто: никуда |
 | `GLITCHTIP_SECRET_KEY`, `GLITCHTIP_DB_PASSWORD` | секреты GlitchTip | значения для разработки — **замените** |

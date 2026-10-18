@@ -17,6 +17,7 @@ import { selectCan, selectHasRole, selectRole, sessionStarted } from '@/shared/a
 import type { AccountOut, LessonOut, Permission, Role, UserOut } from '@/shared/api/types';
 import { renderWithMusic } from '@/test/harness';
 import { refuse, serve } from '@/test/server';
+import { choose } from '@/test/select';
 
 import { AppShell } from './AppShell';
 import { createStore } from './store';
@@ -771,7 +772,7 @@ describe('managing accounts', () => {
     const { calls, user } = open();
     await rowOf('Anna');
     await user.type(screen.getByLabelText('Name or e-mail'), 'bo');
-    await user.selectOptions(screen.getByLabelText('Role'), 'admin');
+    await choose(user, screen.getByLabelText('Role'), 'Administrator');
     await waitFor(() => expect(calls.at(-1)!.key).toBe('GET /access/users?q=bo&role=admin'));
   });
 });

@@ -1,5 +1,5 @@
 /** Every component: what it renders, what it tells assistive technology, what it does. */
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -14,6 +14,7 @@ import { Checkbox, Radio } from './Checkbox';
 import { Chip } from './Chip';
 import { ConfirmDialog } from './ConfirmDialog';
 import { DataTable } from './DataTable';
+import { Footer } from './Footer';
 import { Icon, ICON_NAMES } from './Icon';
 import { IconButton } from './IconButton';
 import { LessonCard } from './LessonCard';
@@ -24,6 +25,7 @@ import { SearchField } from './SearchField';
 import { SegmentedControl } from './SegmentedControl';
 import { Select } from './Select';
 import { SideNav } from './SideNav';
+import { Slider } from './Slider';
 import { Spinner } from './Spinner';
 import { TextArea } from './TextArea';
 import { TextField } from './TextField';
@@ -34,7 +36,7 @@ import { needlePosition, Tuner } from './Tuner';
 
 describe('the public surface', () => {
   it('exports every component of the kit', () => {
-    const names = ['Checkbox', 'Radio', 'TextArea', 'ConfirmDialog', 'DataTable', 'SideNav', 'Select', 'Alert', 'Spinner', 'TextField', 'BottomTabBar', 'Button', 'Card', 'Chip', 'Icon', 'IconButton', 'LessonCard', 'Meter', 'Progress', 'ResonatorCard', 'ScaleDegree', 'SearchField', 'SegmentedControl', 'ToolTile', 'TopBar', 'Toggle', 'Tuner'];
+    const names = ['Checkbox', 'Radio', 'TextArea', 'ConfirmDialog', 'DataTable', 'Footer', 'SideNav', 'Slider', 'Select', 'Alert', 'Spinner', 'TextField', 'BottomTabBar', 'Button', 'Card', 'Chip', 'Icon', 'IconButton', 'LessonCard', 'Meter', 'Progress', 'ResonatorCard', 'ScaleDegree', 'SearchField', 'SegmentedControl', 'ToolTile', 'TopBar', 'Toggle', 'Tuner'];
     for (const name of names) expect(kit, name).toHaveProperty(name);
     expect(kit.DEVICES).toEqual(['desktop', 'tablet', 'mobile']);
   });
@@ -456,6 +458,79 @@ describe('Card', () => {
   });
 });
 
+describe('TextField', () => {
+  it('shows a password on request, and hides it again', async () => {
+    render(<TextField label="Password" type="password" defaultValue="secret" showPasswordLabel="Show" hidePasswordLabel="Hide" />);
+    const field = screen.getByLabelText('Password');
+    expect(field).toHaveAttribute('type', 'password');
+    await userEvent.click(screen.getByRole('button', { name: 'Show' }));
+    expect(field).toHaveAttribute('type', 'text');
+    expect(screen.getByRole('button', { name: 'Hide' })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(screen.getByRole('button', { name: 'Hide' }));
+    expect(field).toHaveAttribute('type', 'password');
+  });
+
+  it('has no such button when it is not a password', () => {
+    render(<TextField label="E-mail" type="email" />);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('says that what is typed is wrong, and may be named without showing its name', () => {
+    render(<TextField label="Title (RU)" hideLabel invalid hint="Required" />);
+    const field = screen.getByLabelText('Title (RU)');
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+    expect(field).toHaveAccessibleDescription('Required');
+    expect(screen.getByText('Title (RU)').className).toMatch(/hiddenLabel/);
+  });
+});
+
+describe('TextArea', () => {
+  it('says that what is written is wrong', () => {
+    render(<TextArea label="JSON" invalid monospace />);
+    expect(screen.getByLabelText('JSON')).toHaveAttribute('aria-invalid', 'true');
+  });
+});
+
+describe('Slider', () => {
+  it('is a named range that says its value, and gives numbers', () => {
+    const onChange = vi.fn();
+    render(<Slider label="Volume" value={40} step={5} format={(value) => `${value} %`} onChange={onChange} />);
+    const slider = screen.getByRole('slider', { name: 'Volume' });
+    expect(slider).toHaveValue('40');
+    expect(slider).toHaveAttribute('aria-valuetext', '40 %');
+    expect(screen.getByText('40 %')).toBeInTheDocument();
+    // jsdom does not move a range with the arrows (a browser does): the value is set as they would.
+    fireEvent.change(slider, { target: { value: '45' } });
+    expect(onChange).toHaveBeenCalledWith(45);
+  });
+});
+
+describe('Footer', () => {
+  it('says whose the product is and leads from the logo to the front page', () => {
+    render(<Footer brand="Kit" brandHref="https://example.com/" brandLabel="Kit, the front page" note="© 2026 Kit" />);
+    const footer = screen.getByRole('contentinfo');
+    expect(within(footer).getByRole('link', { name: 'Kit, the front page' })).toHaveAttribute('href', 'https://example.com/');
+    expect(within(footer).getByText('© 2026 Kit')).toBeInTheDocument();
+    expect(within(footer).queryByRole('navigation')).not.toBeInTheDocument();
+  });
+
+  it('lists the pages it is given, and lets the application route them', async () => {
+    const onNavigate = vi.fn();
+    const links = [
+      { id: 'help', label: 'Help', href: '/help' },
+      { id: 'terms', label: 'Terms', href: '/glossary' },
+    ];
+    render(<Footer brand="Kit" links={links} onNavigate={onNavigate} navLabel="Footer" actions={<button type="button">Report a problem</button>} />);
+    const nav = within(screen.getByRole('navigation', { name: 'Footer' }));
+    expect(nav.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/glossary');
+    await userEvent.click(nav.getByRole('link', { name: 'Help' }));
+    expect(onNavigate).toHaveBeenCalledWith('help');
+    expect(screen.getByRole('button', { name: 'Report a problem' })).toBeInTheDocument();
+    // Without a link to follow, the logo is only the name.
+    expect(screen.queryByRole('link', { name: /Kit/ })).not.toBeInTheDocument();
+  });
+});
+
 describe('TopBar', () => {
   const links = [
     { id: 'overview', label: 'Overview' },
@@ -515,6 +590,16 @@ describe('TopBar', () => {
   it('leaves links alone when nobody handles navigation', () => {
     render(<TopBar brand="Kit" links={links} activeId="overview" />);
     expect(screen.getByRole('link', { name: 'Scales' })).toHaveAttribute('href', '#scales');
+  });
+
+  it('leads from the logo to the front page when it is given one', () => {
+    const { rerender } = render(<TopBar brand="Kit" links={[]} activeId="" />);
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    rerender(<TopBar brand="Kit" brandHref="https://example.com/" brandLabel="Kit, the front page" links={[]} activeId="" />);
+    // The logo on a desktop and the section that stands in for it on a phone.
+    const home = screen.getAllByRole('link', { name: 'Kit, the front page' });
+    expect(home).toHaveLength(2);
+    for (const link of home) expect(link).toHaveAttribute('href', 'https://example.com/');
   });
 });
 

@@ -1,6 +1,6 @@
 {
-  "name": "projectmusic",
-  "version": "0.18.1",
+  "name": "easymusic",
+  "version": "0.19.0",
   "description": "",
   "main": "index.js",
   "scripts": {

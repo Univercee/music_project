@@ -33,7 +33,7 @@ services:
       S3_REGION: ${S3_REGION:-us-east-1}
       S3_ADDRESSING_STYLE: ${S3_ADDRESSING_STYLE:-}
       # Keys start with this: several installations can share one bucket.
-      BACKUP_PREFIX: ${BACKUP_PREFIX:-projectmusic}
+      BACKUP_PREFIX: ${BACKUP_PREFIX:-easymusic}
       BACKUP_INTERVAL_HOURS: ${BACKUP_INTERVAL_HOURS:-24}
       BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
       BACKUP_RETRY_MINUTES: ${BACKUP_RETRY_MINUTES:-15}

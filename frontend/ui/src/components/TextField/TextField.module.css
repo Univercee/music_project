@@ -44,3 +44,56 @@
   font: var(--hs-type-body-s);
   color: var(--hs-color-text-secondary);
 }
+
+/* A password: the field, and at its end the button that shows what was typed. */
+.control {
+  position: relative;
+}
+.withButton {
+  padding-right: calc(var(--hs-field-height) + var(--hs-spacing-1));
+}
+.reveal {
+  position: absolute;
+  top: 50%;
+  right: var(--hs-spacing-1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--hs-radius-full);
+  background: transparent;
+  color: var(--hs-color-text-secondary);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.reveal:hover:not(:disabled) {
+  background: var(--hs-color-bg-subtle);
+  color: var(--hs-color-text-primary);
+}
+.reveal:focus-visible {
+  outline: none;
+  box-shadow: var(--hs-focus-lavender);
+}
+.reveal:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* What is typed is wrong: the border says so, and the field is marked for assistive technology. */
+.invalid,
+.invalid:hover:not(:disabled) {
+  border-color: var(--hs-color-danger-default);
+}
+/* The field's name for assistive technology only, where the layout says it otherwise
+   (a language's code beside a translation). */
+.hiddenLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

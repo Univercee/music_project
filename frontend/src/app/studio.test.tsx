@@ -24,6 +24,7 @@ import type {
 } from '@/shared/api/types';
 import fixture from '@/test/fixtures/editor.json';
 import { refuse, serve } from '@/test/server';
+import { choose } from '@/test/select';
 
 import { createStore } from './store';
 
@@ -168,7 +169,7 @@ describe('the studio', () => {
     // English is offered first, being the language of the interface.
     expect(screen.getByRole('checkbox', { name: 'English' })).toBeChecked();
     await user.click(screen.getByRole('checkbox', { name: 'Русский' }));
-    await user.selectOptions(screen.getByLabelText(/Main language/), 'ru');
+    await choose(user, screen.getByLabelText(/Main language/), 'Русский');
     await user.type(screen.getByLabelText('Title (EN)'), 'Harmony');
     expect(create).toBeDisabled(); // the main language still lacks its title
     await user.type(screen.getByLabelText('Title (RU)'), 'Гармония');
@@ -205,7 +206,7 @@ describe('the studio', () => {
     expect(screen.getByRole('checkbox', { name: 'English' })).toBeEnabled();
     // Unticking the main language hands that part to one that is left.
     await user.click(screen.getByRole('checkbox', { name: 'English' }));
-    expect(screen.getByLabelText(/Main language/)).toHaveValue('zh');
+    expect(screen.getByLabelText(/Main language/)).toHaveTextContent('中文');
   });
 });
 

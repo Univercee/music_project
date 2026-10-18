@@ -373,21 +373,13 @@ body:not(.has-cursor) .cursor-ring {
   font: 600 16px var(--font-d);
 }
 
+/* The logo of the application (LOGO_BARS of the UI kit), in the page's own lavender:
+   the same mark everywhere, on a dark ground here. */
 .logo-mark {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: #0c0920;
-  font-family: var(--font-music);
-  font-size: 16px;
-  background: conic-gradient(from 180deg, var(--lav), var(--olive), var(--lav-100), var(--lav));
-  animation: spin 8s linear infinite;
-}
-
-.logo-mark span {
-  animation: spin 8s linear infinite reverse;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  color: var(--lav-100);
 }
 
 .nav-links {

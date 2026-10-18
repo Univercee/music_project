@@ -7,7 +7,14 @@ import type { ReactNode } from 'react';
  */
 const solid = { fill: 'currentColor', stroke: 'none' } as const;
 
-const bars = (heights: [number, number][]): ReactNode =>
+/**
+ * The logo: five bars on the 24 × 24 grid, as `[x, half of the height]`, centred on
+ * y = 12. The one source of the mark: the favicon, the static front page and the
+ * documentation draw the same bars (site/logo.test.ts checks them).
+ */
+export const LOGO_BARS: readonly (readonly [number, number])[] = [[3, 3], [7.5, 7], [12, 10], [16.5, 6], [21, 2]];
+
+const bars = (heights: readonly (readonly [number, number])[]): ReactNode =>
   heights.map(([x, half]) => <line key={x} x1={x} y1={12 - half} x2={x} y2={12 + half} />);
 
 export const ICONS = {
@@ -90,6 +97,20 @@ export const ICONS = {
       <path d="M16 16l4.5 4.5" />
     </>
   ),
+  // A speech bubble: a message to somebody (feedback).
+  message: <path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-8l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5zM8 9h8M8 12h5" />,
+  eye: (
+    <>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  'eye-off': (
+    <>
+      <path d="M9.9 5.7A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.6 3.4M6.5 7.2C3.9 8.9 2.5 12 2.5 12S6 18.5 12 18.5a9.4 9.4 0 0 0 4.9-1.4" />
+      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3.5 3.5l17 17" />
+    </>
+  ),
   focus: (
     <>
       <circle cx="12" cy="12" r="8.5" />
@@ -103,7 +124,7 @@ export const ICONS = {
   shuffle: <path d="M16 4h4v4M4 18L20 4M16 20h4v-4M4 6l5 5M14.5 14.5L20 20" />,
   dictation: <path d="M4 6h12M4 11h8M4 16h5M13 20l1-4 5-5 3 3-5 5z" />,
   verified: <path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6zM8.5 12l2.5 2.5L15.5 10" />,
-  logo: bars([[3, 3], [7.5, 7], [12, 10], [16.5, 6], [21, 2]]),
+  logo: bars(LOGO_BARS),
   user: (
     <>
       <circle cx="12" cy="8" r="4" />

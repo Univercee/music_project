@@ -1,6 +1,6 @@
 # Работа в этом репозитории
 
-ProjectMusic — платформа для занятий сольфеджио: FastAPI + SQLAlchemy + PostgreSQL
+EasyMusic — платформа для занятий сольфеджио: FastAPI + SQLAlchemy + PostgreSQL
 (`backend/`), React 19 + RTK Query + Vite (`frontend/`), UI-кит `@fml/ui` (`frontend/ui/`),
 статическая главная страница (`frontend/site/`). Устройство — [README.md](README.md) и
 [docs/](docs/); этот файл — правила и то, что из кода не видно.

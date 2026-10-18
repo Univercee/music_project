@@ -32,7 +32,7 @@ main            сборка приложения, запуск, наполне�
  └ api          состав HTTP API, связывание модулей между собой
     └ submissions        результаты, отправленные учителям
        └ attempts | authoring | moderation
-          └ progress | teaching | help
+          └ progress | teaching | help | feedback
              └ content           каталог, загрузка и кэш, доступ, хаб, валидация
                 └ auth           учётные записи, роли, права, почта подтверждения
                    └ exercises   типы заданий
@@ -62,6 +62,7 @@ main            сборка приложения, запуск, наполне�
 | редактор поля | `music/notation.py` | метка `Widget("…")` на типе → `x-widget` в схеме |
 | действие по завершении теста | свой модуль выше `attempts` | `on_finished(hook)` в `api.py` |
 | способ отправки почты | `core/mail.py` | реализация порта `Mailer` |
+| куда сообщать команде | `core/notify.py` | реализация порта `Notifier` (сейчас Telegram) |
 | блок теории | `content/models.py` | модель блока в объединении `Block` |
 | модуль с таблицами | `app/<модуль>/` | роутер в `api.py`, модели в `migrations/env.py`, слой в `pyproject.toml` |
 

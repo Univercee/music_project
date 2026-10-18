@@ -121,6 +121,7 @@ export const baseApi = createApi({
     'History',
     'Submissions',
     'Help',
+    'Feedback',
   ],
   endpoints: () => ({}),
 });

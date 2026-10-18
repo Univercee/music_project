@@ -34,8 +34,8 @@ Handle = Annotated[
 RESERVED = frozenset(
     {
         # pages
-        "access", "glossary", "help", "history", "join", "login", "moderation", "portal",
-        "register", "settings", "studio", "teaching", "verify-email",
+        "access", "feedback", "glossary", "help", "history", "join", "login", "moderation",
+        "portal", "register", "settings", "studio", "teaching", "verify-email",
         # served beside them; the static site is under a language ("/en/"), which is
         # shorter than a handle can be, and goes into the application through /learn
         "api", "assets", "locales", "static", "fonts", "learn",

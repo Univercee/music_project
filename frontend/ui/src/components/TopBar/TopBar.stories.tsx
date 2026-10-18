@@ -53,5 +53,14 @@ export const WithActions: Story = { args: { pitch: undefined, actions: <Chip ton
 /** A visitor who is not signed in: no sections, no account, only what the application puts in the bar. */
 export const Visitor: Story = { args: { links: [], activeId: '', badge: undefined, pitch: undefined, onMenu: undefined, account: false, actions: <Chip tone="neutral">RU</Chip> } };
 
+/** The logo leads to the product's front page. */
+export const BrandLink: Story = { args: { brandHref: '#front-page', brandLabel: 'Harmonic Solfeggio, the front page' } };
+
+/** A phone, a visitor, a long section title: the title gives way to the actions, it does not run under them. */
+export const MobileVisitorLongTitle: Story = {
+  globals: { device: 'mobile' },
+  args: { links: [], activeId: '', title: 'Справочник терминов и обозначений', badge: undefined, pitch: undefined, onMenu: undefined, account: false, actions: <Chip tone="neutral">Войти · RU</Chip> },
+};
+
 /** No badge, no pitch, no settings: only what is always there. */
 export const Minimal: Story = { args: { badge: undefined, pitch: undefined, onMenu: undefined } };

@@ -10,6 +10,7 @@ export * from './attempts';
 export * from './auth';
 export * from './authoring';
 export * from './content';
+export * from './feedback';
 export * from './help';
 export * from './moderation';
 export * from './submissions';

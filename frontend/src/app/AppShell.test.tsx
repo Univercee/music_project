@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sessionStarted } from '@/shared/api/sessionSlice';
 import type { Role } from '@/shared/api/types';
 import { APP_NAME } from '@/shared/lib/brand';
+import { browser } from '@/shared/lib/site';
 
 import { AppShell } from './AppShell';
 import { createStore } from './store';
@@ -187,7 +188,7 @@ describe('the account menu', () => {
   it('shows the name of the product in the bar', () => {
     renderShell('student');
     expect(within(screen.getByRole('banner')).getAllByText(APP_NAME).length).toBeGreaterThan(0);
-    expect(APP_NAME).toBe('ProjectMusic');
+    expect(APP_NAME).toBe('EasyMusic');
   });
 
   it('closes on Escape, on a press outside, and on its own button', async () => {
@@ -231,8 +232,8 @@ describe('the interface of each role', () => {
   it.each<[Role, string[]]>([
     ['student', ['Hub', 'History', 'Glossary', 'Help']],
     ['teacher', ['Studio', 'Students', 'Hub', 'History', 'Glossary', 'Help']],
-    ['admin', ['Moderation', 'Hub', 'Glossary', 'Help']],
-    ['root', ['Access', 'Moderation', 'Hub', 'Help', 'Tools']],
+    ['admin', ['Moderation', 'Feedback', 'Hub', 'Glossary', 'Help']],
+    ['root', ['Access', 'Moderation', 'Feedback', 'Hub', 'Help', 'Tools']],
   ])('gives a %s its own sections and nobody else\'s', (role, sections) => {
     width(1440);
     renderShell(role);
@@ -271,16 +272,17 @@ describe('the interface of those who work in tables', () => {
   const side = () => within(screen.getByRole('navigation', { name: 'Main navigation' }));
 
   it.each<[Role, string[]]>([
-    ['admin', ['Moderation', 'Hub', 'Glossary', 'Help']],
-    ['root', ['Access', 'Moderation', 'Hub', 'Help', 'Tools']],
+    ['admin', ['Moderation', 'Feedback', 'Hub', 'Glossary', 'Help']],
+    ['root', ['Access', 'Moderation', 'Feedback', 'Hub', 'Help', 'Tools']],
   ])('lists the sections of %s down the side of the page, not in the bar', (role, sections) => {
     width(1440);
     renderShell(role, '/help');
     expect(names(side().getAllByRole('link'))).toEqual(sections);
     expect(side().getByRole('link', { name: 'Help' })).toHaveAttribute('aria-current', 'page');
-    // The bar keeps the product, the role and the account, and no links of its own.
+    // The bar keeps the product, the role and the account, and no links of its own:
+    // only the logo (and on a phone the section in its place), which leads to the front page.
     expect(bar().queryByRole('navigation')).not.toBeInTheDocument();
-    expect(bar().queryByRole('link')).not.toBeInTheDocument();
+    expect(bar().getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/en/', '/en/']);
     expect(bar().getByRole('button', { name: 'Account' })).toBeInTheDocument();
     expect(screen.getByRole('complementary')).toContainElement(
       screen.getByRole('navigation', { name: 'Main navigation' }),
@@ -298,7 +300,7 @@ describe('the interface of those who work in tables', () => {
   it('has room for every section on a tablet too: nothing is left for a menu', () => {
     width(800);
     renderShell('root');
-    expect(side().getAllByRole('link')).toHaveLength(5);
+    expect(side().getAllByRole('link')).toHaveLength(6);
     expect(screen.queryByRole('button', { name: 'More' })).not.toBeInTheDocument();
   });
 
@@ -308,7 +310,7 @@ describe('the interface of those who work in tables', () => {
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
     // As for everybody on a phone: the bar's own (unseen) links, and the tabs under the thumb.
     const tabs = within(screen.getAllByRole('navigation', { name: 'Main navigation' }).at(-1)!);
-    expect(names(tabs.getAllByRole('link'))).toEqual(['Moderation', 'Hub', 'Glossary', 'Help']);
+    expect(names(tabs.getAllByRole('link'))).toEqual(['Moderation', 'Feedback', 'Hub', 'Glossary', 'Help']);
   });
 
   it.each<Role>(['student', 'teacher'])('is not the interface of a %s', (role) => {
@@ -316,5 +318,36 @@ describe('the interface of those who work in tables', () => {
     renderShell(role);
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
     expect(bar().getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
+  });
+});
+
+describe('the foot of the page', () => {
+  const foot = () => within(screen.getByRole('contentinfo'));
+
+  it.each<Role | null>([null, 'student', 'admin'])('is under every page, for %s too', (role) => {
+    width(1440);
+    renderShell(role, '/help');
+    expect(foot().getByText(`© ${new Date().getFullYear()} ${APP_NAME}`)).toBeInTheDocument();
+    const pages = within(foot().getByRole('navigation', { name: 'Footer' }));
+    expect(names(pages.getAllByRole('link'))).toEqual(['Front page']);
+    expect(foot().getByRole('link', { name: 'Report a problem' })).toHaveAttribute('href', expect.stringMatching(/^\/feedback\?from=/));
+  });
+
+  it('leads to the front page, which is no page of the application', async () => {
+    width(1440);
+    const leave = vi.spyOn(browser, 'leave').mockImplementation(() => undefined);
+    renderShell('student', '/history');
+    // The logo and the link: the static page in the reader's language.
+    expect(foot().getByRole('link', { name: `${APP_NAME}, the front page` })).toHaveAttribute('href', '/en/');
+    await userEvent.click(foot().getByRole('link', { name: 'Front page' }));
+    expect(leave).toHaveBeenCalledWith('/en/');
+    leave.mockRestore();
+  });
+
+  it('keeps clear of the tabs on a phone', () => {
+    width(390);
+    renderShell('student');
+    expect(screen.getByTestId('foot')).toContainElement(screen.getByRole('contentinfo'));
+    expect(screen.getByTestId('foot').className).toMatch(/pb-24/);
   });
 });

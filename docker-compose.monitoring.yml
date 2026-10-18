@@ -176,7 +176,7 @@ services:
       TG_BOT_TOKEN: ${TG_BOT_TOKEN:-}
       TG_BOT_ADMIN_ID: ${TG_BOT_ADMIN_ID:-}
       FML_PUBLIC_URL: ${FML_PUBLIC_URL:-http://localhost:8080}
-      FML_APP_NAME: ${FML_APP_NAME:-ProjectMusic}
+      FML_APP_NAME: ${FML_APP_NAME:-EasyMusic}
       # Where people open it; behind the gateway: https://dev.<domain>/alertmanager/.
       ALERTMANAGER_EXTERNAL_URL: ${ALERTMANAGER_EXTERNAL_URL:-}
     volumes:
@@ -260,7 +260,7 @@ services:
       PORT: "8000"
       # The address its own pages are opened at (links in its notifications).
       GLITCHTIP_DOMAIN: ${GLITCHTIP_DOMAIN:-http://localhost:8002}
-      DEFAULT_FROM_EMAIL: ${FML_MAIL_FROM:-noreply@projectmusic.localhost}
+      DEFAULT_FROM_EMAIL: ${FML_MAIL_FROM:-noreply@easymusic.localhost}
       EMAIL_URL: consolemail://
       # The first account is made by the bootstrap script; nobody registers by themselves.
       ENABLE_USER_REGISTRATION: "false"

@@ -164,7 +164,7 @@ test('signing out ends the session', async ({ page }) => {
   await expect(page).toHaveURL(/\/login$/); // protected pages send visitors to sign in
 
   await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Password').fill('not the password');
+  await page.getByLabel('Password', { exact: true }).fill('not the password');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByText('Wrong e-mail or password.')).toBeVisible();
 });
@@ -281,7 +281,7 @@ test('the hub leads to the course and can be searched', async ({ page, request }
 
   const card = page.getByRole('link', { name: new RegExp(COURSE.title) });
   await expect(card).toContainText('Official');
-  await expect(card).toContainText('1 topic · 2 lessons · by ProjectMusic');
+  await expect(card).toContainText('1 topic · 2 lessons · by EasyMusic');
 
   // Titles are searched in every language the course has.
   await page.getByLabel('Search by title').fill('сольфеджио');
@@ -297,6 +297,6 @@ test('the hub leads to the course and can be searched', async ({ page, request }
   await expect(page.getByRole('heading', { level: 1, name: 'Hub' })).toBeVisible();
 
   // A course that does not exist, or is not for this account, is simply not there.
-  await page.goto('/projectmusic/no-such-course');
+  await page.goto('/easymusic/no-such-course');
   await expect(page.getByText('There is no such course.')).toBeVisible();
 });

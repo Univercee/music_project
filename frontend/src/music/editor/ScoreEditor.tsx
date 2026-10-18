@@ -1,8 +1,9 @@
-import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { Duration, Score } from '@/shared/api/types';
 import { cn } from '@/shared/lib/cn';
+import { Select } from '@/shared/ui/primitives';
 
 import { PlayButton } from '../audio/PlayButton';
 import { useMusicFormatter } from '../i18n/MusicI18n';
@@ -47,7 +48,17 @@ const CLEFS = ['treble', 'bass', 'percussion'] as const;
 const RHYTHM_KEY = 'B4';
 const DURATION_KEYS: Record<string, Duration> = { '1': 'w', '2': 'h', '3': 'q', '4': '8', '5': '16' };
 
-const control = 'h-10 rounded-lg border border-line bg-surface px-2 text-sm text-ink';
+/** A setting of the staff: its name shown above it, and read once (the kit's Select names itself). */
+function Labelled({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="space-y-1">
+      <span aria-hidden className="block text-xs text-muted">
+        {label}
+      </span>
+      {children}
+    </div>
+  );
+}
 const tool = (pressed: boolean) =>
   cn(
     'inline-flex h-10 min-w-10 items-center justify-center rounded-lg border px-2 text-sm',
@@ -256,49 +267,37 @@ export function ScoreEditor({ value, onChange, label, tempo = 80 }: ScoreEditorP
       <legend className="mb-1 text-sm font-medium">{label}</legend>
 
       <div className="flex flex-wrap items-end gap-3">
-        <label className="space-y-1">
-          <span className="block text-xs text-muted">{t('editor.score.clef')}</span>
-          <select
+        <Labelled label={t('editor.score.clef')}>
+          <Select<Score['clef']>
+            label={t('editor.score.clef')}
             value={frame.clef}
-            onChange={(event) => onChange({ ...toScore(frame, notes), clef: event.target.value as Score['clef'] })}
-            className={control}
-          >
-            {CLEFS.map((option) => (
-              <option key={option} value={option}>
-                {t(`clef.${option}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="space-y-1">
-          <span className="block text-xs text-muted">{t('editor.score.key')}</span>
-          <select
+            options={CLEFS.map((option) => ({ value: option, label: t(`clef.${option}`) }))}
+            onChange={(clef) => onChange({ ...toScore(frame, notes), clef })}
+          />
+        </Labelled>
+        <Labelled label={t('editor.score.key')}>
+          <Select
+            label={t('editor.score.key')}
             value={frame.key}
-            onChange={(event) => onChange({ ...toScore(frame, notes), key: event.target.value })}
-            className={control}
-          >
-            {[...new Set([...KEY_SIGNATURES, frame.key])].map((key) => (
-              <option key={key} value={key}>
-                {key.replace('#', '♯').replace(/(?<=[A-G])b/, '♭')}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="space-y-1">
-          <span className="block text-xs text-muted">{t('editor.score.time')}</span>
-          <select
+            options={[...new Set([...KEY_SIGNATURES, frame.key])].map((key) => ({
+              value: key,
+              label: key.replace('#', '♯').replace(/(?<=[A-G])b/, '♭'),
+            }))}
+            onChange={(key) => onChange({ ...toScore(frame, notes), key })}
+          />
+        </Labelled>
+        <Labelled label={t('editor.score.time')}>
+          {/* "" is no time signature: the kit's choices are strings. */}
+          <Select
+            label={t('editor.score.time')}
             value={frame.time ?? ''}
-            onChange={(event) => onChange(toScore({ ...frame, time: event.target.value || null }, notes))}
-            className={control}
-          >
-            <option value="">{t('editor.score.noTime')}</option>
-            {[...new Set([...TIMES, ...(frame.time ? [frame.time] : [])])].map((time) => (
-              <option key={time} value={time}>
-                {time}
-              </option>
-            ))}
-          </select>
-        </label>
+            options={[
+              { value: '', label: t('editor.score.noTime') },
+              ...[...new Set([...TIMES, ...(frame.time ? [frame.time] : [])])].map((time) => ({ value: time, label: time })),
+            ]}
+            onChange={(time) => onChange(toScore({ ...frame, time: time || null }, notes))}
+          />
+        </Labelled>
         <PlayButton audio={audioOf(notes, tempo)} size="sm" />
       </div>
 

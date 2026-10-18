@@ -19,7 +19,9 @@
     "account": "账户",
     "more": "更多",
     "tools": "工具",
-    "signIn": "登录"
+    "signIn": "登录",
+    "frontPage": "{{app}} 首页",
+    "feedback": "反馈"
   },
   "status": {
     "completed": "已完成",
@@ -274,5 +276,15 @@
   "guest": {
     "notice": "公开的课程和测试无需注册即可学习。在此浏览器中登录或注册，你已完成的内容将保存到账户中。",
     "register": "注册"
+  },
+  "footer": {
+    "label": "页脚",
+    "frontPage": "首页",
+    "rights": "© {{year}} {{app}}",
+    "report": "报告问题"
+  },
+  "field": {
+    "showPassword": "显示密码",
+    "hidePassword": "隐藏密码"
   }
 }

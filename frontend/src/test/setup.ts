@@ -9,6 +9,7 @@ import access from '../../public/locales/en/access.json';
 import admin from '../../public/locales/en/admin.json';
 import common from '../../public/locales/en/common.json';
 import exercises from '../../public/locales/en/exercises.json';
+import feedback from '../../public/locales/en/feedback.json';
 import help from '../../public/locales/en/help.json';
 import history from '../../public/locales/en/history.json';
 import moderation from '../../public/locales/en/moderation.json';
@@ -20,10 +21,10 @@ import teaching from '../../public/locales/en/teaching.json';
 void i18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['common', 'exercises', 'music', 'admin', 'access', 'moderation', 'teaching', 'history', 'help', 'portal'],
+  ns: ['common', 'exercises', 'music', 'admin', 'access', 'moderation', 'teaching', 'history', 'help', 'portal', 'feedback'],
   defaultNS: 'common',
   resources: {
-    en: { common, exercises, music, admin, access, moderation, teaching, history, help, portal },
+    en: { common, exercises, music, admin, access, moderation, teaching, history, help, portal, feedback },
   },
   interpolation: { escapeValue: false },
 });

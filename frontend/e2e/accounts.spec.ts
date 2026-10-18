@@ -22,7 +22,7 @@ test('a new account chooses its password behind the link from its mail', async (
   const email = uniqueEmail();
   // The form asks for an address, a name and a role, and for no password.
   await page.goto('/register');
-  await expect(page.getByLabel('Password')).toHaveCount(0);
+  await expect(page.getByLabel('Password', { exact: true })).toHaveCount(0);
   await expect(page.getByLabel('Your name in addresses')).toHaveCount(0);
   await requestAccount(page, email, 'Teacher', 'Test Teacher');
   await expect(page.getByText(`If ${email} has no account yet, we have mailed it a link.`)).toBeVisible();
@@ -30,7 +30,7 @@ test('a new account chooses its password behind the link from its mail', async (
   // Too early: there is no password to sign in with, whatever is typed.
   await page.goto('/login');
   await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByText('Wrong e-mail or password.')).toBeVisible();
 
@@ -41,7 +41,7 @@ test('a new account chooses its password behind the link from its mail', async (
   await page.goto(`/verify-email?token=${token}`);
   const name = page.getByLabel('Your name in addresses');
   await expect(name).toHaveValue(/^test-teacher(-\d+)?$/); // made from "Test Teacher"
-  await name.fill('projectmusic');
+  await name.fill('easymusic');
   await expect(page.getByText('Somebody already has this name.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Save and sign in' })).toBeDisabled();
   // One of their own, chosen with the password.
@@ -61,7 +61,7 @@ test('a new account chooses its password behind the link from its mail', async (
   await signOut(page);
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
   await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
   // Back on the page the sign-out happened on.
   await expect(page.getByText('Your role: Teacher')).toBeVisible();

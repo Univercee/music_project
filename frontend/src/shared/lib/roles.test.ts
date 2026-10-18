@@ -16,10 +16,10 @@ describe('the interface of each role', () => {
   it('gives each role its own work and nobody else\'s', () => {
     expect(INTERFACES.student.sections).toEqual(['hub', 'history', 'glossary', 'help']);
     expect(INTERFACES.teacher.sections).toEqual(['studio', 'students', 'hub', 'history', 'glossary', 'help']);
-    expect(INTERFACES.admin.sections).toEqual(['moderation', 'hub', 'glossary', 'help']);
+    expect(INTERFACES.admin.sections).toEqual(['moderation', 'feedback', 'hub', 'glossary', 'help']);
     expect(INTERFACES.developer.sections).toEqual(['tools']);
     // Root goes everywhere, the tools of the developers included.
-    expect(INTERFACES.root.sections).toEqual(['access', 'moderation', 'hub', 'help', 'tools']);
+    expect(INTERFACES.root.sections).toEqual(['access', 'moderation', 'feedback', 'hub', 'help', 'tools']);
     // No role includes another: an admin has no studio, a teacher does not moderate.
     expect(INTERFACES['admin'].sections.includes('studio')).toBe(false);
     expect(INTERFACES['root'].sections.includes('studio')).toBe(false);

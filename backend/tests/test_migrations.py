@@ -913,7 +913,7 @@ async def test_every_account_gets_a_handle_made_from_its_name(
         "help@example.com": "help-2",
         # The owner of the official course was never named by anybody: it is called
         # after the product, as the application will call it when it starts.
-        OFFICIAL_EMAIL: "projectmusic",
+        OFFICIAL_EMAIL: "easymusic",
     }
     # Nobody else can take one of them afterwards.
     with pytest.raises(IntegrityError, match="uq_users_handle"):
@@ -932,7 +932,7 @@ async def test_ids_become_addresses_and_everything_that_refers_to_them_follows(
     # Not further: 0014 removes access that no teacher-student link stands behind.
     await migrate(ADDRESSES)
 
-    course = "projectmusic/solfeggio-basics"
+    course = "easymusic/solfeggio-basics"
     topic, lesson = f"{course}/notation-basics", f"{course}/notes-on-the-staff"
     alone = "boris-petrov/-/my-lesson"
     assert await every_id(engine) == {
@@ -988,7 +988,7 @@ async def test_addresses_can_be_taken_back(
     assert "handle" not in await columns(engine, "users")
     # And forward again, as a second attempt at the upgrade would go.
     await migrate("head")
-    assert ("course", "projectmusic/solfeggio-basics") in await every_id(engine)
+    assert ("course", "easymusic/solfeggio-basics") in await every_id(engine)
 
 
 async def test_an_official_account_somebody_named_keeps_a_handle_of_that_name(
@@ -1055,7 +1055,7 @@ async def test_unfinished_registrations_give_their_handles_back(
     assert handles["waiting@example.com"] is None
     # ...while accounts that sign in, and the owner of the official course, keep theirs.
     assert handles["finished@example.com"] == "finished"
-    assert handles[OFFICIAL_EMAIL] == "projectmusic"
+    assert handles[OFFICIAL_EMAIL] == "easymusic"
     # Several registrations can wait at once: having no handle is not a handle.
     await add_waiting(engine, "another@example.com")
     assert (await handles_by_email(engine))["another@example.com"] is None
@@ -1279,7 +1279,7 @@ async def test_a_used_invitation_stays_spent_and_says_so_differently(
 @pytest.mark.parametrize(
     ("named", "product", "expected"),
     [
-        ("FiftyMinutesLearn", None, "ProjectMusic"),
+        ("FiftyMinutesLearn", None, "EasyMusic"),
         ("FiftyMinutesLearn", "Solfeggio School", "Solfeggio School"),
         # A name somebody gave the account is the account's own.
         ("Anna's School", "Solfeggio School", "Anna's School"),

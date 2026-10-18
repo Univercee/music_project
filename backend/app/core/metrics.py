@@ -76,6 +76,14 @@ GUESTS = Counter(
     "going unused",
     ["event"],
 )
+FEEDBACK = Counter(
+    "fml_feedback_total", "Reports and suggestions sent through the application", ["kind"]
+)
+NOTIFICATIONS = Counter(
+    "fml_notifications_total",
+    "Messages to the chat of those who run the installation (Telegram), by how they went",
+    ["result"],
+)
 ATTEMPTS_FINISHED = Counter(
     "fml_attempts_finished_total", "Practice and tests finished", ["kind", "passed"]
 )

@@ -10,6 +10,8 @@ export interface SelectOption<Value extends string> {
   label: string;
   /** Language of the label, when it is not the page's: a screen reader then reads it right. */
   lang?: string;
+  /** What a `compact` control shows of it when chosen ("RU" for "Русский"); the list shows `label`. */
+  short?: string;
 }
 
 export interface SelectProps<Value extends string> {
@@ -26,6 +28,8 @@ export interface SelectProps<Value extends string> {
   align?: 'start' | 'end';
   /** Take the whole width of the container. */
   fullWidth?: boolean;
+  /** Show the chosen option's `short` name and no chevron: for a bar with little room, such as a phone's. */
+  compact?: boolean;
   disabled?: boolean;
   className?: string;
 }
@@ -45,6 +49,7 @@ export function Select<Value extends string>({
   size = 'md',
   align = 'start',
   fullWidth = false,
+  compact = false,
   disabled,
   className,
 }: SelectProps<Value>) {
@@ -128,9 +133,9 @@ export function Select<Value extends string>({
       >
         {icon ? <Icon name={icon} size={16} className={styles.lead} /> : null}
         <span className={styles.value} lang={current?.lang}>
-          {current?.label}
+          {compact ? (current?.short ?? current?.label) : current?.label}
         </span>
-        <Icon name="chevron-down" size={16} className={cx(styles.chevron, open && styles.turned)} />
+        {compact ? null : <Icon name="chevron-down" size={16} className={cx(styles.chevron, open && styles.turned)} />}
       </button>
       {open ? (
         <ul id={`${id}-list`} role="listbox" aria-label={label} className={cx(styles.list, styles[align])}>

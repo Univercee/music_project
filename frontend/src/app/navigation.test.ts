@@ -10,9 +10,9 @@ describe('the sections of the application', () => {
   it('are those of the role\'s interface, in its order', () => {
     expect(ids('student')).toEqual(['hub', 'history', 'glossary', 'help']);
     expect(ids('teacher')).toEqual(['studio', 'students', 'hub', 'history', 'glossary', 'help']);
-    expect(ids('admin')).toEqual(['moderation', 'hub', 'glossary', 'help']);
+    expect(ids('admin')).toEqual(['moderation', 'feedback', 'hub', 'glossary', 'help']);
     expect(ids('developer')).toEqual(['tools']);
-    expect(ids('root')).toEqual(['access', 'moderation', 'hub', 'help', 'tools']);
+    expect(ids('root')).toEqual(['access', 'moderation', 'feedback', 'hub', 'help', 'tools']);
     // Without an account: what is public, and what explains it.
     expect(ids(undefined)).toEqual(['hub', 'glossary', 'help']);
   });
@@ -38,11 +38,13 @@ describe('the sections of the application', () => {
   });
 
   it('leave nothing over when a device has room for them all', () => {
-    for (const role of ['student', 'admin', 'developer', 'root'] as const) {
+    for (const role of ['student', 'admin', 'developer'] as const) {
       expect(splitSections(sectionsFor(role), 'mobile').more, role).toEqual([]);
     }
-    // In the bar of a tablet. (Root's five are down the side there, where all fit.)
-    for (const role of ['student', 'admin', 'developer'] as const) {
+    // Root has six: on a phone the last of them, the tools, is in the "more" menu.
+    expect(splitSections(sectionsFor('root'), 'mobile').more.map((section) => section.id)).toEqual(['tools']);
+    // In the bar of a tablet. (Those of admin and root are down the side there, where all fit.)
+    for (const role of ['student', 'developer'] as const) {
       expect(splitSections(sectionsFor(role), 'tablet').more, role).toEqual([]);
     }
   });

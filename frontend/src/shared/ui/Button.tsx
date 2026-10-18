@@ -37,4 +37,5 @@ export function Button({ variant = 'primary', size = 'md', children, ...props }:
  * ("Take the test", "New lesson"). It stays a link, so it opens in a new tab, and
  * looks exactly like the button of the same variant beside it.
  */
-export const linkButton = (variant: 'primary' | 'secondary' = 'primary') => buttonClassName({ variant: VARIANTS[variant] });
+export const linkButton = (variant: 'primary' | 'secondary' = 'primary', size: Size = 'md') =>
+  buttonClassName({ variant: VARIANTS[variant], size: size === 'sm' ? 'sm' : 'md' });

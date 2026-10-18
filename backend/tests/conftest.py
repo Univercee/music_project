@@ -32,6 +32,7 @@ from app.content.seed import seed_content
 from app.core.config import Settings
 from app.core.db import Base, Database
 from app.core.mail import MemoryMailer
+from app.core.notify import MemoryNotifier
 from app.exercises import registry
 from app.main import create_app
 
@@ -44,7 +45,7 @@ OFFICIAL_PASSWORD = "official password for tests"
 LEARNER_EMAIL = "anna@example.com"
 # The official account is named after the product, and so is its handle; the course
 # it publishes is the one in the content directory.
-OFFICIAL_HANDLE = "projectmusic"
+OFFICIAL_HANDLE = "easymusic"
 COURSE = f"{OFFICIAL_HANDLE}/solfeggio-basics"
 
 
@@ -93,20 +94,28 @@ def mailer() -> MemoryMailer:
 
 
 @pytest.fixture(scope="session")
+def notifier() -> MemoryNotifier:
+    """Where the messages to the team's chat end up instead of Telegram."""
+    return MemoryNotifier()
+
+
+@pytest.fixture(scope="session")
 def bundle(settings: Settings) -> ContentBundle:
     """The real content of the repository, read from the content directory."""
     return FsContentRepository(settings.content_dir).load()
 
 
 @pytest.fixture(scope="session")
-async def app(settings: Settings, mailer: MemoryMailer) -> AsyncIterator[FastAPI]:
+async def app(
+    settings: Settings, mailer: MemoryMailer, notifier: MemoryNotifier
+) -> AsyncIterator[FastAPI]:
     schema = Database(settings)
     async with schema.engine.begin() as connection:
         await connection.run_sync(Base.metadata.drop_all)
         await connection.run_sync(Base.metadata.create_all)
     await schema.dispose()
 
-    application = create_app(settings, mailer)
+    application = create_app(settings, mailer, notifier)
     async with application.router.lifespan_context(application):
         yield application
 

@@ -38,7 +38,7 @@
     <div class="cursor-ring" aria-hidden="true"><span></span></div>
 
     <header class="nav">
-      <a class="logo" href="#top" aria-label="{{app}}"><span class="logo-mark"><span>♪</span></span><span class="logo-name">{{app}}</span></a>
+      <a class="logo" href="#top" aria-label="{{app}}"><svg class="logo-mark" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="9" x2="3" y2="15" /><line x1="7.5" y1="5" x2="7.5" y2="19" /><line x1="12" y1="2" x2="12" y2="22" /><line x1="16.5" y1="6" x2="16.5" y2="18" /><line x1="21" y1="10" x2="21" y2="14" /></svg><span class="logo-name">{{app}}</span></a>
       <nav class="nav-links">
         <a href="#how">{{nav.how}}</a>
         <a href="#features">{{nav.features}}</a>
@@ -64,8 +64,12 @@
           </h1>
           <p class="lead">{{hero.lead}}</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="/learn" data-magnetic
+            <a class="btn btn-primary" href="/learn" data-magnetic data-visitor
               >{{hero.start}}
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5" /></svg
+            ></a>
+            <a class="btn btn-primary" href="/learn" data-magnetic data-member hidden
+              >{{hero.member}}
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5" /></svg
             ></a>
             <a class="btn btn-ghost" href="#piano" data-magnetic>{{hero.piano}}</a>
@@ -142,8 +146,12 @@
                 <li>{{{teacher.i5}}}</li>
                 <li>{{{teacher.i6}}}</li>
               </ul>
-              <a class="role-link" href="/register"
+              <a class="role-link" href="/register" data-visitor
                 >{{teacher.link}}
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5" /></svg
+              ></a>
+              <a class="role-link" href="/learn" data-member hidden
+                >{{teacher.member}}
                 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5" /></svg
               ></a>
             </article>
@@ -311,8 +319,12 @@
           <h2>{{cta.title}}</h2>
           <p>{{cta.text}}</p>
           <div class="cta-actions">
-            <a class="btn btn-primary" href="/learn" data-magnetic
+            <a class="btn btn-primary" href="/learn" data-magnetic data-visitor
               >{{cta.try}}
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5" /></svg
+            ></a>
+            <a class="btn btn-primary" href="/learn" data-magnetic data-member hidden
+              >{{cta.member}}
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5" /></svg
             ></a>
             <a class="btn btn-ghost" href="/register" data-magnetic data-visitor>{{cta.register}}</a>
@@ -323,7 +335,7 @@
 
     <footer>
       <div class="container foot">
-        <a class="logo" href="#top"><span class="logo-mark"><span>♪</span></span>{{app}}</a>
+        <a class="logo" href="#top"><svg class="logo-mark" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="9" x2="3" y2="15" /><line x1="7.5" y1="5" x2="7.5" y2="19" /><line x1="12" y1="2" x2="12" y2="22" /><line x1="16.5" y1="6" x2="16.5" y2="18" /><line x1="21" y1="10" x2="21" y2="14" /></svg>{{app}}</a>
         <nav><a href="#how">{{nav.how}}</a><a href="#features">{{nav.features}}</a><a href="#langs">{{nav.langs}}</a></nav>
         <span>{{footer.rights}}</span>
       </div>

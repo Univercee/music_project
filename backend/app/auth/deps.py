@@ -132,12 +132,16 @@ def get_subject(user: CurrentUser) -> Subject:
 SubjectDep = Annotated[Subject, Depends(get_subject)]
 
 
-def require_role(role: str) -> Callable[[User], Awaitable[User]]:
-    """A dependency that lets only accounts of this role through."""
+def require_role(*roles: str) -> Callable[[User], Awaitable[User]]:
+    """A dependency that lets only accounts of this role, or of one of these, through.
+    The refusal is named after the first: `require_role(ROLE_ADMIN, ROLE_ROOT)` is
+    `admin_required`."""
 
     async def check(user: CurrentUser) -> User:
-        if user.role != role:
-            raise ForbiddenError(f"the {role} role is required", code=f"{role}_required")
+        if user.role not in roles:
+            raise ForbiddenError(
+                f"the {' or '.join(roles)} role is required", code=f"{roles[0]}_required"
+            )
         return user
 
     return check

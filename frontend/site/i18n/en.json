@@ -20,7 +20,8 @@
     "lead": "Lessons with theory and interactive exercises: notes, rhythm, intervals, chords and ear dictations. Public lessons and tests can be taken right away, no account needed.",
     "start": "Start without an account",
     "piano": "Play the keys",
-    "scroll": "Scroll"
+    "scroll": "Scroll",
+    "member": "Continue learning"
   },
   "marquee": {
     "w1": "Notes",
@@ -54,7 +55,8 @@
     "i4": "<b>Private or for everyone</b>: only you and your students see your material until you publish it in the catalogue.",
     "i5": "<b>Students by invitation link</b>, and access to private courses for those you choose.",
     "i6": "<b>Your students' results</b> in the inbox: mark them as read and leave a comment.",
-    "link": "Become an author"
+    "link": "Become an author",
+    "member": "Open the application"
   },
   "steps": {
     "kicker": "Step by step",
@@ -102,7 +104,8 @@
     "title": "Your first lesson is waiting",
     "text": "Try public lessons right away. Register as a student to keep your progress, or as a teacher to create your own courses and teach students.",
     "try": "Try without an account",
-    "register": "Register"
+    "register": "Register",
+    "member": "Go to my lessons"
   },
   "footer": {
     "rights": "© {{year}} {{app}}"

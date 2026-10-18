@@ -1,0 +1,63 @@
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-spacing-3);
+  padding: var(--hs-spacing-6) var(--hs-page-margin);
+  border-top: 1px solid var(--hs-color-border-default);
+  background: var(--hs-color-bg-surface);
+  color: var(--hs-color-text-secondary);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--hs-spacing-3) var(--hs-spacing-6);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hs-spacing-2);
+  color: var(--hs-color-text-primary);
+  font: var(--hs-type-label);
+  text-decoration: none;
+}
+.logo {
+  flex: none;
+  color: var(--hs-color-primary-default);
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hs-spacing-1) var(--hs-spacing-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.link {
+  color: var(--hs-color-text-secondary);
+  font: var(--hs-type-body-s);
+  text-decoration: none;
+}
+.link:hover {
+  color: var(--hs-color-text-primary);
+  text-decoration: underline;
+}
+.brand:focus-visible,
+.link:focus-visible {
+  outline: none;
+  border-radius: var(--hs-radius-sm);
+  box-shadow: var(--hs-focus-lavender);
+}
+/* After the links, at the far end of the row while there is room for it. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--hs-spacing-2);
+  margin-left: auto;
+}
+.note {
+  margin: 0;
+  color: var(--hs-color-text-tertiary);
+  font: var(--hs-type-body-s);
+}

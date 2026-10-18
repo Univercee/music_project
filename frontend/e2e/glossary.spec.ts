@@ -113,8 +113,8 @@ test('terms explain themselves outside theory too, and the learner can turn all 
 test('a visitor finds the language in the bar, and no account there', async ({ page }) => {
   await page.goto('/login');
   const bar = page.getByRole('banner');
-  await expect(bar.getByText('ProjectMusic').first()).toBeVisible();
-  await expect(page).toHaveTitle('ProjectMusic');
+  await expect(bar.getByText('EasyMusic').first()).toBeVisible();
+  await expect(page).toHaveTitle('EasyMusic');
   await expect(bar.getByRole('button', { name: 'Account' })).toHaveCount(0);
 
   await bar.getByRole('combobox', { name: 'Language' }).click();

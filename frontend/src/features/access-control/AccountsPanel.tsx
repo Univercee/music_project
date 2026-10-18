@@ -11,6 +11,7 @@ import {
   Card,
   Checkbox,
   SearchField,
+  Select,
   Spinner,
   Table,
   type TableColumn,
@@ -102,23 +103,23 @@ export function AccountsPanel() {
           }}
           className="min-w-56 flex-1"
         />
-        <label className="text-sm font-medium">
-          <span className="mb-1 block">{t('filter')}</span>
-          <select
+        <div className="text-sm font-medium">
+          <span aria-hidden className="mb-1 block">
+            {t('filter')}
+          </span>
+          <Select<Role | 'all'>
+            label={t('filter')}
             value={role}
-            onChange={(event) => {
-              setRole(event.target.value as Role | 'all');
+            options={ROLE_FILTERS.map((option) => ({
+              value: option,
+              label: option === 'all' ? t('everyone') : t(`common:roles.${option}`),
+            }))}
+            onChange={(next) => {
+              setRole(next);
               restart();
             }}
-            className="h-10 rounded-lg border border-line bg-surface px-3"
-          >
-            {ROLE_FILTERS.map((option) => (
-              <option key={option} value={option}>
-                {option === 'all' ? t('everyone') : t(`common:roles.${option}`)}
-              </option>
-            ))}
-          </select>
-        </label>
+          />
+        </div>
       </Card>
 
       {query.isLoading ? <Spinner label={t('common:loading')} /> : null}

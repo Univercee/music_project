@@ -13,7 +13,7 @@ import { useDate } from '@/shared/lib/useDate';
 import { ApiError } from '@/shared/ui/ApiError';
 import { Button } from '@/shared/ui/Button';
 import { useConfirm } from '@/shared/ui/confirm';
-import { Alert, Card, Spinner } from '@/shared/ui/primitives';
+import { Alert, Card, Spinner, TextField } from '@/shared/ui/primitives';
 
 /** The address a student opens to accept an invitation. */
 export const inviteLink = (code: string) => `${globalThis.location.origin}/join/${code}`;
@@ -36,12 +36,12 @@ function InviteRow({ invite }: { invite: Invite }) {
 
   return (
     <li className="space-y-2 rounded-xl border border-line p-4">
-      <input
+      <TextField
+        label={t('invites.title')}
+        hideLabel
         readOnly
         value={link}
-        aria-label={t('invites.title')}
         onFocus={(event) => event.target.select()}
-        className="h-10 w-full rounded-lg border border-line bg-sunken px-3 text-sm"
       />
       <p className="text-xs text-muted">
         {[t('invites.once'), t('invites.expires', { date: date(invite.expiresAt) })].join(' · ')}

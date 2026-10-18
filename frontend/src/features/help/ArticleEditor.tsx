@@ -1,5 +1,5 @@
 import { skipToken } from '@reduxjs/toolkit/query';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
@@ -14,10 +14,9 @@ import { LOCALE_NAMES, LOCALES, type Locale } from '@/shared/lib/locale';
 import { ApiError } from '@/shared/ui/ApiError';
 import { Button } from '@/shared/ui/Button';
 import { useConfirm } from '@/shared/ui/confirm';
-import { Alert, Card, Spinner, TextField } from '@/shared/ui/primitives';
+import { Alert, Card, Select, Spinner, TextArea, TextField } from '@/shared/ui/primitives';
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const field = 'w-full rounded-lg border border-line bg-surface px-3 py-2';
 
 interface FormProps {
   /** Null while a new article is being named. */
@@ -32,7 +31,6 @@ interface FormProps {
 function Form({ slug, locale, current, sibling }: FormProps) {
   const { t } = useTranslation(['help', 'common']);
   const navigate = useNavigate();
-  const bodyId = useId();
   const [save, saving] = useSaveHelpArticleMutation();
   const [remove, removing] = useDeleteHelpArticleMutation();
   const [name, setName] = useState('');
@@ -88,17 +86,21 @@ function Form({ slug, locale, current, sibling }: FormProps) {
           />
         ) : null}
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block space-y-1">
-            <span className="text-sm font-medium">{t('editor.audience')}</span>
-            <select
+          <div className="space-y-1.5">
+            <span aria-hidden className="block text-sm font-semibold">
+              {t('editor.audience')}
+            </span>
+            <Select<HelpAudience>
+              label={t('editor.audience')}
               value={audience}
-              onChange={(event) => setAudience(event.target.value as HelpAudience)}
-              className={field}
-            >
-              <option value="student">{t('audience.student')}</option>
-              <option value="teacher">{t('audience.teacher')}</option>
-            </select>
-          </label>
+              options={[
+                { value: 'student', label: t('audience.student') },
+                { value: 'teacher', label: t('audience.teacher') },
+              ]}
+              onChange={setAudience}
+              fullWidth
+            />
+          </div>
           <TextField
             label={t('editor.position')}
             type="number"
@@ -115,23 +117,15 @@ function Form({ slug, locale, current, sibling }: FormProps) {
           value={title}
           onChange={(event) => setTitle(event.target.value)}
         />
-        <div className="space-y-1">
-          <label htmlFor={bodyId} className="block text-sm font-medium">
-            {t('editor.body')}
-          </label>
-          <textarea
-            id={bodyId}
-            aria-describedby={`${bodyId}-hint`}
-            value={body}
-            rows={18}
-            maxLength={50000}
-            onChange={(event) => setBody(event.target.value)}
-            className={`${field} font-mono text-sm`}
-          />
-          <p id={`${bodyId}-hint`} className="text-xs text-muted">
-            {t('editor.bodyHint')}
-          </p>
-        </div>
+        <TextArea
+          label={t('editor.body')}
+          hint={t('editor.bodyHint')}
+          value={body}
+          rows={18}
+          maxLength={50000}
+          monospace
+          onChange={(event) => setBody(event.target.value)}
+        />
 
         <div className="flex flex-wrap items-center gap-3">
           <Button disabled={!valid || busy} onClick={() => void submit()}>
@@ -193,21 +187,21 @@ export function ArticleEditor({ slug, locale, onLocale }: ArticleEditorProps) {
 
   return (
     <div className="space-y-6">
-      <label className="flex flex-wrap items-center gap-3">
-        <span className="text-sm font-medium">{t('editor.language')}</span>
-        <select
+      <div className="flex flex-wrap items-center gap-3">
+        <span aria-hidden className="text-sm font-medium">
+          {t('editor.language')}
+        </span>
+        <Select<Locale>
+          label={t('editor.language')}
           value={locale}
-          onChange={(event) => onLocale(event.target.value as Locale)}
-          className="rounded-lg border border-line bg-surface px-3 py-2"
-        >
-          {LOCALES.map((code) => (
-            <option key={code} value={code}>
-              {LOCALE_NAMES[code]}
-              {sibling && !sibling.locales.includes(code) ? ` — ${t('editor.notWritten')}` : ''}
-            </option>
-          ))}
-        </select>
-      </label>
+          options={LOCALES.map((code) => ({
+            value: code,
+            label: `${LOCALE_NAMES[code]}${sibling && !sibling.locales.includes(code) ? ` — ${t('editor.notWritten')}` : ''}`,
+            lang: code,
+          }))}
+          onChange={onLocale}
+        />
+      </div>
       {loading ? (
         <Spinner label={t('common:loading')} />
       ) : slug !== null && !sibling ? (

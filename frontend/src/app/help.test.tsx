@@ -9,6 +9,7 @@ import { HelpArticlePage, HelpEditPage, HelpIndexPage } from '@/pages/HelpPages'
 import type { HelpArticle, HelpIndex } from '@/shared/api/types';
 import { renderWithMusic } from '@/test/harness';
 import { type Route, refuse, serve } from '@/test/server';
+import { choose } from '@/test/select';
 
 import { createStore } from './store';
 
@@ -157,7 +158,7 @@ describe('the editor', () => {
     const title = await screen.findByRole('textbox', { name: 'Title' });
     expect(title).toHaveValue('Getting started');
     expect(screen.getByRole('textbox', { name: 'Text' })).toHaveValue(article.body);
-    expect(screen.getByRole('combobox', { name: 'Who it is for' })).toHaveValue('student');
+    expect(screen.getByRole('combobox', { name: 'Who it is for' })).toHaveTextContent('For students');
     expect(screen.getByRole('spinbutton', { name: 'Place in the list' })).toHaveValue(1);
 
     const preview = within(screen.getByRole('region', { name: 'How readers see it' }));
@@ -176,7 +177,7 @@ describe('the editor', () => {
     const title = await screen.findByRole('textbox', { name: 'Title' });
     await user.clear(title);
     await user.type(title, 'Start here');
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Who it is for' }), 'teacher');
+    await choose(user, screen.getByRole('combobox', { name: 'Who it is for' }), 'For teachers');
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() =>
       expect(calls.find((call) => call.key === 'PUT /help/hub/en')?.body).toEqual({
@@ -203,7 +204,7 @@ describe('the editor', () => {
   it('switches to another language of the article', async () => {
     const { router, user } = show('/help/hub/edit?lang=en', routes());
     await screen.findByRole('textbox', { name: 'Title' });
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Language of the text' }), 'ru');
+    await choose(user, screen.getByRole('combobox', { name: 'Language of the text' }), /^Русский/);
     await waitFor(() =>
       expect(screen.getByRole('textbox', { name: 'Title' })).toHaveValue('С чего начать'),
     );
@@ -216,7 +217,7 @@ describe('the editor', () => {
       routes({ 'PUT /help/hub/zh': { ...editable, locale: 'zh', version: 1 } }),
     );
     expect(await screen.findByText(/no text in this language yet/)).toBeVisible();
-    expect(screen.getByRole('option', { name: '中文 — not written yet' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Language of the text' })).toHaveTextContent('中文 — not written yet');
     expect(screen.getByRole('textbox', { name: 'Title' })).toHaveValue('');
     expect(screen.getByRole('spinbutton', { name: 'Place in the list' })).toHaveValue(1);
     // Nothing to save until there is a title and a text.

@@ -70,6 +70,16 @@ export type Answer =
   | { kind: 'onsets'; onsetsMs: number[] };
 
 /** Unique across parallel workers and repeated runs against the same database. */
+/**
+ * Choose an option of the kit's Select: a button with a list of its own, not the
+ * browser's <select>, so it is opened and an option pressed, as a person does.
+ */
+export async function choose(combobox: Locator, option: string | RegExp): Promise<void> {
+  const list = combobox.page().locator(`#${await combobox.getAttribute('aria-controls')}`);
+  await combobox.click();
+  await list.getByRole('option', { name: option, exact: typeof option === 'string' }).click();
+}
+
 export const uniqueEmail = () => `learner-${crypto.randomUUID()}@example.com`;
 
 const LETTERS = 'CDEFGAB';
@@ -375,7 +385,7 @@ export async function passFirstLessonViaApi(
 export async function signIn(page: Page, email: string, password = PASSWORD): Promise<void> {
   await page.goto('/login');
   await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Password').fill(password);
+  await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByRole('heading', { level: 1, name: HOME_HEADING })).toBeVisible();
 }
@@ -391,7 +401,7 @@ export async function openHub(page: Page): Promise<void> {
  * path of its page: the handle of the official account, which is named after the
  * product, and the name of the course. Lessons and topics are under it.
  */
-export const COURSE = { id: 'projectmusic/solfeggio-basics', title: 'Solfeggio: the basics' };
+export const COURSE = { id: 'easymusic/solfeggio-basics', title: 'Solfeggio: the basics' };
 /** The address of a lesson of the official course: also the path of its page. */
 export const lessonOf = (name: string) => `${COURSE.id}/${name}`;
 

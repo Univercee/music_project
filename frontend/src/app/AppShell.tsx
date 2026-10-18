@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
-import { Outlet, useLocation, useMatches, useNavigate } from 'react-router';
+import { Link, Outlet, useLocation, useMatches, useNavigate } from 'react-router';
 
 import { signInUrl } from '@/features/auth/destination';
 import { LanguageSwitcher } from '@/features/settings/LanguageSwitcher';
@@ -10,12 +10,14 @@ import { selectRole, selectSignedIn, selectUser } from '@/shared/api/sessionSlic
 import { APP_NAME } from '@/shared/lib/brand';
 import { cn } from '@/shared/lib/cn';
 import { useOnline } from '@/shared/lib/hooks';
+import { useContentLocale } from '@/shared/lib/locale';
 import { hasSideNavigation } from '@/shared/lib/roles';
 import { browser, isElsewhere } from '@/shared/lib/site';
 import { linkButton } from '@/shared/ui/Button';
 import { Badge, Spinner } from '@/shared/ui/primitives';
 import { BottomTabBar, SideNav, TopBar, useDevice } from '@/shared/ui/shell';
 
+import { AppFooter, frontPageUrl } from './AppFooter';
 import { HeaderMenu, MenuAction, MenuLink } from './HeaderMenu';
 import { activeSection, hrefOf, sectionsFor, splitSections } from './navigation';
 
@@ -46,6 +48,7 @@ export function AppShell() {
   const user = useSelector(selectUser);
   const online = useOnline();
   const device = useDevice();
+  const locale = useContentLocale();
   // A route may ask for a wider page (the course editor does).
   const wide = useMatches().some((match) => (match.handle as { wide?: boolean } | null)?.wide);
   const [logout] = useLogoutMutation();
@@ -84,6 +87,9 @@ export function AppShell() {
       <div ref={header} className="sticky top-0 z-20">
         <TopBar
           brand={APP_NAME}
+          // The logo leads to the front page, a static page per language (frontend/site).
+          brandHref={frontPageUrl(locale)}
+          brandLabel={t('nav.frontPage', { app: APP_NAME })}
           links={side ? [] : sections.map((section) => ({ id: section.id, label: t(section.label), href: hrefOf(section) }))}
           title={side && activeLabel ? t(activeLabel) : undefined}
           activeId={active}
@@ -106,7 +112,8 @@ export function AppShell() {
                     {t('nav.signIn')}
                   </a>
                 )}
-                <LanguageSwitcher />
+                {/* A phone has room for the language's code, not its name. */}
+                <LanguageSwitcher compact={device === 'mobile'} />
               </div>
             )
           }
@@ -176,14 +183,29 @@ export function AppShell() {
             // min-w-0: a table wider than the page scrolls inside itself, not the page.
             'mx-auto w-full min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8',
             wide || side ? 'max-w-7xl' : 'max-w-4xl',
-            // Room for the tab bar, which lies over the page.
-            device === 'mobile' && sections.length > 0 && 'pb-24',
           )}
         >
           <Suspense fallback={<Spinner label="…" />}>
             <Outlet />
           </Suspense>
         </main>
+      </div>
+      {/* Room under it for the tab bar, which lies over the bottom of the page on a phone.
+          On a wrapper: the kit's footer sets its own padding, which a utility does not override. */}
+      <div data-testid="foot" className={cn(device === 'mobile' && sections.length > 0 && 'pb-24')}>
+        <AppFooter
+          actions={
+            pathname === '/feedback' ? null : (
+              // The page it was opened from goes with the message: where to look.
+              <Link
+                to={`/feedback?from=${encodeURIComponent(window.location.href)}`}
+                className={linkButton('secondary', 'sm')}
+              >
+                {t('footer.report')}
+              </Link>
+            )
+          }
+        />
       </div>
       {device === 'mobile' && sections.length > 0 ? (
         <div className="fixed inset-x-0 bottom-0 z-20">

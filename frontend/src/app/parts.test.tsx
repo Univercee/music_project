@@ -163,6 +163,7 @@ describe('the sections across hosts', () => {
     expect(links('root')).toEqual({
       access: '/access',
       moderation: '/moderation',
+      feedback: '/feedback/inbox',
       hub: 'https://app.example.com/',
       help: 'https://app.example.com/help',
       // Root goes into the tools with the account it has.

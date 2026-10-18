@@ -3,7 +3,7 @@
   "title": "Logs",
   "description": "The logs of every container, searched by service, level, text and request.",
   "tags": [
-    "projectmusic",
+    "easymusic",
     "logs"
   ],
   "schemaVersion": 41,

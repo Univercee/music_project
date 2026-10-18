@@ -23,14 +23,14 @@ from apps.users.models import User
 
 email = os.environ["GLITCHTIP_ADMIN_EMAIL"].strip().lower()
 password = os.environ["GLITCHTIP_ADMIN_PASSWORD"]
-name = os.environ.get("FML_APP_NAME", "ProjectMusic")
+name = os.environ.get("FML_APP_NAME", "EasyMusic")
 public = os.environ.get("FML_PUBLIC_URL", "http://localhost:8080").rstrip("/")
 
 user = User.objects.filter(email=email).first()
 if user is None:
     user = User.objects.create_superuser(email=email, password=password)
 
-organization, _ = Organization.objects.get_or_create(slug="projectmusic", defaults={"name": name})
+organization, _ = Organization.objects.get_or_create(slug="easymusic", defaults={"name": name})
 if not organization.users.filter(pk=user.pk).exists():
     organization.add_user(user, role=OrganizationUserRole.OWNER)
 team, _ = Team.objects.get_or_create(slug="operations", organization=organization)

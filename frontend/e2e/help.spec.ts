@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import {
   API,
+  choose,
   registerViaApi,
   ROOT,
   signIn,
@@ -93,7 +94,7 @@ test('an editor writes an article; readers see it at once; nobody else can write
   await expect(reader.getByText('Count the beat with the metronome.')).toBeVisible();
 
   // --- the editor moves it to the teachers: the student loses it
-  await page.getByLabel('Who it is for').selectOption('teacher');
+  await choose(page.getByLabel('Who it is for'), 'For teachers');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Saved.')).toBeVisible();
   await reader.reload();

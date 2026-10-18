@@ -1,9 +1,12 @@
 # The documentation site (infra/docs/Dockerfile). Pages are the repository's Markdown.
-site_name: ProjectMusic — документация
+site_name: EasyMusic — документация
 docs_dir: pages
 use_directory_urls: true
 theme:
   name: material
+  # The logo of the application (frontend/public/favicon.svg, copied by the Dockerfile).
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
   language: ru
   features:
     - navigation.sections

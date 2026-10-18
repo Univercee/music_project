@@ -8,6 +8,7 @@ import { Checkbox, Radio } from '../components/Checkbox';
 import { Chip } from '../components/Chip';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { DataTable } from '../components/DataTable';
+import { Footer } from '../components/Footer';
 import type { IconName } from '../components/Icon';
 import { IconButton, type IconButtonVariant } from '../components/IconButton';
 import { LessonCard } from '../components/LessonCard';
@@ -18,6 +19,7 @@ import { SearchField } from '../components/SearchField';
 import { SegmentedControl } from '../components/SegmentedControl';
 import { Select } from '../components/Select';
 import { SideNav } from '../components/SideNav';
+import { Slider } from '../components/Slider';
 import { Spinner } from '../components/Spinner';
 import { TextArea } from '../components/TextArea';
 import { TextField } from '../components/TextField';
@@ -60,6 +62,7 @@ export function Components() {
   const [mode, setMode] = useState<Mode>('melody');
   const [tonic, setTonic] = useState('I');
   const [cents, setCents] = useState(1.8);
+  const [volume, setVolume] = useState(60);
   const [pitch, setPitch] = useState('440 Hz');
   const [section, setSection] = useState('overview');
   const [voice, setVoice] = useState(0);
@@ -225,6 +228,10 @@ export function Components() {
         <TextArea label="Причина" hint="Её увидит модератор." placeholder="Что нужно проверить" />
       </Block>
 
+      <Block title="Slider" note="Значение на шкале: громкость, темп. Название и значение над ползунком; дорожка закрашена до бегунка, стрелки меняют значение по шагу." usage={'<Slider label="Громкость" value={volume} step={5} format={(v) => `${v} %`} onChange={setVolume} />'}>
+        <Slider label="Громкость" value={volume} step={5} format={(value) => `${value} %`} onChange={setVolume} />
+      </Block>
+
       <Block title="ConfirmDialog" note="Вопрос перед действием, о котором можно пожалеть. Забирает клавиатуру, Escape и нажатие мимо означают «нет», фокус возвращается на кнопку." usage={'<ConfirmDialog open={asking} title="Убрать ученика?" confirmLabel="Убрать" cancelLabel="Отмена" onConfirm={…} onCancel={…} />'}>
         <div className={styles.stack}>
           <Button variant="ghost" onClick={() => setAsking(true)}>
@@ -254,6 +261,25 @@ export function Components() {
         <div className={`${styles.frame} ${styles.side}`}>
           <SideNav label="Панель" heading="Администратор" items={SIDE_ITEMS} activeId={section === 'scales' ? 'scales' : 'overview'} onSelect={setSection} />
         </div>
+      </Block>
+
+      <Block wide title="Footer" note="Низ каждой страницы приложения: логотип со ссылкой на главную, страницы вне разделов и место для своего действия. На узком экране строка переносится." usage={'<Footer brand="EasyMusic" brandHref="/" links={links} actions={report} note="© 2026 EasyMusic" />'}>
+        <Footer
+          brand="EasyMusic"
+          brandHref="#top"
+          brandLabel="EasyMusic — главная страница"
+          navLabel="Подвал"
+          links={[
+            { id: 'home', label: 'Главная страница', href: '#top' },
+            { id: 'help', label: 'Справка', href: '#help' },
+          ]}
+          actions={
+            <Button variant="secondary" size="sm" icon="help">
+              Сообщить об ошибке
+            </Button>
+          }
+          note="© 2026 EasyMusic"
+        />
       </Block>
 
       <Block wide title="DataTable" note="Записи в строках, поля в столбцах. Шире своего места — прокручивается внутри рамки; под строкой можно показать подробности." usage={'<DataTable caption="Учётные записи" columns={columns} rows={rows} rowKey={(row) => row.id} />'}>

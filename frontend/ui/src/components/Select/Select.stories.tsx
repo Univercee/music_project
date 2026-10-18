@@ -75,3 +75,18 @@ export const ManyOptions: Story = {
 };
 
 export const Disabled: Story = { args: { disabled: true } };
+
+/** In a bar with little room (a phone's): the chosen option's short name, the list as usual. */
+export const Compact: Story = {
+  args: {
+    size: 'sm',
+    icon: 'globe',
+    compact: true,
+    value: 'ru',
+    options: [
+      { value: 'en', label: 'English', short: 'EN', lang: 'en' },
+      { value: 'ru', label: 'Русский', short: 'RU', lang: 'ru' },
+      { value: 'zh', label: '中文', short: '中文', lang: 'zh' },
+    ],
+  },
+};

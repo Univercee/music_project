@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { RhythmValue, Score } from '@/shared/api/types';
 import { createFakeRenderer, renderWithMusic, xOf, yOf } from '@/test/harness';
+import { choose } from '@/test/select';
 
 import { NoteListPicker, NotePicker } from './NotePicker';
 import { RhythmPatternEditor } from './RhythmPatternEditor';
@@ -41,32 +42,32 @@ describe('the note picker', () => {
   it('shows a note as its name, accidental and octave', () => {
     show('F#4');
     const picker = within(screen.getByRole('group', { name: 'Root' }));
-    expect(picker.getByRole('combobox', { name: 'Note name' })).toHaveValue('F');
-    expect(picker.getByRole('combobox', { name: 'Accidental' })).toHaveValue('1');
-    expect(picker.getByRole('combobox', { name: 'Octave' })).toHaveValue('4');
+    expect(picker.getByRole('combobox', { name: 'Note name' })).toHaveTextContent('F');
+    expect(picker.getByRole('combobox', { name: 'Accidental' })).toHaveTextContent('♯ sharp');
+    expect(picker.getByRole('combobox', { name: 'Octave' })).toHaveTextContent('4');
   });
 
   it('changes one part and keeps the others', async () => {
     const { last, user } = show('F#4');
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Note name' }), 'A');
+    await choose(user, screen.getByRole('combobox', { name: 'Note name' }), 'A');
     expect(last()).toBe('A#4');
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Accidental' }), '-1');
+    await choose(user, screen.getByRole('combobox', { name: 'Accidental' }), '♭ flat');
     expect(last()).toBe('Ab4');
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Octave' }), '2');
+    await choose(user, screen.getByRole('combobox', { name: 'Octave' }), '2');
     expect(last()).toBe('Ab2');
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Accidental' }), '2');
+    await choose(user, screen.getByRole('combobox', { name: 'Accidental' }), '𝄪 double sharp');
     expect(last()).toBe('A##2');
   });
 
   it('offers an octave it would not usually, when the note has it', () => {
     show('C0');
-    expect(screen.getByRole('combobox', { name: 'Octave' })).toHaveValue('0');
+    expect(screen.getByRole('combobox', { name: 'Octave' })).toHaveTextContent('0');
   });
 
   it('starts from middle C when the value is not a note yet', async () => {
     const { last, user } = show('');
-    expect(screen.getByRole('combobox', { name: 'Note name' })).toHaveValue('C');
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Note name' }), 'E');
+    expect(screen.getByRole('combobox', { name: 'Note name' })).toHaveTextContent('C');
+    await choose(user, screen.getByRole('combobox', { name: 'Note name' }), 'E');
     expect(last()).toBe('E4');
   });
 });
@@ -87,7 +88,7 @@ describe('a list of notes', () => {
     await user.click(screen.getByRole('button', { name: 'Add a note' }));
     expect(last()).toEqual(['C4', 'E4', 'E4']);
     const third = within(screen.getByRole('group', { name: 'Note 3' }));
-    await user.selectOptions(third.getByRole('combobox', { name: 'Note name' }), 'G');
+    await choose(user, third.getByRole('combobox', { name: 'Note name' }), 'G');
     expect(last()).toEqual(['C4', 'E4', 'G4']);
     await user.click(screen.getByRole('button', { name: 'Remove note 1' }));
     expect(last()).toEqual(['E4', 'G4']);
@@ -331,15 +332,15 @@ describe('the score editor', () => {
     ]);
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     // A whole note in three-four time cannot fit: reported, not refused.
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Time signature' }), '3/4');
+    await choose(user, screen.getByRole('combobox', { name: 'Time signature' }), '3/4');
     expect(screen.getAllByRole('status')[0]).toHaveTextContent(/Measure 1 is too long/);
   });
 
   it('changes the clef, the key and the time signature around the notes', async () => {
     const { last, user } = show(melody);
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Clef' }), 'bass');
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Key' }), 'Bb');
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Time signature' }), '');
+    await choose(user, screen.getByRole('combobox', { name: 'Clef' }), 'Bass clef');
+    await choose(user, screen.getByRole('combobox', { name: 'Key' }), 'B♭');
+    await choose(user, screen.getByRole('combobox', { name: 'Time signature' }), 'none (free notes)');
     expect(last()).toMatchObject({ clef: 'bass', key: 'Bb', time: null });
     expect(last().measures).toHaveLength(1);
     expect(last().measures[0]).toHaveLength(3);

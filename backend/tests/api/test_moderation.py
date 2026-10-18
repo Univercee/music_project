@@ -293,7 +293,7 @@ async def test_reported_content_stays_available_until_it_is_decided(
     assert opened.status_code == 201
     case = opened.json()
     assert case["target"]["label"] == "Solfeggio: the basics"
-    assert case["target"]["owner"]["name"] == "ProjectMusic"
+    assert case["target"]["owner"]["name"] == "EasyMusic"
     # Under review nothing has been decided: learners go on as before.
     assert COURSE in await hub(client, auth)
     assert (await client.get(f"{API}/content/{COURSE}", headers=auth)).status_code == 200

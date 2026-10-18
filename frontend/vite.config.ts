@@ -13,7 +13,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     // The static front page, a page per language: site/plugin.ts.
-    staticSite({ dir: fromHere('./site'), appName: process.env.VITE_APP_NAME?.trim() || 'ProjectMusic' }),
+    staticSite({ dir: fromHere('./site'), appName: process.env.VITE_APP_NAME?.trim() || 'EasyMusic' }),
   ],
   resolve: {
     alias: { '@': fromHere('./src') },

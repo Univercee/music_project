@@ -46,11 +46,13 @@ test('an admin gets moderation, and neither a studio nor a history', async ({ pa
 
   await signIn(page, email);
   await expect(page).toHaveURL(/\/moderation$/);
-  await expect(sections(page)).toHaveText(['Moderation', 'Hub', 'Glossary', 'Help']);
+  await expect(sections(page)).toHaveText(['Moderation', 'Feedback', 'Hub', 'Glossary', 'Help']);
   await expect(page.getByRole('banner').getByText('Administrator')).toBeVisible();
   // Those who work in tables have their sections down the side of the page, not in the bar.
-  await expect(page.getByRole('complementary').getByRole('link')).toHaveCount(4);
-  await expect(page.getByRole('banner').getByRole('link')).toHaveCount(0);
+  await expect(page.getByRole('complementary').getByRole('link')).toHaveCount(5);
+  // The bar's only link is the logo, which leads to the front page.
+  await expect(page.getByRole('banner').getByRole('link')).toHaveCount(1);
+  await expect(page.getByRole('banner').getByRole('link')).toHaveAccessibleName(/front page/);
 
   for (const path of ['/studio', '/history', '/access']) {
     await page.goto(path);
@@ -66,10 +68,10 @@ test('root gets the accounts and moderation', async ({ page }) => {
 
   await expect(page).toHaveURL(/\/access$/);
   // Root goes everywhere: the tools of the developers are among its sections.
-  await expect(sections(page)).toHaveText(['Access', 'Moderation', 'Hub', 'Help', 'Tools']);
+  await expect(sections(page)).toHaveText(['Access', 'Moderation', 'Feedback', 'Hub', 'Help', 'Tools']);
   await expect(page.getByRole('banner').getByText('Root')).toBeVisible();
-  await expect(page.getByRole('complementary').getByRole('link')).toHaveCount(5);
-  await expect(page.getByRole('banner').getByRole('link')).toHaveCount(0);
+  await expect(page.getByRole('complementary').getByRole('link')).toHaveCount(6);
+  await expect(page.getByRole('banner').getByRole('link')).toHaveCount(1);
   await expect(
     page.getByRole('complementary').getByRole('link', { name: 'Access' }),
   ).toHaveAttribute('aria-current', 'page');

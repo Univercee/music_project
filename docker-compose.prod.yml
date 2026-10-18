@@ -29,6 +29,10 @@ x-backend: &backend
     PROMETHEUS_MULTIPROC_DIR: /tmp/prometheus
     # Where failures of the backend are reported; empty: nowhere (docs/monitoring.md).
     FML_ERROR_REPORTING_DSN: ${FML_ERROR_REPORTING_DSN:-}
+    # Where what people report through the application is copied: the chat the alerts
+    # of monitoring go to (docs/operations.md, "Обратная связь"). Empty: stored only.
+    FML_TELEGRAM_BOT_TOKEN: ${TG_BOT_TOKEN:-}
+    FML_TELEGRAM_CHAT_ID: ${TG_BOT_ADMIN_ID:-}
     # How often a replica looks for content saved through another one, in seconds.
     FML_CONTENT_REFRESH_SECONDS: ${FML_CONTENT_REFRESH_SECONDS:-2}
     # The root account is created from these on first start and must confirm its
@@ -44,7 +48,7 @@ x-backend: &backend
     FML_SMTP_USERNAME: ${FML_SMTP_USERNAME:-}
     FML_SMTP_PASSWORD: ${FML_SMTP_PASSWORD:-}
     FML_SMTP_STARTTLS: ${FML_SMTP_STARTTLS:-true}
-    FML_APP_NAME: ${FML_APP_NAME:-ProjectMusic}
+    FML_APP_NAME: ${FML_APP_NAME:-EasyMusic}
     FML_MAIL_FROM: ${FML_MAIL_FROM:-}
     # The address people open the application at: the base of the links sent by mail.
     FML_PUBLIC_URL: "${FML_PUBLIC_URL:?set FML_PUBLIC_URL to the address people open, like https://learn.example.com}"
@@ -96,7 +100,7 @@ services:
       target: runtime
       args:
         BUILD_ID: ${BUILD_ID:-local}
-        APP_NAME: ${FML_APP_NAME:-ProjectMusic}
+        APP_NAME: ${FML_APP_NAME:-EasyMusic}
         ERROR_REPORTING_DSN: ${FML_FRONTEND_ERROR_REPORTING_DSN:-}
     restart: unless-stopped
 

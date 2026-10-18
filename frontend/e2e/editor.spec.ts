@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import {
   authoringOf,
+  choose,
   createLessonViaApi,
   registerViaApi,
   signIn,
@@ -60,10 +61,10 @@ test('a teacher writes music on a staff and builds exercises in forms, with a pr
 
   // --- the test of the lesson: a generator, set up in a form
   const test_ = page.locator('div').filter({ has: page.getByRole('heading', { name: 'Lesson test' }) }).last();
-  await expect(test_.getByLabel('Exercise type')).toHaveValue('note-identify');
+  await expect(test_.getByLabel('Exercise type')).toHaveText('Name the note');
   await test_.getByRole('checkbox', { name: 'With sharps and flats' }).check();
   const range = test_.getByRole('group', { name: 'Range of notes' });
-  await range.getByRole('group', { name: 'To' }).getByRole('combobox', { name: 'Octave' }).selectOption('6');
+  await choose(range.getByRole('group', { name: 'To' }).getByRole('combobox', { name: 'Octave' }), '6');
 
   await test_.getByRole('button', { name: 'Preview', exact: true }).click();
   const preview = test_.getByRole('list', { name: 'Preview' });
@@ -73,8 +74,8 @@ test('a teacher writes music on a staff and builds exercises in forms, with a pr
   await expect(preview.getByText('Example 1 of 3')).toBeVisible();
 
   // --- and a question with options, written by hand
-  await test_.getByLabel('What to give').selectOption('exercise');
-  await test_.getByLabel('Exercise type').selectOption('theory-choice');
+  await choose(test_.getByLabel('What to give'), 'One fixed exercise');
+  await choose(test_.getByLabel('Exercise type'), 'Question with options');
   await test_.getByLabel('Question (EN)').fill('Which note value lasts one beat here?');
   const right = test_.getByRole('group', { name: 'Right options' });
   await expect(right.getByRole('checkbox', { name: 'q', exact: true })).toBeChecked();
@@ -129,10 +130,10 @@ test('note values in the rhythm cells of an exercise are drawn, not blank', asyn
     .locator('div')
     .filter({ has: page.getByRole('heading', { name: 'Lesson test' }) })
     .last();
-  await expect(test_.getByLabel('Exercise type')).toHaveValue('note-identify');
+  await expect(test_.getByLabel('Exercise type')).toHaveText('Name the note');
 
-  for (const type of ['rhythm-dictation', 'rhythm-tap', 'melodic-dictation']) {
-    await test_.getByLabel('Exercise type').selectOption(type);
+  for (const type of ['Rhythm dictation', 'Tap the rhythm', 'Melodic dictation']) {
+    await choose(test_.getByLabel('Exercise type'), type);
     const cells = test_.getByRole('group', { name: 'Rhythm cells' });
     await expect(cells).toBeVisible();
     const quarter = cells.getByRole('button', { name: 'Add: quarter note' }).first();

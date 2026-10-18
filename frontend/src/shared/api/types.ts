@@ -121,5 +121,11 @@ export type ModerationCase = Schemas['CaseOut'];
 export type CasePage = Schemas['CasePageOut'];
 export type CaseIn = Schemas['CaseIn'];
 export type ModerationTargetKind = CaseIn['targetKind'];
+
+export type FeedbackIn = Schemas['FeedbackIn'];
+export type FeedbackKind = FeedbackIn['kind'];
+export type FeedbackSent = Schemas['FeedbackSentOut'];
+export type FeedbackItem = Schemas['FeedbackItemOut'];
+export type FeedbackPage = Schemas['FeedbackPageOut'];
 export type ModeratedUser = Schemas['ModeratedUserOut'];
 export type ModeratedUserPage = Schemas['ModeratedUserPageOut'];

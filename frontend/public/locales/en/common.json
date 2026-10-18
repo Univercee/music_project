@@ -19,7 +19,9 @@
     "account": "Account",
     "more": "More",
     "tools": "Tools",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "frontPage": "{{app}}, the front page",
+    "feedback": "Feedback"
   },
   "status": {
     "completed": "Completed",
@@ -282,5 +284,15 @@
   "guest": {
     "notice": "Public lessons and tests need no account. Sign in or register in this browser, and what you did here is kept in your account.",
     "register": "Register"
+  },
+  "footer": {
+    "label": "Footer",
+    "frontPage": "Front page",
+    "rights": "© {{year}} {{app}}",
+    "report": "Report a problem"
+  },
+  "field": {
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   }
 }

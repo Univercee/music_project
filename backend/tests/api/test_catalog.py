@@ -153,7 +153,7 @@ async def test_the_hub_lists_a_course_as_one_entry(
         "description": None,
         "author": {
             "id": str(OFFICIAL_USER_ID),
-            "name": "ProjectMusic",
+            "name": "EasyMusic",
             "handle": OFFICIAL_HANDLE,
             "official": True,
         },

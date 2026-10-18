@@ -6,7 +6,7 @@ release before applying it (docs/operations.md, "Адреса курсов и у
 
 - `users.handle`: the account in addresses, made from its display name. The owner
   of the official course is named after the product (the environment variable
-  FML_APP_NAME, "ProjectMusic" without it) when it still carries the name earlier
+  FML_APP_NAME, "EasyMusic" without it) when it still carries the name earlier
   migrations gave it: the application renames it at its next start, and its handle
   must be the one that goes with that name. The variable is read here, not through
   the application's settings: a migration does what it did whatever they become.
@@ -112,7 +112,7 @@ def upgrade() -> None:
         sa.text("SELECT id, display_name FROM users ORDER BY created_at, id")
     ).all():
         if str(user_id) == OFFICIAL_USER_ID and name in PLACEHOLDER_NAMES:
-            name = os.environ.get("FML_APP_NAME") or "ProjectMusic"
+            name = os.environ.get("FML_APP_NAME") or "EasyMusic"
         handle = _free(_handle_base(name), taken)
         taken.add(handle)
         named.append({"handle": handle, "id": user_id})

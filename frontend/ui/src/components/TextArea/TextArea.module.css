@@ -45,3 +45,24 @@
   font: var(--hs-type-body-s);
   color: var(--hs-color-text-secondary);
 }
+
+/* What is typed is wrong: the border says so, and the field is marked for assistive technology. */
+.invalid,
+.invalid:hover:not(:disabled) {
+  border-color: var(--hs-color-danger-default);
+}
+/* The field's name for assistive technology only, where the layout says it otherwise
+   (a language's code beside a translation). */
+.hiddenLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.monospace {
+  font: var(--hs-type-mono);
+  font-size: 13px;
+  line-height: 1.6;
+}

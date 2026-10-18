@@ -24,7 +24,17 @@ export const interfaceOf = (role: Role | undefined): RoleName | undefined =>
   role === 'guest' ? undefined : role;
 
 /** A section of the application: an entry of the navigation and the pages under it. */
-export type SectionId = 'hub' | 'history' | 'studio' | 'students' | 'moderation' | 'access' | 'glossary' | 'help' | 'tools';
+export type SectionId =
+  | 'hub'
+  | 'history'
+  | 'studio'
+  | 'students'
+  | 'moderation'
+  | 'feedback'
+  | 'access'
+  | 'glossary'
+  | 'help'
+  | 'tools';
 
 interface RoleInterface {
   /** The part of the installation the role works in (shared/lib/site.ts). */
@@ -44,10 +54,10 @@ interface RoleInterface {
 export const INTERFACES: Record<RoleName, RoleInterface> = {
   student: { part: 'app', home: '/', sections: ['hub', 'history', 'glossary', 'help'], navigation: 'bar' },
   teacher: { part: 'app', home: '/studio', sections: ['studio', 'students', 'hub', 'history', 'glossary', 'help'], navigation: 'bar' },
-  admin: { part: 'admin', home: '/moderation', sections: ['moderation', 'hub', 'glossary', 'help'], navigation: 'side' },
+  admin: { part: 'admin', home: '/moderation', sections: ['moderation', 'feedback', 'hub', 'glossary', 'help'], navigation: 'side' },
   developer: { part: 'dev', home: '/portal', sections: ['tools'], navigation: 'bar' },
   // Root goes everywhere with the one account it has.
-  root: { part: 'admin', home: '/access', sections: ['access', 'moderation', 'hub', 'help', 'tools'], navigation: 'side' },
+  root: { part: 'admin', home: '/access', sections: ['access', 'moderation', 'feedback', 'hub', 'help', 'tools'], navigation: 'side' },
 };
 
 /**

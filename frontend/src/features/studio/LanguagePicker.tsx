@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { Checkbox } from '@/shared/ui/primitives';
+import { Checkbox, Select } from '@/shared/ui/primitives';
 import { LOCALE_NAMES, type Locale } from '@/shared/lib/locale';
 
 export interface Languages {
@@ -54,23 +54,18 @@ export function LanguagePicker({ available, value, onChange }: LanguagePickerPro
         <p className="mt-1 text-xs text-muted">{t('studio.languagesHint')}</p>
       </fieldset>
 
-      <label className="block text-sm font-medium">
-        <span className="mb-1 block">{t('studio.defaultLanguage')}</span>
-        <select
-          value={value.defaultLocale}
-          onChange={(event) => onChange({ ...value, defaultLocale: event.target.value })}
-          className="h-10 rounded-lg border border-line bg-surface px-3"
-        >
-          {value.locales.map((locale) => (
-            <option key={locale} value={locale}>
-              {nameOf(locale)}
-            </option>
-          ))}
-        </select>
-        <span className="mt-1 block text-xs font-normal text-muted">
-          {t('studio.defaultLanguageHint')}
+      <div className="block text-sm font-medium">
+        <span aria-hidden className="mb-1 block">
+          {t('studio.defaultLanguage')}
         </span>
-      </label>
+        <Select
+          label={t('studio.defaultLanguage')}
+          value={value.defaultLocale}
+          options={value.locales.map((locale) => ({ value: locale, label: nameOf(locale), lang: locale }))}
+          onChange={(defaultLocale) => onChange({ ...value, defaultLocale })}
+        />
+        <span className="mt-1 block text-xs font-normal text-muted">{t('studio.defaultLanguageHint')}</span>
+      </div>
     </div>
   );
 }

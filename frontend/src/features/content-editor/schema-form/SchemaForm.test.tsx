@@ -12,6 +12,7 @@ import type { DraftBlock, EditorTemplates, ExerciseTypes, PreviewOut } from '@/s
 import editor from '@/test/fixtures/editor.json';
 import fixture from '@/test/fixtures/exercise-types.json';
 import { renderWithMusic } from '@/test/harness';
+import { choose, optionsOf } from '@/test/select';
 
 import admin from '../../../../public/locales/en/admin.json';
 import glossary from '../../../../../content/glossary/en.json';
@@ -189,10 +190,10 @@ describe('a form', () => {
     ]);
     const data = within(screen.getByRole('group', { name: 'The exercise' }));
     const note = within(data.getByRole('group', { name: 'Note' }));
-    await user.selectOptions(note.getByRole('combobox', { name: 'Note name' }), 'A');
+    await choose(user, note.getByRole('combobox', { name: 'Note name' }), 'A');
     expect(last()).toMatchObject({ type: 'note-identify', data: { clef: 'treble', note: 'A4' } });
-    await user.selectOptions(data.getByRole('combobox', { name: 'Clef' }), 'Bass clef');
-    await user.selectOptions(
+    await choose(user, data.getByRole('combobox', { name: 'Clef' }), 'Bass clef');
+    await choose(user, 
       data.getByRole('combobox', { name: 'How the learner answers' }),
       'On the piano keyboard',
     );
@@ -201,7 +202,7 @@ describe('a form', () => {
 
   it('shows the default of a field the draft does not hold, and writes only what is changed', async () => {
     const { last, user } = showForm(paramsOf('note-identify'), { range: ['C4', 'C5'] });
-    expect(screen.getByRole('combobox', { name: 'Clef' })).toHaveValue('treble');
+    expect(screen.getByRole('combobox', { name: 'Clef' })).toHaveTextContent('Treble clef');
     const sharps = screen.getByRole('checkbox', { name: 'With sharps and flats' });
     expect(sharps).not.toBeChecked();
     await user.click(sharps);
@@ -212,10 +213,10 @@ describe('a form', () => {
     const { last, user } = showForm(paramsOf('note-identify'), { range: ['C4', 'C5'] });
     const range = within(screen.getByRole('group', { name: 'Range of notes' }));
     const to = within(range.getByRole('group', { name: 'To' }));
-    await user.selectOptions(to.getByRole('combobox', { name: 'Octave' }), '6');
+    await choose(user, to.getByRole('combobox', { name: 'Octave' }), '6');
     expect(last().range).toEqual(['C4', 'C6']);
     const from = within(range.getByRole('group', { name: 'From' }));
-    await user.selectOptions(from.getByRole('combobox', { name: 'Note name' }), 'E');
+    await choose(user, from.getByRole('combobox', { name: 'Note name' }), 'E');
     expect(last().range).toEqual(['E4', 'C6']);
   });
 
@@ -259,11 +260,11 @@ describe('a form', () => {
     ]);
     const grading = within(screen.getByRole('group', { name: 'How it is marked' }));
     const spelling = grading.getByRole('combobox', { name: 'Spelling' });
-    expect(spelling).toHaveValue('');
-    expect(within(spelling).getByRole('option', { name: 'as usual for this exercise' })).toBeInTheDocument();
-    await user.selectOptions(spelling, 'Exactly as written');
+    expect(spelling).toHaveTextContent('as usual for this exercise');
+    expect(await optionsOf(user, spelling)).toContain('Exactly as written');
+    await choose(user, spelling, 'Exactly as written');
     expect(last().grading).toEqual({ enharmonic: 'strict' });
-    await user.selectOptions(spelling, 'as usual for this exercise');
+    await choose(user, spelling, 'as usual for this exercise');
     expect(last().grading).toEqual({ enharmonic: null });
   });
 
@@ -285,7 +286,7 @@ describe('a form', () => {
     await user.click(rhythm.getByRole('button', { name: 'Add: half note' }));
     expect((last().data as Json).pattern).toHaveLength(5);
     expect(rhythm.getByText('Beats: 6 (measures: 1.5)')).toBeVisible();
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Time signature' }), '3/4');
+    await choose(user, screen.getByRole('combobox', { name: 'Time signature' }), '3/4');
     expect(rhythm.getByText('Beats: 6 (measures: 2)')).toBeVisible();
   });
 
@@ -398,23 +399,23 @@ describe('a question with options', () => {
     await user.click(options.getAllByRole('checkbox', { name: 'Set: A term instead of text' })[0]!);
     const first = () => (last().data as { options: { music?: string }[] }).options[0]!;
     expect(first().music).toBe('interval:M3');
-    await user.selectOptions(options.getByRole('combobox', { name: 'What is named' }), 'A chord');
+    await choose(user, options.getByRole('combobox', { name: 'What is named' }), 'A chord');
     expect(first().music).toBe('chord:maj');
-    await user.selectOptions(options.getByRole('combobox', { name: 'Which one' }), 'minor triad');
+    await choose(user, options.getByRole('combobox', { name: 'Which one' }), 'minor triad');
     expect(first().music).toBe('chord:min');
-    await user.selectOptions(options.getByRole('combobox', { name: 'What is named' }), 'A note');
+    await choose(user, options.getByRole('combobox', { name: 'What is named' }), 'A note');
     expect(first().music).toBe('note:C4');
   });
 
   it('puts a notated or a sounding example with the question, or nothing', async () => {
     const { last, user } = show();
     const kind = screen.getByRole('combobox', { name: 'Shown or played with the question' });
-    expect(kind).toHaveValue('');
-    await user.selectOptions(kind, 'A notated example');
+    expect(kind).toHaveTextContent('nothing');
+    await choose(user, kind, 'A notated example');
     expect((last().data as { stimulus: Json }).stimulus).toMatchObject({ kind: 'notation' });
     expect(screen.getByRole('group', { name: /Staff for writing music/ })).toBeVisible();
 
-    await user.selectOptions(kind, 'A sound example');
+    await choose(user, kind, 'A sound example');
     expect((last().data as { stimulus: Json }).stimulus).toEqual({ kind: 'audio', sequence: [['C4']] });
     const sounds = within(screen.getByRole('group', { name: 'Sounds' }));
     await user.click(sounds.getByRole('button', { name: '+ Add: Sounds' }));
@@ -426,7 +427,7 @@ describe('a question with options', () => {
     await user.click(screen.getByRole('checkbox', { name: 'Set: Listens allowed' }));
     expect((last().data as { stimulus: Json }).stimulus).toMatchObject({ maxPlays: 1 });
 
-    await user.selectOptions(kind, 'nothing');
+    await choose(user, kind, 'nothing');
     expect((last().data as { stimulus: unknown }).stimulus).toBeNull();
   });
 });
@@ -457,7 +458,7 @@ function showItem(initial: Json, environment: EditorEnv = env) {
 describe('an item of a lesson', () => {
   it('is edited in a form, with the same data one press away as JSON', async () => {
     const { last, user } = showItem({ exercise: exercise('note-place') });
-    expect(screen.getByRole('combobox', { name: 'Exercise type' })).toHaveDisplayValue('Write the note');
+    expect(screen.getByRole('combobox', { name: 'Exercise type' })).toHaveTextContent('Write the note');
     expect(screen.getByRole('group', { name: 'Note' })).toBeVisible();
     expect(screen.queryByLabelText('Exercise (JSON)')).not.toBeInTheDocument();
 
@@ -471,7 +472,7 @@ describe('an item of a lesson', () => {
 
     await user.click(toggle);
     const note = within(screen.getByRole('group', { name: 'Note' }));
-    await user.selectOptions(note.getByRole('combobox', { name: 'Note name' }), 'B');
+    await choose(user, note.getByRole('combobox', { name: 'Note name' }), 'B');
     expect(last()).toEqual({ exercise: { type: 'note-place', data: { clef: 'treble', note: 'B4' } } });
   });
 
@@ -486,7 +487,7 @@ describe('an item of a lesson', () => {
 
   it('starts another type from its template, with that type’s own form', async () => {
     const { last, user } = showItem({ generator: generator('note-identify') });
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Exercise type' }), 'Chord by ear');
+    await choose(user, screen.getByRole('combobox', { name: 'Exercise type' }), 'Chord by ear');
     expect(last()).toEqual({ generator: templates.generators['chord-ear'] });
     expect(screen.getByRole('group', { name: 'Chords to draw from' })).toBeVisible();
   });
@@ -565,7 +566,7 @@ describe('the preview of an item', () => {
     const { user } = showItem({ exercise: exercise('note-place') }, environment);
     await user.click(screen.getByRole('button', { name: 'Preview' }));
     await screen.findByRole('list', { name: 'Preview' });
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Language' }), 'ru');
+    await choose(user, screen.getByRole('combobox', { name: 'Language' }), 'RU');
     await waitFor(() => expect(preview).toHaveBeenLastCalledWith(expect.objectContaining({ locale: 'ru' })));
     await user.click(await screen.findByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('list', { name: 'Preview' })).not.toBeInTheDocument();
@@ -658,7 +659,7 @@ describe('the music of a theory block', () => {
 
     // The range is two notes; the keyboard follows it.
     const high = within(screen.getByRole('group', { name: 'Highest key' }));
-    await user.selectOptions(high.getByRole('combobox', { name: 'Octave' }), '5');
+    await choose(user, high.getByRole('combobox', { name: 'Octave' }), '5');
     expect((last() as { high: string }).high).toBe('B5');
     expect(keys.getByRole('button', { name: 'C5' })).toBeInTheDocument();
   });

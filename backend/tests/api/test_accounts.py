@@ -199,7 +199,7 @@ async def test_asking_again_before_the_link_is_opened_replaces_the_request(
     )
     assert again.status_code == 201
     mail = mailer.last_to(LEARNER_EMAIL)
-    assert mail.subject == "Завершите регистрацию в ProjectMusic" and "Anya" in mail.text
+    assert mail.subject == "Завершите регистрацию в EasyMusic" and "Anya" in mail.text
     assert token_mailed_to(app, LEARNER_EMAIL) != first
 
     session = (await confirm(client, app, LEARNER_EMAIL, PASSWORD))["session"]
@@ -290,9 +290,9 @@ async def test_the_confirmation_mail_speaks_the_language_of_the_account(
     client: httpx.AsyncClient, mailer: MemoryMailer
 ) -> None:
     await sign_up(client, "ivan@example.com", locale="ru")
-    assert mailer.last_to("ivan@example.com").subject == "Завершите регистрацию в ProjectMusic"
+    assert mailer.last_to("ivan@example.com").subject == "Завершите регистрацию в EasyMusic"
     # An account that has a password is asked only to confirm.
-    assert mailer.last_to(ROOT_EMAIL).subject == "Confirm your e-mail for ProjectMusic"
+    assert mailer.last_to(ROOT_EMAIL).subject == "Confirm your e-mail for EasyMusic"
 
 
 async def test_a_confirmation_link_works_once(client: httpx.AsyncClient, app: FastAPI) -> None:
@@ -609,9 +609,9 @@ async def test_the_accounts_an_installation_starts_with_have_handles(
 ) -> None:
     assert (await me(client, root))["handle"] == "root"
     # The official account is named after the product, and its handle with it.
-    assert (await me(client, author))["handle"] == "projectmusic"
+    assert (await me(client, author))["handle"] == "easymusic"
     listed = await account(client, root, OFFICIAL_EMAIL)
-    assert listed["handle"] == "projectmusic"
+    assert listed["handle"] == "easymusic"
 
 
 # -------------------------------------------------- registrations nobody finished
@@ -887,13 +887,13 @@ async def test_the_official_account_is_named_after_the_product(
     mailer: MemoryMailer,
 ) -> None:
     database: Database = app.state.db
-    assert (await me(client, author))["displayName"] == settings.app_name == "ProjectMusic"
+    assert (await me(client, author))["displayName"] == settings.app_name == "EasyMusic"
 
     # The name is given when the account is made. After that it is the account's own:
     # a start under another product name does not rename it.
     renamed = settings.model_copy(update={"app_name": "Solfeggio School"})
     await ensure_accounts(database.session_factory, renamed, mailer)
-    assert (await me(client, author))["displayName"] == "ProjectMusic"
+    assert (await me(client, author))["displayName"] == "EasyMusic"
 
 
 async def test_without_credentials_the_official_account_cannot_be_used(

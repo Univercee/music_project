@@ -30,6 +30,7 @@ from app.core.db import Database
 from app.core.error_reporting import configure_error_reporting
 from app.core.errors import ErrorResponse, install_error_handlers
 from app.core.mail import Mailer, build_mailer
+from app.core.notify import Notifier, build_notifier
 from app.core.observability import configure_logging, install_observability
 from app.help.seed import read_help_files, seed_help
 
@@ -39,10 +40,12 @@ def _operation_id(route: APIRoute) -> str:
 
 
 # The release, as the API, the metrics and the reports of failures name it.
-RELEASE = "0.18.1"
+RELEASE = "0.19.0"
 
 
-def create_app(settings: Settings | None = None, mailer: Mailer | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None, mailer: Mailer | None = None, notifier: Notifier | None = None
+) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level)
     configure_error_reporting(settings, release=RELEASE)
@@ -53,6 +56,8 @@ def create_app(settings: Settings | None = None, mailer: Mailer | None = None) -
         app.state.settings = settings
         app.state.db = database
         app.state.mailer = mailer or build_mailer(settings)
+        # Where what people report is copied: the team's Telegram chat (core/notify.py).
+        app.state.notifier = notifier or build_notifier(settings)
         metrics.BUILD_INFO.labels(app.version).set(1)
         cleanup: asyncio.Task[None] | None = None
         try:

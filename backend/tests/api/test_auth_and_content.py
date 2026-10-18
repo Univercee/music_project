@@ -81,7 +81,7 @@ async def test_course_tree_is_localized(client: httpx.AsyncClient, auth: Headers
     # Who wrote it, and that the one asking is not that author.
     assert english["author"] == {
         "id": str(OFFICIAL_USER_ID),
-        "name": "ProjectMusic",
+        "name": "EasyMusic",
         "handle": OFFICIAL_HANDLE,
         "official": True,
     }
@@ -162,7 +162,7 @@ async def test_a_cached_course_does_not_outlive_what_it_shows(
     earlier went on naming them as before: the browser was told nothing had changed."""
     url = f"{API}/content/{COURSE}"
     first = await client.get(url, headers=auth)
-    assert first.json()["author"]["name"] == "ProjectMusic"
+    assert first.json()["author"]["name"] == "EasyMusic"
     etag = {"If-None-Match": first.headers["etag"]}
     assert (await client.get(url, headers={**auth, **etag})).status_code == 304
 

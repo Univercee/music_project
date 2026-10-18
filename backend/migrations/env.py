@@ -17,6 +17,7 @@ from app.content import grants as _grants  # noqa: F401
 from app.content import store as _content  # noqa: F401
 from app.core.config import get_settings
 from app.core.db import Base
+from app.feedback import models as _feedback  # noqa: F401
 from app.help import models as _help  # noqa: F401
 from app.moderation import models as _moderation  # noqa: F401
 from app.progress import models as _progress  # noqa: F401

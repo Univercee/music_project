@@ -96,24 +96,19 @@ function CheckboxSet({
       <legend className="mb-1 text-sm font-medium">{label}</legend>
       <div className="grid gap-x-5 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
         {options.map((option) => (
-          <label key={option.value} className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={value.includes(option.value)}
-              // Kept in the order the schema lists them, whatever order they are ticked in.
-              onChange={(event) =>
-                onChange(
-                  options
-                    .map((known) => known.value)
-                    .filter((known) =>
-                      known === option.value ? event.target.checked : value.includes(known),
-                    ),
-                )
-              }
-              className="size-4 accent-brand"
-            />
-            {option.label}
-          </label>
+          <Checkbox
+            key={option.value}
+            label={option.label}
+            checked={value.includes(option.value)}
+            // Kept in the order the schema lists them, whatever order they are ticked in.
+            onChange={(checked) =>
+              onChange(
+                options
+                  .map((known) => known.value)
+                  .filter((known) => (known === option.value ? checked : value.includes(known))),
+              )
+            }
+          />
         ))}
       </div>
     </fieldset>

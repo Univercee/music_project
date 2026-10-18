@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/shared/lib/cn';
+import { Select } from '@/shared/ui/primitives';
 
 import { useMusicFormatter } from '../i18n/MusicI18n';
 import { formatPitch, parsePitch } from '../theory/pitch';
@@ -15,8 +16,6 @@ const ALTERS = [
 ] as const;
 const OCTAVES = [1, 2, 3, 4, 5, 6, 7];
 const FALLBACK = { letter: 'C', alter: 0, octave: 4 };
-
-const select = 'h-10 rounded-lg border border-line bg-surface px-2 text-sm text-ink';
 
 interface NotePickerProps {
   /** A pitch such as "F#4". Anything else is shown as middle C until it is changed. */
@@ -46,43 +45,26 @@ export function NotePicker({ value, onChange, label, className }: NotePickerProp
   return (
     <fieldset className={className}>
       <legend className="mb-1 text-sm font-medium">{label}</legend>
-      <div className="flex gap-1">
-        <select
-          aria-label={t('editor.note.name')}
+      <div className="flex flex-wrap gap-1">
+        <Select
+          label={t('editor.note.name')}
           value={pitch.letter}
-          onChange={(event) => set({ letter: event.target.value })}
-          className={select}
-        >
-          {LETTERS.map((letter) => (
-            <option key={letter} value={letter}>
-              {formatter.note(letter)}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label={t('editor.note.accidental')}
-          value={pitch.alter}
-          onChange={(event) => set({ alter: Number(event.target.value) })}
-          className={select}
-        >
-          {ALTERS.map((option) => (
-            <option key={option.alter} value={option.alter}>
-              {option.sign} {t(`editor.note.${option.name}`)}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label={t('editor.note.octave')}
-          value={pitch.octave}
-          onChange={(event) => set({ octave: Number(event.target.value) })}
-          className={select}
-        >
-          {octaves.map((octave) => (
-            <option key={octave} value={octave}>
-              {octave}
-            </option>
-          ))}
-        </select>
+          options={LETTERS.map((letter) => ({ value: letter, label: formatter.note(letter) }))}
+          onChange={(letter) => set({ letter })}
+        />
+        {/* The kit's choices are strings: the accidental and the octave are numbers in a pitch. */}
+        <Select
+          label={t('editor.note.accidental')}
+          value={String(pitch.alter)}
+          options={ALTERS.map((option) => ({ value: String(option.alter), label: `${option.sign} ${t(`editor.note.${option.name}`)}` }))}
+          onChange={(alter) => set({ alter: Number(alter) })}
+        />
+        <Select
+          label={t('editor.note.octave')}
+          value={String(pitch.octave)}
+          options={octaves.map((octave) => ({ value: String(octave), label: String(octave) }))}
+          onChange={(octave) => set({ octave: Number(octave) })}
+        />
       </div>
     </fieldset>
   );

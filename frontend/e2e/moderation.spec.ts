@@ -175,7 +175,7 @@ test('a blocked user is signed out and cannot come back until the block is lifte
   await expect(victim.getByRole('button', { name: 'Account' })).toHaveCount(0);
   await victim.goto('/login');
   await victim.getByLabel('E-mail').fill(email);
-  await victim.getByLabel('Password').fill('correct horse battery staple');
+  await victim.getByLabel('Password', { exact: true }).fill('correct horse battery staple');
   await victim.getByRole('button', { name: 'Sign in' }).click();
   await expect(victim.getByText('This account is blocked.')).toBeVisible();
 

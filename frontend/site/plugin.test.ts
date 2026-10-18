@@ -10,7 +10,7 @@ import { render } from './plugin';
 // Tests run from frontend/ (and in a browser-like environment, where import.meta.url is no file).
 const dir = resolve(process.cwd(), 'site');
 const template = readFileSync(`${dir}/index.html`, 'utf8');
-const page = (locale: (typeof LOCALES)[number]) => render(template, locale, { dir, appName: 'ProjectMusic' });
+const page = (locale: (typeof LOCALES)[number]) => render(template, locale, { dir, appName: 'EasyMusic' });
 
 type Words = { [key: string]: string | Words };
 const keys = (words: Words, prefix = ''): string[] =>
@@ -39,6 +39,19 @@ describe('the static front page', () => {
     expect(page('zh')).toContain('无需注册');
   });
 
+  it('offers "without an account" only to whoever has none, and another way to the others', () => {
+    const noAccount = { en: 'without an account', ru: 'без регистрации', zh: '无需注册' } as const;
+    for (const locale of LOCALES) {
+      const links = page(locale).match(/<a [^>]*>[\s\S]*?<\/a>/g) ?? [];
+      const offers = links.filter((link) => link.includes(noAccount[locale]));
+      expect(offers.length, locale).toBeGreaterThan(0);
+      for (const offer of offers) expect(offer, locale).toMatch(/^<a [^>]*data-visitor/);
+      // Each place that offers it to a visitor has a link for whoever signed in (site/session.ts).
+      const members = links.filter((link) => /^<a [^>]*data-member/.test(link));
+      expect(members.length, locale).toBeGreaterThanOrEqual(offers.length);
+    }
+  });
+
   it('has every text in every language', () => {
     const russian = keys(words('ru')).sort();
     for (const locale of LOCALES) expect(keys(words(locale)).sort(), locale).toEqual(russian);
@@ -48,6 +61,6 @@ describe('the static front page', () => {
     // The lead is escaped ({{hero.lead}}); the title's second line keeps its <em>.
     const html = page('en');
     expect(html).toContain('<span class="line"><em>hear music</em></span>');
-    expect(html).toContain('<title>ProjectMusic — solfeggio online</title>');
+    expect(html).toContain('<title>EasyMusic — solfeggio online</title>');
   });
 });

@@ -26,10 +26,14 @@ x-backend: &backend
     FML_SMTP_USERNAME: ${FML_SMTP_USERNAME:-}
     FML_SMTP_PASSWORD: ${FML_SMTP_PASSWORD:-}
     FML_SMTP_STARTTLS: ${FML_SMTP_STARTTLS:-false}
-    FML_APP_NAME: ${FML_APP_NAME:-ProjectMusic}
-    FML_MAIL_FROM: ${FML_MAIL_FROM:-noreply@projectmusic.localhost}
+    FML_APP_NAME: ${FML_APP_NAME:-EasyMusic}
+    FML_MAIL_FROM: ${FML_MAIL_FROM:-noreply@easymusic.localhost}
     FML_PUBLIC_URL: ${FML_PUBLIC_URL:-http://localhost:8080}
     FML_ERROR_REPORTING_DSN: ${FML_ERROR_REPORTING_DSN:-}
+    # Where what people report through the application is copied: the chat the alerts
+    # of monitoring go to (docs/operations.md, "Обратная связь"). Empty: stored only.
+    FML_TELEGRAM_BOT_TOKEN: ${TG_BOT_TOKEN:-}
+    FML_TELEGRAM_CHAT_ID: ${TG_BOT_ADMIN_ID:-}
   volumes:
     - ./backend:/app/backend
     - ./content:/app/content
@@ -96,7 +100,7 @@ services:
       # File watching through a Windows bind mount needs polling.
       VITE_USE_POLLING: ${VITE_USE_POLLING:-true}
       # The name of the product, as the interface shows it.
-      VITE_APP_NAME: ${FML_APP_NAME:-ProjectMusic}
+      VITE_APP_NAME: ${FML_APP_NAME:-EasyMusic}
       VITE_ERROR_REPORTING_DSN: ${FML_FRONTEND_ERROR_REPORTING_DSN:-}
 
   gateway:

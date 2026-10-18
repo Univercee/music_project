@@ -1,7 +1,7 @@
 [project]
 name = "fml-backend"
-version = "0.18.1"
-description = "ProjectMusic: solfeggio learning platform API"
+version = "0.19.0"
+description = "EasyMusic: solfeggio learning platform API"
 requires-python = ">=3.13"
 dependencies = [
     "fastapi>=0.115",
@@ -73,7 +73,7 @@ source_modules = ["app.music"]
 forbidden_modules = [
     "app.core", "app.content", "app.exercises", "app.attempts", "app.progress", "app.auth",
     "app.authoring", "app.moderation", "app.teaching", "app.submissions", "app.help",
-    "fastapi", "sqlalchemy",
+    "app.feedback", "fastapi", "sqlalchemy",
 ]
 
 [[tool.importlinter.contracts]]
@@ -82,7 +82,7 @@ type = "forbidden"
 source_modules = ["app.core"]
 forbidden_modules = [
     "app.content", "app.exercises", "app.attempts", "app.progress", "app.auth", "app.authoring",
-    "app.moderation", "app.teaching", "app.submissions", "app.help",
+    "app.moderation", "app.teaching", "app.submissions", "app.help", "app.feedback",
 ]
 
 [[tool.importlinter.contracts]]
@@ -93,7 +93,7 @@ layers = [
     "app.api",
     "app.submissions",
     "app.attempts | app.authoring | app.moderation",
-    "app.progress | app.teaching | app.help",
+    "app.progress | app.teaching | app.help | app.feedback",
     "app.content",
     "app.auth",
     "app.exercises",

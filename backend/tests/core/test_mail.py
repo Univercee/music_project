@@ -148,10 +148,10 @@ async def test_the_memory_mailer_keeps_the_latest_mail_per_address() -> None:
 @pytest.mark.parametrize(
     ("locale", "subject"),
     [
-        ("en", "Confirm your e-mail for ProjectMusic"),
-        ("ru", "Подтвердите e-mail для ProjectMusic"),
-        ("zh-CN", "请确认您在 ProjectMusic 的邮箱"),
-        ("fr", "Confirm your e-mail for ProjectMusic"),  # unknown: English
+        ("en", "Confirm your e-mail for EasyMusic"),
+        ("ru", "Подтвердите e-mail для EasyMusic"),
+        ("zh-CN", "请确认您在 EasyMusic 的邮箱"),
+        ("fr", "Confirm your e-mail for EasyMusic"),  # unknown: English
     ],
 )
 def test_the_confirmation_mail_is_written_in_the_language_of_the_account(
@@ -164,7 +164,7 @@ def test_the_confirmation_mail_is_written_in_the_language_of_the_account(
         public_url="https://learn.example.com/",
         token="a b+c",
         ttl_hours=48,
-        app_name="ProjectMusic",
+        app_name="EasyMusic",
     )
     assert mail.subject == subject and mail.to == "anna@example.com"
     assert "Anna" in mail.text and "48" in mail.text
@@ -175,9 +175,9 @@ def test_the_confirmation_mail_is_written_in_the_language_of_the_account(
 @pytest.mark.parametrize(
     ("locale", "subject", "phrase"),
     [
-        ("en", "Finish creating your ProjectMusic account", "choose a password"),
-        ("ru", "Завершите регистрацию в ProjectMusic", "задайте пароль"),
-        ("zh", "完成 ProjectMusic 账号的注册", "设置密码"),
+        ("en", "Finish creating your EasyMusic account", "choose a password"),
+        ("ru", "Завершите регистрацию в EasyMusic", "задайте пароль"),
+        ("zh", "完成 EasyMusic 账号的注册", "设置密码"),
     ],
 )
 def test_an_account_without_a_password_is_told_to_choose_one(
@@ -190,7 +190,7 @@ def test_an_account_without_a_password_is_told_to_choose_one(
         public_url="https://learn.example.com",
         token="t",
         ttl_hours=48,
-        app_name="ProjectMusic",
+        app_name="EasyMusic",
         password_required=True,
     )
     assert mail.subject == subject and phrase in mail.text
@@ -213,4 +213,4 @@ def test_the_confirmation_mail_names_the_product_as_the_installation_does() -> N
     )
     assert mail.subject == "Подтвердите e-mail для Solfeggio School"
     assert "регистрацию в Solfeggio School" in mail.text
-    assert "ProjectMusic" not in mail.subject + mail.text
+    assert "EasyMusic" not in mail.subject + mail.text
