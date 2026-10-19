@@ -121,6 +121,18 @@ groups:
           description: "{{ $value | humanize }} mails failed in 15 minutes. New accounts cannot confirm their address."
           runbook: mail-failing
 
+      # The mail server took the messages but cannot hand them on: the recipients' servers
+      # refuse them or cannot be reached. Postfix keeps trying for days; people wait now.
+      - alert: MailQueueStuck
+        expr: max(fml_mail_queue_messages{queue="deferred"}) > 0
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: Mail waits to be sent
+          description: "{{ $value | humanize }} messages have been waiting for half an hour: the recipients' servers do not take them."
+          runbook: mail-queue
+
       - alert: LoginFailureSpike
         expr: sum(increase(fml_auth_logins_total{result="invalid_credentials"}[10m])) > 50
         for: 1m

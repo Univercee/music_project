@@ -60,6 +60,9 @@ tests:
         values: "5184000x40"
       - series: fml_tls_certificate_placeholder
         values: "0x40"
+      # The mail server's queue is empty.
+      - series: fml_mail_queue_messages{queue="deferred"}
+        values: "0x40"
     alert_rule_test:
       - eval_time: 15m
         alertname: AllBackendsDown
@@ -91,6 +94,8 @@ tests:
         alertname: CertificateExpiresSoon
       - eval_time: 15m
         alertname: CertificateNotIssued
+      - eval_time: 15m
+        alertname: MailQueueStuck
 
   # ------------------------------------------------------------------- availability
   - name: one replica down warns, and the application is not called down
@@ -367,6 +372,28 @@ tests:
               summary: The database has no recent copy
               description: "The newest copy of fml is 2h 30m 0s old: two scheduled copies were missed."
               runbook: backup-failing
+
+  # ------------------------------------------------------------------------- mail
+  - name: mail that waits a moment is no alert, mail that waits half an hour is
+    interval: 1m
+    input_series:
+      # Two messages wait for forty minutes, then go.
+      - series: fml_mail_queue_messages{queue="deferred", instance="10.0.0.9:9000"}
+        values: "2x40 0x20"
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: MailQueueStuck
+      - eval_time: 35m
+        alertname: MailQueueStuck
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: Mail waits to be sent
+              description: "2 messages have been waiting for half an hour: the recipients' servers do not take them."
+              runbook: mail-queue
+      - eval_time: 55m
+        alertname: MailQueueStuck
 
   # ------------------------------------------------------------------- certificates
   - name: a certificate that is not being renewed is critical two weeks before its end

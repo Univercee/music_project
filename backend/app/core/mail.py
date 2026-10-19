@@ -14,6 +14,7 @@ import smtplib
 import ssl
 from dataclasses import dataclass
 from email.message import EmailMessage
+from email.utils import formatdate, make_msgid, parseaddr
 from typing import Protocol
 
 from app.core import metrics
@@ -50,12 +51,23 @@ class SmtpMailer:
         self._sender = settings.mail_from or settings.smtp_username
         self._timeout = settings.smtp_timeout_seconds
 
-    def _deliver(self, mail: Mail) -> None:
+    def message(self, mail: Mail) -> EmailMessage:
+        """The message as it is sent. Besides who, to whom and what: when, an id of the
+        sender's own domain (receivers trust a message less without the two), and that
+        nobody wrote it by hand, so that out-of-office replies are not sent back to it."""
         message = EmailMessage()
         message["From"] = self._sender
         message["To"] = mail.to
         message["Subject"] = mail.subject
+        message["Date"] = formatdate(usegmt=True)
+        domain = parseaddr(self._sender)[1].rpartition("@")[2] or None
+        message["Message-ID"] = make_msgid(domain=domain)
+        message["Auto-Submitted"] = "auto-generated"
         message.set_content(mail.text)
+        return message
+
+    def _deliver(self, mail: Mail) -> None:
+        message = self.message(mail)
         with smtplib.SMTP(self._host, self._port, timeout=self._timeout) as server:
             if self._starttls:
                 server.starttls(context=ssl.create_default_context())

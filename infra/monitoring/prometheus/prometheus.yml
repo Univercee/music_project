@@ -65,6 +65,14 @@ scrape_configs:
         type: A
         port: 9000
 
+  # The application's own outgoing mail (docker-compose.mail.yml). Absent when mail goes
+  # through another server.
+  - job_name: mail
+    dns_sd_configs:
+      - names: ["mail"]
+        type: A
+        port: 9000
+
   # Monitoring watches itself: a silent Loki or Alertmanager is found out here.
   - job_name: prometheus
     static_configs:

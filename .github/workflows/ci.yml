@@ -30,6 +30,10 @@ on:
         description: "Backups, end to end"
         type: boolean
         default: true
+      mail:
+        description: "The mail server, end to end"
+        type: boolean
+        default: true
       e2e:
         description: "End-to-end tests, and the deployment's own test"
         type: boolean
@@ -57,6 +61,7 @@ jobs:
     outputs:
       tls: ${{ steps.diff.outputs.tls }}
       backup: ${{ steps.diff.outputs.backup }}
+      mail: ${{ steps.diff.outputs.mail }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -72,8 +77,11 @@ jobs:
           fi
           echo "$files"
           touched() { echo "$files" | grep -Eq "^(\(everything\)|\.github/|docker-compose\.prod\.yml|$1)"; }
-          echo "tls=$(touched 'infra/tls/|infra/gateway/|docker-compose\.(tls|tls-test|hosts)\.yml' && echo true || echo false)" >> "$GITHUB_OUTPUT"
-          echo "backup=$(touched 'infra/backup/|docker-compose\.backup\.yml' && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          {
+            echo "tls=$(touched 'infra/tls/|infra/gateway/|docker-compose\.(tls|tls-test|hosts)\.yml' && echo true || echo false)"
+            echo "backup=$(touched 'infra/backup/|docker-compose\.backup\.yml' && echo true || echo false)"
+            echo "mail=$(touched 'infra/mail/|docker-compose\.mail(-test)?\.yml' && echo true || echo false)"
+          } >> "$GITHUB_OUTPUT"
 
   backend:
     if: (github.event_name != 'workflow_dispatch' || inputs.backend)
@@ -216,8 +224,13 @@ jobs:
       - name: The production stack accepts the hosts overlay, with monitoring behind the gateway
         run: |
           docker compose --env-file .env.e2e-hosts -f docker-compose.prod.yml -f docker-compose.hosts.yml -f docker-compose.monitoring.yml config --quiet
+      - name: The production stack accepts the mail overlay
+        run: |
+          docker compose --env-file .env.e2e-hosts -f docker-compose.prod.yml -f docker-compose.hosts.yml -f docker-compose.mail.yml -f docker-compose.monitoring.yml config --quiet
       - name: Scripts of the deployment
         run: docker run --rm -v "$PWD/infra/deploy:/mnt:ro" koalaman/shellcheck:v0.10.0 -s sh /mnt/ship.sh /mnt/release.sh /mnt/test.sh /mnt/test-ssh.sh
+      - name: Scripts of the mail server
+        run: docker run --rm -v "$PWD/infra/mail:/mnt:ro" koalaman/shellcheck:v0.10.0 -s sh /mnt/entrypoint.sh /mnt/test.sh
 
   # The certificates, end to end: issued by a test authority that asks the gateway for
   # the challenge as the real one does, taken up and renewed without a restart.
@@ -229,6 +242,17 @@ jobs:
       - uses: actions/checkout@v4
       - name: Issue, serve and renew a certificate
         run: sh infra/tls/test.sh
+
+  # The mail server, end to end: a message of the domain goes out signed, and the
+  # signature checks; others are refused; a next hop that is away keeps it waiting.
+  mail:
+    needs: changes
+    if: needs.changes.outputs.mail == 'true' && (github.event_name != 'workflow_dispatch' || inputs.mail)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send, sign, refuse, wait
+        run: sh infra/mail/test.sh
 
   # The backup, end to end: a copy of a database goes to S3-compatible storage in a
   # container and comes back equal; old copies are removed; failures are failures.
@@ -335,7 +359,7 @@ jobs:
   # The images are built here and sent over SSH: the server builds nothing. To go back
   # to a release, run this job again in the run of that commit.
   deploy:
-    needs: [backend, frontend, monitoring, tls, backup, e2e, e2e-hosts]
+    needs: [backend, frontend, monitoring, tls, backup, mail, e2e, e2e-hosts]
     # A job left out because nothing of it changed is no failure.
     if: >-
       ${{ !failure() && !cancelled() && github.ref == 'refs/heads/master'

@@ -203,6 +203,7 @@ frontend/ui/ UI kit: токены, компоненты, Storybook (пакет @
 infra/       Конфигурация gateway (nginx) для разработки и для production
 infra/monitoring/  Prometheus, Loki, Alloy, Alertmanager, Grafana, GlitchTip (см. docs/monitoring.md)
 infra/backup/      Резервные копии базы в S3: образ, скрипты и их тест (см. docs/operations.md)
+infra/mail/        Свой почтовый сервер (Postfix, DKIM), только отправка, и его тест (см. docs/operations.md)
 docs/        Руководства: архитектура, контент, роли и права, редактор заданий, справка, эксплуатация, мониторинг
 ```
 
@@ -432,6 +433,10 @@ Docker Compose 2.24 или новее (файл заменяет список т
 HTTPS с сертификатом, который выпускается и продлевается сам, — ещё один файл, последним
 в списке: `-f docker-compose.tls.yml` (нужны `TLS_EMAIL` и имена, указывающие на сервер;
 [docs/operations.md](docs/operations.md), «TLS»).
+
+Свой почтовый сервер — `-f docker-compose.mail.yml`. Письма уходят от
+`noreply@<домен>` с подписью DKIM. Сервер только отправляет, поэтому антиспам и антивирус
+не нужны. Записи DNS он печатает сам ([docs/operations.md](docs/operations.md), «Почта»).
 
 Вход один, на основном домене; сессия действует на всех хостах, поэтому root попадает в
 каждую подсистему под своей учётной записью. После входа роль определяет хост. Инструменты

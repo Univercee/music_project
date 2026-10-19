@@ -1,0 +1,62 @@
+# The application's own outgoing mail, from an address of its domain (noreply@...):
+#
+#   COMPOSE_FILE=docker-compose.prod.yml:docker-compose.hosts.yml:docker-compose.tls.yml:docker-compose.mail.yml:...
+#
+# The `mail` service sends what the backend gives it straight to the recipients'
+# servers, signed with DKIM. It receives nothing from the internet and publishes no
+# port, so it needs no spam filter and no virus scanner. The domain must say in DNS
+# that this server sends its mail: `docker compose exec mail /bin/sh
+# /usr/local/lib/mail/entrypoint.sh dns` prints the records. See docs/operations.md,
+# "Почта".
+
+x-own-mail: &own-mail
+  # In place of whatever SMTP server and sender .env names (a personal account's, say):
+  # this server, inside the stack, and an address of the domain, the only kind it sends
+  # from. MAIL_FROM changes the sender; it must stay an address of FML_BASE_DOMAIN.
+  FML_SMTP_HOST: mail
+  FML_SMTP_PORT: "25"
+  FML_SMTP_STARTTLS: "false"
+  FML_SMTP_USERNAME: ""
+  FML_SMTP_PASSWORD: ""
+  FML_MAIL_FROM: "${MAIL_FROM:-${FML_APP_NAME:-EasyMusic} <noreply@${FML_BASE_DOMAIN:?set FML_BASE_DOMAIN, mail is sent from an address of it}>}"
+
+services:
+  mail:
+    build:
+      context: ./infra
+      dockerfile: mail/Dockerfile
+    environment:
+      BASE_DOMAIN: "${FML_BASE_DOMAIN:?set FML_BASE_DOMAIN, mail is sent from an address of it}"
+      # The server's name, which its reverse record (PTR) must give: mail.<domain> unless said.
+      MAIL_HOSTNAME: ${MAIL_HOSTNAME:-}
+      MAIL_DKIM_SELECTOR: ${MAIL_DKIM_SELECTOR:-mail}
+      # The server's public address, for the records `dns` prints.
+      MAIL_PUBLIC_IP: ${MAIL_PUBLIC_IP:-}
+      # Another server to hand the mail to, if the hosting closes port 25: [host]:587.
+      MAIL_RELAYHOST: ${MAIL_RELAYHOST:-}
+    volumes:
+      # The key that signs: lose it, and the record in DNS must be replaced.
+      - mail-dkim:/var/lib/dkim
+      # What waits to be sent survives a restart.
+      - mail-queue:/var/spool/postfix
+    restart: unless-stopped
+    # It sends a few messages an hour; a share of a core and a little memory are plenty.
+    cpus: ${MAIL_CPUS:-0.10}
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  backend:
+    environment: *own-mail
+    depends_on:
+      mail:
+        condition: service_healthy
+  migrate:
+    environment: *own-mail
+
+volumes:
+  mail-dkim:
+  mail-queue:

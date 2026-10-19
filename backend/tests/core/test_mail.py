@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from datetime import UTC, datetime, timedelta
 from email import message_from_string
 from email.header import decode_header, make_header
+from email.utils import parsedate_to_datetime
 
 import pytest
 
@@ -101,6 +103,29 @@ async def test_the_smtp_adapter_delivers_the_message() -> None:
     body = message.get_payload(decode=True)
     assert isinstance(body, bytes)
     assert "http://x/y?token=abc" in body.decode(message.get_content_charset() or "utf-8")
+
+
+async def test_a_message_says_when_and_whose_it_is_and_that_nobody_wrote_it() -> None:
+    async with FakeSmtpServer() as server:
+        settings = smtp_settings(server.port, mail_from="EasyMusic <noreply@easymusic.online>")
+        await SmtpMailer(settings).send(MAIL)
+
+    # The name is shown; the envelope is the address alone.
+    assert "mail from:<noreply@easymusic.online>" in " ".join(server.commands).lower()
+    message = message_from_string(server.data)
+    assert message["From"] == "EasyMusic <noreply@easymusic.online>"
+    sent_at = parsedate_to_datetime(message["Date"])
+    assert sent_at.utcoffset() == timedelta(0)
+    assert abs((datetime.now(UTC) - sent_at).total_seconds()) < 60
+    assert message["Message-ID"].endswith("@easymusic.online>")
+    assert message["Auto-Submitted"] == "auto-generated"
+
+
+def test_every_message_has_an_id_of_its_own() -> None:
+    mailer = SmtpMailer(smtp_settings(25))
+    first, second = mailer.message(MAIL)["Message-ID"], mailer.message(MAIL)["Message-ID"]
+    assert first != second
+    assert first.endswith("@example.com>")
 
 
 async def test_it_signs_in_when_an_account_is_configured_and_sends_as_it() -> None:

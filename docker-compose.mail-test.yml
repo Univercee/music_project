@@ -1,0 +1,58 @@
+# A stack that exists only to test the mail container (infra/mail/test.sh): the
+# container itself, Mailpit in the place of the recipients' servers (the next hop), a
+# client on the stack's network that sends and checks, and an outsider on another
+# network that must not get its mail through. Nothing leaves the machine.
+
+name: fml-mail-test
+
+services:
+  mail:
+    build:
+      context: ./infra
+      dockerfile: mail/Dockerfile
+    environment:
+      BASE_DOMAIN: fml.test
+      # Mailpit stands for the recipients' servers.
+      MAIL_RELAYHOST: "[mailpit]:1025"
+      # The stack's network only: the outsider's is another one.
+      MAIL_NETWORKS: 172.31.250.0/24
+      MAIL_PUBLIC_IP: 203.0.113.10
+      MAIL_METRICS_SECONDS: "2"
+    volumes:
+      - mail-dkim:/var/lib/dkim
+      - mail-queue:/var/spool/postfix
+    networks:
+      inside:
+      outside:
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    networks: [inside]
+
+  client:
+    image: python:3.13-alpine
+    command: ["sleep", "infinity"]
+    volumes:
+      - ./infra/mail/test/client.py:/test/client.py:ro
+    networks: [inside]
+
+  outsider:
+    image: python:3.13-alpine
+    command: ["sleep", "infinity"]
+    volumes:
+      - ./infra/mail/test/client.py:/test/client.py:ro
+    networks: [outside]
+
+networks:
+  inside:
+    ipam:
+      config:
+        - subnet: 172.31.250.0/24
+  outside:
+    ipam:
+      config:
+        - subnet: 172.31.251.0/24
+
+volumes:
+  mail-dkim:
+  mail-queue:

@@ -115,10 +115,13 @@ echo "easymusic.online $(cat /etc/ssh/ssh_host_ed25519_key.pub)"
 Деплой запускает `docker compose up` без `-f`, поэтому набор файлов задаётся в `.env`:
 
 ```bash
-COMPOSE_FILE=docker-compose.prod.yml:docker-compose.hosts.yml:docker-compose.tls.yml:docker-compose.monitoring.yml
+COMPOSE_FILE=docker-compose.prod.yml:docker-compose.hosts.yml:docker-compose.tls.yml:docker-compose.mail.yml:docker-compose.monitoring.yml
 ```
 
-Порядок такой же, как в прежней команде с `-f`. С этой строкой и вручную на сервере
+Порядок такой же, как в прежней команде с `-f`. `docker-compose.mail.yml` — свой
+почтовый сервер. Перед ним нужно задать `MAIL_PUBLIC_IP` и записи DNS
+([operations.md](operations.md), «Почта»). Без него письма идут через `FML_SMTP_*`.
+Образ `mail` CI собирает и передаёт вместе с остальными. С этой строкой и вручную на сервере
 достаточно `docker compose ps`, `docker compose logs backend` и так далее.
 
 ### 6. Первый деплой
