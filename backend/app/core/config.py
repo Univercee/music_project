@@ -105,6 +105,16 @@ class Settings(BaseSettings):
         return self
 
     @model_validator(mode="after")
+    def _mail_goes_somewhere_in_production(self) -> Self:
+        # Without a server the mail is only logged, and nobody can confirm an address.
+        if self.environment == "production" and not self.smtp_host:
+            raise ValueError(
+                "FML_SMTP_HOST must be set in production: add docker-compose.mail.yml to "
+                "COMPOSE_FILE, or name a server (for Google it is smtp.gmail.com)"
+            )
+        return self
+
+    @model_validator(mode="after")
     def _the_public_url_is_at_the_base_domain(self) -> Self:
         if self.base_domain and urlsplit(self.public_url).hostname != self.base_domain:
             raise ValueError(

@@ -226,7 +226,9 @@ jobs:
           docker compose --env-file .env.e2e-hosts -f docker-compose.prod.yml -f docker-compose.hosts.yml -f docker-compose.monitoring.yml config --quiet
       - name: The production stack accepts the mail overlay
         run: |
-          docker compose --env-file .env.e2e-hosts -f docker-compose.prod.yml -f docker-compose.hosts.yml -f docker-compose.mail.yml -f docker-compose.monitoring.yml config --quiet
+          # With the overlay, .env need not name an SMTP server at all.
+          grep -v '^FML_SMTP_' .env.e2e-hosts > "$RUNNER_TEMP/no-smtp.env"
+          docker compose --env-file "$RUNNER_TEMP/no-smtp.env" -f docker-compose.prod.yml -f docker-compose.hosts.yml -f docker-compose.mail.yml -f docker-compose.monitoring.yml config --quiet
       - name: Scripts of the deployment
         run: docker run --rm -v "$PWD/infra/deploy:/mnt:ro" koalaman/shellcheck:v0.10.0 -s sh /mnt/ship.sh /mnt/release.sh /mnt/test.sh /mnt/test-ssh.sh
       - name: Scripts of the mail server

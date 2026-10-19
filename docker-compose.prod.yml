@@ -42,8 +42,11 @@ x-backend: &backend
     # The author of the official course. Optional: without it nobody can edit that course.
     FML_OFFICIAL_EMAIL: ${FML_OFFICIAL_EMAIL:-}
     FML_OFFICIAL_PASSWORD: ${FML_OFFICIAL_PASSWORD:-}
-    # Outgoing mail. Nobody can sign in without the confirmation mail, so this must work.
-    FML_SMTP_HOST: "${FML_SMTP_HOST:?set FML_SMTP_HOST, for Google it is smtp.gmail.com}"
+    # Outgoing mail. Nobody can sign in without the confirmation mail, so this must work:
+    # the backend refuses to start in production without a host. Not required here,
+    # because Compose reads this before an overlay replaces it: docker-compose.mail.yml
+    # sets it to its own server, and .env then need not name one.
+    FML_SMTP_HOST: ${FML_SMTP_HOST:-}
     FML_SMTP_PORT: ${FML_SMTP_PORT:-587}
     FML_SMTP_USERNAME: ${FML_SMTP_USERNAME:-}
     FML_SMTP_PASSWORD: ${FML_SMTP_PASSWORD:-}
