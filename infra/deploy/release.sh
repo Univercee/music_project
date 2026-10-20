@@ -128,6 +128,7 @@ hygiene() {
 check() {
     services=" $(docker compose config --services | tr '\n' ' ') "
     failed=""
+    reasons=""
     printed="$(mktemp)"
     # ask SERVICE [in CONTAINER] COMMAND...: the check of a service that is in the release,
     # run in its own container or in another one that can reach it.
@@ -145,11 +146,13 @@ check() {
         if docker compose exec -T "$container" "$@" > "$printed" 2>&1; then
             cat "$printed"
         else
-            if grep -q '^FAIL ' "$printed"; then
-                cat "$printed"
-            else
-                echo "FAIL  $service: the check did not run: $(tail -n 1 "$printed")"
+            if ! grep -q '^FAIL ' "$printed"; then
+                echo "FAIL  $service: the check did not run: $(tail -n 1 "$printed")" >> "$printed"
             fi
+            cat "$printed"
+            # Said again at the very end, under the logs, where it is read.
+            reasons="$reasons$(grep '^FAIL ' "$printed")
+"
             failed="$failed $service"
         fi
     }
@@ -158,11 +161,24 @@ check() {
     ask mail /bin/sh /usr/local/lib/mail/entrypoint.sh check
     ask certs /bin/sh /usr/local/lib/tls/entrypoint.sh check
     ask backup /bin/sh /usr/local/lib/backup/entrypoint.sh check
-    ask prometheus /bin/sh -c 'wget -qO- http://127.0.0.1:9090/-/ready > /dev/null && echo "ok    prometheus: ready"'
-    ask alertmanager /bin/sh -c 'wget -qO- http://127.0.0.1:9093/-/ready > /dev/null && echo "ok    alertmanager: ready"'
-    ask grafana /bin/sh -c 'wget -qO- http://127.0.0.1:3000/api/health > /dev/null && echo "ok    grafana: ready"'
+    # The tools of monitoring may have just started again: Loki, for one, says it is not
+    # ready for some fifteen seconds after its start. Each is given a minute.
+    # shellcheck disable=SC2016 # run by the container's shell, with its arguments
+    ready='tries=0
+        until wget -qO- "$1" > /dev/null 2>&1; do
+            tries=$((tries + 1))
+            if [ "$tries" -ge 30 ]; then
+                echo "FAIL  $2: not ready after a minute: $(wget -qO- "$1" 2>&1 | head -n 1)"
+                exit 1
+            fi
+            sleep 2
+        done
+        echo "ok    $2: ready"'
+    ask prometheus /bin/sh -c "$ready" ready http://127.0.0.1:9090/-/ready prometheus
+    ask alertmanager /bin/sh -c "$ready" ready http://127.0.0.1:9093/-/ready alertmanager
+    ask grafana /bin/sh -c "$ready" ready http://127.0.0.1:3000/api/health grafana
     # Loki's image has no shell: Grafana, which reads it, asks.
-    ask loki in grafana /bin/sh -c 'wget -qO- http://loki:3100/ready > /dev/null && echo "ok    loki: ready"'
+    ask loki in grafana /bin/sh -c "$ready" ready http://loki:3100/ready loki
     rm -f "$printed"
     [ -z "$failed" ] && return 0
     for service in $failed; do
@@ -170,6 +186,9 @@ check() {
         echo "--- the latest of $service:"
         docker compose logs --no-color --tail "${DEPLOY_CHECK_LOG_LINES:-80}" "$service"
     done
+    echo
+    echo "--- what failed:"
+    printf '%s' "$reasons"
     die "the checks of$failed failed: the release runs, but not everything it needs answers"
 }
 

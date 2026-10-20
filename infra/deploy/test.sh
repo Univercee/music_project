@@ -119,7 +119,10 @@ if checked="$(on_server check 2>&1)"; then
     exit 1
 fi
 echo "ok    a mail server that is not there fails the deployment"
-check "it says which check failed" "$(echo "$checked" | grep -c '^FAIL  mail: .*nowhere.invalid')" "1"
+check "it says which check failed" \
+    "$(echo "$checked" | grep -q '^FAIL  mail: .*nowhere.invalid' && echo said)" "said"
+check "and says it again at the end, under the logs, where it is read" \
+    "$(echo "$checked" | sed -n '/^--- what failed:/,$p' | grep -c '^FAIL  mail: .*nowhere.invalid')" "1"
 check "and shows the logs of that service under it" \
     "$(echo "$checked" | grep -c '^--- the latest of backend:')" "1"
 
