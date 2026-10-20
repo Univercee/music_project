@@ -110,12 +110,14 @@ async def test_seeding_stores_the_course_as_rows_and_the_glossaries_as_documents
         lessons = list(await session.scalars(select(LessonRow).order_by(LessonRow.id)))
     # A row is identified by its address; the documents go on using the last part.
     assert f"{OFFICIAL_HANDLE}/{COURSE_SLUG}" == COURSE
-    assert [topic.id for topic in topics] == [TOPIC_ADDRESS]
-    assert [(lesson.id, lesson.course_id, lesson.topic_id) for lesson in lessons] == [
-        (LESSON_ADDRESS, COURSE, TOPIC_ADDRESS),
-        (f"{COURSE}/rhythm-and-intervals", COURSE, TOPIC_ADDRESS),
-    ]
-    assert [lesson.body["id"] for lesson in lessons] == [LESSON_ID, "rhythm-and-intervals"]
+    assert {topic.id for topic in topics} == {f"{COURSE}/{slug}" for slug in bundle.topics}
+    assert TOPIC_ADDRESS in {topic.id for topic in topics}
+    assert [(lesson.id, lesson.course_id, lesson.topic_id) for lesson in lessons] == sorted(
+        (f"{COURSE}/{slug}", COURSE, f"{COURSE}/{topic}")
+        for slug, topic in bundle.lesson_topic.items()
+    )
+    assert {LESSON_ADDRESS, f"{COURSE}/rhythm-and-intervals"} <= {lesson.id for lesson in lessons}
+    assert {lesson.body["id"] for lesson in lessons} == set(bundle.lessons)
     # What the application serves is what the directory holds.
     assert (await served(app)).version == bundle.version
 
@@ -165,11 +167,9 @@ def test_documents_are_sorted_into_the_rows_they_belong_to(bundle: ContentBundle
     split = split_documents(bundle.documents)
     assert split.course.body == bundle.documents["course.json"]
     assert split.course.texts is not None and set(split.course.texts) == {"en", "ru", "zh"}
-    assert set(split.topics) == {TOPIC}
-    assert {key: topic for key, (topic, _) in split.lessons.items()} == {
-        LESSON_ID: TOPIC,
-        "rhythm-and-intervals": TOPIC,
-    }
+    assert set(split.topics) == set(bundle.topics) >= {TOPIC}
+    assert {key: topic for key, (topic, _) in split.lessons.items()} == bundle.lesson_topic
+    assert split.lessons["rhythm-and-intervals"][0] == TOPIC
     lesson = split.lessons[LESSON_ID][1]
     assert lesson.body == bundle.documents[f"{LESSON}/lesson.json"]
     assert lesson.texts is not None
@@ -263,7 +263,8 @@ async def test_two_courses_can_name_a_lesson_alike_and_stay_apart(
     # The same names, in two courses: two sets of rows.
     async with database.session_factory() as session:
         ids = set(await session.scalars(select(LessonRow.id)))
-    assert {LESSON_ADDRESS, f"{another}/{LESSON_ID}"} <= ids and len(ids) == 4
+    assert {LESSON_ADDRESS, f"{another}/{LESSON_ID}"} <= ids
+    assert len(ids) == 2 * len(bundle.lessons)
 
     # Writing to one does not reach the other.
     edited = {**bundle.documents[f"{LESSON}/i18n/en.json"], "title": "Edited"}

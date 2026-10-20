@@ -4,6 +4,7 @@
 #   schedule            copy the database every BACKUP_INTERVAL_HOURS (the default)
 #   once                copy it now and exit
 #   list [database]     the copies in the bucket
+#   check               whether the bucket answers and the newest copy is recent (after a deployment)
 #   restore ...         see restore.sh
 set -eu
 . /usr/local/lib/backup/common.sh
@@ -16,14 +17,36 @@ case "$command" in
     list | restore)
         exec /bin/sh "$LIB/restore.sh" "$@"
         ;;
+    check)
+        # One line, as infra/deploy/release.sh check prints them; FAIL is exit status 1.
+        require_settings
+        if ! s3 s3api head-bucket --bucket "$S3_BUCKET" > /dev/null 2>&1; then
+            echo "FAIL  backup: the bucket $S3_BUCKET does not answer (S3_URL, S3_BUCKET, S3_ACCESS_KEY, S3_SECRET_KEY)"
+            exit 1
+        fi
+        newest="$(keys_of "$PGDATABASE" | tail -n 1)"
+        last="$(epoch_of "$newest")"
+        if [ -z "$last" ]; then
+            echo "skip  backup: the bucket answers, no copy of $PGDATABASE yet (the first is made within the hour)"
+            exit 0
+        fi
+        age="$(( $(date +%s) - last ))"
+        if [ "$age" -gt "$((2 * BACKUP_INTERVAL_HOURS * 3600))" ]; then
+            echo "FAIL  backup: the newest copy of $PGDATABASE is $((age / 3600)) h old, one is made every $BACKUP_INTERVAL_HOURS h"
+            exit 1
+        fi
+        echo "ok    backup: the bucket answers, the newest copy of $PGDATABASE is $((age / 3600)) h old"
+        exit 0
+        ;;
     schedule) ;;
     *)
-        die "unknown command '$command': schedule, once, list or restore"
+        die "unknown command '$command': schedule, once, list, restore or check"
         ;;
 esac
 
 require_settings
 safe_name "$PGDATABASE"
+require_encryption
 
 # What is already in the bucket is where the schedule starts from: a container that
 # is restarted does not make a copy each time, and one that was away for long makes

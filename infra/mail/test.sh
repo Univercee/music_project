@@ -47,7 +47,7 @@ until_is() {
     done
     echo "ok    $1"
 }
-deferred() { client metrics | sed -n 's/^fml_mail_queue_messages{queue="deferred"} //p'; }
+deferred() { client metrics | sed -n 's/^easymusic_mail_queue_messages{queue="deferred"} //p'; }
 
 trap 'compose down --volumes --remove-orphans > /dev/null 2>&1' EXIT
 compose down --volumes --remove-orphans > /dev/null 2>&1 || true
@@ -56,9 +56,9 @@ compose up -d --wait --quiet-pull > /dev/null 2>&1
 compose exec -T client pip install --quiet --disable-pip-version-check dkimpy > /dev/null 2>&1
 
 # --- a message of the domain goes out, signed
-check "a message from the domain is taken" "$(client send noreply@fml.test anna@example.com)" "sent"
+check "a message from the domain is taken" "$(client send noreply@easymusic.test anna@example.com)" "sent"
 until_is "and handed to the next hop" "client count" "1"
-record="$(mail dns | sed -n 's/.*_domainkey\.fml\.test\. *TXT *"\(.*\)"$/\1/p')"
+record="$(mail dns | sed -n 's/.*_domainkey\.easymusic\.test\. *TXT *"\(.*\)"$/\1/p')"
 check "the container prints the DKIM record for DNS" "$(echo "$record" | cut -c 1-17)" "v=DKIM1; k=rsa; p"
 check "it is signed, and the signature checks against that record" "$(client verify "$record")" "valid"
 check "the record has the key in one piece" "$(echo "$record" | grep -c ' p=[A-Za-z0-9+/=]*$')" "1"
@@ -68,20 +68,22 @@ check "SPF names the server's address" "$(mail dns | grep -c '"v=spf1 ip4:203.0.
 check "a message from another domain is refused" \
     "$(client send somebody@example.org anna@example.com | cut -d ' ' -f 1)" "refused"
 check "a message from outside the stack's network is refused" \
-    "$(compose exec -T outsider python3 /test/client.py send noreply@fml.test anna@example.com | cut -d ' ' -f 1)" \
+    "$(compose exec -T outsider python3 /test/client.py send noreply@easymusic.test anna@example.com | cut -d ' ' -f 1)" \
     "refused"
 check "and neither went anywhere" "$(client count)" "1"
 
 # --- what monitoring reads
 check "there is a key to sign with" \
-    "$(client metrics | grep -c '^fml_mail_dkim_key_present 1$')" "1"
+    "$(client metrics | grep -c '^easymusic_mail_dkim_key_present 1$')" "1"
 check "nothing waits" "$(deferred)" "0"
+check "the check after a deployment is ok" "$(mail check | cut -c 1-2)" "ok"
 
 # --- a next hop that is away: the message waits, and goes when it is back
 compose stop mailpit > /dev/null 2>&1
 check "a message is taken while the next hop is away" \
-    "$(client send noreply@fml.test boris@example.com)" "sent"
+    "$(client send noreply@easymusic.test boris@example.com)" "sent"
 until_is "it waits in the queue, and monitoring sees it" "deferred" "1"
+check "the check warns that mail waits, and fails nothing" "$(mail check | cut -c 1-4)" "warn"
 compose start mailpit > /dev/null 2>&1
 compose exec -T mail postqueue -f
 until_is "it goes as soon as the hop is back" "client count" "1"

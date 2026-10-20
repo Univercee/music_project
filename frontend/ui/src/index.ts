@@ -2,8 +2,8 @@
  * The kit's public surface. An application imports components from here and the
  * styles once, at its root:
  *
- *   import '@fml/ui/styles.css';
- *   import { Button } from '@fml/ui';
+ *   import '@easymusic/ui/styles.css';
+ *   import { Button } from '@easymusic/ui';
  */
 export * from './components/Alert';
 export * from './components/BottomTabBar';

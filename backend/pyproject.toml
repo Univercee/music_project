@@ -1,6 +1,6 @@
 [project]
-name = "fml-backend"
-version = "0.20.1"
+name = "easymusic-backend"
+version = "0.21.0"
 description = "EasyMusic: solfeggio learning platform API"
 requires-python = ">=3.13"
 dependencies = [
@@ -59,7 +59,7 @@ asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
 testpaths = ["tests"]
 pythonpath = ["."]
-markers = ["db: test needs a PostgreSQL database (FML_TEST_DATABASE_URL)"]
+markers = ["db: test needs a PostgreSQL database (APP_TEST_DATABASE_URL)"]
 
 # Module boundaries, checked in CI with `lint-imports`.
 [tool.importlinter]

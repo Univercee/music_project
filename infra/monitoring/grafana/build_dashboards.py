@@ -69,7 +69,7 @@ write("provisioning/dashboards/dashboards.yml", """# Dashboards are files of the
 apiVersion: 1
 
 providers:
-  - name: fml
+  - name: easymusic
     folder: EasyMusic
     type: file
     disableDeletion: true
@@ -98,7 +98,7 @@ class Board:
             "annotations": {"list": []},
             "links": [
                 {"title": other, "type": "link", "url": f"/d/{other_uid}", "keepTime": True, "icon": "dashboard"}
-                for other_uid, other in (("fml-application", "Application"), ("fml-infrastructure", "Infrastructure"), ("fml-logs", "Logs"))
+                for other_uid, other in (("easymusic-application", "Application"), ("easymusic-infrastructure", "Infrastructure"), ("easymusic-logs", "Logs"))
                 if other_uid != uid
             ],
             "panels": [],
@@ -183,14 +183,14 @@ class Board:
 OK_BAD = [(None, "green"), (0.01, "yellow"), (0.05, "red")]
 
 # ---------------------------------------------------------------------- application
-app = Board("fml-application", "Application", "Requests, errors and latency of the backend, and what people do in the application.", ["application"])
+app = Board("easymusic-application", "Application", "Requests, errors and latency of the backend, and what people do in the application.", ["application"])
 app.row("Now")
 app.stat("Replicas up", 'count(up{job="backend"} == 1)', description="Backend replicas that answer Prometheus.", thresholds=[(None, "red"), (1, "green")])
-app.stat("Requests / s", "fml:http_requests:rate5m", unit="reqps")
-app.stat("Errors", "fml:http_errors:ratio5m", unit="percentunit", description="Share of requests that ended with a server error (5xx), over five minutes.", thresholds=OK_BAD)
-app.stat("Latency p95", "fml:http_latency:p95_5m", unit="s", description="95% of requests are answered within this time.", thresholds=[(None, "green"), (0.5, "yellow"), (1, "red")])
-app.stat("In progress", "sum(fml_http_requests_in_progress)", description="Requests being served right now, over every replica.")
-app.stat("Release", 'max by (version) (fml_build_info)', description="The version every replica reports.", name="{{version}}")
+app.stat("Requests / s", "easymusic:http_requests:rate5m", unit="reqps")
+app.stat("Errors", "easymusic:http_errors:ratio5m", unit="percentunit", description="Share of requests that ended with a server error (5xx), over five minutes.", thresholds=OK_BAD)
+app.stat("Latency p95", "easymusic:http_latency:p95_5m", unit="s", description="95% of requests are answered within this time.", thresholds=[(None, "green"), (0.5, "yellow"), (1, "red")])
+app.stat("In progress", "sum(easymusic_http_requests_in_progress)", description="Requests being served right now, over every replica.")
+app.stat("Release", 'max by (version) (easymusic_build_info)', description="The version every replica reports.", name="{{version}}")
 
 app.row("Requests")
 app.series("Requests by status", [(f'sum by (status) (rate(http_requests_total{{job="backend"}}[{RATE}]))', "{{status}}")], unit="reqps", stack=True)
@@ -205,35 +205,36 @@ app.series("Server errors by route", [(f'sum by (method, route) (rate(http_reque
 app.series("Requests by replica", [(f'sum by (instance) (rate(http_requests_total{{job="backend"}}[{RATE}]))', "{{instance}}")], unit="reqps", description="The gateway spreads requests evenly; a replica far from the others is worth a look.")
 
 app.row("People")
-app.series("Sign-ins by result", [(f'sum by (result) (increase(fml_auth_logins_total[{RATE}]))', "{{result}}")], stack=True, width=8)
+app.series("Sign-ins by result", [(f'sum by (result) (increase(easymusic_auth_logins_total[{RATE}]))', "{{result}}")], stack=True, width=8)
 app.series("Registrations and guests", [
-    (f'sum by (role) (increase(fml_auth_registrations_total[{RATE}]))', "{{role}}"),
-    (f'sum(increase(fml_auth_registrations_expired_total[{RATE}]))', "never finished, removed"),
-    (f'sum by (event) (increase(fml_auth_guests_total[{RATE}]))', "guests {{event}}"),
+    (f'sum by (role) (increase(easymusic_auth_registrations_total[{RATE}]))', "{{role}}"),
+    (f'sum(increase(easymusic_auth_registrations_expired_total[{RATE}]))', "never finished, removed"),
+    (f'sum by (event) (increase(easymusic_auth_guests_total[{RATE}]))', "guests {{event}}"),
 ], width=8, description="Asked for, by role; and those forgotten because the mailed link expired unopened. Guests try public lessons without an account: created, merged into the account they signed in to, removed after going unused.")
-app.series("Practice and tests finished", [(f'sum by (kind, passed) (increase(fml_attempts_finished_total[{RATE}]))', "{{kind}} passed={{passed}}")], stack=True, width=8)
+app.series("Practice and tests finished", [(f'sum by (kind, passed) (increase(easymusic_attempts_finished_total[{RATE}]))', "{{kind}} passed={{passed}}")], stack=True, width=8)
+app.series("Accounts changed by their managers", [(f'sum by (action) (increase(easymusic_auth_account_changes_total[{RATE}]))', "{{action}}")], stack=True, width=24, description="Accounts created, roles and permissions changed, accounts switched off or removed, new passwords asked for, through the panel at admin. Each is in the journal there, with who did it. Rare: a burst of them is worth a look at the journal.")
 
 app.row("Inside")
-app.series("Mail", [(f'sum by (result) (increase(fml_mail_sent_total[{RATE}]))', "{{result}}")], width=8, description="Nobody signs in without the confirmation mail: 'failed' must stay at zero.")
+app.series("Mail", [(f'sum by (result) (increase(easymusic_mail_sent_total[{RATE}]))', "{{result}}")], width=8, description="Nobody signs in without the confirmation mail: 'failed' must stay at zero.")
 app.series("Feedback and the team's chat", [
-    (f'sum by (kind) (increase(fml_feedback_total[{RATE}]))', "written: {{kind}}"),
-    (f'sum by (result) (increase(fml_notifications_total[{RATE}]))', "to the chat: {{result}}"),
+    (f'sum by (kind) (increase(easymusic_feedback_total[{RATE}]))', "written: {{kind}}"),
+    (f'sum by (result) (increase(easymusic_notifications_total[{RATE}]))', "to the chat: {{result}}"),
 ], width=8, description="What people wrote through the form in the foot of the page, and its copies to the team's Telegram chat. A message whose copy 'failed' is in the inbox at admin. all the same.")
-app.series("Database pool", [('sum by (state) (fml_db_pool_connections)', "{{state}}")], width=8, stack=True, description="Connections of every replica's pool. 'overflow' in use for long means the pool is too small.")
+app.series("Database pool", [('sum by (state) (easymusic_db_pool_connections)', "{{state}}")], width=8, stack=True, description="Connections of every replica's pool. 'overflow' in use for long means the pool is too small.")
 app.series("Content cache", [
-    (f'sum(rate(fml_content_cache_events_total{{event="hit"}}[{RATE}])) / sum(rate(fml_content_cache_events_total[{RATE}]))', "hit ratio"),
+    (f'sum(rate(easymusic_content_cache_events_total{{event="hit"}}[{RATE}])) / sum(rate(easymusic_content_cache_events_total[{RATE}]))', "hit ratio"),
 ], unit="percentunit", width=8)
 app.series("Checking of drafts", [
-    (f'histogram_quantile(0.95, sum by (le) (rate(fml_authoring_validation_seconds_bucket[{RATE}])))', "p95 time"),
+    (f'histogram_quantile(0.95, sum by (le) (rate(easymusic_authoring_validation_seconds_bucket[{RATE}])))', "p95 time"),
 ], unit="s", width=12, description="How long a teacher waits for a saved draft to be checked.")
-app.series("Drafts waiting to be checked", [("sum(fml_authoring_validations_waiting)", "waiting")], width=12)
+app.series("Drafts waiting to be checked", [("sum(easymusic_authoring_validations_waiting)", "waiting")], width=12)
 
 app.row("Errors in the log")
 app.logs("Backend errors", '{service="backend", level="ERROR"}', description="Every line leads to its whole request (the 'request' link in its details).")
 app.save("application")
 
 # ------------------------------------------------------------------- infrastructure
-infra = Board("fml-infrastructure", "Infrastructure", "PostgreSQL, the gateway, the containers and the server, and monitoring itself.", ["infrastructure"])
+infra = Board("easymusic-infrastructure", "Infrastructure", "PostgreSQL, the gateway, the containers and the server, and monitoring itself.", ["infrastructure"])
 infra.row("Now")
 infra.stat("PostgreSQL", "pg_up", thresholds=[(None, "red"), (1, "green")], description="1: the database answers.")
 infra.stat("Gateway", "nginx_up", thresholds=[(None, "red"), (1, "green")], description="1: the gateway answers.")
@@ -255,10 +256,10 @@ infra.series("Rows", [
 infra.series("Database size", [('pg_database_size_bytes{datname!~"template.*|postgres"}', "{{datname}}")], unit="bytes")
 
 infra.row("Copies of the database (docker-compose.backup.yml)")
-infra.stat("Newest copy", "time() - max(fml_backup_last_success_timestamp_seconds)", unit="s", width=6, thresholds=[(None, "green"), (129600, "yellow"), (172800, "red")], description="How long ago the newest copy in the bucket was made.")
-infra.stat("Latest attempt", "min(fml_backup_last_status)", width=6, thresholds=[(None, "red"), (1, "green")], description="1: the latest attempt to copy every database succeeded.")
-infra.series("Size of a copy", [("fml_backup_last_size_bytes", "{{database}}")], unit="bytes", width=6)
-infra.series("Time a copy takes", [("fml_backup_last_duration_seconds", "{{database}}")], unit="s", width=6)
+infra.stat("Newest copy", "time() - max(easymusic_backup_last_success_timestamp_seconds)", unit="s", width=6, thresholds=[(None, "green"), (129600, "yellow"), (172800, "red")], description="How long ago the newest copy in the bucket was made.")
+infra.stat("Latest attempt", "min(easymusic_backup_last_status)", width=6, thresholds=[(None, "red"), (1, "green")], description="1: the latest attempt to copy every database succeeded.")
+infra.series("Size of a copy", [("easymusic_backup_last_size_bytes", "{{database}}")], unit="bytes", width=6)
+infra.series("Time a copy takes", [("easymusic_backup_last_duration_seconds", "{{database}}")], unit="s", width=6)
 
 infra.row("Gateway")
 infra.series("Connections", [("nginx_connections_active", "active"), ("nginx_connections_waiting", "idle keep-alive")])
@@ -276,7 +277,7 @@ infra.series("Log lines received", [(f'sum by (service) (rate(loki_distributor_l
 infra.save("infrastructure")
 
 # ------------------------------------------------------------------------------ logs
-logs = Board("fml-logs", "Logs", "The logs of every container, searched by service, level, text and request.", ["logs"])
+logs = Board("easymusic-logs", "Logs", "The logs of every container, searched by service, level, text and request.", ["logs"])
 logs.variable("service", "Service", kind="query", source=LOKI, query="label_values(service)", multi=True)
 logs.variable("level", "Level", kind="custom", query="DEBUG,INFO,WARNING,ERROR,CRITICAL", multi=True)
 logs.variable("search", "Text or request id", kind="textbox")

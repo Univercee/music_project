@@ -608,7 +608,14 @@
     "defaultLocale": "en",
     "unlock": "sequential",
     "topics": [
-      "notation-basics"
+      "notation-basics",
+      "clefs-and-registers",
+      "accidentals",
+      "meter-and-rhythm",
+      "major-scale",
+      "minor-scale",
+      "simple-intervals",
+      "triads"
     ]
   },
   "topic": {

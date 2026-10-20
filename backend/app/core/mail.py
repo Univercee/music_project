@@ -66,14 +66,40 @@ class SmtpMailer:
         message.set_content(mail.text)
         return message
 
-    def _deliver(self, mail: Mail) -> None:
-        message = self.message(mail)
-        with smtplib.SMTP(self._host, self._port, timeout=self._timeout) as server:
+    def _connect(self) -> smtplib.SMTP:
+        server = smtplib.SMTP(self._host, self._port, timeout=self._timeout)
+        try:
             if self._starttls:
                 server.starttls(context=ssl.create_default_context())
             if self._username:
                 server.login(self._username, self._password)
+        except BaseException:
+            server.close()
+            raise
+        return server
+
+    def _deliver(self, mail: Mail) -> None:
+        message = self.message(mail)
+        with self._connect() as server:
             server.send_message(message)
+
+    def _verify(self) -> None:
+        with self._connect() as server:
+            server.ehlo_or_helo_if_needed()
+            code, answer = server.noop()
+            if code != 250:
+                raise smtplib.SMTPResponseException(code, answer)
+
+    async def verify(self) -> None:
+        """Whether the server would take mail: it is reached, the connection is encrypted
+        and the account signed in as for sending, and the server answers; nothing is sent.
+        Raises MailError."""
+        try:
+            await asyncio.to_thread(self._verify)
+        except (OSError, smtplib.SMTPException) as exc:
+            raise MailError(
+                f"the mail server {self._host}:{self._port} does not answer: {exc}"
+            ) from exc
 
     async def send(self, mail: Mail) -> None:
         try:
@@ -91,7 +117,7 @@ class LogMailer:
 
     async def send(self, mail: Mail) -> None:
         logger.warning(
-            "no SMTP server configured (FML_SMTP_HOST); mail to %s not sent:\n%s\n\n%s",
+            "no SMTP server configured (APP_SMTP_HOST); mail to %s not sent:\n%s\n\n%s",
             mail.to,
             mail.subject,
             mail.text,

@@ -105,7 +105,7 @@ async def test_the_password_is_chosen_after_opening_the_mailed_link(
     session = confirmed.json()["session"]
     assert session["user"]["email"] == "anna@example.com"
     cookie = confirmed.headers["set-cookie"].lower()
-    assert "fml_refresh=" in cookie and "httponly" in cookie and "samesite=strict" in cookie
+    assert "easymusic_refresh=" in cookie and "httponly" in cookie and "samesite=strict" in cookie
     headers = {"Authorization": f"Bearer {session['accessToken']}"}
     assert (await me(client, headers))["role"] == "student"
     assert (await client.post(f"{API}/auth/refresh")).status_code == 200
@@ -723,7 +723,7 @@ async def test_removed_registrations_are_counted(
     client: httpx.AsyncClient, app: FastAPI, settings: Settings, mailer: MemoryMailer
 ) -> None:
     def removed() -> float:
-        value = REGISTRY.get_sample_value("fml_auth_registrations_expired_total")
+        value = REGISTRY.get_sample_value("easymusic_auth_registrations_expired_total")
         return value or 0.0
 
     before = removed()
@@ -784,6 +784,8 @@ async def test_the_root_is_created_at_first_start(client: httpx.AsyncClient, roo
         "moderation.users.decide",
         "moderation.content.decide",
         "help.edit",
+        "accounts.manage",
+        "tools.database",
     ]
 
 
@@ -847,7 +849,7 @@ async def test_an_installation_without_a_root_does_not_start_unconfigured(
         await connection.execute(text("DELETE FROM courses"))
         await connection.execute(text("DELETE FROM users"))
     unconfigured = settings.model_copy(update={"root_email": "", "root_password": ""})
-    with pytest.raises(BootstrapError, match="FML_ROOT_EMAIL"):
+    with pytest.raises(BootstrapError, match="APP_ROOT_EMAIL"):
         await ensure_accounts(database.session_factory, unconfigured, mailer)
 
 
@@ -933,7 +935,7 @@ async def test_without_credentials_the_official_account_cannot_be_used(
     ] == str(OFFICIAL_USER_ID)
 
 
-# ------------------------------------------------------ what root manages, and only root
+# ------------------------------------------------- what root manages, and whom it lets
 
 
 async def test_only_root_manages_permissions(
@@ -960,20 +962,19 @@ async def test_only_root_manages_permissions(
     assert (await me(client, auth))["role"] == "admin"
 
 
-async def test_nobody_changes_a_role_through_the_application(
+async def test_a_role_is_changed_by_root_not_by_the_account_itself(
     client: httpx.AsyncClient, root: Headers, auth: Headers
 ) -> None:
-    """Not root either: a role is chosen at registration, and after that it is set
-    from the server (scripts/roles.py), by whoever operates the installation."""
+    """Through the application roles are changed by the managers of the accounts
+    (tests/api/test_account_management.py); the account itself changes nothing."""
     learner = await account(client, root, LEARNER_EMAIL)
-    for path, body in (("role", {"role": "admin"}), ("roles", {"roles": ["admin"]})):
-        for who in (root, auth):
-            gone = await client.put(
-                f"{API}/access/users/{learner['id']}/{path}", headers=who, json=body
-            )
-            assert gone.status_code in (404, 405), path
-    assert (await account(client, root, LEARNER_EMAIL))["role"] == "student"
+    url = f"{API}/access/users/{learner['id']}/role"
+    refused = await client.put(url, headers=auth, json={"role": "admin"})
+    assert refused.status_code == 403
     assert (await me(client, auth))["role"] == "student"
+    changed = await client.put(url, headers=root, json={"role": "teacher"})
+    assert changed.status_code == 200, changed.text
+    assert (await me(client, auth))["role"] == "teacher"
 
 
 async def test_a_new_role_replaces_the_old_one(
@@ -1000,11 +1001,11 @@ async def test_root_decides_what_each_admin_may_do(
     learner = await account(client, root, LEARNER_EMAIL)
     permissions_url = f"{API}/access/users/{learner['id']}/permissions"
 
-    # Permissions are attributes of admins: a student cannot hold any.
+    # Permissions are attributes of admins and developers: a student cannot hold any.
     early = await client.put(
         permissions_url, headers=root, json={"permissions": ["moderation.users.decide"]}
     )
-    assert early.status_code == 409 and early.json()["error"]["code"] == "not_an_admin"
+    assert early.status_code == 409 and early.json()["error"]["code"] == "no_permissions"
 
     await set_role(settings, LEARNER_EMAIL, "admin")
     granted = await client.put(

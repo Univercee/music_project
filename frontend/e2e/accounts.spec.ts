@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test';
 
 import {
   API,
+  authenticatorCode,
+  choose,
   choosePassword,
   confirmationToken,
   MAIL,
@@ -115,7 +117,7 @@ test('a student stays a student: the role is chosen once, at registration', asyn
   await expect(page).toHaveURL(/\/$/);
 });
 
-test('root reads the accounts in a table and decides what an admin may do, not who is one', async ({
+test('root manages the accounts: each change asked again with the password, and kept in the journal', async ({
   page,
   request,
 }) => {
@@ -134,43 +136,67 @@ test('root reads the accounts in a table and decides what an admin may do, not w
   const accounts = page.getByRole('table', { name: 'Accounts' });
   await expect(accounts.getByRole('columnheader')).toHaveText([
     'Account',
-    'E-mail',
     'Role',
     'State',
-    'May decide',
+    'Permissions',
+    'Actions',
   ]);
   const row = accounts.getByRole('row').filter({ hasText: email });
-  await expect(row).toContainText('Student');
-  await expect(row).toContainText('nothing: not an administrator');
-  // A role is read here, not set: there is nothing to choose it with...
-  await expect(page.getByRole('radio')).toHaveCount(0);
-  await expect(row.getByRole('checkbox')).toHaveCount(0);
-  // ...and nothing behind the page either.
-  const root = await signInViaApi(request, ROOT.email, ROOT.password);
-  const asked = await request.put(`${API}/access/users/${(await me()).id}/role`, {
-    headers: root,
-    data: { role: 'admin' },
-  });
-  expect([404, 405]).toContain(asked.status());
-  expect((await me()).role).toBe('student');
+  await expect(row).toContainText('none: the role holds no permissions');
 
-  // Whoever operates the installation makes the account an admin, from the server.
-  setRoleOnServer(email, 'admin');
-  await page.reload();
-  await page.getByLabel('Name or e-mail').fill(email);
-  await expect(row).toContainText('Administrator');
-  expect((await me()).permissions).toEqual([]);
+  // The role is changed here now; the password is asked for first, once for a while.
+  await choose(row.getByLabel(/^Role of/), 'Administrator');
+  const dialog = page.getByRole('alertdialog', { name: 'Confirm it is you' });
+  await dialog.getByLabel('Your password').fill(ROOT.password);
+  await dialog.getByRole('button', { name: 'Confirm' }).click();
+  await expect.poll(async () => (await me()).role).toBe('admin');
 
-  // What the admin may decide is root's to say, and takes effect at once.
+  // What the admin may decide takes effect at once, without asking again.
   await row.getByRole('checkbox', { name: 'Block and unblock users' }).click();
   await expect.poll(async () => (await me()).permissions).toEqual(['moderation.users.decide']);
+  await expect(dialog).toHaveCount(0);
 
-  // Taking the role away, on the server again, takes the permission with it.
+  // Each change is in the journal, with who made it.
+  const journal = page.getByRole('table', { name: 'Journal' });
+  await expect(journal.getByRole('row').filter({ hasText: email }).first()).toContainText(
+    'changed the permissions',
+  );
+  await expect(journal.getByRole('row').filter({ hasText: email }).first()).toContainText(ROOT.email);
+
+  // Over the API, a change without the password again is refused, whoever asks.
+  const root = await signInViaApi(request, ROOT.email, ROOT.password);
+  const bare = await request.put(`${API}/access/users/${(await me()).id}/role`, {
+    headers: root,
+    data: { role: 'student' },
+  });
+  expect(bare.status()).toBe(403);
+  expect((await me()).role).toBe('admin');
+
+  // Taking the role away takes the permission with it, from the server as from here.
   setRoleOnServer(email, 'student');
   expect((await me()).permissions).toEqual([]);
 });
 
-test('nobody but root reaches the accounts, in the app or over the API', async ({
+test('root creates an admin, who chooses the password from the mail', async ({ page }) => {
+  const email = uniqueEmail();
+  await signIn(page, ROOT.email, ROOT.password);
+  await page.getByRole('link', { name: 'Access' }).click();
+  await page.getByLabel('E-mail', { exact: true }).fill(email);
+  await page.getByLabel('Name', { exact: true }).fill('New Admin');
+  await page.getByRole('button', { name: 'Create' }).click();
+  const dialog = page.getByRole('alertdialog', { name: 'Confirm it is you' });
+  await dialog.getByLabel('Your password').fill(ROOT.password);
+  await dialog.getByRole('button', { name: 'Confirm' }).click();
+  await expect(page.getByText(`Created; the mail went to ${email}.`)).toBeVisible();
+  await signOut(page);
+
+  const token = await confirmationToken(page.request, email);
+  await page.goto(`/verify-email?token=${token}`);
+  await choosePassword(page, email, 'a long admin password', `admin-${crypto.randomUUID().slice(0, 8)}`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Moderation' })).toBeVisible();
+});
+
+test('nobody but root, and whom it lets, reaches the accounts, in the app or over the API', async ({
   page,
   request,
 }) => {
@@ -193,5 +219,47 @@ test('nobody but root reaches the accounts, in the app or over the API', async (
     permissions: string[];
   };
   expect(account.role).toBe('root');
-  expect(account.permissions).toHaveLength(3);
+  expect(account.permissions).toHaveLength(5);
+});
+
+test('a forgotten password is chosen anew through the mail', async ({ page, request }) => {
+  const email = uniqueEmail();
+  await registerViaApi(request, email);
+  await page.goto('/login');
+  await page.getByRole('link', { name: 'Forgot the password?' }).click();
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByRole('button', { name: 'Send the link' }).click();
+  await expect(page.getByText(`If ${email} has an account, the link is in its mailbox.`)).toBeVisible();
+
+  const token = await confirmationToken(request, email);
+  await page.goto(`/reset-password?token=${token}`);
+  await page.getByLabel('New password').fill('a brand new password');
+  await page.getByRole('button', { name: 'Save the password' }).click();
+  await expect(page.getByText('The password is changed. Sign in with it.')).toBeVisible();
+  await signIn(page, email, 'a brand new password');
+});
+
+test('with a second factor, the password alone does not sign in', async ({ page, request }) => {
+  const email = uniqueEmail();
+  await registerViaApi(request, email);
+  setRoleOnServer(email, 'developer');
+  await signIn(page, email);
+  await openSettings(page);
+  await page.getByRole('button', { name: 'Set it up' }).click();
+  const secret = (await page.getByText(/^[A-Z2-7]{32}$/).textContent())!;
+  await page.getByLabel('Code from the app').fill(authenticatorCode(secret));
+  await page.getByRole('button', { name: 'Confirm and switch on' }).click();
+  await expect(page.getByText('The second factor is on.')).toBeVisible();
+  const recovery = (await page.getByRole('listitem').allTextContents()).filter((text) => /^\w{4}-\w{4}$/.test(text));
+  expect(recovery).toHaveLength(10);
+  await signOut(page);
+
+  await page.goto('/login');
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  // The code of the next period: the one shown a moment ago was used to switch it on.
+  await page.getByLabel('Code from the app').fill(authenticatorCode(secret, 1));
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Tools' })).toBeVisible();
 });

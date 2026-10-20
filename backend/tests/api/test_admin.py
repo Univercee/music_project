@@ -523,12 +523,14 @@ async def test_lessons_and_topics_can_be_reordered_but_not_dropped(
     draft = await new_document(client, author, "topic", "harmony")
     await save(client, author, "topics", "", {"topic": draft})
     document = await opened(client, author, "course", "")
-    assert document["course"]["topics"] == [TOPIC, "harmony"]
-    document["course"]["topics"] = ["harmony", TOPIC]
+    topics = document["course"]["topics"]
+    assert topics[0] == TOPIC and topics[-1] == "harmony"
+    reordered = ["harmony", *topics[:-1]]
+    document["course"]["topics"] = reordered
     document["course"]["title"]["$t"]["en"] = "Solfeggio from scratch"
     assert (await save(client, author, "course", "", document)).status_code == 200
     tree = (await client.get(EDITOR, headers=author)).json()
-    assert [topic["id"] for topic in tree["topics"]] == ["harmony", TOPIC]
+    assert [topic["id"] for topic in tree["topics"]] == reordered
     assert (await course(client))["title"] == "Solfeggio from scratch"
 
     for change in ({"topics": [TOPIC]}, {"locales": ["en"]}, {"defaultLocale": "ru"}, {"id": "x"}):

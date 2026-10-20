@@ -1,0 +1,34 @@
+{
+  "$schema": "../../../../schemas/topic.schema.json",
+  "id": "melodic-dictation",
+  "title": "title",
+  "description": "description",
+  "retired": true,
+  "check": {
+    "passScore": 0.7,
+    "feedback": "immediate",
+    "shuffle": true,
+    "items": [
+      {
+        "generator": {
+          "type": "melodic-dictation",
+          "count": 3,
+          "params": {
+            "key": "C",
+            "measures": 1,
+            "range": [
+              "C4",
+              "G4"
+            ],
+            "maxLeap": 1
+          }
+        }
+      }
+    ]
+  },
+  "lessons": [
+    "stepwise-melodies",
+    "leaps-and-thirds",
+    "minor-and-rhythm"
+  ]
+}

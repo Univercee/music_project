@@ -6,6 +6,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AccountsPanel } from '@/features/access-control/AccountsPanel';
+import { forgetConfirmation } from '@/features/access-control/confirmation';
 import { AuthForm } from '@/features/auth/AuthForm';
 import { RequireRole } from '@/features/auth/RequireAuth';
 import { LessonPlayer } from '@/features/lesson-player/LessonPlayer';
@@ -33,6 +34,8 @@ const account = (role: Role, overrides: Partial<UserOut> = {}): UserOut => ({
   role,
   permissions: [],
   settings: {},
+  secondFactor: false,
+  secondFactorRequired: false,
   ...overrides,
 });
 
@@ -649,6 +652,7 @@ describe('managing accounts', () => {
     emailVerified: true,
     disabled: false,
     blocked: false,
+    secondFactor: false,
     ...overrides,
   });
   const anna = row({ id: 'anna', email: 'anna@example.com', displayName: 'Anna' });
@@ -667,10 +671,14 @@ describe('managing accounts', () => {
     role: 'root',
     permissions: ALL,
   });
+  const confirmed = { token: 'confirmed-token', expiresIn: 300 };
+
+  afterEach(() => forgetConfirmation());
 
   function open(routes: Record<string, unknown> = {}) {
     const calls = serve({
       'GET /access/users': { items: [anna, boris, root], nextCursor: null },
+      'POST /auth/confirm': confirmed,
       ...routes,
     });
     render(
@@ -684,63 +692,68 @@ describe('managing accounts', () => {
   const rowOf = async (name: string) =>
     within((await screen.findByRole('rowheader', { name: new RegExp(name) })).closest('tr')!);
 
+  /** The dialog asks for the password before the change goes. */
+  const confirmWith = async (user: ReturnType<typeof userEvent.setup>, password = 'my password') => {
+    const dialog = within(await screen.findByRole('alertdialog', { name: 'Confirm it is you' }));
+    await user.type(dialog.getByLabelText('Your password'), password);
+    await user.click(dialog.getByRole('button', { name: 'Confirm' }));
+  };
+
   it('lists every account in a table, with its role and its state', async () => {
     open();
     const table = within(await screen.findByRole('table', { name: 'Accounts' }));
     expect(table.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
       'Account',
-      'E-mail',
       'Role',
       'State',
-      'May decide',
+      'Permissions',
+      'Actions',
     ]);
     expect(table.getAllByRole('rowheader')).toHaveLength(3);
     const annaRow = await rowOf('Anna');
-    expect(annaRow.getByText('@x-account')).toBeVisible();
     expect(annaRow.getByText('anna@example.com')).toBeVisible();
-    expect(annaRow.getByText('Student')).toBeVisible();
     expect(annaRow.getByText('active')).toBeVisible();
     const borisRow = await rowOf('Boris');
-    expect(borisRow.getByText('Administrator')).toBeVisible();
     expect(borisRow.getByText('e-mail not confirmed')).toBeVisible();
   });
 
-  it('shows a role and offers no way to change it', async () => {
-    const { calls } = open();
-    await rowOf('Anna');
-    // Chosen at registration; nobody sets it through the application, root included.
-    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
-    expect(within(screen.getByRole('table')).queryByRole('combobox')).not.toBeInTheDocument();
-    expect(calls.some((call) => call.key.includes('/role'))).toBe(false);
-  });
-
-  it('offers permissions for admins only', async () => {
-    const { calls, user } = open({ 'PUT /access/users/boris/permissions': boris });
+  it('changes a role after the password is typed again, and only then', async () => {
+    const { calls, user } = open({ 'PUT /access/users/anna/role': { ...anna, role: 'teacher' } });
     const annaRow = await rowOf('Anna');
-    expect(annaRow.queryByRole('checkbox')).not.toBeInTheDocument();
-    expect(annaRow.getByText('nothing: not an administrator')).toBeVisible();
-
-    const borisRow = await rowOf('Boris');
-    expect(borisRow.getByRole('group', { name: 'What Boris may decide' })).toBeVisible();
-    expect(borisRow.getByRole('checkbox', { name: 'Edit the documentation' })).toBeChecked();
-    await user.click(borisRow.getByRole('checkbox', { name: 'Block and unblock users' }));
+    await choose(user, annaRow.getByLabelText('Role of Anna'), 'Teacher');
+    expect(calls.some((call) => call.key.includes('/role'))).toBe(false);
+    await confirmWith(user);
     await waitFor(() =>
       expect(calls).toContainEqual({
-        key: 'PUT /access/users/boris/permissions',
-        body: { permissions: ['help.edit', 'moderation.users.decide'] },
+        key: 'PUT /access/users/anna/role',
+        body: { role: 'teacher' },
+        confirm: 'confirmed-token',
       }),
     );
+    expect(calls).toContainEqual({ key: 'POST /auth/confirm', body: { password: 'my password', code: null } });
   });
 
-  it('shows a permission as given at once, before the server has answered', async () => {
-    const { user } = open({
-      'PUT /access/users/boris/permissions': () => new Promise(() => undefined),
+  it('asks once for several changes in a row', async () => {
+    const { calls, user } = open({
+      'PUT /access/users/anna/role': anna,
+      'POST /access/users/anna/disable': { ...anna, disabled: true },
     });
-    const borisRow = await rowOf('Boris');
-    await user.click(borisRow.getByRole('checkbox', { name: 'Block and unblock users' }));
+    const annaRow = await rowOf('Anna');
+    await choose(user, annaRow.getByLabelText('Role of Anna'), 'Teacher');
+    await confirmWith(user);
+    await user.click(annaRow.getByRole('button', { name: 'Switch off' }));
     await waitFor(() =>
-      expect(borisRow.getByRole('checkbox', { name: 'Block and unblock users' })).toBeChecked(),
+      expect(calls).toContainEqual({ key: 'POST /access/users/anna/disable', body: null, confirm: 'confirmed-token' }),
     );
+    expect(calls.filter((call) => call.key === 'POST /auth/confirm')).toHaveLength(1);
+  });
+
+  it('says what is wrong with the password, and changes nothing', async () => {
+    const { calls, user } = open({ 'POST /auth/confirm': refuse(403, 'wrong_password') });
+    await user.click((await rowOf('Anna')).getByRole('button', { name: 'Switch off' }));
+    await confirmWith(user, 'not it');
+    expect(await screen.findByText('The password is wrong.')).toBeVisible();
+    expect(calls.some((call) => call.key.includes('/disable'))).toBe(false);
   });
 
   it('shows the root account as it is, with nothing to change', async () => {
@@ -748,11 +761,28 @@ describe('managing accounts', () => {
     const rootRow = await rowOf('Root');
     expect(rootRow.getByText(/this is the root account/)).toBeVisible();
     expect(rootRow.queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(rootRow.queryByRole('button')).not.toBeInTheDocument();
+    expect(rootRow.queryByLabelText(/Role of/)).not.toBeInTheDocument();
   });
 
-  it('says so when no account matches', async () => {
-    open({ 'GET /access/users': { items: [], nextCursor: null } });
-    expect(await screen.findByRole('cell', { name: 'No accounts match.' })).toBeVisible();
+  it('offers the permissions each role can hold', async () => {
+    const { calls, user } = open({ 'PUT /access/users/boris/permissions': boris });
+    const annaRow = await rowOf('Anna');
+    expect(annaRow.queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(annaRow.getByText('none: the role holds no permissions')).toBeVisible();
+
+    const borisRow = await rowOf('Boris');
+    expect(borisRow.getByRole('checkbox', { name: 'Edit the documentation' })).toBeChecked();
+    expect(borisRow.getByRole('checkbox', { name: /Manage the accounts/ })).toBeEnabled();
+    await user.click(borisRow.getByRole('checkbox', { name: 'Block and unblock users' }));
+    await confirmWith(user);
+    await waitFor(() =>
+      expect(calls).toContainEqual({
+        key: 'PUT /access/users/boris/permissions',
+        body: { permissions: ['help.edit', 'moderation.users.decide'] },
+        confirm: 'confirmed-token',
+      }),
+    );
   });
 
   it('reports a refusal and takes the change back', async () => {
@@ -762,17 +792,55 @@ describe('managing accounts', () => {
     await user.click(
       (await rowOf('Boris')).getByRole('checkbox', { name: 'Block and unblock users' }),
     );
+    await confirmWith(user);
     expect(await screen.findByText('Only the root account can do this.')).toBeVisible();
     expect(
       (await rowOf('Boris')).getByRole('checkbox', { name: 'Block and unblock users' }),
     ).not.toBeChecked();
   });
 
+  it('asks before a new password and before removing, and removes admins and developers only', async () => {
+    const { calls, user } = open({ 'DELETE /access/users/boris': null });
+    expect((await rowOf('Anna')).queryByRole('button', { name: 'Remove' })).not.toBeInTheDocument();
+    await user.click((await rowOf('Boris')).getByRole('button', { name: 'Remove' }));
+    await user.click(
+      within(await screen.findByRole('alertdialog', { name: 'Remove the account of Boris?' })).getByRole(
+        'button',
+        { name: 'Remove' },
+      ),
+    );
+    await confirmWith(user);
+    await waitFor(() =>
+      expect(calls).toContainEqual({ key: 'DELETE /access/users/boris', body: null, confirm: 'confirmed-token' }),
+    );
+  });
+
+  it('creates an account whose owner chooses the password from the mail', async () => {
+    const { calls, user } = open({
+      'POST /access/users': row({ id: 'new', email: 'new@example.com', role: 'admin' }),
+    });
+    await user.type(await screen.findByLabelText('E-mail'), 'new@example.com');
+    await user.type(screen.getByLabelText('Name'), 'New');
+    await user.click(screen.getByRole('button', { name: 'Create' }));
+    await confirmWith(user);
+    expect(await screen.findByText('Created; the mail went to new@example.com.')).toBeVisible();
+    expect(calls).toContainEqual({
+      key: 'POST /access/users',
+      body: { email: 'new@example.com', displayName: 'New', role: 'admin', locale: 'en' },
+      confirm: 'confirmed-token',
+    });
+  });
+
+  it('says so when no account matches', async () => {
+    open({ 'GET /access/users': { items: [], nextCursor: null } });
+    expect(await screen.findByRole('cell', { name: 'No accounts match.' })).toBeVisible();
+  });
+
   it('searches and filters on the server', async () => {
     const { calls, user } = open();
     await rowOf('Anna');
     await user.type(screen.getByLabelText('Name or e-mail'), 'bo');
-    await choose(user, screen.getByLabelText('Role'), 'Administrator');
+    await choose(user, screen.getAllByLabelText('Role').at(-1)!, 'Administrator');
     await waitFor(() => expect(calls.at(-1)!.key).toBe('GET /access/users?q=bo&role=admin'));
   });
 });

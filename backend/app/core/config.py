@@ -1,4 +1,4 @@
-"""Application settings, read from environment variables with the FML_ prefix."""
+"""Application settings, read from environment variables with the APP_ prefix."""
 
 from __future__ import annotations
 
@@ -7,24 +7,32 @@ from pathlib import Path
 from typing import Self
 from urllib.parse import urlsplit, urlunsplit
 
-from pydantic import model_validator
+from pydantic import AliasChoices, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _DEV_SECRET = "dev-only-change-me"
+_DEV_SECOND_FACTOR_KEY = "dev-only-second-factor-key"
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="FML_", env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_prefix="APP_", env_file=".env", extra="ignore")
 
     environment: str = "development"
     log_level: str = "INFO"
 
-    database_url: str = "postgresql+asyncpg://fml:fml@localhost:5432/fml"
+    database_url: str = "postgresql+asyncpg://easymusic:easymusic@localhost:5432/easymusic"
     # Per worker process. Total connections = replicas * workers * (pool_size + max_overflow).
     db_pool_size: int = 5
     db_max_overflow: int = 5
 
     secret_key: str = _DEV_SECRET
+    # Seals the secrets of second factors (auth/second_factor.py). A key of its own, not
+    # secret_key: that one may be replaced at any time, this one only by everybody
+    # setting their factor up again.
+    second_factor_key: str = _DEV_SECOND_FACTOR_KEY
+    # Whether root, admins and developers must have a second factor before they may do
+    # anything but set one up. Off on a developer's machine (docker-compose.yml).
+    require_second_factor: bool = True
     access_token_ttl_minutes: int = 15
     refresh_token_ttl_days: int = 30
     cookie_secure: bool = False
@@ -35,7 +43,8 @@ class Settings(BaseSettings):
     # Changing these later does not touch an existing root.
     # The name of the product: in mails, in the API's title, and the name of the account
     # that authors the official course. The interface gets the same value at build time.
-    app_name: str = "EasyMusic"
+    # APP_NAME, not APP_APP_NAME.
+    app_name: str = Field("EasyMusic", validation_alias=AliasChoices("APP_NAME", "app_name"))
 
     # Where failures of the application are reported (a DSN of GlitchTip or Sentry).
     # Empty: nowhere. See core/error_reporting.py for what a report carries.
@@ -101,7 +110,9 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def _no_dev_secret_in_production(self) -> Self:
         if self.environment == "production" and self.secret_key == _DEV_SECRET:
-            raise ValueError("FML_SECRET_KEY must be set in production")
+            raise ValueError("APP_SECRET_KEY must be set in production")
+        if self.environment == "production" and self.second_factor_key == _DEV_SECOND_FACTOR_KEY:
+            raise ValueError("APP_SECOND_FACTOR_KEY must be set in production")
         return self
 
     @model_validator(mode="after")
@@ -109,7 +120,7 @@ class Settings(BaseSettings):
         # Without a server the mail is only logged, and nobody can confirm an address.
         if self.environment == "production" and not self.smtp_host:
             raise ValueError(
-                "FML_SMTP_HOST must be set in production: add docker-compose.mail.yml to "
+                "APP_SMTP_HOST must be set in production: add docker-compose.mail.yml to "
                 "COMPOSE_FILE, or name a server (for Google it is smtp.gmail.com)"
             )
         return self
@@ -118,7 +129,7 @@ class Settings(BaseSettings):
     def _the_public_url_is_at_the_base_domain(self) -> Self:
         if self.base_domain and urlsplit(self.public_url).hostname != self.base_domain:
             raise ValueError(
-                "FML_PUBLIC_URL must be at FML_BASE_DOMAIN: the front page and the way in "
+                "APP_PUBLIC_URL must be at APP_BASE_DOMAIN: the front page and the way in "
                 "are at the domain itself"
             )
         return self

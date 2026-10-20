@@ -1,6 +1,6 @@
 // The kit first: the application's own sheet refers to its tokens.
-import '@fml/ui/fonts.css';
-import '@fml/ui/styles.css';
+import '@easymusic/ui/fonts.css';
+import '@easymusic/ui/styles.css';
 import './index.css';
 import './app/i18n';
 

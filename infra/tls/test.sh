@@ -47,8 +47,8 @@ until_is() {
     done
     echo "ok    $1"
 }
-issuer() { served fml.test issuer | sed 's/.*CN *= *//; s/ [0-9a-f]*$//'; }
-serial() { served fml.test serial; }
+issuer() { served easymusic.test issuer | sed 's/.*CN *= *//; s/ [0-9a-f]*$//'; }
+serial() { served easymusic.test serial; }
 
 trap 'compose down --volumes --remove-orphans > /dev/null 2>&1' EXIT
 compose down --volumes --remove-orphans > /dev/null 2>&1 || true
@@ -64,26 +64,26 @@ check "nothing waits for a certificate any more" \
     "$(tool 'test -f /etc/tls/live/.placeholder && echo waiting || echo issued')" "issued"
 
 # --- one certificate, for every name of the installation
-names="$(served fml.test text | grep -o 'DNS:[a-z.]*' | sed 's/DNS://' | sort | tr '\n' ' ')"
-check "it names the domain and its hosts" "$names" "admin.fml.test app.fml.test dev.fml.test fml.test "
-check "each host is served the same one" "$(served app.fml.test serial)" "$(serial)"
+names="$(served easymusic.test text | grep -o 'DNS:[a-z.]*' | sed 's/DNS://' | sort | tr '\n' ' ')"
+check "it names the domain and its hosts" "$names" "admin.easymusic.test app.easymusic.test dev.easymusic.test easymusic.test "
+check "each host is served the same one" "$(served app.easymusic.test serial)" "$(serial)"
 
 # --- what TLS stands in front of is told the truth about the request
-answer="$(tool 'wget -q -O - --no-check-certificate https://app.fml.test/')"
+answer="$(tool 'wget -q -O - --no-check-certificate https://app.easymusic.test/')"
 check "the application behind it hears the name and that it was HTTPS" \
-    "$(echo "$answer" | cut -d ' ' -f 1-2)" "host=app.fml.test proto=https"
+    "$(echo "$answer" | cut -d ' ' -f 1-2)" "host=app.easymusic.test proto=https"
 client="$(echo "$answer" | sed 's/.*client=//')"
 check "and who asked, not the gateway itself" "$([ "$client" != "127.0.0.1" ] && echo other || echo itself)" "other"
 check "browsers are told to keep to HTTPS" \
-    "$(tool 'wget -q -S -O /dev/null --no-check-certificate https://fml.test/ 2>&1' | grep -ci 'strict-transport-security: max-age=31536000')" "1"
+    "$(tool 'wget -q -S -O /dev/null --no-check-certificate https://easymusic.test/ 2>&1' | grep -ci 'strict-transport-security: max-age=31536000')" "1"
 
 # --- plain HTTP has the challenge and the way to HTTPS, and nothing else
-redirect="import http.client as h; c = h.HTTPConnection('app.fml.test'); c.request('GET', '/some/page?x=1'); r = c.getresponse(); print(r.status, r.getheader('Location'))"
+redirect="import http.client as h; c = h.HTTPConnection('app.easymusic.test'); c.request('GET', '/some/page?x=1'); r = c.getresponse(); print(r.status, r.getheader('Location'))"
 check "plain HTTP leads to HTTPS" "$(tool "python3 -c \"$redirect\"")" \
-    "301 https://app.fml.test/some/page?x=1"
+    "301 https://app.easymusic.test/some/page?x=1"
 tool 'mkdir -p /var/www/acme/.well-known/acme-challenge && echo proof > /var/www/acme/.well-known/acme-challenge/token'
 check "the challenge is answered over plain HTTP" \
-    "$(tool 'wget -q -O - http://dev.fml.test/.well-known/acme-challenge/token')" "proof"
+    "$(tool 'wget -q -O - http://dev.easymusic.test/.well-known/acme-challenge/token')" "proof"
 
 # --- nothing is asked of the authority while nothing is due
 first="$(serial)"
@@ -92,6 +92,11 @@ sleep 8
 check "a restart does not ask for a new certificate" "$(serial)" "$first"
 check "the certificate container says what it keeps" \
     "$(tool '/bin/sh /usr/local/lib/tls/entrypoint.sh status' | grep -c '^valid until: 20')" "1"
+check "the check after a deployment finds it real, with time left" \
+    "$(tool '/bin/sh /usr/local/lib/tls/entrypoint.sh check' | cut -c 1-2)" "ok"
+check "and fails when the time left is too short, as when renewal stopped working" \
+    "$(tool 'out="$(TLS_CHECK_MIN_DAYS=1000 /bin/sh /usr/local/lib/tls/entrypoint.sh check)"; code=$?; echo "$(echo "$out" | cut -c 1-4) exit $code"')" \
+    "FAIL exit 1"
 
 # --- a renewed certificate is taken up the same way
 tool '/bin/sh /usr/local/lib/tls/entrypoint.sh renew-now' > /dev/null
@@ -100,7 +105,7 @@ until_is "a renewed certificate replaces the one in use, again without a restart
 
 # --- another authority is asked as soon as the setting names it
 # (as when a rehearsal with a staging authority is over, and the real one takes its place)
-whole_issuer() { served fml.test issuer; }
+whole_issuer() { served easymusic.test issuer; }
 rehearsal="$(whole_issuer)"
 compose exec -T -e ACME_SERVER=https://pebble-other:14000/dir certs \
     /bin/sh /usr/local/lib/tls/entrypoint.sh renew-now > /dev/null
@@ -116,10 +121,10 @@ check "and unless told otherwise, that is Let's Encrypt itself" \
 # --- what monitoring reads
 metrics="$(tool 'wget -q -O - http://127.0.0.1:9000/metrics')"
 check "it reports that a real certificate is in use" \
-    "$(echo "$metrics" | grep '^fml_tls_certificate_placeholder ')" "fml_tls_certificate_placeholder 0"
+    "$(echo "$metrics" | grep '^easymusic_tls_certificate_placeholder ')" "easymusic_tls_certificate_placeholder 0"
 check "and that the authority answered" \
-    "$(echo "$metrics" | grep '^fml_tls_last_attempt_status ')" "fml_tls_last_attempt_status 1"
-expires="$(echo "$metrics" | grep '^fml_tls_certificate_expiry_timestamp_seconds ' | cut -d ' ' -f 2)"
+    "$(echo "$metrics" | grep '^easymusic_tls_last_attempt_status ')" "easymusic_tls_last_attempt_status 1"
+expires="$(echo "$metrics" | grep '^easymusic_tls_certificate_expiry_timestamp_seconds ' | cut -d ' ' -f 2)"
 check "and when it expires: later than now" "$([ "$expires" -gt "$(date +%s)" ] && echo later || echo not)" "later"
 
 # --- a refusal is a failure that is said, and the certificate in use stays
@@ -132,6 +137,6 @@ fi
 echo "ok    an authority that does not answer is a failure, said as one"
 check "the certificate in use is kept" "$(serial)" "$before"
 check "and monitoring is told" \
-    "$(tool 'wget -q -O - http://127.0.0.1:9000/metrics' | grep '^fml_tls_last_attempt_status ')" "fml_tls_last_attempt_status 0"
+    "$(tool 'wget -q -O - http://127.0.0.1:9000/metrics' | grep '^easymusic_tls_last_attempt_status ')" "easymusic_tls_last_attempt_status 0"
 
 echo "all certificate checks passed"

@@ -12,13 +12,13 @@
 x-own-mail: &own-mail
   # In place of whatever SMTP server and sender .env names (a personal account's, say):
   # this server, inside the stack, and an address of the domain, the only kind it sends
-  # from. MAIL_FROM changes the sender; it must stay an address of FML_BASE_DOMAIN.
-  FML_SMTP_HOST: mail
-  FML_SMTP_PORT: "25"
-  FML_SMTP_STARTTLS: "false"
-  FML_SMTP_USERNAME: ""
-  FML_SMTP_PASSWORD: ""
-  FML_MAIL_FROM: "${MAIL_FROM:-${FML_APP_NAME:-EasyMusic} <noreply@${FML_BASE_DOMAIN:?set FML_BASE_DOMAIN, mail is sent from an address of it}>}"
+  # from. MAIL_FROM changes the sender; it must stay an address of APP_BASE_DOMAIN.
+  APP_SMTP_HOST: mail
+  APP_SMTP_PORT: "25"
+  APP_SMTP_STARTTLS: "false"
+  APP_SMTP_USERNAME: ""
+  APP_SMTP_PASSWORD: ""
+  APP_MAIL_FROM: "${MAIL_FROM:-${APP_NAME:-EasyMusic} <noreply@${APP_BASE_DOMAIN:?set APP_BASE_DOMAIN, mail is sent from an address of it}>}"
 
 services:
   mail:
@@ -26,7 +26,7 @@ services:
       context: ./infra
       dockerfile: mail/Dockerfile
     environment:
-      BASE_DOMAIN: "${FML_BASE_DOMAIN:?set FML_BASE_DOMAIN, mail is sent from an address of it}"
+      BASE_DOMAIN: "${APP_BASE_DOMAIN:?set APP_BASE_DOMAIN, mail is sent from an address of it}"
       # The server's name, which its reverse record (PTR) must give: mail.<domain> unless said.
       MAIL_HOSTNAME: ${MAIL_HOSTNAME:-}
       MAIL_DKIM_SELECTOR: ${MAIL_DKIM_SELECTOR:-mail}

@@ -4,6 +4,7 @@
 #   run          keep the gateway's certificate issued and renewed (the default)
 #   renew-now    get a new certificate at once, whatever the age of the one in use
 #   status       say which certificate the gateway has, and until when
+#   check        whether it is a real one with time left, in one line (after a deployment)
 #
 # The certificate is one, for every name of the installation, got from an ACME
 # authority (Let's Encrypt unless told otherwise) by the HTTP challenge: the
@@ -43,7 +44,7 @@ names() {
 }
 
 require_settings() {
-    [ -n "$(names)" ] || die "no names to get a certificate for: set TLS_DOMAINS, or FML_BASE_DOMAIN"
+    [ -n "$(names)" ] || die "no names to get a certificate for: set TLS_DOMAINS, or APP_BASE_DOMAIN"
     [ -n "${TLS_EMAIL:-}" ] || die "TLS_EMAIL is not set: the authority writes there before a certificate expires"
 }
 
@@ -76,15 +77,15 @@ write_metrics() {
     waiting=0
     [ -f "$LIVE/.placeholder" ] && waiting=1
     {
-        echo "# HELP fml_tls_certificate_expiry_timestamp_seconds When the gateway's certificate stops being valid."
-        echo "# TYPE fml_tls_certificate_expiry_timestamp_seconds gauge"
-        echo "fml_tls_certificate_expiry_timestamp_seconds $(expiry)"
-        echo "# HELP fml_tls_certificate_placeholder 1 while the gateway runs on a certificate of our own, waiting for a real one."
-        echo "# TYPE fml_tls_certificate_placeholder gauge"
-        echo "fml_tls_certificate_placeholder $waiting"
-        echo "# HELP fml_tls_last_attempt_status 1 if the last time the authority was asked went well, 0 if not."
-        echo "# TYPE fml_tls_last_attempt_status gauge"
-        echo "fml_tls_last_attempt_status $1"
+        echo "# HELP easymusic_tls_certificate_expiry_timestamp_seconds When the gateway's certificate stops being valid."
+        echo "# TYPE easymusic_tls_certificate_expiry_timestamp_seconds gauge"
+        echo "easymusic_tls_certificate_expiry_timestamp_seconds $(expiry)"
+        echo "# HELP easymusic_tls_certificate_placeholder 1 while the gateway runs on a certificate of our own, waiting for a real one."
+        echo "# TYPE easymusic_tls_certificate_placeholder gauge"
+        echo "easymusic_tls_certificate_placeholder $waiting"
+        echo "# HELP easymusic_tls_last_attempt_status 1 if the last time the authority was asked went well, 0 if not."
+        echo "# TYPE easymusic_tls_last_attempt_status gauge"
+        echo "easymusic_tls_last_attempt_status $1"
     } > "$STATE/tls.prom.new"
     mv "$STATE/tls.prom.new" "$STATE/tls.prom"
 }
@@ -127,6 +128,21 @@ case "$command" in
         echo "valid until: $(date -u -d "@$(expiry)" +%Y-%m-%dT%H:%M:%SZ)"
         exit 0
         ;;
+    check)
+        # One line after a deployment, as infra/deploy/release.sh check prints them; FAIL
+        # is exit status 1. A certificate is asked for at start: the first takes a minute.
+        if [ -f "$LIVE/.placeholder" ]; then
+            echo "warn  certs: no certificate from $AUTHORITY yet, the gateway is on one of our own (logs certs)"
+            exit 0
+        fi
+        left="$(( ($(expiry) - $(date +%s)) / 86400 ))"
+        if [ "$left" -lt "${TLS_CHECK_MIN_DAYS:-14}" ]; then
+            echo "FAIL  certs: the certificate runs out in $left days and is not renewed (logs certs)"
+            exit 1
+        fi
+        echo "ok    certs: $(names | tr '\n' ' ')valid for $left more days"
+        exit 0
+        ;;
     renew-now)
         require_settings
         attempt --force-renewal
@@ -134,7 +150,7 @@ case "$command" in
         ;;
     run) ;;
     *)
-        die "unknown command '$command': run, renew-now or status"
+        die "unknown command '$command': run, renew-now, status or check"
         ;;
 esac
 

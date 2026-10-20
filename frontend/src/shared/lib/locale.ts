@@ -6,13 +6,13 @@ import { baseDomain } from './site';
 export { LOCALE_NAMES, LOCALES, type Locale } from './locales';
 
 /** Where an explicit language choice made on this device is kept. */
-export const LOCALE_STORAGE_KEY = 'fml:lang';
+export const LOCALE_STORAGE_KEY = 'easymusic:lang';
 /**
  * The same choice in a cookie of the whole installation: the static front page sets it
  * too (site/session.ts), the gateway sends the domain to that language's page, and a
  * host where nothing was chosen yet starts in it.
  */
-export const LOCALE_COOKIE = 'fml_lang';
+export const LOCALE_COOKIE = 'easymusic_lang';
 
 export function isLocale(value: string | null | undefined): value is Locale {
   return (LOCALES as readonly string[]).includes(value ?? '');

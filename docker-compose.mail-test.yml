@@ -3,7 +3,7 @@
 # client on the stack's network that sends and checks, and an outsider on another
 # network that must not get its mail through. Nothing leaves the machine.
 
-name: fml-mail-test
+name: easymusic-mail-test
 
 services:
   mail:
@@ -11,7 +11,7 @@ services:
       context: ./infra
       dockerfile: mail/Dockerfile
     environment:
-      BASE_DOMAIN: fml.test
+      BASE_DOMAIN: easymusic.test
       # Mailpit stands for the recipients' servers.
       MAIL_RELAYHOST: "[mailpit]:1025"
       # The stack's network only: the outsider's is another one.

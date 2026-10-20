@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schemas/topic.schema.json",
+  "id": "triads",
+  "title": "title",
+  "description": "description",
+  "retired": true,
+  "check": {
+    "passScore": 0.7,
+    "feedback": "immediate",
+    "shuffle": true,
+    "items": [
+      {
+        "generator": {
+          "type": "chord-ear",
+          "count": 3,
+          "params": {
+            "qualities": [
+              "maj",
+              "min"
+            ],
+            "rootRange": [
+              "C4",
+              "A4"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "lessons": [
+    "major-and-minor-triads",
+    "diminished-and-augmented",
+    "triads-in-a-key"
+  ]
+}

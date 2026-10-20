@@ -11,6 +11,7 @@ from sqlalchemy import Connection, pool
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.attempts import models as _attempts  # noqa: F401 - registers tables on Base.metadata
+from app.auth import audit as _audit  # noqa: F401
 from app.auth import models as _auth  # noqa: F401
 from app.content import catalog_store as _catalog  # noqa: F401
 from app.content import grants as _grants  # noqa: F401

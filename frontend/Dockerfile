@@ -27,12 +27,9 @@ FROM deps AS build
 # Identifies the build; used to bust caches of translation files.
 ARG BUILD_ID=local
 ENV VITE_BUILD_ID=$BUILD_ID
-# The name of the product, as the interface shows it (FML_APP_NAME of the installation).
+# The name of the product, as the interface shows it (APP_NAME of the installation).
 ARG APP_NAME=EasyMusic
 ENV VITE_APP_NAME=$APP_NAME
-# Where errors of the browser are reported; empty: nowhere (docs/monitoring.md).
-ARG ERROR_REPORTING_DSN=
-ENV VITE_ERROR_REPORTING_DSN=$ERROR_REPORTING_DSN
 COPY . .
 RUN pnpm build
 
@@ -40,6 +37,8 @@ RUN pnpm build
 FROM nginxinc/nginx-unprivileged:1.29-alpine AS runtime
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
+# Where errors of the browser are reported, told at start, not built in (docs/monitoring.md).
+COPY --chmod=0755 runtime-config.sh /docker-entrypoint.d/40-runtime-config.sh
 EXPOSE 8080
 HEALTHCHECK --interval=10s --timeout=3s --retries=3 \
     CMD ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]

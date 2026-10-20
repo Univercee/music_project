@@ -6,7 +6,7 @@
 import { gsap, must } from './motion';
 
 /** Played notes, for whoever listens (the 3D scene): `detail.midi`. */
-export const NOTE_EVENT = 'fml:note';
+export const NOTE_EVENT = 'easymusic:note';
 
 const SOLFEGE = ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'];
 const WHITE_SEMITONES = [0, 2, 4, 5, 7, 9, 11];

@@ -8,20 +8,20 @@ import { defineConfig, devices } from '@playwright/test';
  *
  *   pnpm e2e:hosts
  *
- * The hosts are subdomains of `fml.localhost`, which browsers resolve to this
+ * The hosts are subdomains of `easymusic.localhost`, which browsers resolve to this
  * machine by themselves. The tools around the browser do not (not on every system),
  * so what the tests ask the API directly goes to 127.0.0.1 and names the host it
  * means; the browser uses the names, as a person would.
  */
 const PORT = process.env.E2E_HOSTS_PORT ?? '8091';
-const DOMAIN = `fml.localhost:${PORT}`;
+const DOMAIN = `easymusic.localhost:${PORT}`;
 
 // For the helpers shared with the other tests (e2e/helpers.ts, e2e/global-setup.ts).
 process.env.E2E_API_URL ??= `http://127.0.0.1:${PORT}`;
 process.env.E2E_API_HOST ??= DOMAIN;
 process.env.E2E_MAIL_URL ??= 'http://localhost:8027';
 process.env.E2E_STACK ??=
-  'docker compose -p fml-hosts --env-file .env.e2e-hosts -f docker-compose.prod.yml -f docker-compose.hosts.yml -f docker-compose.e2e.yml';
+  'docker compose -p easymusic-hosts --env-file .env.e2e-hosts -f docker-compose.prod.yml -f docker-compose.hosts.yml -f docker-compose.e2e.yml';
 
 export default defineConfig({
   testDir: './e2e/hosts',

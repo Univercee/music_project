@@ -11,16 +11,17 @@
 # Over the development stack the interface is still Vite with hot reload, and the pages
 # get no content policy (Vite's own scripts would not pass it); everything else is the same.
 #
-# Set FML_BASE_DOMAIN (example.com) and FML_PUBLIC_URL (https://example.com), and point
+# Set APP_BASE_DOMAIN (example.com) and APP_PUBLIC_URL (https://example.com), and point
 # the domain and its three subdomains at the gateway. One sign-in serves every host:
 # the session cookie is for the whole domain. See docs/operations.md, "Поддомены".
 #
 # The tools at dev. are behind the gateway's check of who is asking; with
 # docker-compose.monitoring.yml in the stack, Grafana, Prometheus and Alertmanager
-# are among them (set the variables under "hosts" in .env.example).
+# are among them (they find their address at dev. themselves). The database, through
+# Adminer, is for root and the developers given tools.database.
 
 x-domain: &domain
-  FML_BASE_DOMAIN: ${FML_BASE_DOMAIN:?set FML_BASE_DOMAIN to the domain of the installation, like example.com}
+  APP_BASE_DOMAIN: ${APP_BASE_DOMAIN:?set APP_BASE_DOMAIN to the domain of the installation, like example.com}
 
 services:
   migrate:
@@ -31,7 +32,7 @@ services:
 
   gateway:
     environment:
-      BASE_DOMAIN: ${FML_BASE_DOMAIN:?set FML_BASE_DOMAIN}
+      BASE_DOMAIN: ${APP_BASE_DOMAIN:?set APP_BASE_DOMAIN}
       # Who may reach admin. and dev. at all: "all", or one network (203.0.113.0/24).
       ADMIN_ALLOW_FROM: ${ADMIN_ALLOW_FROM:-all}
     # In place of what the stack under this file mounts (prod.conf as a template, or
@@ -45,6 +46,8 @@ services:
         condition: service_healthy
       storybook:
         condition: service_healthy
+      adminer:
+        condition: service_started
 
   # The component library of the UI kit, built from frontend/ui.
   storybook:
@@ -52,6 +55,17 @@ services:
       context: ./frontend
       target: storybook
     restart: unless-stopped
+
+  # The database at dev./db/, past the gateway's check (tools.database). It signs in to
+  # PostgreSQL with an account of it: easymusic_reader reads, and nothing more
+  # (infra/secrets/rotate.sh db-reader). No port of its own: only the gateway reaches it.
+  adminer:
+    image: adminer:5.3.0
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    restart: unless-stopped
+    mem_limit: 64m
+    cpus: 0.10
 
   # docs/, README.md and CHANGELOG.md as a site.
   docs:

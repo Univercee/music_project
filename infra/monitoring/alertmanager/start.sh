@@ -5,6 +5,8 @@
 # With TG_BOT_TOKEN and TG_BOT_ADMIN_ID set, alerts go to that Telegram chat.
 # Without them they are raised and shown (here and in Grafana) and nobody is told.
 set -eu
+# shellcheck disable=SC1091 # mounted from infra/monitoring/public-url.sh
+. /etc/monitoring/public-url.sh
 
 config=/tmp/alertmanager.yml
 
@@ -22,9 +24,14 @@ else
     echo "TG_BOT_TOKEN and TG_BOT_ADMIN_ID are not set: alerts are shown, nobody is notified"
 fi
 
+# Where people open it: ALERTMANAGER_EXTERNAL_URL, when set; then dev.<domain>/alertmanager/
+# of an installation with hosts; then its own port. Its links in the alerts point there.
+external="${ALERTMANAGER_EXTERNAL_URL:-$(dev_url alertmanager)}"
+external="${external:-http://localhost:9093}"
+
 exec /bin/alertmanager \
     --config.file="$config" \
     --storage.path=/alertmanager \
-    --web.external-url="${ALERTMANAGER_EXTERNAL_URL:-http://localhost:${ALERTMANAGER_PORT:-9093}}" \
+    --web.external-url="$external" \
     --web.route-prefix=/ \
     "$@"

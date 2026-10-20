@@ -16,17 +16,19 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth import guests, handles
+from app.auth import guests, handles, passwords, second_factor, throttle
 from app.auth.hooks import role_hooks
-from app.auth.mail import verification_mail
+from app.auth.mail import notice_mail, reset_mail, verification_mail
 from app.auth.models import (
     OFFICIAL_USER_ID,
+    PURPOSE_RESET,
+    PURPOSE_VERIFY,
     UNUSABLE_PASSWORD,
     AdminPermission,
     EmailVerification,
     User,
 )
-from app.auth.permissions import PERMISSIONS
+from app.auth.permissions import for_role
 from app.auth.schemas import RegisterIn, UserPatch
 from app.auth.sessions import Sessions
 from app.core import metrics
@@ -67,6 +69,9 @@ _MAX_SETTINGS_BYTES = 8_192
 _HANDLE_TRIES = 8
 # Roles that can be given and taken; `root` is created once, at start-up, and stays.
 ASSIGNABLE_ROLES: tuple[str, ...] = (ROLE_STUDENT, ROLE_TEACHER, ROLE_ADMIN, ROLE_DEVELOPER)
+# The accounts that manage others: they need a second factor, and their owners hear by
+# mail of a sign-in from an address not seen before.
+STAFF_ROLES: tuple[str, ...] = passwords.STAFF_ROLES
 
 
 class AuthService:
@@ -179,21 +184,53 @@ class AuthService:
             logger.info("removed %d registrations whose link was never opened", count)
         return count
 
-    async def authenticate(self, email: str, password: str) -> User:
+    async def authenticate(
+        self, email: str, password: str, code: str | None = None, ip: str | None = None
+    ) -> User:
+        """The account these are the password (and, if it has one, the second factor)
+        of. Wrong passwords in a row make the account wait (auth/throttle.py)."""
         user = await self.find_by_email(email)
         if user is None or user.password_hash == UNUSABLE_PASSWORD:
             await verify_password_async(password, _DUMMY_HASH)
             metrics.LOGINS.labels("invalid_credentials").inc()
             raise UnauthorizedError("wrong e-mail or password", code="invalid_credentials")
-        if not await verify_password_async(password, user.password_hash):
-            metrics.LOGINS.labels("invalid_credentials").inc()
-            raise UnauthorizedError("wrong e-mail or password", code="invalid_credentials")
-        # Only after the password: what state an account is in is told to its owner alone.
         try:
-            require_active(user)
+            throttle.require_not_waiting(user)
         except AppError as refused:
             metrics.LOGINS.labels(refused.code).inc()
             raise
+        if not await verify_password_async(password, user.password_hash):
+            throttle.failed(user)
+            await self._session.commit()
+            metrics.LOGINS.labels("invalid_credentials").inc()
+            raise UnauthorizedError("wrong e-mail or password", code="invalid_credentials")
+        # Only after the password: what state an account is in is told to its owner alone.
+        # The count of failures stays until the second factor is passed too: a known
+        # password must not make guessing codes free.
+        try:
+            require_active(user)
+            if user.totp_enabled_at is not None:
+                if not code:
+                    raise UnauthorizedError(
+                        "enter the code of your authenticator", code="second_factor_required"
+                    )
+                self.check_second_factor(user, code)
+        except AppError as refused:
+            await self._session.commit()
+            metrics.LOGINS.labels(refused.code).inc()
+            raise
+        throttle.succeeded(user)
+        new_address = (
+            user.role in STAFF_ROLES
+            and ip is not None
+            and user.last_sign_in_ip is not None
+            and user.last_sign_in_ip != ip
+        )
+        if user.role in STAFF_ROLES and ip is not None:
+            user.last_sign_in_ip = ip
+        await self._session.commit()
+        if new_address:
+            await self.tell_owner(user, "signed_in_from_new_address")
         metrics.LOGINS.labels("ok").inc()
         return user
 
@@ -234,22 +271,28 @@ class AuthService:
 
     # ------------------------------------------------------------ e-mail confirmation
 
+    async def _new_link(self, user: User, purpose: str) -> str:
+        """Store a fresh token for a mailed link and return it. Commits."""
+        token = secrets.token_urlsafe(32)
+        self._session.add(
+            EmailVerification(
+                user_id=user.id,
+                token_hash=hash_refresh_token(token),
+                expires_at=utcnow() + timedelta(hours=self._settings.email_verification_ttl_hours),
+                purpose=purpose,
+            )
+        )
+        await self._session.commit()
+        return token
+
     async def send_verification(self, user: User) -> None:
         """Store a fresh confirmation token and mail its link. Commits.
 
         A mail server that is down must not undo the registration: the failure is
         logged and the person can ask for the message again.
         """
-        token = secrets.token_urlsafe(32)
+        token = await self._new_link(user, PURPOSE_VERIFY)
         ttl = self._settings.email_verification_ttl_hours
-        self._session.add(
-            EmailVerification(
-                user_id=user.id,
-                token_hash=hash_refresh_token(token),
-                expires_at=utcnow() + timedelta(hours=ttl),
-            )
-        )
-        await self._session.commit()
         mail = verification_mail(
             to=user.email,
             name=user.display_name,
@@ -280,7 +323,8 @@ class AuthService:
     async def _send_again(self, user: User) -> None:
         latest = await self._session.scalar(
             select(func.max(EmailVerification.created_at)).where(
-                EmailVerification.user_id == user.id
+                EmailVerification.user_id == user.id,
+                EmailVerification.purpose == PURPOSE_VERIFY,
             )
         )
         wait = timedelta(seconds=self._settings.email_resend_seconds)
@@ -288,13 +332,14 @@ class AuthService:
             return
         await self.send_verification(user)
 
-    async def verification(self, token: str) -> User:
+    async def verification(self, token: str, purpose: str = PURPOSE_VERIFY) -> User:
         """The account a link was mailed to, while the link still works. Changes nothing."""
         user: User | None = await self._session.scalar(
             select(User)
             .join(EmailVerification, EmailVerification.user_id == User.id)
             .where(
                 EmailVerification.token_hash == hash_refresh_token(token),
+                EmailVerification.purpose == purpose,
                 EmailVerification.used_at.is_(None),
                 EmailVerification.expires_at > utcnow(),
             )
@@ -325,6 +370,8 @@ class AuthService:
             raise UnprocessableError(
                 "this account already has a handle", code="handle_not_expected"
             )
+        if password is not None:
+            passwords.require_good(password, role=user.role, email=user.email)
         if handle is not None:
             if handles.problem_with(handle) is not None:
                 raise UnprocessableError("this handle cannot be used", code="handle_reserved")
@@ -357,6 +404,7 @@ class AuthService:
             update(EmailVerification)
             .where(
                 EmailVerification.token_hash == hash_refresh_token(token),
+                EmailVerification.purpose == PURPOSE_VERIFY,
                 EmailVerification.used_at.is_(None),
                 EmailVerification.expires_at > now,
             )
@@ -389,6 +437,205 @@ class AuthService:
         await self._session.refresh(user)
         return user
 
+    async def end_every_session(self, user: User) -> None:
+        """Sign the account out everywhere: every refresh token stops working."""
+        await self.sessions.delete_all(user.id)
+        await self._session.commit()
+
+    # ---------------------------------------------------------------------- passwords
+
+    async def change_password(self, user: User, current: str, new: str) -> None:
+        """The owner, knowing the password, chooses another. Every session of the account
+        ends: the caller opens a new one for the browser that asked."""
+        if user.password_hash == UNUSABLE_PASSWORD or not await verify_password_async(
+            current, user.password_hash
+        ):
+            raise ForbiddenError("the current password is wrong", code="wrong_password")
+        passwords.require_good(new, role=user.role, email=user.email)
+        user.password_hash = await hash_password_async(new)
+        throttle.succeeded(user)
+        await self.sessions.delete_all(user.id)
+        await self._session.commit()
+        await self.tell_owner(user, "password_changed")
+
+    async def request_password_reset(self, email: str) -> None:
+        """Mail a link through which a new password is chosen. Says nothing about whether
+        the address is known, and does nothing if a link went out a moment ago."""
+        user = await self.find_by_email(email)
+        if user is None or guests.is_guest(user) or user.email_verified_at is None:
+            # Unknown, or a registration nobody finished: its own link sets the password.
+            return
+        latest = await self._session.scalar(
+            select(func.max(EmailVerification.created_at)).where(
+                EmailVerification.user_id == user.id,
+                EmailVerification.purpose == PURPOSE_RESET,
+            )
+        )
+        if latest is not None and utcnow() - latest < timedelta(
+            seconds=self._settings.email_resend_seconds
+        ):
+            return
+        await self.send_reset(user)
+
+    async def send_reset(self, user: User, *, by_manager: bool = False) -> None:
+        """Mail a link to choose a new password. Commits."""
+        token = await self._new_link(user, PURPOSE_RESET)
+        mail = reset_mail(
+            to=user.email,
+            name=user.display_name,
+            locale=user.locale,
+            public_url=self._settings.public_url,
+            token=token,
+            ttl_hours=self._settings.email_verification_ttl_hours,
+            app_name=self._settings.app_name,
+            by_manager=by_manager,
+        )
+        try:
+            await self._mailer.send(mail)
+        except MailError:
+            logger.exception("password mail to account %s was not sent", user.id)
+
+    async def reset_password(self, token: str, password: str) -> User:
+        """Choose a new password through a mailed link. The link works once; the links
+        mailed before it stop working, every session ends, and the address counts as
+        confirmed: whoever opened the link reads its mailbox."""
+        user = await self.verification(token, PURPOSE_RESET)
+        passwords.require_good(password, role=user.role, email=user.email)
+        password_hash = await hash_password_async(password)
+        now = utcnow()
+        spent = await self._session.scalar(
+            update(EmailVerification)
+            .where(
+                EmailVerification.token_hash == hash_refresh_token(token),
+                EmailVerification.purpose == PURPOSE_RESET,
+                EmailVerification.used_at.is_(None),
+                EmailVerification.expires_at > now,
+            )
+            .values(used_at=now)
+            .returning(EmailVerification.user_id)
+        )
+        if spent is None:
+            await self._session.rollback()
+            raise _invalid_link()
+        await self._session.execute(
+            update(EmailVerification)
+            .where(
+                EmailVerification.user_id == user.id,
+                EmailVerification.purpose == PURPOSE_RESET,
+                EmailVerification.used_at.is_(None),
+            )
+            .values(used_at=now)
+        )
+        user.password_hash = password_hash
+        if user.email_verified_at is None:
+            user.email_verified_at = now
+        throttle.succeeded(user)
+        await self.sessions.delete_all(user.id)
+        await self._session.commit()
+        await self.tell_owner(user, "password_changed")
+        return user
+
+    async def tell_owner(self, user: User, what: str) -> None:
+        """Mail the owner that something about the account changed (auth/mail.py,
+        NOTICES), in case it was not them. A mail that fails changes nothing."""
+        mail = notice_mail(
+            to=user.email,
+            name=user.display_name,
+            locale=user.locale,
+            public_url=self._settings.public_url,
+            app_name=self._settings.app_name,
+            what=what,
+            when=utcnow().strftime("%Y-%m-%d %H:%M"),
+        )
+        try:
+            await self._mailer.send(mail)
+        except MailError:
+            logger.exception("notice %s to account %s was not sent", what, user.id)
+
+    # ------------------------------------------------------------------ second factor
+
+    def needs_second_factor(self, user: User) -> bool:
+        return needs_second_factor(user, self._settings)
+
+    async def begin_second_factor(self, user: User) -> tuple[str, str]:
+        """A new secret for the authenticator, kept until a code of it is shown. Returns
+        the secret, to type in, and the address an authenticator reads."""
+        if user.totp_enabled_at is not None:
+            raise ConflictError("the second factor is already set up", code="second_factor_on")
+        secret = second_factor.new_secret()
+        user.totp_secret = second_factor.seal(secret, self._settings.second_factor_key)
+        await self._session.commit()
+        uri = second_factor.provisioning_uri(secret, user.email, self._settings.app_name)
+        return secret, uri
+
+    async def enable_second_factor(self, user: User, code: str) -> list[str]:
+        """Switch the factor on, given a code of the new secret. Returns the recovery
+        codes, shown this once."""
+        if user.totp_enabled_at is not None:
+            raise ConflictError("the second factor is already set up", code="second_factor_on")
+        if user.totp_secret is None:
+            raise ConflictError("start setting up the second factor first", code="no_secret")
+        secret = second_factor.unseal(user.totp_secret, self._settings.second_factor_key)
+        step = second_factor.matching_step(secret, code)
+        if step is None:
+            raise UnprocessableError("this is not the code of the authenticator", code="wrong_code")
+        codes = second_factor.new_recovery_codes()
+        user.totp_recovery = [second_factor.hash_recovery_code(c) for c in codes]
+        user.totp_enabled_at = utcnow()
+        user.totp_last_step = step
+        await self._session.commit()
+        await self.tell_owner(user, "second_factor_enabled")
+        return codes
+
+    def check_second_factor(self, user: User, code: str) -> None:
+        """Take a code of the authenticator, or one of the recovery codes (which is then
+        used up). A code is taken once. Does not commit."""
+        if user.totp_secret is None or user.totp_enabled_at is None:
+            return
+        secret = second_factor.unseal(user.totp_secret, self._settings.second_factor_key)
+        step = second_factor.matching_step(secret, code)
+        if step is not None and (user.totp_last_step is None or step > user.totp_last_step):
+            user.totp_last_step = step
+            return
+        hashed = second_factor.hash_recovery_code(code)
+        if step is None and hashed in user.totp_recovery:
+            user.totp_recovery = [h for h in user.totp_recovery if h != hashed]
+            return
+        throttle.failed(user)
+        raise UnauthorizedError("the code is wrong or was used already", code="wrong_code")
+
+    def reset_second_factor(self, user: User) -> None:
+        """Remove the factor (from the server, when the phone and the codes are lost).
+        Every session ends; it is set up anew at the next sign-in. Does not commit."""
+        user.totp_secret = None
+        user.totp_enabled_at = None
+        user.totp_last_step = None
+        user.totp_recovery = []
+
+    async def confirm_actor(self, user: User, password: str | None, code: str | None) -> None:
+        """Before a change to somebody else's account: the one asking types their
+        password again, and the code of their second factor if they have one. A stolen
+        session alone does not do it."""
+        if not password:
+            raise ForbiddenError("confirm with your password", code="password_required")
+        throttle.require_not_waiting(user)
+        if not await verify_password_async(password, user.password_hash):
+            throttle.failed(user)
+            await self._session.commit()
+            raise ForbiddenError("the password is wrong", code="wrong_password")
+        if user.totp_enabled_at is not None:
+            if not code:
+                await self._session.commit()
+                raise ForbiddenError(
+                    "confirm with the code of your authenticator", code="second_factor_required"
+                )
+            try:
+                self.check_second_factor(user, code)
+            except AppError:
+                await self._session.commit()
+                raise
+        throttle.succeeded(user)
+
     async def require_confirmation_again(self, user: User) -> None:
         """Close the account until its address is confirmed anew, and mail the link."""
         user.email_verified_at = None
@@ -402,14 +649,14 @@ class AuthService:
         if role not in ROLES:
             raise ValueError(f"unknown role: {role!r}")
         user.role = role
-        # Permissions are an admin's; root holds them all without rows of its own.
-        if role != ROLE_ADMIN:
-            user.permission_rows = []
+        # A role keeps only the permissions made for it; root holds them all without rows.
+        allowed = set(for_role(role))
+        user.permission_rows = [row for row in user.permission_rows if row.permission in allowed]
 
     async def set_role_by_email(self, email: str, role: str) -> User:
-        """For operators with access to the server (scripts/roles.py): the only way a
-        role changes after registration. Nobody changes one through the application,
-        root included."""
+        """From the server (scripts/roles.py), where nobody signs in to do it. Through
+        the application roles are changed by the managers of the accounts
+        (auth/management.py), never root's."""
         if role not in ASSIGNABLE_ROLES:
             raise ValueError(f"the role {role!r} cannot be given or taken")
         user = await self.require_by_email(email)
@@ -432,23 +679,32 @@ class AuthService:
         for hook in role_hooks():
             await hook(self._session, user.id, previous, role)
 
-    async def set_permissions(
-        self, user_id: uuid.UUID, permissions: Iterable[str], granted_by: uuid.UUID
-    ) -> User:
-        """Replace the attributes of an admin."""
-        user = await self._managed(user_id)
-        if user.role != ROLE_ADMIN:
-            raise ConflictError("only an admin can hold permissions", code="not_an_admin")
-        wanted = set(permissions) & set(PERMISSIONS)
+    def set_permissions_of(
+        self, user: User, permissions: Iterable[str], granted_by: uuid.UUID
+    ) -> tuple[set[str], set[str]]:
+        """Replace what the account may do beyond its role. Returns what was given and
+        what was taken. Does not commit."""
+        possible = for_role(user.role)
+        if not possible:
+            raise ConflictError(
+                f"an account of the role {user.role} holds no permissions", code="no_permissions"
+            )
+        wanted = set(permissions)
+        wrong = wanted - set(possible)
+        if wrong:
+            raise UnprocessableError(
+                f"not for the role {user.role}: {', '.join(sorted(wrong))}",
+                code="permission_not_for_role",
+            )
+        before = set(user.permission_set)
         kept = [row for row in user.permission_rows if row.permission in wanted]
         held = {row.permission for row in kept}
         user.permission_rows = kept + [
             AdminPermission(permission=permission, granted_by=granted_by)
-            for permission in PERMISSIONS
+            for permission in possible
             if permission in wanted - held
         ]
-        await self._session.commit()
-        return user
+        return wanted - before, before - wanted
 
     async def _managed(self, user_id: uuid.UUID) -> User:
         user = await self._session.get(User, user_id)
@@ -521,7 +777,7 @@ class AuthService:
 
         Signing in comes first: if the merge fails, the account is entered all the same,
         and the guest is left as it was (it goes when unused, see `purge_idle_guests`).
-        The failure is logged and counted (`fml_auth_guests_total{event="merge_failed"}`).
+        The failure is logged and counted (`easymusic_auth_guests_total{event="merge_failed"}`).
         """
         if not token or guests.is_guest(user):
             return
@@ -539,6 +795,13 @@ class AuthService:
 
     async def purge_idle_guests(self) -> int:
         return await guests.purge_idle(self._session, self._settings.guest_ttl_days)
+
+
+def needs_second_factor(user: User, settings: Settings) -> bool:
+    """An account that manages others, without the second factor it must have."""
+    return (
+        settings.require_second_factor and user.role in STAFF_ROLES and user.totp_enabled_at is None
+    )
 
 
 def _awaits_password(user: User) -> bool:
@@ -569,3 +832,7 @@ def require_active(user: User) -> None:
         raise ForbiddenError("this account is blocked", code="account_blocked")
     if user.email_verified_at is None:
         raise ForbiddenError("confirm your e-mail address first", code="email_not_verified")
+    if user.password_hash == UNUSABLE_PASSWORD and user.role != ROLE_GUEST:
+        # A manager asked for a new password: an access token given before is no
+        # longer good either, whatever time it has left.
+        raise ForbiddenError("choose a new password first", code="password_reset_required")

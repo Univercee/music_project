@@ -166,7 +166,7 @@ importers:
 
   .:
     dependencies:
-      '@fml/ui':
+      '@easymusic/ui':
         specifier: workspace:*
         version: link:ui
       '@fontsource/inter':

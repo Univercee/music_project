@@ -45,7 +45,7 @@ HIGHEST = """
 FUNCTIONS = [
     # The set of roles the previous release gave an account of this role.
     """
-CREATE FUNCTION fml_legacy_roles(single text) RETURNS text[] LANGUAGE sql IMMUTABLE AS $$
+CREATE FUNCTION easymusic_legacy_roles(single text) RETURNS text[] LANGUAGE sql IMMUTABLE AS $$
     SELECT CASE single
         WHEN 'root' THEN ARRAY['admin', 'root']
         WHEN 'admin' THEN ARRAY['student', 'admin']
@@ -55,27 +55,27 @@ CREATE FUNCTION fml_legacy_roles(single text) RETURNS text[] LANGUAGE sql IMMUTA
 $$
 """,
     """
-CREATE FUNCTION fml_role_to_rows() RETURNS trigger LANGUAGE plpgsql AS $$
+CREATE FUNCTION easymusic_role_to_rows() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
     DELETE FROM user_roles WHERE user_id = NEW.id;
-    INSERT INTO user_roles (user_id, role) SELECT NEW.id, unnest(fml_legacy_roles(NEW.role));
+    INSERT INTO user_roles (user_id, role) SELECT NEW.id, unnest(easymusic_legacy_roles(NEW.role));
     RETURN NULL;
 END
 $$
 """,
     """
-CREATE FUNCTION fml_rows_for_new_account() RETURNS trigger LANGUAGE plpgsql AS $$
+CREATE FUNCTION easymusic_rows_for_new_account() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM user_roles WHERE user_id = NEW.id) THEN
         INSERT INTO user_roles (user_id, role)
-        SELECT id, unnest(fml_legacy_roles(role)) FROM users WHERE id = NEW.id;
+        SELECT id, unnest(easymusic_legacy_roles(role)) FROM users WHERE id = NEW.id;
     END IF;
     RETURN NULL;
 END
 $$
 """,
     f"""
-CREATE FUNCTION fml_rows_to_role() RETURNS trigger LANGUAGE plpgsql AS $$
+CREATE FUNCTION easymusic_rows_to_role() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
     account uuid := COALESCE(NEW.user_id, OLD.user_id);
 BEGIN
@@ -92,19 +92,19 @@ $$
 # application, not from inside another of these triggers. That is what stops the loop.
 TRIGGERS = [
     """
-CREATE TRIGGER fml_role_to_rows AFTER UPDATE OF role ON users
+CREATE TRIGGER easymusic_role_to_rows AFTER UPDATE OF role ON users
     FOR EACH ROW WHEN (pg_trigger_depth() = 0 AND OLD.role IS DISTINCT FROM NEW.role)
-    EXECUTE FUNCTION fml_role_to_rows()
+    EXECUTE FUNCTION easymusic_role_to_rows()
 """,
     """
-CREATE CONSTRAINT TRIGGER fml_rows_for_new_account AFTER INSERT ON users
+CREATE CONSTRAINT TRIGGER easymusic_rows_for_new_account AFTER INSERT ON users
     DEFERRABLE INITIALLY DEFERRED FOR EACH ROW
-    EXECUTE FUNCTION fml_rows_for_new_account()
+    EXECUTE FUNCTION easymusic_rows_for_new_account()
 """,
     """
-CREATE TRIGGER fml_rows_to_role AFTER INSERT OR DELETE ON user_roles
+CREATE TRIGGER easymusic_rows_to_role AFTER INSERT OR DELETE ON user_roles
     FOR EACH ROW WHEN (pg_trigger_depth() = 0)
-    EXECUTE FUNCTION fml_rows_to_role()
+    EXECUTE FUNCTION easymusic_rows_to_role()
 """,
 ]
 
@@ -129,13 +129,13 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.execute("DROP TRIGGER fml_rows_to_role ON user_roles")
-    op.execute("DROP TRIGGER fml_rows_for_new_account ON users")
-    op.execute("DROP TRIGGER fml_role_to_rows ON users")
-    op.execute("DROP FUNCTION fml_rows_to_role()")
-    op.execute("DROP FUNCTION fml_rows_for_new_account()")
-    op.execute("DROP FUNCTION fml_role_to_rows()")
-    op.execute("DROP FUNCTION fml_legacy_roles(text)")
+    op.execute("DROP TRIGGER easymusic_rows_to_role ON user_roles")
+    op.execute("DROP TRIGGER easymusic_rows_for_new_account ON users")
+    op.execute("DROP TRIGGER easymusic_role_to_rows ON users")
+    op.execute("DROP FUNCTION easymusic_rows_to_role()")
+    op.execute("DROP FUNCTION easymusic_rows_for_new_account()")
+    op.execute("DROP FUNCTION easymusic_role_to_rows()")
+    op.execute("DROP FUNCTION easymusic_legacy_roles(text)")
     op.drop_index("uq_users_single_root", table_name="users")
     op.drop_constraint(op.f("ck_users_known_role"), "users", type_="check")
     op.drop_column("users", "role")

@@ -1,13 +1,13 @@
 # Production-like stack: built images, several stateless backend replicas behind a gateway.
 #
-#   FML_SECRET_KEY=... docker compose -f docker-compose.prod.yml up --build -d
+#   APP_SECRET_KEY=... docker compose -f docker-compose.prod.yml up --build -d
 #   docker compose -f docker-compose.prod.yml up -d --scale backend=4     # horizontal
 #   WEB_CONCURRENCY=4 docker compose -f docker-compose.prod.yml up -d     # vertical
 #
 # Open http://localhost:8080. For a real deployment put TLS in front of the gateway,
-# keep FML_COOKIE_SECURE=true and use a managed PostgreSQL.
+# keep APP_COOKIE_SECURE=true and use a managed PostgreSQL.
 
-name: fml-prod
+name: easymusic-prod
 
 x-backend: &backend
   build:
@@ -15,46 +15,53 @@ x-backend: &backend
     dockerfile: backend/Dockerfile
     target: runtime
   environment:
-    FML_ENVIRONMENT: production
-    FML_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-fml}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-fml}
-    FML_SECRET_KEY: ${FML_SECRET_KEY:?set FML_SECRET_KEY to a long random string}
-    FML_COOKIE_SECURE: ${FML_COOKIE_SECURE:-true}
-    FML_LOG_LEVEL: ${FML_LOG_LEVEL:-INFO}
+    APP_ENVIRONMENT: production
+    APP_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-easymusic}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-easymusic}
+    APP_SECRET_KEY: ${APP_SECRET_KEY:?set APP_SECRET_KEY to a long random string}
+    # Seals the second factors (auth/second_factor.py). Unlike APP_SECRET_KEY it is not
+    # replaced in passing: a new one means everybody sets their factor up again.
+    APP_SECOND_FACTOR_KEY: ${APP_SECOND_FACTOR_KEY:?set APP_SECOND_FACTOR_KEY to a long random string}
+    # Root, admins and developers set up a second factor before anything else.
+    APP_REQUIRE_SECOND_FACTOR: ${APP_REQUIRE_SECOND_FACTOR:-true}
+    APP_COOKIE_SECURE: ${APP_COOKIE_SECURE:-true}
+    APP_LOG_LEVEL: ${APP_LOG_LEVEL:-INFO}
     # Per worker. Total connections = replicas x WEB_CONCURRENCY x (pool + overflow);
     # keep that below PostgreSQL's max_connections or add PgBouncer.
-    FML_DB_POOL_SIZE: ${FML_DB_POOL_SIZE:-5}
-    FML_DB_MAX_OVERFLOW: ${FML_DB_MAX_OVERFLOW:-5}
+    APP_DB_POOL_SIZE: ${APP_DB_POOL_SIZE:-5}
+    APP_DB_MAX_OVERFLOW: ${APP_DB_MAX_OVERFLOW:-5}
     WEB_CONCURRENCY: ${WEB_CONCURRENCY:-1}
     # Where the workers of one container add up their metrics (app/core/metrics.py).
     PROMETHEUS_MULTIPROC_DIR: /tmp/prometheus
     # Where failures of the backend are reported; empty: nowhere (docs/monitoring.md).
-    FML_ERROR_REPORTING_DSN: ${FML_ERROR_REPORTING_DSN:-}
+    APP_ERROR_REPORTING_DSN: ${APP_ERROR_REPORTING_DSN:-}
     # Where what people report through the application is copied: the chat the alerts
     # of monitoring go to (docs/operations.md, "Обратная связь"). Empty: stored only.
-    FML_TELEGRAM_BOT_TOKEN: ${TG_BOT_TOKEN:-}
-    FML_TELEGRAM_CHAT_ID: ${TG_BOT_ADMIN_ID:-}
+    APP_TELEGRAM_BOT_TOKEN: ${TG_BOT_TOKEN:-}
+    APP_TELEGRAM_CHAT_ID: ${TG_BOT_ADMIN_ID:-}
     # How often a replica looks for content saved through another one, in seconds.
-    FML_CONTENT_REFRESH_SECONDS: ${FML_CONTENT_REFRESH_SECONDS:-2}
+    APP_CONTENT_REFRESH_SECONDS: ${APP_CONTENT_REFRESH_SECONDS:-2}
     # The root account is created from these on first start and must confirm its
-    # e-mail before it can sign in. They are not read again once a root exists.
-    FML_ROOT_EMAIL: ${FML_ROOT_EMAIL:?set FML_ROOT_EMAIL to the address of the root account}
-    FML_ROOT_PASSWORD: ${FML_ROOT_PASSWORD:?set FML_ROOT_PASSWORD}
+    # e-mail before it can sign in. They are not read again once a root exists: remove the
+    # password from .env then (scripts.check warns while it is there). Without a root and
+    # without these, the backend refuses to start and says so.
+    APP_ROOT_EMAIL: ${APP_ROOT_EMAIL:-}
+    APP_ROOT_PASSWORD: ${APP_ROOT_PASSWORD:-}
     # The author of the official course. Optional: without it nobody can edit that course.
-    FML_OFFICIAL_EMAIL: ${FML_OFFICIAL_EMAIL:-}
-    FML_OFFICIAL_PASSWORD: ${FML_OFFICIAL_PASSWORD:-}
+    APP_OFFICIAL_EMAIL: ${APP_OFFICIAL_EMAIL:-}
+    APP_OFFICIAL_PASSWORD: ${APP_OFFICIAL_PASSWORD:-}
     # Outgoing mail. Nobody can sign in without the confirmation mail, so this must work:
     # the backend refuses to start in production without a host. Not required here,
     # because Compose reads this before an overlay replaces it: docker-compose.mail.yml
     # sets it to its own server, and .env then need not name one.
-    FML_SMTP_HOST: ${FML_SMTP_HOST:-}
-    FML_SMTP_PORT: ${FML_SMTP_PORT:-587}
-    FML_SMTP_USERNAME: ${FML_SMTP_USERNAME:-}
-    FML_SMTP_PASSWORD: ${FML_SMTP_PASSWORD:-}
-    FML_SMTP_STARTTLS: ${FML_SMTP_STARTTLS:-true}
-    FML_APP_NAME: ${FML_APP_NAME:-EasyMusic}
-    FML_MAIL_FROM: ${FML_MAIL_FROM:-}
+    APP_SMTP_HOST: ${APP_SMTP_HOST:-}
+    APP_SMTP_PORT: ${APP_SMTP_PORT:-587}
+    APP_SMTP_USERNAME: ${APP_SMTP_USERNAME:-}
+    APP_SMTP_PASSWORD: ${APP_SMTP_PASSWORD:-}
+    APP_SMTP_STARTTLS: ${APP_SMTP_STARTTLS:-true}
+    APP_NAME: ${APP_NAME:-EasyMusic}
+    APP_MAIL_FROM: ${APP_MAIL_FROM:-}
     # The address people open the application at: the base of the links sent by mail.
-    FML_PUBLIC_URL: "${FML_PUBLIC_URL:?set FML_PUBLIC_URL to the address people open, like https://learn.example.com}"
+    APP_PUBLIC_URL: "${APP_PUBLIC_URL:?set APP_PUBLIC_URL to the address people open, like https://learn.example.com}"
   # Empty at every start, as the metrics of several workers require.
   tmpfs:
     - /tmp/prometheus:mode=1777
@@ -63,9 +70,9 @@ services:
   db:
     image: postgres:17-alpine
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-fml}
+      POSTGRES_USER: ${POSTGRES_USER:-easymusic}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB:-fml}
+      POSTGRES_DB: ${POSTGRES_DB:-easymusic}
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:
@@ -77,12 +84,12 @@ services:
 
   # Runs once per deploy, before the new backend starts. Migrations must stay
   # compatible with the previous release (expand first, contract later), because
-  # old and new replicas briefly run side by side. FML_MIGRATE_TO stops the upgrade
+  # old and new replicas briefly run side by side. APP_MIGRATE_TO stops the upgrade
   # at a revision: it is how a contracting migration is held back until the
   # previous release is gone (docs/operations.md).
   migrate:
     <<: *backend
-    command: ["alembic", "upgrade", "${FML_MIGRATE_TO:-head}"]
+    command: ["alembic", "upgrade", "${APP_MIGRATE_TO:-head}"]
     depends_on:
       db:
         condition: service_healthy
@@ -103,8 +110,11 @@ services:
       target: runtime
       args:
         BUILD_ID: ${BUILD_ID:-local}
-        APP_NAME: ${FML_APP_NAME:-EasyMusic}
-        ERROR_REPORTING_DSN: ${FML_FRONTEND_ERROR_REPORTING_DSN:-}
+        APP_NAME: ${APP_NAME:-EasyMusic}
+    environment:
+      # Where errors of the browser are reported: told to the page at start
+      # (frontend/runtime-config.sh), so a new address needs a restart, not a build.
+      APP_FRONTEND_ERROR_REPORTING_DSN: ${APP_FRONTEND_ERROR_REPORTING_DSN:-}
     restart: unless-stopped
 
   gateway:

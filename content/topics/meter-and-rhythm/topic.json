@@ -1,0 +1,34 @@
+{
+  "$schema": "../../schemas/topic.schema.json",
+  "id": "meter-and-rhythm",
+  "title": "title",
+  "description": "description",
+  "retired": true,
+  "check": {
+    "passScore": 0.7,
+    "feedback": "immediate",
+    "shuffle": true,
+    "items": [
+      {
+        "generator": {
+          "type": "rhythm-tap",
+          "count": 3,
+          "params": {
+            "tempo": 72,
+            "measures": 1,
+            "cells": [
+              "q",
+              "8-8",
+              "h"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "lessons": [
+    "beat-and-meter",
+    "rests-and-dots",
+    "ties-and-sixteenths"
+  ]
+}

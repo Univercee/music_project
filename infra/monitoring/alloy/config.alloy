@@ -25,7 +25,7 @@ discovery.relabel "containers" {
     source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
     target_label  = "project"
   }
-  // /fml-prod-backend-2 -> fml-prod-backend-2: which replica wrote the line.
+  // /easymusic-prod-backend-2 -> easymusic-prod-backend-2: which replica wrote the line.
   rule {
     source_labels = ["__meta_docker_container_name"]
     regex         = "/(.*)"

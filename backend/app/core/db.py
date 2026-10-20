@@ -61,7 +61,7 @@ class Database:
         self._stop_sampling = metrics.register_sampler(self._sample_pool)
 
     def _sample_pool(self) -> None:
-        """How busy this process's pool is: what `fml_db_pool_connections` shows."""
+        """How busy this process's pool is: what `easymusic_db_pool_connections` shows."""
         pool = self.engine.pool
         checked_out = getattr(pool, "checkedout", None)
         if checked_out is None:  # a pool without a size (tests may use one)

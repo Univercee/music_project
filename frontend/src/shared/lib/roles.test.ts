@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEVELOPERS, homeUrl, INTERFACES, LEARNERS, MODERATORS, ROLES } from './roles';
+import { DEVELOPERS, homeUrl, INTERFACES, LEARNERS, MODERATORS, ROLES, SECTION_PERMISSIONS } from './roles';
 
 describe('the interface of each role', () => {
   it('is defined for every role, and starts with the page the role lands on', () => {
@@ -16,15 +16,16 @@ describe('the interface of each role', () => {
   it('gives each role its own work and nobody else\'s', () => {
     expect(INTERFACES.student.sections).toEqual(['hub', 'history', 'glossary', 'help']);
     expect(INTERFACES.teacher.sections).toEqual(['studio', 'students', 'hub', 'history', 'glossary', 'help']);
-    expect(INTERFACES.admin.sections).toEqual(['moderation', 'feedback', 'hub', 'glossary', 'help']);
-    expect(INTERFACES.developer.sections).toEqual(['tools']);
+    expect(INTERFACES.admin.sections).toEqual(['moderation', 'feedback', 'hub', 'glossary', 'help', 'access']);
+    expect(INTERFACES.developer.sections).toEqual(['tools', 'access']);
     // Root goes everywhere, the tools of the developers included.
     expect(INTERFACES.root.sections).toEqual(['access', 'moderation', 'feedback', 'hub', 'help', 'tools']);
     // No role includes another: an admin has no studio, a teacher does not moderate.
     expect(INTERFACES['admin'].sections.includes('studio')).toBe(false);
     expect(INTERFACES['root'].sections.includes('studio')).toBe(false);
     expect(INTERFACES['teacher'].sections.includes('moderation')).toBe(false);
-    expect(INTERFACES['admin'].sections.includes('access')).toBe(false);
+    // The accounts are an admin's or a developer's only with the permission (SECTION_PERMISSIONS).
+  expect(SECTION_PERMISSIONS.access).toBe('accounts.manage');
   });
 
   it('lets everyone who has a part in the product see what is published', () => {

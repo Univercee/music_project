@@ -76,7 +76,7 @@ describe('where the parts are', () => {
 describe('knowing that there may be a session', () => {
   afterEach(() => {
     rememberSession(null);
-    document.cookie = 'fml_signed_in=; Max-Age=0; Path=/';
+    document.cookie = 'easymusic_signed_in=; Max-Age=0; Path=/';
   });
 
   it('is remembered for this address alone when one address holds everything', () => {
@@ -84,9 +84,9 @@ describe('knowing that there may be a session', () => {
     expect(mayHaveSession()).toBe(true);
     // A cookie of this address, which the static pages beside the application read
     // (site/session.ts); src/shared/api/sessionHint.test.ts shows it names no domain.
-    expect(document.cookie).toContain('fml_signed_in=1');
+    expect(document.cookie).toContain('easymusic_signed_in=1');
     rememberSession(null);
-    expect(document.cookie).not.toContain('fml_signed_in');
+    expect(document.cookie).not.toContain('easymusic_signed_in');
     expect(mayHaveSession()).toBe(false);
   });
 
@@ -96,12 +96,12 @@ describe('knowing that there may be a session', () => {
     rememberSession('account');
     // As a page of another host finds it: nothing of its own, and the cookie of the domain.
     localStorage.clear();
-    expect(document.cookie).toContain('fml_signed_in=1');
+    expect(document.cookie).toContain('easymusic_signed_in=1');
     expect(mayHaveSession()).toBe(true);
 
     // Signed out, at whichever host: no host tries any more.
     rememberSession(null);
-    expect(document.cookie).not.toContain('fml_signed_in');
+    expect(document.cookie).not.toContain('easymusic_signed_in');
     expect(mayHaveSession()).toBe(false);
   });
 
@@ -110,8 +110,8 @@ describe('knowing that there may be a session', () => {
     rememberSession('guest');
     localStorage.clear();
     // The static pages of the front offer "continue" for `1` only.
-    expect(document.cookie).toContain('fml_signed_in=guest');
-    expect(document.cookie).not.toContain('fml_signed_in=1');
+    expect(document.cookie).toContain('easymusic_signed_in=guest');
+    expect(document.cookie).not.toContain('easymusic_signed_in=1');
     expect(mayHaveSession()).toBe(true);
   });
 });

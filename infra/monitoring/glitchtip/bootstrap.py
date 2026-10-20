@@ -23,8 +23,8 @@ from apps.users.models import User
 
 email = os.environ["GLITCHTIP_ADMIN_EMAIL"].strip().lower()
 password = os.environ["GLITCHTIP_ADMIN_PASSWORD"]
-name = os.environ.get("FML_APP_NAME", "EasyMusic")
-public = os.environ.get("FML_PUBLIC_URL", "http://localhost:8080").rstrip("/")
+name = os.environ.get("APP_NAME", "EasyMusic")
+public = os.environ.get("APP_PUBLIC_URL", "http://localhost:8080").rstrip("/")
 
 user = User.objects.filter(email=email).first()
 if user is None:
@@ -66,5 +66,5 @@ print()
 print("GlitchTip is set up. Sign in with", email)
 print("Put these two lines into .env, then rebuild and restart the application:")
 print()
-print(f"FML_ERROR_REPORTING_DSN={internal}")
-print(f"FML_FRONTEND_ERROR_REPORTING_DSN={external}")
+print(f"APP_ERROR_REPORTING_DSN={internal}")
+print(f"APP_FRONTEND_ERROR_REPORTING_DSN={external}")

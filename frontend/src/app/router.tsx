@@ -4,10 +4,17 @@ import { createBrowserRouter, Link, useLocation, type RouteObject } from 'react-
 
 import { GoTo } from '@/features/auth/destination';
 import { RequireAnonymous, RequireAuth, RequireRole, ToHome } from '@/features/auth/RequireAuth';
-import { LoginPage, NotFoundPage, RegisterPage, VerifyEmailPage } from '@/pages/AuthPages';
+import {
+  ForgotPasswordPage,
+  LoginPage,
+  NotFoundPage,
+  RegisterPage,
+  ResetPasswordPage,
+  VerifyEmailPage,
+} from '@/pages/AuthPages';
 import { CourseMapPage } from '@/pages/CourseMapPage';
 import { HubPage } from '@/pages/HubPage';
-import { DEVELOPERS, LEARNERS, MEMBERS, MODERATORS, STUDENTS } from '@/shared/lib/roles';
+import { ACCOUNT_MANAGERS, DEVELOPERS, LEARNERS, MEMBERS, MODERATORS, STUDENTS } from '@/shared/lib/roles';
 import { browser, partHere, urlOf, type Part } from '@/shared/lib/site';
 
 import { AppShell } from './AppShell';
@@ -191,7 +198,7 @@ const ACCOUNT: RouteObject[] = [
 /** `admin`: moderation, and the accounts of the installation. */
 const MODERATION: RouteObject[] = [
   {
-    element: <RequireRole roles={['root']} />,
+    element: <RequireRole roles={ACCOUNT_MANAGERS} permission="accounts.manage" />,
     children: [
       {
         path: '/access',
@@ -242,10 +249,12 @@ const ENTRANCE: RouteObject[] = [
     children: [
       { path: '/login', element: <LoginPage /> },
       { path: '/register', element: <RegisterPage /> },
+      { path: '/forgot-password', element: <ForgotPasswordPage /> },
     ],
   },
   // Opened from a mail, signed in or not.
   { path: '/verify-email', element: <VerifyEmailPage /> },
+  { path: '/reset-password', element: <ResetPasswordPage /> },
 ];
 
 /**
@@ -283,7 +292,13 @@ function AtTheFront() {
   return <GoTo to={urlOf('home', `${pathname}${search}`)} />;
 }
 
-const ELSEWHERE: RouteObject[] = ['/login', '/register', '/verify-email'].map((path) => ({
+const ELSEWHERE: RouteObject[] = [
+  '/login',
+  '/register',
+  '/verify-email',
+  '/forgot-password',
+  '/reset-password',
+].map((path) => ({
   path,
   element: <AtTheFront />,
 }));

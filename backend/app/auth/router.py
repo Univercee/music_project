@@ -21,16 +21,25 @@ from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Query, Request, Response, status
 
-from app.auth.deps import AuthServiceDep, CurrentUser, SettingsDep
+from app.auth.deps import AccountUser, AuthServiceDep, CurrentUser, SettingsDep, client_address
 from app.auth.handles import MAX_LENGTH, MIN_LENGTH
-from app.auth.models import UNUSABLE_PASSWORD, User
+from app.auth.models import PURPOSE_RESET, UNUSABLE_PASSWORD, User
+from app.auth.permissions import USE_DATABASE
 from app.auth.schemas import (
+    ConfirmedOut,
+    ConfirmIn,
     GuestIn,
     HandleOut,
     LoginIn,
+    PasswordChangeIn,
+    PasswordResetConfirmIn,
+    PasswordResetIn,
+    RecoveryCodesOut,
     RegisteredOut,
     RegisterIn,
     ResendVerificationIn,
+    SecondFactorCodeIn,
+    SecondFactorSetupOut,
     SessionOut,
     SiteOut,
     UserOut,
@@ -40,16 +49,22 @@ from app.auth.schemas import (
     VerifiedOut,
     VerifyEmailIn,
 )
-from app.auth.service import require_active
+from app.auth.service import needs_second_factor, require_active
 from app.core.authz import ROLE_DEVELOPER, ROLE_ROOT
 from app.core.config import Settings
 from app.core.errors import AppError, ForbiddenError, UnauthorizedError
 from app.core.schema import SLUG_PATTERN
-from app.core.security import create_access_token, create_dev_token, decode_dev_token
+from app.core.security import (
+    CONFIRMED_MINUTES,
+    create_access_token,
+    create_confirmed_token,
+    create_dev_token,
+    decode_dev_token,
+)
 
-REFRESH_COOKIE = "fml_refresh"
+REFRESH_COOKIE = "easymusic_refresh"
 _COOKIE_PATH = "/api/v1/auth"
-DEV_COOKIE = "fml_dev"
+DEV_COOKIE = "easymusic_dev"
 # Who may use the tools at dev.: those whose work it is, and root, who goes everywhere.
 _TOOL_ROLES = (ROLE_DEVELOPER, ROLE_ROOT)
 
@@ -89,11 +104,17 @@ def _require_same_origin(request: Request, settings: Settings) -> None:
     raise ForbiddenError("cross-origin request rejected", code="bad_origin")
 
 
+def _user_out(user: User, settings: Settings) -> UserOut:
+    out = UserOut.model_validate(user)
+    out.second_factor_required = needs_second_factor(user, settings)
+    return out
+
+
 def _session(user: User, settings: Settings) -> SessionOut:
     return SessionOut(
         access_token=create_access_token(user.id, settings),
         expires_in=settings.access_token_ttl_minutes * 60,
-        user=UserOut.model_validate(user),
+        user=_user_out(user, settings),
     )
 
 
@@ -189,8 +210,14 @@ async def login(
     settings: SettingsDep,
 ) -> SessionOut:
     """Sign in. What was done here as a guest (public lessons tried without an account)
-    moves into the account."""
-    user = await service.authenticate(data.email, data.password)
+    moves into the account.
+
+    An account with a second factor sends the code of its authenticator (or a recovery
+    code) too; without it the answer is 401 `second_factor_required`, and the page asks
+    for the code. Wrong passwords in a row make the account wait: 429
+    `too_many_attempts`, with the seconds to wait in `details`.
+    """
+    user = await service.authenticate(data.email, data.password, data.code, client_address(request))
     await service.adopt_guest(request.cookies.get(REFRESH_COOKIE), user)
     _set_refresh_cookie(response, await service.sessions.issue(user.id), settings)
     return _session(user, settings)
@@ -229,6 +256,99 @@ async def refresh(
     user, new_token = await service.refresh(token)
     _set_refresh_cookie(response, new_token, settings)
     return _session(user, settings)
+
+
+@router.post("/auth/logout-everywhere", status_code=status.HTTP_204_NO_CONTENT)
+async def logout_everywhere(
+    request: Request,
+    response: Response,
+    user: AccountUser,
+    service: AuthServiceDep,
+    settings: SettingsDep,
+) -> None:
+    """End every session of the account, on every device, this one included."""
+    _require_same_origin(request, settings)
+    await service.end_every_session(user)
+    _clear_refresh_cookie(response, settings)
+    _clear_dev_cookie(response, settings)
+
+
+# ----------------------------------------------------------------------- passwords
+
+
+@router.post("/auth/password", response_model=SessionOut)
+async def change_password(
+    data: PasswordChangeIn,
+    request: Request,
+    response: Response,
+    user: AccountUser,
+    service: AuthServiceDep,
+    settings: SettingsDep,
+) -> SessionOut:
+    """Choose another password, knowing the current one. Every session of the account
+    ends; this browser gets a new one. The owner is told by mail."""
+    _require_same_origin(request, settings)
+    await service.change_password(user, data.current_password, data.new_password)
+    _set_refresh_cookie(response, await service.sessions.issue(user.id), settings)
+    return _session(user, settings)
+
+
+@router.post("/auth/password-reset", status_code=status.HTTP_204_NO_CONTENT)
+async def request_password_reset(data: PasswordResetIn, service: AuthServiceDep) -> None:
+    """Forgot the password: a link to choose a new one is mailed. The answer is the same
+    whether or not the address has an account."""
+    await service.request_password_reset(data.email)
+
+
+@router.post("/auth/password-reset/verification", response_model=VerificationOut)
+async def password_reset_verification(
+    data: VerificationIn, service: AuthServiceDep
+) -> VerificationOut:
+    """Whose password a reset link is for. Does not use the link up."""
+    user = await service.verification(data.token, PURPOSE_RESET)
+    return VerificationOut(
+        email=user.email, display_name=user.display_name, password_required=True, handle=None
+    )
+
+
+@router.post("/auth/password-reset/confirm", status_code=status.HTTP_204_NO_CONTENT)
+async def reset_password(data: PasswordResetConfirmIn, service: AuthServiceDep) -> None:
+    """Choose the new password through the mailed link. Every session of the account ends.
+    Nobody is signed in by this: an account with a second factor still needs its code."""
+    await service.reset_password(data.token, data.password)
+
+
+@router.post("/auth/confirm", response_model=ConfirmedOut)
+async def confirm_it_is_you(
+    data: ConfirmIn, user: AccountUser, service: AuthServiceDep, settings: SettingsDep
+) -> ConfirmedOut:
+    """Type the password again (and the code of the second factor, if the account has
+    one) before changing other accounts. The token stands for it for a few minutes;
+    wrong passwords make the account wait, as at sign-in."""
+    await service.confirm_actor(user, data.password, data.code)
+    return ConfirmedOut(
+        token=create_confirmed_token(user.id, settings), expires_in=CONFIRMED_MINUTES * 60
+    )
+
+
+# ------------------------------------------------------------------- second factor
+
+
+@router.post("/auth/second-factor/setup", response_model=SecondFactorSetupOut)
+async def begin_second_factor(user: AccountUser, service: AuthServiceDep) -> SecondFactorSetupOut:
+    """A new secret for the authenticator. It counts once a code of it is sent to
+    `/auth/second-factor/enable`; asking again replaces it."""
+    secret, uri = await service.begin_second_factor(user)
+    return SecondFactorSetupOut(secret=secret, uri=uri)
+
+
+@router.post("/auth/second-factor/enable", response_model=RecoveryCodesOut)
+async def enable_second_factor(
+    data: SecondFactorCodeIn, user: AccountUser, service: AuthServiceDep
+) -> RecoveryCodesOut:
+    """Switch the second factor on with a code of the authenticator. The answer holds the
+    recovery codes, shown this once. Removing the factor is done from the server."""
+    return RecoveryCodesOut(recovery_codes=await service.enable_second_factor(user, data.code))
 
 
 @router.post("/auth/logout", status_code=status.HTTP_204_NO_CONTENT)
@@ -271,20 +391,30 @@ async def open_dev_session(user: CurrentUser, response: Response, settings: Sett
 
 @router.get("/auth/gate", status_code=status.HTTP_204_NO_CONTENT)
 async def gate(
-    request: Request, response: Response, service: AuthServiceDep, settings: SettingsDep
+    request: Request,
+    response: Response,
+    service: AuthServiceDep,
+    settings: SettingsDep,
+    tool: Annotated[
+        str | None, Query(max_length=32, description="`database`: the tool needs its permission")
+    ] = None,
 ) -> None:
     """What the gateway asks before it passes a request on to a tool at dev.
 
     204 with the account's e-mail in `X-Auth-User` (Grafana signs that account in),
     401 otherwise. The account is read each time, so an account that stops being a
-    developer, or is blocked, is out with its next request.
+    developer, or is blocked, is out with its next request. The database (Adminer) is
+    for root and developers holding `tools.database` only (`?tool=database`); an account
+    that must set up its second factor gets into no tool before it has.
     """
     token = request.cookies.get(DEV_COOKIE)
     if not token:
         raise UnauthorizedError("no session for the tools", code="not_authenticated")
     user = await service.get_user(decode_dev_token(token, settings))
-    if user.role not in _TOOL_ROLES:
+    if user.role not in _TOOL_ROLES or needs_second_factor(user, settings):
         raise UnauthorizedError("no session for the tools", code="not_authenticated")
+    if tool == "database" and not user.subject.can(USE_DATABASE):
+        raise UnauthorizedError("the database is not for this account", code="not_authenticated")
     response.headers["X-Auth-User"] = user.email
     response.headers["X-Auth-Role"] = user.role
 
@@ -302,10 +432,12 @@ async def site(settings: SettingsDep) -> SiteOut:
 
 
 @router.get("/users/me", response_model=UserOut)
-async def get_me(user: CurrentUser) -> User:
-    return user
+async def get_me(user: CurrentUser, settings: SettingsDep) -> UserOut:
+    return _user_out(user, settings)
 
 
 @router.patch("/users/me", response_model=UserOut)
-async def update_me(patch: UserPatch, user: CurrentUser, service: AuthServiceDep) -> User:
-    return await service.update_user(user, patch)
+async def update_me(
+    patch: UserPatch, user: CurrentUser, service: AuthServiceDep, settings: SettingsDep
+) -> UserOut:
+    return _user_out(await service.update_user(user, patch), settings)

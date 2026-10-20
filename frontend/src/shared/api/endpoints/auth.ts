@@ -4,9 +4,15 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import { baseApi, refreshSession, type RefreshOutcome } from '../baseApi';
 import { sessionEnded, sessionStarted, userUpdated, type WithSession } from '../sessionSlice';
 import type {
+  ConfirmedOut,
+  ConfirmIn,
   GuestIn,
   HandleOut,
   LoginIn,
+  PasswordChangeIn,
+  PasswordResetConfirmIn,
+  RecoveryCodesOut,
+  SecondFactorSetupOut,
   RegisteredOut,
   RegisterIn,
   SessionOut,
@@ -96,6 +102,65 @@ export const authApi = baseApi.injectEndpoints({
       },
     }),
 
+    // The password typed again before changing other accounts: the token stands for it
+    // for a few minutes (features/access-control/confirmation.tsx).
+    confirmIdentity: build.mutation<ConfirmedOut, ConfirmIn>({
+      query: (body) => ({ url: '/auth/confirm', method: 'POST', body }),
+    }),
+    // Every session ends with the change; this browser gets the new one in the answer.
+    changePassword: build.mutation<SessionOut, PasswordChangeIn>({
+      query: (body) => ({ url: '/auth/password', method: 'POST', body }),
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+        try {
+          dispatch(sessionStarted((await queryFulfilled).data));
+        } catch {
+          // Shown by the form.
+        }
+      },
+    }),
+    requestPasswordReset: build.mutation<void, string>({
+      query: (email) => ({ url: '/auth/password-reset', method: 'POST', body: { email } }),
+    }),
+    // Whose password a mailed link is for; does not use the link up.
+    passwordResetLink: build.query<VerificationOut, string>({
+      query: (token) => ({ url: '/auth/password-reset/verification', method: 'POST', body: { token } }),
+      keepUnusedDataFor: 0,
+    }),
+    resetPassword: build.mutation<void, PasswordResetConfirmIn>({
+      query: (body) => ({ url: '/auth/password-reset/confirm', method: 'POST', body }),
+    }),
+    beginSecondFactor: build.mutation<SecondFactorSetupOut, void>({
+      query: () => ({ url: '/auth/second-factor/setup', method: 'POST' }),
+    }),
+    enableSecondFactor: build.mutation<RecoveryCodesOut, string>({
+      query: (code) => ({ url: '/auth/second-factor/enable', method: 'POST', body: { code } }),
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+        try {
+          await queryFulfilled;
+          // The account has it now: what it may do changes with that.
+          const me = await dispatch(authApi.endpoints.me.initiate(undefined, { forceRefetch: true })).unwrap();
+          dispatch(userUpdated(me));
+        } catch {
+          // Shown by the form.
+        }
+      },
+    }),
+    me: build.query<UserOut, void>({
+      query: () => ({ url: '/users/me' }),
+      keepUnusedDataFor: 0,
+    }),
+    logoutEverywhere: build.mutation<void, void>({
+      query: () => ({ url: '/auth/logout-everywhere', method: 'POST' }),
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+        try {
+          await queryFulfilled;
+        } finally {
+          dispatch(sessionEnded());
+          dispatch(baseApi.util.resetApiState());
+        }
+      },
+    }),
+
     updateMe: build.mutation<UserOut, UserPatch>({
       query: (body) => ({ url: '/users/me', method: 'PATCH', body }),
       async onQueryStarted(_, { dispatch, queryFulfilled }) {
@@ -120,6 +185,14 @@ export const {
   useLoginMutation,
   useLogoutMutation,
   useUpdateMeMutation,
+  useConfirmIdentityMutation,
+  useChangePasswordMutation,
+  useRequestPasswordResetMutation,
+  usePasswordResetLinkQuery,
+  useResetPasswordMutation,
+  useBeginSecondFactorMutation,
+  useEnableSecondFactorMutation,
+  useLogoutEverywhereMutation,
 } = authApi;
 
 let guestStarting: Promise<unknown> | null = null;

@@ -25,12 +25,12 @@ DASHBOARDS = sorted((MONITORING / "grafana" / "dashboards").glob("*.json"))
 RULES = sorted((MONITORING / "prometheus" / "rules").glob("*.yml"))
 
 # Metrics of the exporters and of the monitoring tools themselves, by prefix.
-# `fml_backup_` comes from the backup container (infra/backup/common.sh), `fml_tls_`
-# from the certificates container (infra/tls/entrypoint.sh) and `fml_mail_queue_`,
-# `fml_mail_dkim_` from the mail container (infra/mail/entrypoint.sh), not from the backend.
+# `easymusic_backup_` comes from the backup container (infra/backup/common.sh), `easymusic_tls_`
+# from the certificates container (infra/tls/entrypoint.sh) and `easymusic_mail_queue_`,
+# `easymusic_mail_dkim_` from the mail container (infra/mail/entrypoint.sh), not from the backend.
 EXPORTED = (
-    "pg_", "nginx_", "node_", "container_", "loki_", "fml_backup_", "fml_tls_",
-    "fml_mail_queue_", "fml_mail_dkim_", "up",
+    "pg_", "nginx_", "node_", "container_", "loki_", "easymusic_backup_", "easymusic_tls_",
+    "easymusic_mail_queue_", "easymusic_mail_dkim_", "up",
 )  # fmt: skip
 # Words of PromQL and LogQL that look like metric names to the pattern below.
 WORDS = {
@@ -76,7 +76,7 @@ def panels(board: dict[str, object]) -> list[dict[str, object]]:
 @pytest.mark.parametrize("path", DASHBOARDS, ids=lambda path: path.stem)
 def test_a_dashboard_reads_only_what_is_exported(path: Path) -> None:
     board = json.loads(path.read_text("utf-8"))
-    assert board["uid"].startswith("fml-") and board["title"]
+    assert board["uid"].startswith("easymusic-") and board["title"]
     assert len({panel["id"] for panel in board["panels"]}) == len(board["panels"])
     for panel in panels(board):
         assert panel["title"], path.name

@@ -83,6 +83,35 @@ def decode_dev_token(token: str, settings: Settings) -> uuid.UUID:
         raise UnauthorizedError("no session for the tools", code="invalid_token") from exc
 
 
+_CONFIRMED_USE = "confirmed"
+# How long a password typed again (and the code of a second factor) counts for changes
+# to other accounts: long enough for a few of them, too short to be worth stealing.
+CONFIRMED_MINUTES = 5
+
+
+def create_confirmed_token(user_id: uuid.UUID, settings: Settings) -> str:
+    """That the account confirmed it is itself a moment ago (auth/access_router.py)."""
+    now = datetime.now(UTC)
+    payload = {
+        "sub": str(user_id),
+        "use": _CONFIRMED_USE,
+        "iat": now,
+        "exp": now + timedelta(minutes=CONFIRMED_MINUTES),
+    }
+    return jwt.encode(payload, settings.secret_key, algorithm=_ALGORITHM)
+
+
+def confirmed_by(token: str, settings: Settings) -> uuid.UUID | None:
+    """Whose recent confirmation the token is, or None if it is none, or old."""
+    try:
+        payload = jwt.decode(token, settings.secret_key, algorithms=[_ALGORITHM])
+        if payload.get("use") != _CONFIRMED_USE:
+            return None
+        return uuid.UUID(payload["sub"])
+    except (jwt.PyJWTError, KeyError, ValueError):
+        return None
+
+
 def new_refresh_token() -> str:
     return secrets.token_urlsafe(48)
 

@@ -1,7 +1,7 @@
 # Работа в этом репозитории
 
 EasyMusic — платформа для занятий сольфеджио: FastAPI + SQLAlchemy + PostgreSQL
-(`backend/`), React 19 + RTK Query + Vite (`frontend/`), UI-кит `@fml/ui` (`frontend/ui/`),
+(`backend/`), React 19 + RTK Query + Vite (`frontend/`), UI-кит `@easymusic/ui` (`frontend/ui/`),
 статическая главная страница (`frontend/site/`). Устройство — [README.md](README.md) и
 [docs/](docs/); этот файл — правила и то, что из кода не видно.
 
@@ -21,7 +21,7 @@ EasyMusic — платформа для занятий сольфеджио: Fas
   - номер по правилу в начале `CHANGELOG.md`: пока версия `0.x`, новое и несовместимое
     повышает вторую цифру, исправление — третью;
   - `## [Не выпущено]` → `## [X.Y.Z] — ГГГГ-ММ-ДД`;
-  - версия в `backend/pyproject.toml`, `backend/uv.lock` (пакет `fml-backend`),
+  - версия в `backend/pyproject.toml`, `backend/uv.lock` (пакет `easymusic-backend`),
     `RELEASE` в `backend/app/main.py`, `frontend/package.json`, `frontend/ui/package.json`,
     `package.json`; затем `python -m scripts.export_schemas` и `pnpm gen:api`
     (`backend/tests/test_release.py` сверяет всё это с CHANGELOG);
@@ -42,7 +42,7 @@ EasyMusic — платформа для занятий сольфеджио: Fas
 
 - pnpm — через `corepack pnpm`; инструменты бэкенда — `backend/.venv/Scripts/*.exe`.
 - Тестовая база — контейнер `db` стенда разработчика:
-  `FML_TEST_DATABASE_URL=postgresql+asyncpg://fml:fml@127.0.0.1:54329/fml_test`. Поднять
+  `APP_TEST_DATABASE_URL=postgresql+asyncpg://easymusic:easymusic@127.0.0.1:54329/easymusic_test`. Поднять
   только её: `COMPOSE_FILE=docker-compose.yml docker compose up -d --wait db` (в
   локальном `.env` может стоять серверный `COMPOSE_FILE`, а на Windows он не читается).
 - vitest и `tsc`: `NODE_OPTIONS=--max-old-space-size=4096`, vitest с `--maxWorkers=2`.
@@ -62,8 +62,11 @@ EasyMusic — платформа для занятий сольфеджио: Fas
   `backend/pyproject.toml`). Нижний слой не импортирует верхний: для обратной связи —
   хуки (`auth/hooks.py`: `on_role_changed`, `on_guest_merged`; `attempts/hooks.py`),
   регистрируются в `app/api.py`.
-- **Роль у аккаунта одна** и меняется только командой `scripts.roles` на сервере; API для
-  этого нет и не будет ([docs/access-control.md](docs/access-control.md)).
+- **Роль у аккаунта одна** и меняется только через `AuthService.change_role` (хуки): со
+  страницы «Доступ» (`auth/management.py`) или `scripts.roles`. Любое изменение чужой
+  учётной записи через API — с подтверждением паролем и вторым фактором, записью в
+  `audit_events` и письмом владельцу; root неизменяем
+  ([docs/access-control.md](docs/access-control.md), «Управление учётными записями»).
 - **Гость — строка `users` с обычной сессией**: `CurrentUser` его пропускает. Для нового
   эндпоинта — таблица в [docs/access-control.md](docs/access-control.md), «Гости» →
   «Новый эндпоинт»; `backend/tests/test_guest_routes.py` не даст пропустить решение.

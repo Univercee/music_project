@@ -1,11 +1,19 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 
 import { AuthForm } from '@/features/auth/AuthForm';
 import { SetPasswordForm } from '@/features/auth/SetPasswordForm';
-import { useVerificationQuery, useVerifyEmailMutation } from '@/shared/api/endpoints';
-import { Alert, Card, Spinner } from '@/shared/ui/primitives';
+import {
+  usePasswordResetLinkQuery,
+  useRequestPasswordResetMutation,
+  useResetPasswordMutation,
+  useVerificationQuery,
+  useVerifyEmailMutation,
+} from '@/shared/api/endpoints';
+import { errorCode } from '@/shared/api/errors';
+import { Button } from '@/shared/ui/Button';
+import { Alert, Card, Spinner, TextField } from '@/shared/ui/primitives';
 
 export function LoginPage() {
   return <AuthForm mode="login" />;
@@ -76,6 +84,126 @@ export function VerifyEmailPage() {
           ) : null}
         </p>
       )}
+    </Card>
+  );
+}
+
+/**
+ * The password is forgotten: a link to choose another is mailed. The page says the
+ * same whether or not the address has an account, as the server does.
+ */
+export function ForgotPasswordPage() {
+  const { t } = useTranslation();
+  const [email, setEmail] = useState('');
+  const [ask, state] = useRequestPasswordResetMutation();
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void ask(email);
+  };
+  return (
+    <Card className="mx-auto max-w-md space-y-4">
+      <h1 className="text-2xl font-bold">{t('auth.forgot.title')}</h1>
+      {state.isSuccess ? (
+        <Alert tone="ok" live>
+          {t('auth.forgot.sent', { email })}
+        </Alert>
+      ) : (
+        <form className="space-y-4" onSubmit={submit}>
+          <p className="text-sm text-muted">{t('auth.forgot.help')}</p>
+          <TextField
+            label={t('auth.email')}
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            autoComplete="email"
+            required
+          />
+          {state.isError ? (
+            <Alert tone="bad" live>
+              {t('errors.unknown')}
+            </Alert>
+          ) : null}
+          <Button type="submit" size="lg" className="w-full" disabled={state.isLoading}>
+            {t('auth.forgot.submit')}
+          </Button>
+        </form>
+      )}
+      <p className="text-center text-sm">
+        <Link to="/login" className="font-medium text-brand hover:underline">
+          {t('auth.login.submit')}
+        </Link>
+      </p>
+    </Card>
+  );
+}
+
+/** Where the link of a new-password mail leads: the new password is chosen here. */
+export function ResetPasswordPage() {
+  const { t } = useTranslation();
+  const [params] = useSearchParams();
+  const token = params.get('token') ?? '';
+  const link = usePasswordResetLinkQuery(token, {
+    skip: !token,
+    refetchOnFocus: false,
+    refetchOnReconnect: false,
+  });
+  const [password, setPassword] = useState('');
+  const [reset, state] = useResetPasswordMutation();
+  const failure = state.error ? (errorCode(state.error) ?? 'unknown') : null;
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void reset({ token, password });
+  };
+  const broken = !token || link.isError || failure === 'invalid_verification_token';
+  return (
+    <Card className="mx-auto max-w-md space-y-4">
+      <h1 className="text-2xl font-bold">{t('auth.reset.title')}</h1>
+      {broken ? (
+        <Alert tone="bad" live>
+          {t('auth.reset.failed')}
+        </Alert>
+      ) : state.isSuccess ? (
+        <Alert tone="ok" live>
+          {t('auth.reset.done')}
+        </Alert>
+      ) : link.data ? (
+        <form className="space-y-4" onSubmit={submit}>
+          <p className="text-sm text-muted">{t('auth.reset.for', { email: link.data.email })}</p>
+          <TextField
+            label={t('auth.reset.password')}
+            hint={t('auth.reset.hint')}
+            type="password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            autoComplete="new-password"
+            minLength={8}
+            maxLength={128}
+            required
+          />
+          {failure ? (
+            <Alert tone="bad" live>
+              {t(`errors.${failure}`, { defaultValue: t('errors.unknown'), minimum: 12 })}
+            </Alert>
+          ) : null}
+          <Button type="submit" size="lg" className="w-full" disabled={state.isLoading}>
+            {t('auth.reset.submit')}
+          </Button>
+        </form>
+      ) : (
+        <Spinner label={t('loading')} />
+      )}
+      {state.isSuccess || broken ? (
+        <p className="flex justify-center gap-6">
+          <Link to="/login" className="font-medium text-brand hover:underline">
+            {t('auth.login.submit')}
+          </Link>
+          {broken ? (
+            <Link to="/forgot-password" className="font-medium text-brand hover:underline">
+              {t('auth.reset.again')}
+            </Link>
+          ) : null}
+        </p>
+      ) : null}
     </Card>
   );
 }

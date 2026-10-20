@@ -38,7 +38,7 @@ services:
   backend:
     environment:
       # Where exceptions are reported. Empty: nowhere.
-      FML_ERROR_REPORTING_DSN: ${FML_ERROR_REPORTING_DSN:-}
+      APP_ERROR_REPORTING_DSN: ${APP_ERROR_REPORTING_DSN:-}
     logging: *logging
 
   gateway:
@@ -47,17 +47,21 @@ services:
   # -------------------------------------------------------------------------- metrics
   prometheus:
     image: prom/prometheus:v3.5.0
+    # Works out where people open it (infra/monitoring/prometheus/start.sh).
+    entrypoint: ["/bin/sh", "/etc/prometheus/start.sh"]
+    environment:
+      # Set, it wins; empty: dev.<domain>/prometheus/ with hosts, its own port without.
+      PROMETHEUS_EXTERNAL_URL: ${PROMETHEUS_EXTERNAL_URL:-}
+      APP_BASE_DOMAIN: ${APP_BASE_DOMAIN:-}
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-}
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
       - --storage.tsdb.retention.time=${PROMETHEUS_RETENTION:-15d}
       - --web.enable-lifecycle
-      # Where people open it: its own port, or behind the gateway at dev.<domain>/prometheus/
-      # (docker-compose.hosts.yml). The gateway strips the prefix, so the routes stay at /.
-      - --web.external-url=${PROMETHEUS_EXTERNAL_URL:-http://localhost:9090}
-      - --web.route-prefix=/
     volumes:
       - ./infra/monitoring/prometheus:/etc/prometheus:ro
+      - ./infra/monitoring/public-url.sh:/etc/monitoring/public-url.sh:ro
       - prometheus-data:/prometheus
     ports:
       - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
@@ -68,9 +72,9 @@ services:
   postgres-exporter:
     image: quay.io/prometheuscommunity/postgres-exporter:v0.17.1
     environment:
-      DATA_SOURCE_URI: db:5432/${POSTGRES_DB:-fml}?sslmode=disable
-      DATA_SOURCE_USER: ${POSTGRES_USER:-fml}
-      DATA_SOURCE_PASS: ${POSTGRES_PASSWORD:-fml}
+      DATA_SOURCE_URI: db:5432/${POSTGRES_DB:-easymusic}?sslmode=disable
+      DATA_SOURCE_USER: ${POSTGRES_USER:-easymusic}
+      DATA_SOURCE_PASS: ${POSTGRES_PASSWORD:-easymusic}
     depends_on:
       db:
         condition: service_healthy
@@ -175,12 +179,14 @@ services:
       # still raised and shown in Grafana and here; nobody is notified.
       TG_BOT_TOKEN: ${TG_BOT_TOKEN:-}
       TG_BOT_ADMIN_ID: ${TG_BOT_ADMIN_ID:-}
-      FML_PUBLIC_URL: ${FML_PUBLIC_URL:-http://localhost:8080}
-      FML_APP_NAME: ${FML_APP_NAME:-EasyMusic}
-      # Where people open it; behind the gateway: https://dev.<domain>/alertmanager/.
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://localhost:8080}
+      APP_NAME: ${APP_NAME:-EasyMusic}
+      # Set, it wins; empty: dev.<domain>/alertmanager/ with hosts, its own port without.
       ALERTMANAGER_EXTERNAL_URL: ${ALERTMANAGER_EXTERNAL_URL:-}
+      APP_BASE_DOMAIN: ${APP_BASE_DOMAIN:-}
     volumes:
       - ./infra/monitoring/alertmanager:/etc/alertmanager:ro
+      - ./infra/monitoring/public-url.sh:/etc/monitoring/public-url.sh:ro
       - alertmanager-data:/alertmanager
     ports:
       - "127.0.0.1:${ALERTMANAGER_PORT:-9093}:9093"
@@ -191,6 +197,8 @@ services:
   # ----------------------------------------------------------------------- dashboards
   grafana:
     image: grafana/grafana:12.1.1
+    # Sets itself up for where people open it (infra/monitoring/grafana/start.sh).
+    entrypoint: ["/bin/sh", "/etc/monitoring/start-grafana.sh"]
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
       # Set a password of your own before anyone else can reach the port.
@@ -199,13 +207,14 @@ services:
       GF_ANALYTICS_REPORTING_ENABLED: "false"
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
       GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/application.json
-      # Behind the gateway at dev.<domain>/grafana/ (docker-compose.hosts.yml): set the
-      # address and let the gateway say who is asking. It names the account that the
-      # backend let through, and Grafana signs that account in: no second password.
-      # Leave these alone when Grafana is opened on its own port.
-      GF_SERVER_ROOT_URL: ${GRAFANA_ROOT_URL:-}
-      GF_SERVER_SERVE_FROM_SUB_PATH: ${GRAFANA_SERVE_FROM_SUB_PATH:-false}
-      GF_AUTH_PROXY_ENABLED: ${GRAFANA_AUTH_PROXY:-false}
+      # Behind the gateway at dev.<domain>/grafana/ with hosts, the gateway says who is
+      # asking and Grafana signs that account in; on its own port, its own sign-in. Both
+      # are worked out from the domain; these, when set, win.
+      GRAFANA_ROOT_URL: ${GRAFANA_ROOT_URL:-}
+      GRAFANA_SERVE_FROM_SUB_PATH: ${GRAFANA_SERVE_FROM_SUB_PATH:-}
+      GRAFANA_AUTH_PROXY: ${GRAFANA_AUTH_PROXY:-}
+      APP_BASE_DOMAIN: ${APP_BASE_DOMAIN:-}
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-}
       GF_AUTH_PROXY_HEADER_NAME: X-WEBAUTH-USER
       GF_AUTH_PROXY_HEADER_PROPERTY: email
       GF_AUTH_PROXY_AUTO_SIGN_UP: "true"
@@ -213,6 +222,8 @@ services:
     volumes:
       - ./infra/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./infra/monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ./infra/monitoring/grafana/start.sh:/etc/monitoring/start-grafana.sh:ro
+      - ./infra/monitoring/public-url.sh:/etc/monitoring/public-url.sh:ro
       - grafana-data:/var/lib/grafana
     ports:
       - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
@@ -260,14 +271,14 @@ services:
       PORT: "8000"
       # The address its own pages are opened at (links in its notifications).
       GLITCHTIP_DOMAIN: ${GLITCHTIP_DOMAIN:-http://localhost:8002}
-      DEFAULT_FROM_EMAIL: ${FML_MAIL_FROM:-noreply@easymusic.localhost}
+      DEFAULT_FROM_EMAIL: ${APP_MAIL_FROM:-noreply@easymusic.localhost}
       EMAIL_URL: consolemail://
       # The first account is made by the bootstrap script; nobody registers by themselves.
       ENABLE_USER_REGISTRATION: "false"
       ENABLE_ORGANIZATION_CREATION: "false"
       GLITCHTIP_MAX_EVENT_LIFE_DAYS: ${GLITCHTIP_RETENTION_DAYS:-30}
       # Events are received through the application's gateway as well as directly.
-      CSRF_TRUSTED_ORIGINS: ${GLITCHTIP_DOMAIN:-http://localhost:8002},${FML_PUBLIC_URL:-http://localhost:8080}
+      CSRF_TRUSTED_ORIGINS: ${GLITCHTIP_DOMAIN:-http://localhost:8002},${APP_PUBLIC_URL:-http://localhost:8080}
     depends_on:
       glitchtip-db:
         condition: service_healthy

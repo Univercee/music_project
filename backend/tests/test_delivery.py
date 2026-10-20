@@ -102,9 +102,8 @@ def test_nothing_secret_leaves_the_server() -> None:
     assert keys == [
         "COMPOSE_FILE",
         "COMPOSE_PROJECT_NAME",
-        "FML_APP_NAME",
-        "FML_FRONTEND_ERROR_REPORTING_DSN",
-        "FML_PUBLIC_URL",
+        "APP_NAME",
+        "APP_PUBLIC_URL",
     ]
     assert not [key for key in keys if re.search(r"PASSWORD|SECRET|KEY|TOKEN", key)]
 
@@ -160,3 +159,50 @@ def test_a_check_left_out_does_not_stop_those_after_it() -> None:
     for name in ("e2e", "e2e-hosts"):
         condition = condition_of(jobs()[name])
         assert condition.startswith("!failure() && !cancelled()"), name
+
+
+# The old abbreviation of the product, which the names no longer use (docs/operations.md,
+# "Переход с имён fml"). Only what tells how to leave it behind names it.
+_OLD_NAME = re.compile(r"(?<![A-Za-z0-9+/])fml(?![a-z])", re.IGNORECASE)
+_TELLS_OF_THE_OLD_NAME = {
+    "CHANGELOG.md",
+    "docs/operations.md",
+    "infra/deploy/release.sh",
+    "infra/deploy/rename-env.sh",
+    "infra/deploy/test.sh",
+    "backend/tests/test_delivery.py",
+}
+
+
+def test_nothing_is_named_after_the_old_abbreviation_any_more() -> None:
+    files = subprocess.run(
+        ["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout.split()
+    named = []
+    for name in files:
+        if name in _TELLS_OF_THE_OLD_NAME:
+            continue
+        try:
+            text = (ROOT / name).read_text("utf-8")
+        except (UnicodeDecodeError, FileNotFoundError):
+            continue
+        named += [f"{name}: {line.strip()}" for line in text.splitlines() if _OLD_NAME.search(line)]
+    assert named == []
+
+
+def test_a_deployment_ends_with_the_checks_of_what_the_release_depends_on() -> None:
+    ship = (DEPLOY / "ship.sh").read_text("utf-8")
+    assert ship.rstrip().splitlines()[-2:] == [
+        "release check",
+        'log "done: $(git rev-parse --short "$SHA")"',
+    ]
+    release = (DEPLOY / "release.sh").read_text("utf-8")
+    assert "    check) check ;;" in release
+    # Each service that can say so is asked, with the command its image has for that.
+    for asked in (
+        "ask backend python -m scripts.check",
+        "ask mail /bin/sh /usr/local/lib/mail/entrypoint.sh check",
+        "ask certs /bin/sh /usr/local/lib/tls/entrypoint.sh check",
+        "ask backup /bin/sh /usr/local/lib/backup/entrypoint.sh check",
+    ):
+        assert asked in release

@@ -4,7 +4,7 @@
 
 /*
  * Semantic colours. Components use these names; each one is a token of the UI kit
- * (@fml/ui, tokens.css), so the application and the kit's components are one palette.
+ * (@easymusic/ui, tokens.css), so the application and the kit's components are one palette.
  * The kit is light only: there is no dark block here until it has one.
  */
 :root {

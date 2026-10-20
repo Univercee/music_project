@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schemas/topic.schema.json",
+  "id": "major-scale",
+  "title": "title",
+  "description": "description",
+  "retired": true,
+  "check": {
+    "passScore": 0.7,
+    "feedback": "immediate",
+    "shuffle": true,
+    "items": [
+      {
+        "generator": {
+          "type": "scale-ear",
+          "count": 3,
+          "params": {
+            "scales": [
+              "major",
+              "natural-minor"
+            ],
+            "rootRange": [
+              "C4",
+              "G4"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "lessons": [
+    "major-scale-formula",
+    "key-signatures-sharps",
+    "key-signatures-flats-and-circle"
+  ]
+}

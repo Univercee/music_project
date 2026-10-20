@@ -282,25 +282,25 @@ async def test_refresh_cookie_is_httponly_and_scoped(client: httpx.AsyncClient) 
 
 async def test_refresh_rotates_the_token(client: httpx.AsyncClient) -> None:
     await register(client)
-    old_cookie = client.cookies["fml_refresh"]
+    old_cookie = client.cookies["easymusic_refresh"]
 
     refreshed = await client.post(f"{API}/auth/refresh")
     assert refreshed.status_code == 200
     headers = {"Authorization": f"Bearer {refreshed.json()['accessToken']}"}
     assert (await client.get(f"{API}/users/me", headers=headers)).status_code == 200
-    assert client.cookies["fml_refresh"] != old_cookie
+    assert client.cookies["easymusic_refresh"] != old_cookie
 
 
 async def test_a_used_refresh_token_cannot_be_reused(
     client: httpx.AsyncClient, app: FastAPI
 ) -> None:
     await register(client)
-    old_cookie = client.cookies["fml_refresh"]
+    old_cookie = client.cookies["easymusic_refresh"]
     assert (await client.post(f"{API}/auth/refresh")).status_code == 200
 
     transport = httpx.ASGITransport(app=app)
     async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as thief:
-        thief.cookies.set("fml_refresh", old_cookie, domain="testserver", path="/api/v1/auth")
+        thief.cookies.set("easymusic_refresh", old_cookie, domain="testserver", path="/api/v1/auth")
         replay = await thief.post(f"{API}/auth/refresh")
     assert replay.status_code == 401
     assert replay.json()["error"]["code"] == "invalid_refresh_token"

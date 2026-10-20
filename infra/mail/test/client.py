@@ -12,6 +12,7 @@ import json
 import smtplib
 import sys
 import urllib.request
+from email import message_from_bytes
 from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
 
@@ -47,11 +48,9 @@ def verify(record: str) -> None:
     newest = messages()[0]
     with urllib.request.urlopen(f"{MAILPIT}/message/{newest['ID']}/raw", timeout=5) as answer:
         raw = answer.read()
-    signature = next(
-        (line for line in raw.decode(errors="replace").splitlines() if line.startswith("DKIM-Signature:")),
-        "",
-    )
-    if "d=fml.test" not in signature or "s=mail" not in signature:
+    # The header is folded over several lines: read it whole.
+    signature = " ".join(str(message_from_bytes(raw).get("DKIM-Signature", "")).split())
+    if "d=easymusic.test" not in signature or "s=mail" not in signature:
         print("unsigned")
         return
     # The public key is the record the container printed, not one looked up in DNS.

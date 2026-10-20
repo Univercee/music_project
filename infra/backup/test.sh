@@ -14,7 +14,7 @@ export MSYS_NO_PATHCONV=1
 compose() {
     docker compose -f docker-compose.backup-test.yml "$@"
 }
-# One command of the backup container: once, list, restore.
+# One command of the backup container: once, list, restore, check.
 backup() {
     compose run --rm -T "$@"
 }
@@ -24,7 +24,7 @@ tool() {
         ". /usr/local/lib/backup/common.sh; require_settings; $1"
 }
 sql() {
-    compose exec -T db psql -U fml -d "$1" -tAc "$2"
+    compose exec -T db psql -U easymusic -d "$1" -tAc "$2"
 }
 check() {
     if [ "$2" = "$3" ]; then
@@ -35,12 +35,19 @@ check() {
     fi
 }
 copies() {
-    backup backup list | grep -c '\.dump$' || true
+    backup backup list | grep -cE '\.dump(\.age)?$' || true
 }
 
-trap 'compose down --volumes --remove-orphans > /dev/null 2>&1' EXIT
+work="$(mktemp -d)"
+trap 'compose down --volumes --remove-orphans > /dev/null 2>&1; rm -rf "$work"' EXIT
 compose down --volumes --remove-orphans > /dev/null 2>&1 || true
 compose build --quiet backup
+# The key of the copies, made as an operator makes it, off the server: the private half
+# stays here, the public half is all the backup container is given.
+identity="$work/backup.key"
+compose run --rm -T --no-deps --entrypoint age-keygen backup > "$identity" 2> /dev/null
+BACKUP_AGE_RECIPIENT="$(sed -n 's/^# public key: //p' "$identity")"
+export BACKUP_AGE_RECIPIENT
 compose up -d --wait db storage
 
 # The storage takes a moment to start answering.
@@ -51,42 +58,77 @@ until tool 's3 s3 mb "s3://$S3_BUCKET"' > /dev/null 2>&1; do
     sleep 1
 done
 
-sql fml "CREATE TABLE notes (id int PRIMARY KEY, body text NOT NULL)" > /dev/null
-sql fml "INSERT INTO notes SELECT n, 'note ' || n FROM generate_series(1, 1000) AS n" > /dev/null
-before="$(sql fml "SELECT md5(string_agg(id || body, ',' ORDER BY id)) FROM notes")"
+sql easymusic "CREATE TABLE notes (id int PRIMARY KEY, body text NOT NULL)" > /dev/null
+sql easymusic "INSERT INTO notes SELECT n, 'note ' || n FROM generate_series(1, 1000) AS n" > /dev/null
+before="$(sql easymusic "SELECT md5(string_agg(id || body, ',' ORDER BY id)) FROM notes")"
+
+# ------------------------------------------- the check after a deployment, at first
+check "with no copy yet, the check says so and fails nothing" \
+    "$(backup backup check | cut -c 1-4)" "skip"
+if backup -e S3_SECRET_KEY=wrong backup check > /dev/null 2>&1; then
+    echo "FAIL  a bucket that refuses the key passed the check"
+    exit 1
+fi
+echo "ok    a bucket that refuses the key fails the check"
+
+# ----------------------------------------------- nothing anybody with the keys reads
+if backup -e BACKUP_AGE_RECIPIENT= backup once > /dev/null 2>&1; then
+    echo "FAIL  a copy was made without a key to encrypt it"
+    exit 1
+fi
+echo "ok    without a key to encrypt them, no copies are made"
 
 # ------------------------------------------------------------------ a copy is made
 backup backup once
 check "one copy is in the bucket" "$(copies)" 1
+check "and the check finds it recent" "$(backup backup check | cut -c 1-2)" "ok"
+sleep 1
+check "but not after twice the interval" \
+    "$(backup -e BACKUP_INTERVAL_HOURS=0 backup check | cut -c 1-4 || true)" "FAIL"
 key="$(backup backup list | tail -n 1 | tr -d '\r')"
 case "$key" in
-    test/fml/20[0-9][0-9]/[01][0-9]/fml-20*Z.dump) echo "ok    its key says which database and when" ;;
+    test/easymusic/20[0-9][0-9]/[01][0-9]/easymusic-20*Z.dump.age) echo "ok    its key says which database and when, and that it is encrypted" ;;
     *) echo "FAIL  unexpected key: $key"; exit 1 ;;
 esac
 
+check "what is in the bucket is no dump anybody could read" \
+    "$(tool "s3 s3 cp --only-show-errors s3://\$S3_BUCKET/$key - | head -c 21")" "age-encryption.org/v1"
+
 # ------------------------------------------- and comes back as what was copied
-sql fml "INSERT INTO notes VALUES (1001, 'written after the copy')" > /dev/null
-backup backup restore latest
+sql easymusic "INSERT INTO notes VALUES (1001, 'written after the copy')" > /dev/null
+if backup backup restore latest < /dev/null > /dev/null 2>&1; then
+    echo "FAIL  an encrypted copy was restored without its key"
+    exit 1
+fi
+echo "ok    an encrypted copy is not restored without its key"
+other="$work/other.key"
+compose run --rm -T --no-deps --entrypoint age-keygen backup > "$other" 2> /dev/null
+if backup backup restore latest < "$other" > /dev/null 2>&1; then
+    echo "FAIL  an encrypted copy was restored with another key"
+    exit 1
+fi
+echo "ok    nor with another key"
+backup backup restore latest < "$identity"
 check "the copy restores into a database of its own" \
-    "$(sql fml_restore "SELECT md5(string_agg(id || body, ',' ORDER BY id)) FROM notes")" "$before"
+    "$(sql easymusic_restore "SELECT md5(string_agg(id || body, ',' ORDER BY id)) FROM notes")" "$before"
 check "the application's database is not touched by that" \
-    "$(sql fml "SELECT count(*) FROM notes")" 1001
-backup backup restore "$key" fml_second > /dev/null
+    "$(sql easymusic "SELECT count(*) FROM notes")" 1001
+backup backup restore "$key" easymusic_second < "$identity" > /dev/null
 check "a copy can be named, and so can where it goes" \
-    "$(sql fml_second "SELECT count(*) FROM notes")" 1000
+    "$(sql easymusic_second "SELECT count(*) FROM notes")" 1000
 
 # --------------------- restoring over the live database has to be asked for twice
-if backup backup restore latest fml > /dev/null 2>&1; then
+if backup backup restore latest easymusic < "$identity" > /dev/null 2>&1; then
     echo "FAIL  the live database was overwritten without being asked twice"
     exit 1
 fi
 check "the live database is not overwritten by default" \
-    "$(sql fml "SELECT count(*) FROM notes")" 1001
-backup -e BACKUP_RESTORE_OVERWRITE=yes backup restore latest fml > /dev/null
-check "and is, when asked for explicitly" "$(sql fml "SELECT count(*) FROM notes")" 1000
+    "$(sql easymusic "SELECT count(*) FROM notes")" 1001
+backup -e BACKUP_RESTORE_OVERWRITE=yes backup restore latest easymusic < "$identity" > /dev/null
+check "and is, when asked for explicitly" "$(sql easymusic "SELECT count(*) FROM notes")" 1000
 
 # ------------------------------------------------------- old copies are removed
-old="test/fml/2020/01/fml-20200101T000000Z.dump"
+old="test/easymusic/2020/01/easymusic-20200101T000000Z.dump.age"
 tool "s3 s3 cp --only-show-errors s3://\$S3_BUCKET/$key s3://\$S3_BUCKET/$old"
 check "a copy from 2020 is there" "$(copies)" 2
 backup -e BACKUP_RETENTION_DAYS=0 backup once > /dev/null
@@ -124,10 +166,10 @@ until metrics="$(compose exec -T backup wget -qO- http://127.0.0.1:9000/metrics 
     sleep 1
 done
 check "the schedule reports the latest attempt as a success" \
-    "$(echo "$metrics" | grep -c '^fml_backup_last_status{database="fml"} 1$')" 1
+    "$(echo "$metrics" | grep -c '^easymusic_backup_last_status{database="easymusic"} 1$')" 1
 check "and how often it copies" \
-    "$(echo "$metrics" | grep -c '^fml_backup_interval_seconds{database="fml"} 86400$')" 1
-made="$(echo "$metrics" | sed -n 's/^fml_backup_last_success_timestamp_seconds{database="fml"} //p')"
+    "$(echo "$metrics" | grep -c '^easymusic_backup_interval_seconds{database="easymusic"} 86400$')" 1
+made="$(echo "$metrics" | sed -n 's/^easymusic_backup_last_success_timestamp_seconds{database="easymusic"} //p')"
 age=$(($(date +%s) - made))
 if [ "$age" -ge 0 ] && [ "$age" -lt 600 ]; then
     echo "ok    it knows when the newest copy in the bucket was made"

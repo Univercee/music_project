@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../../../schemas/lesson.schema.json",
+  "id": "second-inversion",
+  "title": "title",
+  "description": "description",
+  "estimatedMinutes": 50,
+  "retired": true,
+  "steps": [
+    {
+      "id": "goals",
+      "kind": "theory",
+      "title": "goals.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "goals.text"
+        }
+      ]
+    }
+  ],
+  "test": {
+    "passScore": 0.75,
+    "feedback": "on_finish",
+    "shuffle": true,
+    "items": [
+      {
+        "generator": {
+          "type": "chord-ear",
+          "count": 3,
+          "params": {
+            "qualities": [
+              "maj",
+              "min"
+            ],
+            "rootRange": [
+              "C4",
+              "A4"
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

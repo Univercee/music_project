@@ -7,7 +7,7 @@ import {
   useRegisterMutation,
   useResendVerificationMutation,
 } from '@/shared/api/endpoints';
-import { errorCode } from '@/shared/api/errors';
+import { errorCode, errorDetails } from '@/shared/api/errors';
 import { useContentLocale } from '@/shared/lib/locale';
 import { browser, isElsewhere } from '@/shared/lib/site';
 import { Button } from '@/shared/ui/Button';
@@ -30,9 +30,15 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [role, setRole] = useState<ChosenRole>('student');
+  // Asked for once the server says the account has a second factor.
+  const [code, setCode] = useState('');
+  const [askCode, setAskCode] = useState(false);
 
   const state = mode === 'login' ? loginState : registerState;
-  const code = state.error ? (errorCode(state.error) ?? 'unknown') : null;
+  const failure = state.error ? (errorCode(state.error) ?? 'unknown') : null;
+  // How long wrong passwords made the account wait, when they did.
+  const wait = (errorDetails(state.error) as { retry_after_seconds?: number } | undefined)
+    ?.retry_after_seconds;
   // The page that asked for the sign-in, if one did.
   // Where the sign-in was asked from: a page of another host says so in the address,
   // a page of this one in the router's state.
@@ -46,7 +52,8 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
       await register({ email, displayName: displayName.trim(), locale, role });
       return;
     }
-    const signedIn = await login({ email, password });
+    const signedIn = await login({ email, password, code: askCode ? code : null });
+    if (signedIn.error && errorCode(signedIn.error) === 'second_factor_required') setAskCode(true);
     // Back to where the sign-in was asked for, or to where the interface of this role starts.
     if (!signedIn.data) return;
     const to = afterSignIn(signedIn.data.user.role, returnTo);
@@ -121,19 +128,40 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
             ))}
           </fieldset>
         ) : null}
-        {code ? (
+        {mode === 'login' && askCode ? (
+          <TextField
+            label={t('auth.code.label')}
+            hint={t('auth.code.hint')}
+            value={code}
+            onChange={(event) => setCode(event.target.value)}
+            autoComplete="one-time-code"
+            inputMode="numeric"
+            required
+          />
+        ) : null}
+        {failure && !(failure === 'second_factor_required' && askCode && !code) ? (
           <Alert tone="bad" live>
-            {t(`errors.${code}`, { defaultValue: t('errors.unknown') })}
+            {t(`errors.${failure}`, {
+              defaultValue: t('errors.unknown'),
+              minutes: Math.max(1, Math.ceil((wait ?? 60) / 60)),
+            })}
           </Alert>
         ) : null}
         {/* Signing in before the mail was opened: offer to send it again. */}
-        {mode === 'login' && code === 'email_not_verified' ? (
+        {mode === 'login' && failure === 'email_not_verified' ? (
           <ResendVerification email={email} />
         ) : null}
         <Button type="submit" size="lg" className="w-full" disabled={state.isLoading}>
           {t(`auth.${mode}.submit`)}
         </Button>
       </form>
+      {mode === 'login' ? (
+        <p className="mt-4 text-center text-sm">
+          <Link to="/forgot-password" className="font-medium text-brand hover:underline">
+            {t('auth.forgot.link')}
+          </Link>
+        </p>
+      ) : null}
       <p className="mt-5 text-center text-sm text-muted">
         {t(`auth.${mode}.switchPrompt`)}{' '}
         <Link

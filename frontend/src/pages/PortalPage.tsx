@@ -1,7 +1,11 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
 
 import { useOpenDevSessionMutation } from '@/shared/api/endpoints';
+import { selectUser } from '@/shared/api/sessionSlice';
+import type { Permission, UserOut } from '@/shared/api/types';
+import { holds, interfaceOf } from '@/shared/lib/roles';
 import { partHere } from '@/shared/lib/site';
 import { ApiError } from '@/shared/ui/ApiError';
 import { Alert, Card, PageTitle, Spinner } from '@/shared/ui/primitives';
@@ -14,6 +18,8 @@ interface Tool {
   icon: IconName;
   /** Served by the application itself, so it is there at one address too. */
   always?: boolean;
+  /** Only for those given this permission (root holds them all); the gateway asks too. */
+  permission?: Permission;
 }
 
 /** What a developer reads. Each is behind the gateway's check of who is asking. */
@@ -24,7 +30,20 @@ export const TOOLS: Tool[] = [
   { id: 'docs', path: '/docs/', icon: 'library' },
   { id: 'storybook', path: '/storybook/', icon: 'palette' },
   { id: 'api', path: '/api/docs', icon: 'tune', always: true },
+  { id: 'database', path: '/db/', icon: 'lock', permission: 'tools.database' },
 ];
+
+/**
+ * The tools this account is shown: behind a gateway all of them (at one address only
+ * those the application serves itself), each needing a permission only with it.
+ */
+export function toolsFor(served: boolean, user: UserOut | null | undefined): Tool[] {
+  return TOOLS.filter(
+    (tool) =>
+      (served || tool.always) &&
+      (tool.permission === undefined || holds(interfaceOf(user?.role), user?.permissions, tool.permission)),
+  );
+}
 
 /**
  * `/portal`: the way to the tools of those who run the installation.
@@ -43,7 +62,7 @@ export function PortalPage() {
     if (served) void open();
   }, [open, served]);
 
-  const tools = TOOLS.filter((tool) => served || tool.always);
+  const tools = toolsFor(served, useSelector(selectUser));
   const ready = !served || session.isSuccess;
 
   return (

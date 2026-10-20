@@ -36,7 +36,7 @@ GRAFANA_AUTH = base64.b64encode(
 
 # What must answer in every installation; the host's exporters are optional.
 JOBS = ("backend", "postgres", "gateway", "prometheus", "alertmanager", "loki", "alloy")
-DASHBOARDS = ("fml-application", "fml-infrastructure", "fml-logs")
+DASHBOARDS = ("easymusic-application", "easymusic-infrastructure", "easymusic-logs")
 WAIT_SECONDS = 90
 
 
@@ -132,7 +132,7 @@ def main() -> int:
         return None if seen and float(seen[0]["value"][1]) > 0 else "no requests counted yet"
 
     def exporters() -> str | None:
-        for expression in ("pg_up == 1", "nginx_up == 1", "fml_build_info"):
+        for expression in ("pg_up == 1", "nginx_up == 1", "easymusic_build_info"):
             if not prometheus_query(expression):
                 return f"{expression} has no data"
         return None

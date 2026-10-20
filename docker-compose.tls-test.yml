@@ -3,7 +3,7 @@
 # the test authority of Let's Encrypt, which asks the gateway for the challenge the
 # way the real one does. Nothing here is a secret, and nothing leaves the machine.
 
-name: fml-tls-test
+name: easymusic-tls-test
 
 services:
   # An ACME authority that signs itself and forgets everything when it stops.
@@ -33,9 +33,9 @@ services:
       context: ./infra
       dockerfile: tls/Dockerfile
     environment:
-      TLS_EMAIL: certs@fml.test
+      TLS_EMAIL: certs@easymusic.test
       # No list of names: they follow from the domain, as with docker-compose.hosts.yml.
-      BASE_DOMAIN: fml.test
+      BASE_DOMAIN: easymusic.test
       ACME_SERVER: https://pebble:14000/dir
       ACME_INSECURE: "true"
       TLS_RETRY_SECONDS: "3"
@@ -62,7 +62,7 @@ services:
     networks:
       default:
         # The names of the installation: the authority finds the gateway by them.
-        aliases: [fml.test, app.fml.test, admin.fml.test, dev.fml.test]
+        aliases: [easymusic.test, app.easymusic.test, admin.easymusic.test, dev.easymusic.test]
 
 volumes:
   tls-live:

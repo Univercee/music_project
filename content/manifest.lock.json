@@ -1,9 +1,37 @@
 {
   "topics": [
-    "notation-basics"
+    "accidentals",
+    "clefs-and-registers",
+    "major-scale",
+    "meter-and-rhythm",
+    "minor-scale",
+    "notation-basics",
+    "simple-intervals",
+    "triads"
   ],
   "lessons": [
+    "bass-clef",
+    "beat-and-meter",
+    "consonance-and-dissonance",
+    "counting-intervals",
+    "diminished-and-augmented",
+    "enharmonics-and-double-accidentals",
+    "grand-staff-and-octaves",
+    "harmonic-and-melodic-minor",
+    "key-signatures-flats-and-circle",
+    "key-signatures-sharps",
+    "major-and-minor-triads",
+    "major-minor-perfect",
+    "major-scale-formula",
+    "natural-minor-and-relative",
     "notes-on-the-staff",
-    "rhythm-and-intervals"
+    "parallel-keys",
+    "rests-and-dots",
+    "rhythm-and-intervals",
+    "semitones-and-whole-tones",
+    "sharps-and-flats",
+    "ties-and-sixteenths",
+    "treble-clef-and-ledger-lines",
+    "triads-in-a-key"
   ]
 }

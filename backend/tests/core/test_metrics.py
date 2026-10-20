@@ -17,7 +17,7 @@ BACKEND = Path(__file__).resolve().parents[2]
 
 
 def value(text: str, sample: str) -> float:
-    """The value of one sample line, like `fml_mail_sent_total{result="ok"}`."""
+    """The value of one sample line, like `easymusic_mail_sent_total{result="ok"}`."""
     match = re.search(rf"^{re.escape(sample)} (\S+)$", text, flags=re.MULTILINE)
     assert match, f"{sample} is not in the output"
     return float(match.group(1))
@@ -38,12 +38,14 @@ def test_every_metric_of_the_application_is_declared_in_one_place_and_documented
         assert metric._documentation, name
         # Ours are told apart from those of the exporters by a prefix; the two HTTP ones
         # keep the names every dashboard for web services expects.
-        assert metric._name.startswith(("fml_", "http_request")), name
+        assert metric._name.startswith(("easymusic_", "http_request")), name
 
 
 def test_labels_come_from_small_fixed_sets_never_from_data() -> None:
     allowed = {"method", "route", "status", "version", "state", "result", "role", "kind", "passed"}
     allowed.add("event")
+    # What a manager did to an account: the fixed actions of auth/audit.py.
+    allowed.add("action")
     for name, metric in declared().items():
         assert set(metric._labelnames) <= allowed, name
     # No label can carry an id: those grow without bound.
@@ -55,9 +57,9 @@ def test_the_output_is_what_prometheus_reads() -> None:
     body, content_type = metrics.exposition()
     text = body.decode()
     assert content_type.startswith("text/plain")
-    assert value(text, 'fml_mail_sent_total{result="ok"}') >= 1
-    assert "# HELP fml_mail_sent_total Mails handed to the mail server" in text
-    assert "# TYPE fml_db_pool_connections gauge" in text
+    assert value(text, 'easymusic_mail_sent_total{result="ok"}') >= 1
+    assert "# HELP easymusic_mail_sent_total Mails handed to the mail server" in text
+    assert "# TYPE easymusic_db_pool_connections gauge" in text
 
 
 def test_a_sampler_runs_before_every_scrape_until_it_is_taken_away() -> None:
@@ -102,19 +104,19 @@ def test_several_workers_are_summed(tmp_path: Path) -> None:
     text = worker("3", "report")
 
     # A counter is the sum of what every worker counted.
-    assert value(text, 'fml_mail_sent_total{result="ok"}') == 5
+    assert value(text, 'easymusic_mail_sent_total{result="ok"}') == 5
     # The release is one fact, however many workers state it.
-    assert value(text, 'fml_build_info{version="1.2.3"}') == 1
+    assert value(text, 'easymusic_build_info{version="1.2.3"}') == 1
     # A gauge of a live process: the first worker has exited, so only the second counts.
     # (Windows cannot remove a file that is still mapped, so there the first one lingers;
     # the application runs on Linux.)
     expected = 5 if sys.platform == "win32" else 3
-    assert value(text, 'fml_db_pool_connections{state="checked_out"}') == expected
+    assert value(text, 'easymusic_db_pool_connections{state="checked_out"}') == expected
 
 
 def test_one_process_needs_no_directory(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv(metrics.MULTIPROC_DIR_VARIABLE, raising=False)
     assert (
-        b"fml_build_info" in metrics.exposition()[0]
-        or b"fml_mail_sent_total" in (metrics.exposition()[0])
+        b"easymusic_build_info" in metrics.exposition()[0]
+        or b"easymusic_mail_sent_total" in (metrics.exposition()[0])
     )

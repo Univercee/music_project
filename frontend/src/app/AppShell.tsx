@@ -5,6 +5,7 @@ import { Link, Outlet, useLocation, useMatches, useNavigate } from 'react-router
 
 import { signInUrl } from '@/features/auth/destination';
 import { LanguageSwitcher } from '@/features/settings/LanguageSwitcher';
+import { forgetConfirmation } from '@/features/access-control/confirmation';
 import { useLogoutMutation } from '@/shared/api/endpoints';
 import { selectRole, selectSignedIn, selectUser } from '@/shared/api/sessionSlice';
 import { APP_NAME } from '@/shared/lib/brand';
@@ -61,7 +62,8 @@ export function AppShell() {
 
   // Which interface this is: the sections follow the account's one role (a visitor's without one).
   const role = useSelector(selectRole);
-  const sections = sectionsFor(role);
+  // And a few only with a permission: the accounts, for those root lets manage them.
+  const sections = sectionsFor(role, user?.permissions);
   const active = activeSection(sections, pathname);
   // Down the side there is room for every section: nothing is left for a menu.
   const side = hasSideNavigation(role) && device !== 'mobile';
@@ -152,6 +154,7 @@ export function AppShell() {
               icon="logout"
               onClick={() => {
                 close();
+                forgetConfirmation();
                 void logout();
               }}
             >

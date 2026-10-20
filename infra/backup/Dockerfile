@@ -3,7 +3,8 @@
 # The same PostgreSQL release as the server: pg_dump must not be older than what it reads.
 FROM postgres:17-alpine
 
-RUN apk add --no-cache aws-cli python3
+# age encrypts each copy before it leaves the server (common.sh, BACKUP_AGE_RECIPIENT).
+RUN apk add --no-cache aws-cli python3 age
 
 COPY common.sh backup.sh restore.sh entrypoint.sh metrics.py /usr/local/lib/backup/
 RUN chmod 0755 /usr/local/lib/backup/*.sh \

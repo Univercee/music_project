@@ -1,4 +1,4 @@
-import { Button as KitButton, buttonClassName, type ButtonVariant as KitVariant } from '@fml/ui';
+import { Button as KitButton, buttonClassName, type ButtonVariant as KitVariant } from '@easymusic/ui';
 import type { ButtonHTMLAttributes } from 'react';
 
 /**

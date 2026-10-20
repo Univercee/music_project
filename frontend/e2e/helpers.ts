@@ -5,6 +5,7 @@
  * learner is shown or played: the note on the staff, the notes of the melody.
  */
 import { execFileSync } from 'node:child_process';
+import { createHmac } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 import { expect, type APIRequestContext, type Locator, type Page } from '@playwright/test';
@@ -13,6 +14,8 @@ export const API = '/api/v1';
 export const PASSWORD = 'correct horse battery staple';
 /** The accounts the stack starts with (.env.e2e); global-setup.ts confirms their e-mail. */
 export const ROOT = { email: 'root@example.com', password: 'e2e root password' };
+/** What a change to another account is confirmed with: root's password, typed again. */
+export const ROOT_CONFIRMED = { 'X-Confirm-Password': ROOT.password };
 /** The author of the official course: the only account that may edit it. */
 export const AUTHOR = { email: 'official@example.com', password: 'e2e official password' };
 /** Mailpit, which catches the mail of the stack (docker-compose.e2e.yml). */
@@ -20,7 +23,7 @@ export const MAIL = process.env.E2E_MAIL_URL ?? 'http://localhost:8026';
 /** The command that addresses the stack under test, as README.md starts it. */
 const STACK =
   process.env.E2E_STACK ??
-  'docker compose -p fml-e2e --env-file .env.e2e -f docker-compose.prod.yml -f docker-compose.e2e.yml';
+  'docker compose -p easymusic-e2e --env-file .env.e2e -f docker-compose.prod.yml -f docker-compose.e2e.yml';
 const REPOSITORY = fileURLToPath(new URL('../..', import.meta.url));
 
 /**
@@ -137,6 +140,25 @@ export function solve(exercise: Exercise, tempo = 72): Answer {
     default:
       throw new Error(`the e2e helpers cannot solve ${exercise.type}`);
   }
+}
+
+/**
+ * The code an authenticator shows for this secret (RFC 6238), `steps` periods of 30 s
+ * from now: the next one is a code the account has not used yet.
+ */
+export function authenticatorCode(secret: string, steps = 0): string {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  let bits = '';
+  for (const char of secret.replace(/=+$/, '').toUpperCase()) {
+    bits += alphabet.indexOf(char).toString(2).padStart(5, '0');
+  }
+  const key = Buffer.from(bits.match(/.{8}/g)!.map((byte) => parseInt(byte, 2)));
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000) + steps));
+  const digest = createHmac('sha1', key).update(counter).digest();
+  const offset = digest[digest.length - 1]! & 0x0f;
+  const number = (digest.readUInt32BE(offset) & 0x7fffffff) % 1_000_000;
+  return String(number).padStart(6, '0');
 }
 
 /** Where the interface of each role starts: the page an account lands on after signing in. */

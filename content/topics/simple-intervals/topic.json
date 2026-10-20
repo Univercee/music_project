@@ -1,0 +1,36 @@
+{
+  "$schema": "../../schemas/topic.schema.json",
+  "id": "simple-intervals",
+  "title": "title",
+  "description": "description",
+  "retired": true,
+  "check": {
+    "passScore": 0.7,
+    "feedback": "immediate",
+    "shuffle": true,
+    "items": [
+      {
+        "generator": {
+          "type": "interval-build",
+          "count": 3,
+          "params": {
+            "intervals": [
+              "M2",
+              "M3",
+              "P5"
+            ],
+            "rootRange": [
+              "C4",
+              "G4"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "lessons": [
+    "counting-intervals",
+    "major-minor-perfect",
+    "consonance-and-dissonance"
+  ]
+}

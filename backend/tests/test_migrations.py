@@ -42,7 +42,7 @@ TYPED_IDS = "0011"
 async def scratch() -> AsyncIterator[tuple[AsyncEngine, Migrate]]:
     """An empty database that exists for one test, and a way to migrate it."""
     assert TEST_DATABASE_URL
-    name = f"fml_migration_{uuid.uuid4().hex[:12]}"
+    name = f"easymusic_migration_{uuid.uuid4().hex[:12]}"
     server = create_async_engine(TEST_DATABASE_URL, isolation_level="AUTOCOMMIT")
     async with server.connect() as connection:
         await connection.execute(text(f"CREATE DATABASE {name}"))
@@ -51,8 +51,8 @@ async def scratch() -> AsyncIterator[tuple[AsyncEngine, Migrate]]:
 
     def run(revision: str) -> None:
         # Alembic's environment reads the URL from the application settings.
-        previous = os.environ.get("FML_DATABASE_URL")
-        os.environ["FML_DATABASE_URL"] = url
+        previous = os.environ.get("APP_DATABASE_URL")
+        os.environ["APP_DATABASE_URL"] = url
         get_settings.cache_clear()
         try:
             config = Config(str(BACKEND / "alembic.ini"))
@@ -63,9 +63,9 @@ async def scratch() -> AsyncIterator[tuple[AsyncEngine, Migrate]]:
                 command.upgrade(config, revision)
         finally:
             if previous is None:
-                del os.environ["FML_DATABASE_URL"]
+                del os.environ["APP_DATABASE_URL"]
             else:
-                os.environ["FML_DATABASE_URL"] = previous
+                os.environ["APP_DATABASE_URL"] = previous
             get_settings.cache_clear()
 
     try:
@@ -709,10 +709,10 @@ async def leftovers(engine: AsyncEngine) -> list[str]:
     """Functions and triggers of 0010 that are still in the database."""
     async with engine.connect() as connection:
         functions = await connection.execute(
-            text("SELECT proname FROM pg_proc WHERE proname LIKE 'fml\\_%' ORDER BY proname")
+            text("SELECT proname FROM pg_proc WHERE proname LIKE 'easymusic\\_%' ORDER BY proname")
         )
         triggers = await connection.execute(
-            text("SELECT tgname FROM pg_trigger WHERE tgname LIKE 'fml\\_%' ORDER BY tgname")
+            text("SELECT tgname FROM pg_trigger WHERE tgname LIKE 'easymusic\\_%' ORDER BY tgname")
         )
         return [*functions.scalars(), *triggers.scalars()]
 
@@ -790,13 +790,25 @@ async def every_id(engine: AsyncEngine) -> set[tuple[str, str]]:
         return {(kind, key) for kind, key in (await connection.execute(text(IDS))).all()}
 
 
+def first_topic_only(documents: dict[str, object]) -> dict[str, object]:
+    """The course as that release had it: one topic, whatever the course has grown to."""
+    keep = "topics/notation-basics/"
+    course = documents["course.json"]
+    assert isinstance(course, dict)
+    return {
+        path: {**course, "topics": ["notation-basics"]} if path == "course.json" else body
+        for path, body in documents.items()
+        if not path.startswith("topics/") or path.startswith(keep)
+    }
+
+
 async def with_typed_ids(
     engine: AsyncEngine, migrate: Migrate, documents: dict[str, object]
 ) -> None:
     """An installation of the previous release with a course, a lesson that stands
     alone, and a learner who has been through them."""
     await migrate("0003")
-    await store_documents(engine, documents)
+    await store_documents(engine, first_topic_only(documents))
     for email in ("teacher@example.com", "anna@example.com", "namesake@example.com"):
         await add_user(engine, email)
     await add_user(engine, "words@example.com")
@@ -963,7 +975,11 @@ async def test_ids_become_addresses_and_everything_that_refers_to_them_follows(
     async with AsyncSession(engine) as session:
         stored = await get_course(session, course)
         assert stored is not None
-        expected = {k: v for k, v in bundle.documents.items() if not k.startswith("glossary/")}
+        expected = {
+            k: v
+            for k, v in first_topic_only(bundle.documents).items()
+            if not k.startswith("glossary/")
+        }
         assert await read_course_documents(session, stored) == expected
         row = await session.get(LessonRow, alone)
         assert row is not None and row.body["id"] == "notes-on-the-staff"
@@ -1300,9 +1316,9 @@ async def test_the_official_account_gets_the_products_name_once(
             {"name": named, "id": OFFICIAL},
         )
     if product is None:
-        monkeypatch.delenv("FML_APP_NAME", raising=False)
+        monkeypatch.delenv("APP_NAME", raising=False)
     else:
-        monkeypatch.setenv("FML_APP_NAME", product)
+        monkeypatch.setenv("APP_NAME", product)
     await migrate("head")
     async with engine.connect() as connection:
         name = await connection.scalar(

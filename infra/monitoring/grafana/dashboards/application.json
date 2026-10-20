@@ -1,5 +1,5 @@
 {
-  "uid": "fml-application",
+  "uid": "easymusic-application",
   "title": "Application",
   "description": "Requests, errors and latency of the backend, and what people do in the application.",
   "tags": [
@@ -26,14 +26,14 @@
     {
       "title": "Infrastructure",
       "type": "link",
-      "url": "/d/fml-infrastructure",
+      "url": "/d/easymusic-infrastructure",
       "keepTime": true,
       "icon": "dashboard"
     },
     {
       "title": "Logs",
       "type": "link",
-      "url": "/d/fml-logs",
+      "url": "/d/easymusic-logs",
       "keepTime": true,
       "icon": "dashboard"
     }
@@ -129,7 +129,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "fml:http_requests:rate5m",
+          "expr": "easymusic:http_requests:rate5m",
           "instant": true
         }
       ],
@@ -182,7 +182,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "fml:http_errors:ratio5m",
+          "expr": "easymusic:http_errors:ratio5m",
           "instant": true
         }
       ],
@@ -243,7 +243,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "fml:http_latency:p95_5m",
+          "expr": "easymusic:http_latency:p95_5m",
           "instant": true
         }
       ],
@@ -304,7 +304,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(fml_http_requests_in_progress)",
+          "expr": "sum(easymusic_http_requests_in_progress)",
           "instant": true
         }
       ],
@@ -356,7 +356,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (version) (fml_build_info)",
+          "expr": "max by (version) (easymusic_build_info)",
           "instant": true,
           "legendFormat": "{{version}}"
         }
@@ -763,7 +763,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (result) (increase(fml_auth_logins_total[$__rate_interval]))",
+          "expr": "sum by (result) (increase(easymusic_auth_logins_total[$__rate_interval]))",
           "legendFormat": "{{result}}"
         }
       ],
@@ -814,7 +814,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (role) (increase(fml_auth_registrations_total[$__rate_interval]))",
+          "expr": "sum by (role) (increase(easymusic_auth_registrations_total[$__rate_interval]))",
           "legendFormat": "{{role}}"
         },
         {
@@ -823,7 +823,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase(fml_auth_registrations_expired_total[$__rate_interval]))",
+          "expr": "sum(increase(easymusic_auth_registrations_expired_total[$__rate_interval]))",
           "legendFormat": "never finished, removed"
         },
         {
@@ -832,7 +832,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (event) (increase(fml_auth_guests_total[$__rate_interval]))",
+          "expr": "sum by (event) (increase(easymusic_auth_guests_total[$__rate_interval]))",
           "legendFormat": "guests {{event}}"
         }
       ],
@@ -883,7 +883,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (kind, passed) (increase(fml_attempts_finished_total[$__rate_interval]))",
+          "expr": "sum by (kind, passed) (increase(easymusic_attempts_finished_total[$__rate_interval]))",
           "legendFormat": "{{kind}} passed={{passed}}"
         }
       ],
@@ -914,29 +914,17 @@
     },
     {
       "id": 19,
-      "type": "row",
-      "title": "Inside",
-      "collapsed": false,
-      "gridPos": {
-        "x": 0,
-        "y": 39,
-        "w": 24,
-        "h": 1
-      }
-    },
-    {
-      "id": 20,
       "type": "timeseries",
-      "title": "Mail",
-      "description": "Nobody signs in without the confirmation mail: 'failed' must stay at zero.",
+      "title": "Accounts changed by their managers",
+      "description": "Accounts created, roles and permissions changed, accounts switched off or removed, new passwords asked for, through the panel at admin. Each is in the journal there, with who did it. Rare: a burst of them is worth a look at the journal.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
         "x": 0,
-        "y": 40,
-        "w": 8,
+        "y": 39,
+        "w": 24,
         "h": 8
       },
       "targets": [
@@ -946,18 +934,18 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (result) (increase(fml_mail_sent_total[$__rate_interval]))",
-          "legendFormat": "{{result}}"
+          "expr": "sum by (action) (increase(easymusic_auth_account_changes_total[$__rate_interval]))",
+          "legendFormat": "{{action}}"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "custom": {
             "lineWidth": 1,
-            "fillOpacity": 10,
+            "fillOpacity": 40,
             "showPoints": "never",
             "stacking": {
-              "mode": "none"
+              "mode": "normal"
             }
           },
           "min": 0
@@ -976,17 +964,29 @@
       }
     },
     {
+      "id": 20,
+      "type": "row",
+      "title": "Inside",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 47,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
       "id": 21,
       "type": "timeseries",
-      "title": "Feedback and the team's chat",
-      "description": "What people wrote through the form in the foot of the page, and its copies to the team's Telegram chat. A message whose copy 'failed' is in the inbox at admin. all the same.",
+      "title": "Mail",
+      "description": "Nobody signs in without the confirmation mail: 'failed' must stay at zero.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 8,
-        "y": 40,
+        "x": 0,
+        "y": 48,
         "w": 8,
         "h": 8
       },
@@ -997,17 +997,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (kind) (increase(fml_feedback_total[$__rate_interval]))",
-          "legendFormat": "written: {{kind}}"
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum by (result) (increase(fml_notifications_total[$__rate_interval]))",
-          "legendFormat": "to the chat: {{result}}"
+          "expr": "sum by (result) (increase(easymusic_mail_sent_total[$__rate_interval]))",
+          "legendFormat": "{{result}}"
         }
       ],
       "fieldConfig": {
@@ -1038,15 +1029,15 @@
     {
       "id": 22,
       "type": "timeseries",
-      "title": "Database pool",
-      "description": "Connections of every replica's pool. 'overflow' in use for long means the pool is too small.",
+      "title": "Feedback and the team's chat",
+      "description": "What people wrote through the form in the foot of the page, and its copies to the team's Telegram chat. A message whose copy 'failed' is in the inbox at admin. all the same.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 16,
-        "y": 40,
+        "x": 8,
+        "y": 48,
         "w": 8,
         "h": 8
       },
@@ -1057,7 +1048,67 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (state) (fml_db_pool_connections)",
+          "expr": "sum by (kind) (increase(easymusic_feedback_total[$__rate_interval]))",
+          "legendFormat": "written: {{kind}}"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (result) (increase(easymusic_notifications_total[$__rate_interval]))",
+          "legendFormat": "to the chat: {{result}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none"
+            }
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 23,
+      "type": "timeseries",
+      "title": "Database pool",
+      "description": "Connections of every replica's pool. 'overflow' in use for long means the pool is too small.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 48,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (state) (easymusic_db_pool_connections)",
           "legendFormat": "{{state}}"
         }
       ],
@@ -1087,7 +1138,7 @@
       }
     },
     {
-      "id": 23,
+      "id": 24,
       "type": "timeseries",
       "title": "Content cache",
       "description": "",
@@ -1097,7 +1148,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 48,
+        "y": 56,
         "w": 8,
         "h": 8
       },
@@ -1108,7 +1159,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(fml_content_cache_events_total{event=\"hit\"}[$__rate_interval])) / sum(rate(fml_content_cache_events_total[$__rate_interval]))",
+          "expr": "sum(rate(easymusic_content_cache_events_total{event=\"hit\"}[$__rate_interval])) / sum(rate(easymusic_content_cache_events_total[$__rate_interval]))",
           "legendFormat": "hit ratio"
         }
       ],
@@ -1139,7 +1190,7 @@
       }
     },
     {
-      "id": 24,
+      "id": 25,
       "type": "timeseries",
       "title": "Checking of drafts",
       "description": "How long a teacher waits for a saved draft to be checked.",
@@ -1149,7 +1200,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 48,
+        "y": 56,
         "w": 12,
         "h": 8
       },
@@ -1160,7 +1211,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(fml_authoring_validation_seconds_bucket[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(easymusic_authoring_validation_seconds_bucket[$__rate_interval])))",
           "legendFormat": "p95 time"
         }
       ],
@@ -1191,7 +1242,7 @@
       }
     },
     {
-      "id": 25,
+      "id": 26,
       "type": "timeseries",
       "title": "Drafts waiting to be checked",
       "description": "",
@@ -1201,7 +1252,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 56,
+        "y": 64,
         "w": 12,
         "h": 8
       },
@@ -1212,7 +1263,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(fml_authoring_validations_waiting)",
+          "expr": "sum(easymusic_authoring_validations_waiting)",
           "legendFormat": "waiting"
         }
       ],
@@ -1242,19 +1293,19 @@
       }
     },
     {
-      "id": 26,
+      "id": 27,
       "type": "row",
       "title": "Errors in the log",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 64,
+        "y": 72,
         "w": 24,
         "h": 1
       }
     },
     {
-      "id": 27,
+      "id": 28,
       "type": "logs",
       "title": "Backend errors",
       "description": "Every line leads to its whole request (the 'request' link in its details).",
@@ -1264,7 +1315,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 65,
+        "y": 73,
         "w": 24,
         "h": 12
       },

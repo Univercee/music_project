@@ -51,7 +51,7 @@ export const PERSISTENCE_MIGRATIONS: Record<number, Migration> = {
 };
 
 const persistence = createPersistence<Persisted>({
-  key: 'fml:state',
+  key: 'easymusic:state',
   // Bump when the shape of `Persisted` changes, and add a migration for old data.
   version: 2,
   migrations: PERSISTENCE_MIGRATIONS,

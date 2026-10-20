@@ -6,6 +6,7 @@ import {
   createLessonViaApi,
   registerViaApi,
   ROOT,
+  ROOT_CONFIRMED,
   setRoleOnServer,
   signIn,
   signInViaApi,
@@ -38,7 +39,7 @@ async function makeAdmin(request: APIRequestContext, permissions: string[]): Pro
   if (permissions.length > 0) {
     const root = await signInViaApi(request, ROOT.email, ROOT.password);
     const granted = await request.put(`${API}/access/users/${me.id}/permissions`, {
-      headers: root,
+      headers: { ...root, ...ROOT_CONFIRMED },
       data: { permissions },
     });
     expect(granted.ok()).toBe(true);

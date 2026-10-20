@@ -97,6 +97,8 @@ function show(path: string) {
         role: 'student',
         permissions: [],
         settings: {},
+        secondFactor: false,
+        secondFactorRequired: false,
       },
     }),
   );

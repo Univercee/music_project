@@ -33,7 +33,7 @@ afterEach(() => {
 describe('the cookie of the flag that a session may exist', () => {
   it('is for this address alone when the installation is at one', () => {
     const [cookie] = written(() => rememberSession('account'));
-    expect(cookie).toMatch(/^fml_signed_in=1; Path=\/; Max-Age=\d+; SameSite=Lax$/);
+    expect(cookie).toMatch(/^easymusic_signed_in=1; Path=\/; Max-Age=\d+; SameSite=Lax$/);
   });
 
   it('is for the whole domain when the parts have hosts of their own', () => {
@@ -45,8 +45,8 @@ describe('the cookie of the flag that a session may exist', () => {
       dev: 'https://dev.example.com',
     });
     const [cookie] = written(() => rememberSession('account'));
-    expect(cookie).toMatch(/^fml_signed_in=1; Domain=example\.com; Path=\/; Max-Age=\d+; SameSite=Lax$/);
+    expect(cookie).toMatch(/^easymusic_signed_in=1; Domain=example\.com; Path=\/; Max-Age=\d+; SameSite=Lax$/);
     const [cleared] = written(() => rememberSession(null));
-    expect(cleared).toMatch(/^fml_signed_in=; Domain=example\.com; Path=\/; Max-Age=0;/);
+    expect(cleared).toMatch(/^easymusic_signed_in=; Domain=example\.com; Path=\/; Max-Age=0;/);
   });
 });

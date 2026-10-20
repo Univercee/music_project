@@ -13,6 +13,8 @@ export type Route = unknown | ((body: unknown, url: URL) => unknown);
 export interface Call {
   key: string;
   body: unknown;
+  /** The confirmation a change to another account carries (X-Confirm-Token), when it does. */
+  confirm?: string;
 }
 
 /** Install the routes; returns the list the requests are recorded in. */
@@ -24,7 +26,8 @@ export function serve(routes: Record<string, Route>, missing = 'not_found'): Cal
       const url = new URL(request.url);
       const key = `${request.method} ${url.pathname.replace('/api/v1', '')}`;
       const body = request.method === 'GET' ? null : await request.clone().json().catch(() => null);
-      calls.push({ key: key + url.search, body });
+      const confirm = request.headers.get('X-Confirm-Token');
+      calls.push(confirm ? { key: key + url.search, body, confirm } : { key: key + url.search, body });
       const route = routes[key];
       if (route === undefined) {
         return Response.json({ error: { code: missing, message: '' } }, { status: 404 });

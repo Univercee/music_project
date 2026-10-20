@@ -81,18 +81,43 @@ class DocumentSource(Protocol):
 class FsDocuments:
     """Documents in a directory tree, as laid out in docs/content-authoring.md."""
 
-    def __init__(self, root: Path) -> None:
+    def __init__(self, root: Path, shared: Path | None = None) -> None:
         self._root = root
+        # Where the glossaries are when they are not in `root`: see `fs_documents`.
+        self._shared = shared
 
     def read(self, path: str) -> Any:
+        base = self._shared if self._shared and path.startswith("glossary/") else self._root
         try:
-            raw = (self._root / path).read_bytes()
+            raw = (base / path).read_bytes()
         except OSError as exc:
             raise ContentError(f"{path}: cannot read file ({exc.strerror})") from exc
         try:
             return json.loads(raw)
         except ValueError as exc:
             raise ContentError(f"{path}: invalid JSON: {exc}") from exc
+
+
+COURSES_DIR = "courses"
+
+
+def course_directories(content_dir: Path) -> list[Path]:
+    """The courses a release ships: `content_dir` itself, then `content_dir/courses/*`.
+
+    The first is the official account's first course; the others follow in name order.
+    """
+    extra = content_dir / COURSES_DIR
+    others = sorted(path for path in extra.iterdir() if path.is_dir()) if extra.is_dir() else []
+    return [content_dir, *others]
+
+
+def fs_documents(root: Path) -> FsDocuments:
+    """Documents of a course directory. A course under `courses/` of a content directory
+    has no glossaries of its own: it shares those of the content directory."""
+    content_dir = root.parent.parent
+    if root.parent.name == COURSES_DIR and (content_dir / "glossary").is_dir():
+        return FsDocuments(root, shared=content_dir)
+    return FsDocuments(root)
 
 
 class MemoryDocuments:
@@ -210,4 +235,4 @@ class FsContentRepository:
         self._root = root
 
     def load(self) -> ContentBundle:
-        return load_bundle(FsDocuments(self._root))
+        return load_bundle(fs_documents(self._root))

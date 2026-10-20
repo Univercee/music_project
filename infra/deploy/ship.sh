@@ -8,7 +8,8 @@
 # 2. the images of the installation are built here, with its settings read from the server;
 # 3. they are sent over SSH and loaded there;
 # 4. the server starts the release and waits for it to be healthy;
-# 5. the installation is asked from outside whether it is ready.
+# 5. the installation is asked from outside whether it is ready;
+# 6. and from inside whether what it depends on answers (release.sh check).
 #
 # DEPLOY_TARGET is anything `ssh` takes: user@host, or a Host of ~/.ssh/config.
 # DEPLOY_SSH replaces the `ssh` command itself (infra/deploy/test.sh runs the server's
@@ -43,7 +44,7 @@ release() {
 log "deploying $(git rev-parse --short "$SHA") to $DEPLOY_TARGET:$DEPLOY_PATH"
 release prepare "$SHA"
 
-# What the build needs of the installation: its files, and what the interface has
+# What the build needs of the installation: its files, and the name the interface has
 # built into it. Nothing secret comes back.
 settings="$(release settings)"
 value() { echo "$settings" | sed -n "s/^$1=//p"; }
@@ -54,14 +55,13 @@ COMPOSE_FILE="$(value COMPOSE_FILE)"
 }
 # The name the files give the installation, unless its settings give another.
 COMPOSE_PROJECT_NAME="$(value COMPOSE_PROJECT_NAME)"
-COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-fml-prod}"
-FML_APP_NAME="$(value FML_APP_NAME)"
-FML_FRONTEND_ERROR_REPORTING_DSN="$(value FML_FRONTEND_ERROR_REPORTING_DSN)"
+COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-easymusic-prod}"
+APP_NAME="$(value APP_NAME)"
 BUILD_ID="$SHA"
-export COMPOSE_FILE COMPOSE_PROJECT_NAME FML_APP_NAME FML_FRONTEND_ERROR_REPORTING_DSN BUILD_ID
+export COMPOSE_FILE COMPOSE_PROJECT_NAME APP_NAME BUILD_ID
 # Unset, the files' own default applies, as it does on the server.
-[ -n "$FML_APP_NAME" ] || unset FML_APP_NAME
-PUBLIC_URL="$(value FML_PUBLIC_URL)"
+[ -n "$APP_NAME" ] || unset APP_NAME
+PUBLIC_URL="$(value APP_PUBLIC_URL)"
 
 # The files require settings the build does not use (passwords, addresses): any value
 # will do for them here, and none of these leaves this machine.
@@ -115,4 +115,8 @@ if [ -n "$PUBLIC_URL" ]; then
     done
     log "$PUBLIC_URL is ready"
 fi
+# Mail, S3, Telegram and the rest of what the release depends on: a failure is told
+# here, with the logs of the service, not by the first person it fails for.
+log "checking what the release depends on"
+release check
 log "done: $(git rev-parse --short "$SHA")"

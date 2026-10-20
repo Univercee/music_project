@@ -16,6 +16,7 @@ from app.core.config import Settings
 from app.core.db import SessionDep
 from app.core.errors import ForbiddenError, UnauthorizedError
 from app.core.mail import Mailer
+from app.core.notify import Notifier
 from app.core.observability import note_user
 from app.core.security import decode_access_token
 
@@ -45,6 +46,25 @@ def get_auth_service(session: SessionDep, settings: SettingsDep, mailer: MailerD
 AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
 
 
+def get_notifier(request: Request) -> Notifier:
+    notifier: Notifier = request.app.state.notifier
+    return notifier
+
+
+NotifierDep = Annotated[Notifier, Depends(get_notifier)]
+
+
+def client_address(request: Request) -> str | None:
+    """Where the request came from. Behind the gateway uvicorn takes it from
+    X-Forwarded-For (--proxy-headers), so this is the visitor, not the gateway."""
+    return request.client.host if request.client else None
+
+
+# What an account that must set up its second factor may still do: see who it is,
+# set the factor up, change its password, and leave. Paths under /api/v1.
+_UNTIL_SECOND_FACTOR = ("/users/me", "/auth/second-factor", "/auth/password", "/auth/logout")
+
+
 async def get_current_user(
     request: Request,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
@@ -57,6 +77,12 @@ async def get_current_user(
         raise UnauthorizedError("authentication required", code="not_authenticated")
     user = await service.get_user(decode_access_token(credentials.credentials, settings))
     note_user(request, user.id, user.role)
+    if service.needs_second_factor(user):
+        route = getattr(request.scope.get("route"), "path", request.url.path)
+        if not route.removeprefix("/api/v1").startswith(_UNTIL_SECOND_FACTOR):
+            raise ForbiddenError(
+                "set up the second factor first", code="second_factor_setup_required"
+            )
     return user
 
 

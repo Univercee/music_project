@@ -40,7 +40,7 @@ function renderShell(role: Role | null, path = '/') {
   );
   const store = createStore(undefined);
   if (role) {
-    const user = { id: 'u', email: 'anna@example.com', displayName: 'Anna', handle: 'anna', locale: 'en', role, permissions: [], settings: {} };
+    const user = { id: 'u', email: 'anna@example.com', displayName: 'Anna', handle: 'anna', locale: 'en', role, permissions: [], settings: {}, secondFactor: false, secondFactorRequired: false };
     store.dispatch(sessionStarted({ accessToken: 't', expiresIn: 900, user }));
   }
   render(

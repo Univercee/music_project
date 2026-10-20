@@ -150,16 +150,17 @@ def test_a_topic_shown_to_learners_needs_a_lesson(content_copy: Path) -> None:
 
 def test_manifest_protects_ids(bundle: ContentBundle) -> None:
     locked = build_manifest(bundle)
-    assert locked == {
-        "topics": ["notation-basics"],
-        "lessons": ["notes-on-the-staff", "rhythm-and-intervals"],
-    }
+    assert {"notation-basics"} <= set(locked["topics"])
+    assert {"notes-on-the-staff", "rhythm-and-intervals"} <= set(locked["lessons"])
 
-    without_lesson = {**locked, "lessons": ["rhythm-and-intervals"]}
+    without_lesson = {
+        **locked,
+        "lessons": [x for x in locked["lessons"] if x != "notes-on-the-staff"],
+    }
     assert check_manifest(without_lesson, locked) == [
         "lesson 'notes-on-the-staff' was removed; set `retired` instead of deleting it"
     ]
-    without_topic = {**locked, "topics": []}
+    without_topic = {**locked, "topics": [x for x in locked["topics"] if x != "notation-basics"]}
     assert check_manifest(without_topic, locked) == [
         "topic 'notation-basics' was removed; set `retired` instead of deleting it"
     ]

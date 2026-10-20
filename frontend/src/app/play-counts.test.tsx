@@ -105,7 +105,7 @@ describe('stored state from before listens were kept', () => {
   it('is upgraded instead of discarded', () => {
     const settings = { noteNaming: 'solfege', volume: 0.3, latencyOffsetMs: 120 };
     localStorage.setItem(
-      'fml:state',
+      'easymusic:state',
       JSON.stringify({ version: 1, state: { settings, outbox: { items: [], failures: {} } } }),
     );
     const store = createStore();

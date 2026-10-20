@@ -2,7 +2,7 @@
 import { fine, gsap, lenis, must, reduce, ScrollTrigger } from './motion';
 
 /** Set when the intro starts: the 3D scene, loaded later, starts its fly-in from it. */
-export const INTRO_EVENT = 'fml:intro';
+export const INTRO_EVENT = 'easymusic:intro';
 
 export function initPage(): void {
   anchors();

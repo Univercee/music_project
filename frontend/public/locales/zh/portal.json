@@ -26,6 +26,10 @@
     "api": {
       "name": "API 参考",
       "about": "应用的所有接口：可阅读，可试用。"
+    },
+    "database": {
+      "name": "数据库",
+      "about": "Adminer：表和查询。使用 PostgreSQL 账号登录，默认只读。"
     }
   }
 }

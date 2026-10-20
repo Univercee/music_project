@@ -137,6 +137,27 @@
       "taken": "Somebody already has this name.",
       "reserved": "This name cannot be used.",
       "invalid": "3 to 32 characters: lower-case Latin letters, digits and hyphens."
+    },
+    "code": {
+      "label": "Code from the app",
+      "hint": "6 digits from the authenticator, or one of the recovery codes"
+    },
+    "forgot": {
+      "link": "Forgot the password?",
+      "title": "A new password",
+      "help": "Enter the address of the account: a link to choose a new password is mailed to it.",
+      "submit": "Send the link",
+      "sent": "If {{email}} has an account, the link is in its mailbox."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "for": "For the account {{email}}.",
+      "password": "New password",
+      "hint": "At least 8 characters; 12 for admins and developers",
+      "submit": "Save the password",
+      "done": "The password is changed. Sign in with it.",
+      "failed": "The link is invalid, used or expired.",
+      "again": "Send a new one"
     }
   },
   "errors": {
@@ -182,7 +203,29 @@
     "handle_taken": "Somebody already has this name in addresses. Choose another.",
     "handle_reserved": "This name in addresses cannot be used. Choose another.",
     "try_again": "Something of the same name was created a moment ago. Try again.",
-    "developer_required": "This is for developers."
+    "developer_required": "This is for developers.",
+    "second_factor_required": "Enter the code from your authenticator app.",
+    "wrong_code": "The code is wrong or was used already. Enter a new code from the app.",
+    "too_many_attempts": "Too many wrong attempts. Try again in {{minutes}} min.",
+    "password_required": "Confirm with your password.",
+    "wrong_password": "The password is wrong.",
+    "password_too_short": "The password is too short: at least {{minimum}} characters.",
+    "password_too_long": "The password is too long: at most 128 characters.",
+    "password_too_common": "This password is too common: it is among the first anybody tries. Choose another.",
+    "password_like_email": "The password must not be the e-mail address.",
+    "password_reset_required": "The password was reset: choose a new one through the link in the mail.",
+    "second_factor_setup_required": "Set up the second factor in the settings first.",
+    "second_factor_on": "The second factor is already set up.",
+    "no_secret": "Start setting up the second factor again.",
+    "email_taken": "An account with this e-mail exists.",
+    "not_yourself": "Your own account is not changed here: ask root.",
+    "not_removable": "Only admins and developers are removed. This account can be switched off.",
+    "owns_content": "The account owns courses: it can only be switched off.",
+    "not_confirmed": "The address is not confirmed yet: the link to choose a password is in its mailbox.",
+    "no_permissions": "This role holds no permissions.",
+    "permission_not_for_role": "This permission is not for the account's role.",
+    "role_not_assignable": "This role cannot be given.",
+    "invalid_verification_token": "The link is invalid, used or expired."
   },
   "settings": {
     "title": "Settings",
@@ -219,6 +262,35 @@
       "title": "Terms",
       "label": "Highlight terms and explain them",
       "help": "Musical terms are underlined in texts; point at one, or tap it, to read what it means. In questions terms are never explained."
+    },
+    "security": {
+      "title": "Security",
+      "password": {
+        "title": "Password",
+        "current": "Current password",
+        "new": "New password",
+        "hint": "At least {{minimum}} characters. Every other device is signed out with the change.",
+        "submit": "Change the password",
+        "done": "The password is changed."
+      },
+      "factor": {
+        "title": "Second factor",
+        "help": "A code from an authenticator app at each sign-in: a stolen password is then not enough.",
+        "required": "The accounts of admins, developers and root need a second factor. Until it is set up, the other sections are closed.",
+        "begin": "Set it up",
+        "scan": "Add this key to an authenticator app (Google Authenticator, 1Password and others) and enter the code it shows.",
+        "open": "Open in the app on this device",
+        "enable": "Confirm and switch on",
+        "on": "The second factor is on.",
+        "codes": "Recovery codes: each opens the account once if the phone is lost. Keep them now: they are not shown again.",
+        "set": "On. If the phone and the codes are lost, it is reset on the server only."
+      },
+      "everywhere": {
+        "title": "Sessions",
+        "help": "Sign out on every device, this one included.",
+        "question": "Sign out on every device?",
+        "submit": "Sign out everywhere"
+      }
     }
   },
   "notFound": {

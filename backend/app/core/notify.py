@@ -14,6 +14,7 @@ import asyncio
 import json
 import logging
 import urllib.error
+import urllib.parse
 import urllib.request
 from typing import Protocol
 
@@ -42,7 +43,8 @@ def fit(text: str) -> str:
 
 class TelegramNotifier:
     def __init__(self, token: str, chat_id: str, timeout: float = 10) -> None:
-        self._url = f"https://api.telegram.org/bot{token}/sendMessage"
+        self._api = f"https://api.telegram.org/bot{token}"
+        self._url = f"{self._api}/sendMessage"
         self._chat_id = chat_id
         self._timeout = timeout
 
@@ -57,6 +59,24 @@ class TelegramNotifier:
             answer = json.load(response)
         if not answer.get("ok"):
             raise NotifyError(f"Telegram refused the message: {answer.get('description')}")
+
+    def _verify(self) -> None:
+        query = urllib.parse.urlencode({"chat_id": self._chat_id})
+        with urllib.request.urlopen(
+            f"{self._api}/getChat?{query}", timeout=self._timeout
+        ) as response:
+            answer = json.load(response)
+        if not answer.get("ok"):
+            raise NotifyError(f"Telegram does not know the chat: {answer.get('description')}")
+
+    async def verify(self) -> None:
+        """Whether messages would reach the chat: the bot's token is valid and the bot
+        sees the chat. Nothing is written to it. Raises NotifyError."""
+        try:
+            await asyncio.to_thread(self._verify)
+        except (OSError, ValueError, NotifyError) as exc:
+            # Not the address: it holds the bot's token.
+            raise NotifyError(f"Telegram cannot be reached as the bot: {exc}") from None
 
     async def send(self, text: str) -> None:
         try:

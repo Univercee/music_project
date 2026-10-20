@@ -23,7 +23,7 @@ const TEMPLATE_OUT = 'site/index.html';
 export interface SiteOptions {
   /** This folder (site/), as the configuration finds it: the configuration is bundled elsewhere. */
   dir: string;
-  /** The product's name (FML_APP_NAME, given to the build as VITE_APP_NAME). */
+  /** The product's name (APP_NAME, given to the build as VITE_APP_NAME). */
   appName: string;
 }
 
@@ -91,7 +91,7 @@ export function render(template: string, locale: Locale, { dir, appName }: SiteO
 export function staticSite(options: SiteOptions): Plugin {
   const template = resolve(options.dir, 'index.html');
   return {
-    name: 'fml-static-site',
+    name: 'easymusic-static-site',
 
     // The pages are written per language; the template itself is not served. After Vite's
     // own plugins: the HTML of the pages is written by one of them, in this same hook.

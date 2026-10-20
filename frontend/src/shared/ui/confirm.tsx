@@ -1,5 +1,5 @@
-import { ConfirmDialog } from '@fml/ui';
-import { useState, type ReactNode } from 'react';
+import { ConfirmDialog } from '@easymusic/ui';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 /** A question asked before something a person may regret. */
@@ -47,4 +47,12 @@ export function useConfirm(): [ask: (question: Question) => void, dialog: ReactN
     </ConfirmDialog>
   );
   return [setQuestion, dialog];
+}
+
+/**
+ * The same dialog for a question that needs an answer typed in (a password, a code):
+ * the fields go in `children`, and the one asking decides when it closes.
+ */
+export function AskDialog(props: ComponentProps<typeof ConfirmDialog>) {
+  return <ConfirmDialog {...props} />;
 }

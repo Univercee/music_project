@@ -55,7 +55,7 @@ export default tseslint.config(
             { group: ['vexflow', 'vexflow/*'], message: 'Use the notation port (music/notation/renderer).' },
             { group: ['tone'], message: 'Use the audio port (music/audio/engine).' },
             // One folder binds the application to the UI kit; replacing the kit is a change there.
-            { group: ['@fml/ui', '@fml/ui/*'], message: 'Use the application\'s components (shared/ui).' },
+            { group: ['@easymusic/ui', '@easymusic/ui/*'], message: 'Use the application\'s components (shared/ui).' },
             // One file speaks to the error tracker; replacing the tracker is a change there.
             { group: ['@sentry/*'], message: 'Use the error reporter (shared/lib/errorReporting).' },
           ],

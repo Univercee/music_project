@@ -38,9 +38,9 @@ git -c advice.detachedHead=false clone --quiet --no-local . "$server"
 {
     cat .env.e2e
     echo "COMPOSE_FILE=docker-compose.prod.yml:docker-compose.e2e.yml"
-    echo "COMPOSE_PROJECT_NAME=fml-deploy-test"
+    echo "COMPOSE_PROJECT_NAME=easymusic-deploy-test"
     echo "GATEWAY_PORT=8092"
-    echo "FML_PUBLIC_URL=http://localhost:8092"
+    echo "APP_PUBLIC_URL=http://localhost:8092"
     echo "E2E_MAIL_PORT=8028"
 } > "$server/.env"
 on_server() { (cd "$server" && sh -s -- "$@" < "$OLDPWD/infra/deploy/release.sh"); }
@@ -52,20 +52,75 @@ git -C "$server" checkout --quiet -- README.md
 grep -v '^COMPOSE_FILE=' "$server/.env" > "$work/no-files.env"
 fails "an installation that does not say which files make it is not started" \
     "(cd '$server' && COMPOSE_ENV_FILES='$work/no-files.env' sh -s -- up < infra/deploy/release.sh)"
+# Settings under the old prefix: the server says how to rename them, and the command does.
+cp "$server/.env" "$work/new.env"
+sed -e 's/^APP_NAME=/FML_APP_NAME=/' -e 's/^APP_/FML_/' "$work/new.env" > "$server/.env"
+echo "# FML_LOG_LEVEL=DEBUG" >> "$server/.env"
+check "an installation with the old names is not deployed, and is told what to run" \
+    "$(on_server prepare "$sha" 2>&1 | grep -c 'rename-env.sh')" "1"
+sh infra/deploy/rename-env.sh "$server/.env" > /dev/null
+check "the command renames every setting, and comments too" \
+    "$(grep -c 'FML_' "$server/.env")" "0"
+check "and leaves the values as they were" \
+    "$(grep -v '^# APP_LOG_LEVEL' "$server/.env" | cmp - "$work/new.env" && echo same)" "same"
+check "the old file is kept" "$(grep -q '^FML_' "$server/.env.bak" && echo kept)" "kept"
+printf 'APP_LOG_LEVEL=INFO\nFML_LOG_LEVEL=DEBUG\n' > "$work/both.env"
+fails "a setting under both names is not renamed: which value is right is unknown" \
+    "sh infra/deploy/rename-env.sh '$work/both.env'"
+rm -f "$server/.env.bak"
+on_server prepare "$sha" > /dev/null
+check "renamed, it is deployed" "$(git -C "$server" rev-parse HEAD)" "$sha"
 check "only what is no secret leaves the server" \
     "$(on_server settings | cut -d= -f1 | tr '\n' ' ')" \
-    "COMPOSE_FILE COMPOSE_PROJECT_NAME FML_APP_NAME FML_FRONTEND_ERROR_REPORTING_DSN FML_PUBLIC_URL "
+    "COMPOSE_FILE COMPOSE_PROJECT_NAME APP_NAME APP_PUBLIC_URL "
 
 # --- a deployment
-DEPLOY_SSH="sh $PWD/infra/deploy/test-ssh.sh" DEPLOY_TARGET=server DEPLOY_PATH="$server" \
-    sh infra/deploy/ship.sh
+# Kept, to be read below; shown either way. A failed deployment fails the test.
+if ! DEPLOY_SSH="sh $PWD/infra/deploy/test-ssh.sh" DEPLOY_TARGET=server DEPLOY_PATH="$server" \
+    sh infra/deploy/ship.sh > "$work/shipped.log" 2>&1; then
+    cat "$work/shipped.log"
+    echo "FAIL  the deployment"
+    exit 1
+fi
+cat "$work/shipped.log"
 check "the server's working copy is at the commit" "$(git -C "$server" rev-parse HEAD)" "$sha"
 check "the release runs from there" \
-    "$(docker inspect --format '{{index .Config.Labels "com.docker.compose.project.working_dir"}}' fml-deploy-test-gateway-1 | sed 's|.*[/\]||')" \
+    "$(docker inspect --format '{{index .Config.Labels "com.docker.compose.project.working_dir"}}' easymusic-deploy-test-gateway-1 | sed 's|.*[/\]||')" \
     "server"
 check "every service of it is up" \
     "$(cd "$server" && docker compose ps --format '{{.Service}} {{.State}}' | grep -vc ' running$')" "0"
 check "and the interface is the build of the commit" \
-    "$(MSYS_NO_PATHCONV=1 docker exec fml-deploy-test-frontend-1 grep -rl "$sha" /usr/share/nginx/html | grep -c .)" "1"
+    "$(MSYS_NO_PATHCONV=1 docker exec easymusic-deploy-test-frontend-1 grep -rl "$sha" /usr/share/nginx/html | grep -c .)" "1"
+
+check "the first-run steps ran, and skipped what this installation has not" \
+    "$(grep -c '^skip  first run:' "$work/shipped.log")" "2"
+
+# --- what the page is told at start: a new address of error reports needs no new build
+echo "APP_FRONTEND_ERROR_REPORTING_DSN=http://key@localhost:8092/2" >> "$server/.env"
+(cd "$server" && COMPOSE_PATH_SEPARATOR=: docker compose up -d --no-build --no-deps --wait frontend > /dev/null 2>&1)
+check "the page is told the browser's address of error reports, without a new build" \
+    "$(curl -fsS http://localhost:8092/runtime-config.js | grep -c '"errorReportingDsn": "http://key@localhost:8092/2"')" "1"
+
+# --- what the release depends on: checked after the deployment, a failure is red
+checked="$(on_server check 2>&1)"
+check "the deployment checked the backend's database and mail" \
+    "$(echo "$checked" | grep -cE '^ok +(database|mail):')" "2"
+check "what is not configured is skipped" "$(echo "$checked" | grep -c '^skip  telegram:')" "1"
+echo "APP_SMTP_HOST=nowhere.invalid" >> "$server/.env"
+# As release.sh runs Compose: the files of COMPOSE_FILE are separated by ":" everywhere.
+if ! said="$(cd "$server" && COMPOSE_PATH_SEPARATOR=: docker compose up -d --no-build --wait backend 2>&1)"; then
+    echo "FAIL  the backend did not start again with the new settings:"
+    echo "$said"
+    (cd "$server" && COMPOSE_PATH_SEPARATOR=: docker compose logs --no-color --tail 40 migrate backend)
+    exit 1
+fi
+if checked="$(on_server check 2>&1)"; then
+    echo "FAIL  a mail server that is not there passed the check"
+    exit 1
+fi
+echo "ok    a mail server that is not there fails the deployment"
+check "it says which check failed" "$(echo "$checked" | grep -c '^FAIL  mail: .*nowhere.invalid')" "1"
+check "and shows the logs of that service under it" \
+    "$(echo "$checked" | grep -c '^--- the latest of backend:')" "1"
 
 echo "all deployment checks passed"

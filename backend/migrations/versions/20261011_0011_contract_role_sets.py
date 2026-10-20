@@ -25,13 +25,13 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
-    op.execute("DROP TRIGGER fml_rows_for_new_account ON users")
-    op.execute("DROP TRIGGER fml_role_to_rows ON users")
+    op.execute("DROP TRIGGER easymusic_rows_for_new_account ON users")
+    op.execute("DROP TRIGGER easymusic_role_to_rows ON users")
     op.drop_table("user_roles")  # its own trigger goes with it
-    op.execute("DROP FUNCTION fml_rows_to_role()")
-    op.execute("DROP FUNCTION fml_rows_for_new_account()")
-    op.execute("DROP FUNCTION fml_role_to_rows()")
-    op.execute("DROP FUNCTION fml_legacy_roles(text)")
+    op.execute("DROP FUNCTION easymusic_rows_to_role()")
+    op.execute("DROP FUNCTION easymusic_rows_for_new_account()")
+    op.execute("DROP FUNCTION easymusic_role_to_rows()")
+    op.execute("DROP FUNCTION easymusic_legacy_roles(text)")
 
 
 def downgrade() -> None:
@@ -62,7 +62,7 @@ def downgrade() -> None:
         op.execute(statement)
     op.execute(
         "INSERT INTO user_roles (user_id, role) "
-        "SELECT id, unnest(fml_legacy_roles(role)) FROM users"
+        "SELECT id, unnest(easymusic_legacy_roles(role)) FROM users"
     )
     for statement in expand.TRIGGERS:
         op.execute(statement)

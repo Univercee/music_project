@@ -21,9 +21,9 @@ services:
       # The database to copy: the application's own.
       PGHOST: db
       PGPORT: "5432"
-      PGUSER: ${POSTGRES_USER:-fml}
-      PGPASSWORD: ${POSTGRES_PASSWORD:-fml}
-      PGDATABASE: ${POSTGRES_DB:-fml}
+      PGUSER: ${POSTGRES_USER:-easymusic}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-easymusic}
+      PGDATABASE: ${POSTGRES_DB:-easymusic}
       # Where the copies go. S3_URL is the address of the storage when it is not
       # Amazon's; the bucket must exist.
       S3_URL: ${S3_URL:-}
@@ -38,6 +38,11 @@ services:
       BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
       BACKUP_RETRY_MINUTES: ${BACKUP_RETRY_MINUTES:-15}
       BACKUP_EXTRA_DATABASES: ${BACKUP_EXTRA_DATABASES:-}
+      # The public key of age the copies are encrypted for; its private key is kept off
+      # the server (docs/operations.md). Without it, nothing is copied unless
+      # BACKUP_UNENCRYPTED=yes.
+      BACKUP_AGE_RECIPIENT: ${BACKUP_AGE_RECIPIENT:-}
+      BACKUP_UNENCRYPTED: ${BACKUP_UNENCRYPTED:-}
       BACKUP_RESTORE_OVERWRITE: ${BACKUP_RESTORE_OVERWRITE:-}
     depends_on:
       db:

@@ -1,10 +1,11 @@
 """Shared fixtures.
 
-Tests marked `db` need PostgreSQL. Point FML_TEST_DATABASE_URL at an empty database:
+Tests marked `db` need PostgreSQL. Point APP_TEST_DATABASE_URL at an empty database:
 
     docker compose up -d db
-    docker compose exec db createdb -U fml fml_test
-    FML_TEST_DATABASE_URL=postgresql+asyncpg://fml:fml@localhost:54329/fml_test pytest
+    docker compose exec db createdb -U easymusic easymusic_test
+    export APP_TEST_DATABASE_URL=postgresql+asyncpg://easymusic:easymusic@localhost:54329/easymusic_test
+    pytest
 
 Without the variable those tests are skipped and the pure unit tests still run.
 """
@@ -36,7 +37,7 @@ from app.core.notify import MemoryNotifier
 from app.exercises import registry
 from app.main import create_app
 
-TEST_DATABASE_URL = os.environ.get("FML_TEST_DATABASE_URL")
+TEST_DATABASE_URL = os.environ.get("APP_TEST_DATABASE_URL")
 PASSWORD = "correct horse battery"
 ROOT_EMAIL = "root@example.com"
 ROOT_PASSWORD = "root password for tests"
@@ -59,7 +60,7 @@ def handle_of(email: str) -> str:
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     if TEST_DATABASE_URL:
         return
-    skip = pytest.mark.skip(reason="FML_TEST_DATABASE_URL is not set")
+    skip = pytest.mark.skip(reason="APP_TEST_DATABASE_URL is not set")
     for item in items:
         if "db" in item.keywords:
             item.add_marker(skip)
@@ -84,6 +85,9 @@ def settings() -> Settings:
         # Nothing is removed behind a test's back: tests that are about the removal
         # of expired registrations ask for it themselves.
         registration_cleanup_minutes=0,
+        # Root and the admins of the tests have no second factor: the tests of the factor
+        # switch the requirement on themselves.
+        require_second_factor=False,
     )
 
 
@@ -206,10 +210,12 @@ async def register(
 
 @pytest.fixture
 async def root(app: FastAPI, client: httpx.AsyncClient) -> dict[str, str]:
-    """Headers of the root account, created at start-up from the settings."""
+    """Headers of the root account, created at start-up from the settings. They confirm
+    each change to an account with root's password, as the panel does after asking."""
     async with new_client(app) as browser:
         await confirm(browser, app, ROOT_EMAIL)
-        return await sign_in(browser, ROOT_EMAIL, ROOT_PASSWORD)
+        headers = await sign_in(browser, ROOT_EMAIL, ROOT_PASSWORD)
+        return {**headers, "X-Confirm-Password": ROOT_PASSWORD}
 
 
 @pytest.fixture

@@ -5,6 +5,12 @@
 #   restore.sh restore latest [target]     the newest copy of PGDATABASE
 #   restore.sh restore <key> [target]      a particular copy
 #
+# An encrypted copy (.dump.age) needs the private key of age on standard input:
+#
+#   docker compose run --rm -T backup restore latest < easymusic-backup.key
+#
+# It is read into this container's temporary directory and gone when it stops.
+#
 # The copy is restored into the database <target>, by default "<PGDATABASE>_restore":
 # a database beside the one the application uses, made anew each time, so that a
 # copy can be looked at (and this procedure rehearsed) without touching live data.
@@ -42,7 +48,19 @@ fi
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 file="$WORK/copy.dump"
-s3 s3 cp --only-show-errors "s3://$S3_BUCKET/$key" "$file"
+case "$key" in
+    *.age)
+        [ ! -t 0 ] || die "$key is encrypted: give the private key of age on standard input (< key file)"
+        umask 077
+        cat > "$WORK/identity"
+        [ -s "$WORK/identity" ] || die "$key is encrypted, and no private key came on standard input"
+        s3 s3 cp --only-show-errors "s3://$S3_BUCKET/$key" "$WORK/copy.dump.age"
+        age -d -i "$WORK/identity" -o "$file" "$WORK/copy.dump.age" ||
+            die "$key does not open with this key"
+        rm -f "$WORK/identity" "$WORK/copy.dump.age"
+        ;;
+    *) s3 s3 cp --only-show-errors "s3://$S3_BUCKET/$key" "$file" ;;
+esac
 pg_restore --list "$file" > /dev/null
 
 if [ "$target" = "$PGDATABASE" ]; then

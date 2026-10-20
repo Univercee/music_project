@@ -33,12 +33,12 @@ docker compose up --build
 При первом запуске создаются две учётные записи (адреса и пароли задаются в `.env`,
 значения по умолчанию в `.env.example`), и обеим тоже приходит письмо с подтверждением:
 
-- **root** (`FML_ROOT_EMAIL`) управляет ролями и правами администраторов;
-- **официальная** (`FML_OFFICIAL_EMAIL`) — автор курса, только она может его править.
+- **root** (`APP_ROOT_EMAIL`) управляет ролями и правами администраторов;
+- **официальная** (`APP_OFFICIAL_EMAIL`) — автор курса, только она может его править.
 
 Код фронтенда и бэкенда примонтирован в контейнеры, правки подхватываются на лету.
 
-Название продукта — переменная `FML_APP_NAME` в `.env` (по умолчанию `EasyMusic`): его
+Название продукта — переменная `APP_NAME` в `.env` (по умолчанию `EasyMusic`): его
 показывают интерфейс, письма и официальная учётная запись. Подробнее —
 [docs/operations.md](docs/operations.md), «Название продукта».
 
@@ -69,7 +69,7 @@ docker compose up --build
   роли заканчивается то, что было у прежней: связи с учениками или учителями, выданные
   доступы, приглашения.
 - **root один**, это ограничение базы данных. Он создаётся при первом запуске из
-  `FML_ROOT_EMAIL` и `FML_ROOT_PASSWORD` с ролью `root` (ни учителем, ни администратором
+  `APP_ROOT_EMAIL` и `APP_ROOT_PASSWORD` с ролью `root` (ни учителем, ни администратором
   он не является, но все права администратора у него есть). Если root уже есть, эти переменные больше не читаются: он не пересоздаётся
   и не перезаписывается.
 - **У администратора и root рабочий интерфейс**: разделы — в боковой панели, данные
@@ -174,9 +174,9 @@ docker compose up --build
 - ID уроков и тем общие для всей установки: занятый кем-то ID взять нельзя.
 
 **Ограничения на автора.** Не больше 50 курсов и 1000 уроков
-(`FML_AUTHORING_MAX_COURSES`, `FML_AUTHORING_MAX_LESSONS`). Проверка черновика запускает
+(`APP_AUTHORING_MAX_COURSES`, `APP_AUTHORING_MAX_LESSONS`). Проверка черновика запускает
 все его генераторы и грейдеры; одновременно в одном процессе идёт не больше двух проверок
-(`FML_AUTHORING_VALIDATION_CONCURRENCY`), остальные ждут очереди.
+(`APP_AUTHORING_VALIDATION_CONCURRENCY`), остальные ждут очереди.
 
 **Где хранится контент.** В PostgreSQL: курс, каждая его тема и каждый урок — отдельные
 строки (`courses`, `topics`, `lessons`), глоссарии — общие документы. Папка `content/`
@@ -196,14 +196,16 @@ docker compose exec backend python -m scripts.content_sync import --force
 ## Что где лежит
 
 ```
-content/     Курс: темы, уроки, переводы, глоссарии терминов, JSON Schema
+content/     Официальные курсы (первый здесь, остальные в courses/): темы, уроки, переводы; общие глоссарии терминов и JSON Schema
 backend/     API: теория музыки, движок заданий, попытки, прогресс, авторизация
 frontend/    Веб-приложение (корень pnpm-workspace)
-frontend/ui/ UI kit: токены, компоненты, Storybook (пакет @fml/ui, см. frontend/ui/README.md)
+frontend/ui/ UI kit: токены, компоненты, Storybook (пакет @easymusic/ui, см. frontend/ui/README.md)
 infra/       Конфигурация gateway (nginx) для разработки и для production
 infra/monitoring/  Prometheus, Loki, Alloy, Alertmanager, Grafana, GlitchTip (см. docs/monitoring.md)
 infra/backup/      Резервные копии базы в S3: образ, скрипты и их тест (см. docs/operations.md)
 infra/mail/        Свой почтовый сервер (Postfix, DKIM), только отправка, и его тест (см. docs/operations.md)
+infra/secrets/     Смена паролей и ключей установки одной командой, и её тест (docs/operations.md, «Смена секретов»)
+infra/deploy/      Деплой: сборка в CI, передача по SSH, проверка после деплоя (docs/deployment.md)
 docs/        Руководства: архитектура, контент, роли и права, редактор заданий, справка, эксплуатация, мониторинг
 ```
 
@@ -222,7 +224,7 @@ docs/        Руководства: архитектура, контент, р�
 | `submissions` | Результаты, отправленные учителям: автоматическая отправка, отправка по выбору ученика, входящие учителя |
 | `attempts` | Попытки: начать, ответить, завершить; история завершённых; точка подключения действий «по завершении» (`hooks.py`) |
 | `progress` | Прогресс и правила открытия уроков (`policy.py`) |
-| `auth` | Аккаунты, роли и права администраторов, подтверждение e-mail, вход, сессии |
+| `auth` | Аккаунты, роли и права, подтверждение e-mail, вход, сессии, пароли и второй фактор, управление учётными записями и его журнал |
 | `core` | Настройки, база данных, ошибки, логи и метрики, политика доступа (`authz`), почта (`mail`), сообщения команде в Telegram (`notify`) |
 
 Зависимости направлены только вниз
@@ -243,9 +245,9 @@ docs/        Руководства: архитектура, контент, р�
 
 Слой может импортировать только нижележащие; это проверяет ESLint (`eslint-plugin-boundaries`).
 
-Интерфейс нарисован UI kit (`frontend/ui`, пакет `@fml/ui`). Приложение знает о нём в одном
+Интерфейс нарисован UI kit (`frontend/ui`, пакет `@easymusic/ui`). Приложение знает о нём в одном
 месте — `shared/ui`: там кнопка, карточка, поле, сообщение, метка и панели навигации
-приложения собраны из компонентов кита. Импорт `@fml/ui` из других папок запрещён ESLint,
+приложения собраны из компонентов кита. Импорт `@easymusic/ui` из других папок запрещён ESLint,
 поэтому замена кита — это правка одной папки. Цвета приложения (`src/index.css`) — токены
 кита; тёмной темы у кита пока нет, поэтому её нет и у приложения.
 
@@ -285,12 +287,12 @@ docs/        Руководства: архитектура, контент, р�
 что лежит в `content/` (`course.json`, `topics/…/topic.json`, …): загрузчик, валидатор и
 редактор работают с документами, откуда бы те ни взялись, а раскладку по таблицам знает
 один модуль (`content/catalog_store.py`). Разбирать курс на каждый запрос дорого, поэтому
-процесс держит загруженные копии (последние 64, `FML_CONTENT_CACHE_SIZE`). У строки курса
+процесс держит загруженные копии (последние 64, `APP_CONTENT_CACHE_SIZE`). У строки курса
 есть номер версии, который растёт при любой правке курса, темы или урока; запрос читает
 его одним коротким запросом, который всё равно нужен для проверки доступа, и берёт копию
 из памяти, только если версия совпала. Правка, сохранённая через любую реплику, видна на
 всех со следующего же запроса. Глоссарии общие для всех курсов; их реплика перечитывает
-не чаще раза в `FML_CONTENT_REFRESH_SECONDS` (по умолчанию 2 с).
+не чаще раза в `APP_CONTENT_REFRESH_SECONDS` (по умолчанию 2 с).
 
 **Редактор не знает формы документов наизусть.** Черновик — это тот же документ
 урока, где на месте каждого ключа текста стоят сами тексты на всех языках. Схемы
@@ -331,11 +333,11 @@ docker compose exec backend lint-imports                        # границы
 Тестам API нужна отдельная пустая база:
 
 ```bash
-docker compose exec db createdb -U fml fml_test
-docker compose exec -e FML_TEST_DATABASE_URL=postgresql+asyncpg://fml:fml@db:5432/fml_test backend pytest
+docker compose exec db createdb -U easymusic easymusic_test
+docker compose exec -e APP_TEST_DATABASE_URL=postgresql+asyncpg://easymusic:easymusic@db:5432/easymusic_test backend pytest
 ```
 
-Без `FML_TEST_DATABASE_URL` тесты API пропускаются, остальные выполняются.
+Без `APP_TEST_DATABASE_URL` тесты API пропускаются, остальные выполняются.
 
 Фронтенд (на хосте, Node 22.22+; `corepack enable` включает нужную версию pnpm):
 
@@ -368,7 +370,7 @@ production-образов, получает собственный почтов�
 рабочим под другим именем и на другом порту. Все его настройки лежат в `.env.e2e`:
 
 ```bash
-STACK="docker compose -p fml-e2e --env-file .env.e2e -f docker-compose.prod.yml -f docker-compose.e2e.yml"
+STACK="docker compose -p easymusic-e2e --env-file .env.e2e -f docker-compose.prod.yml -f docker-compose.e2e.yml"
 
 $STACK up --build -d --wait
 (cd frontend && pnpm e2e)       # http://localhost:8090, почта тестов: http://localhost:8026
@@ -390,13 +392,13 @@ $STACK down -v                  # убрать стек вместе с базо
   отдельно:
 
   ```bash
-  STACK="docker compose -p fml-hosts --env-file .env.e2e-hosts -f docker-compose.prod.yml -f docker-compose.hosts.yml -f docker-compose.e2e.yml"
+  STACK="docker compose -p easymusic-hosts --env-file .env.e2e-hosts -f docker-compose.prod.yml -f docker-compose.hosts.yml -f docker-compose.e2e.yml"
   $STACK up --build -d --wait
-  (cd frontend && pnpm e2e:hosts)   # http://fml.localhost:8091 и его поддомены
+  (cd frontend && pnpm e2e:hosts)   # http://easymusic.localhost:8091 и его поддомены
   $STACK down -v
   ```
 
-  Хосты — поддомены `fml.localhost`: браузеры сами отдают их на эту машину, править
+  Хосты — поддомены `easymusic.localhost`: браузеры сами отдают их на эту машину, править
   `hosts` не нужно. Инструменты вне браузера так не умеют (на Windows `curl` и Node такое
   имя не находят), поэтому тесты обращаются к API по `127.0.0.1` с заголовком `Host`.
 - Администраторов тесты назначают так же, как оператор: командой `scripts.roles` внутри
@@ -416,12 +418,12 @@ $STACK down -v                  # убрать стек вместе с базо
 | `dev.example.com` | Grafana, Prometheus, Alertmanager, документация, Storybook, справочник API | разработчик, root |
 
 ```bash
-FML_BASE_DOMAIN=example.com FML_PUBLIC_URL=https://example.com \
+APP_BASE_DOMAIN=example.com APP_PUBLIC_URL=https://example.com \
   docker compose -f docker-compose.prod.yml -f docker-compose.hosts.yml up --build -d
 ```
 
 То же работает поверх стенда разработчика, с горячей перезагрузкой: в `.env` задайте
-`FML_BASE_DOMAIN=music.localhost` и `FML_PUBLIC_URL=http://music.localhost:8080`, затем
+`APP_BASE_DOMAIN=music.localhost` и `APP_PUBLIC_URL=http://music.localhost:8080`, затем
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.hosts.yml up --build -d
@@ -449,7 +451,7 @@ HTTPS с сертификатом, который выпускается и пр
 
 Главная страница — не часть приложения, а статический сайт: страница на каждый язык,
 `/en/`, `/ru/`, `/zh/`, всегда на основном домене (не на поддомене). Основной домен сам
-отправляет `/` на язык: выбранный на сайте раньше (cookie `fml_lang`), иначе язык браузера.
+отправляет `/` на язык: выбранный на сайте раньше (cookie `easymusic_lang`), иначе язык браузера.
 Ссылки ведут в приложение через шлюз: `/learn` — в хаб, `/login`, `/register`.
 
 - Исходники — `frontend/site/`: шаблон `index.html`, тексты `i18n/<язык>.json`, скрипты
@@ -458,7 +460,7 @@ HTTPS с сертификатом, который выпускается и пр
   страницы открываются по тем же адресам.
 - Ничего не грузится со сторонних адресов (CSP это запрещает): three.js, GSAP, Lenis и
   шрифты — из npm, в сборке.
-- Вошедшему в аккаунт (флаг `fml_signed_in`) кнопки «Начать без регистрации» и «Попробовать
+- Вошедшему в аккаунт (флаг `easymusic_signed_in`) кнопки «Начать без регистрации» и «Попробовать
   без регистрации» показываются как «Продолжить обучение» и «Перейти к урокам»; гостю — нет:
   он ещё не зарегистрирован.
 - Логотип — тот же, что в приложении (`LOGO_BARS` UI-кита); `site/logo.test.ts` сверяет его
@@ -515,9 +517,9 @@ API не хранит состояния, которое нельзя потер
 (см. «Контент в базе, копия в памяти»). Любой запрос может обслужить любая реплика.
 
 ```bash
-export POSTGRES_PASSWORD=... FML_SECRET_KEY=$(python -c "import secrets; print(secrets.token_urlsafe(48))")
-export FML_ROOT_EMAIL=... FML_ROOT_PASSWORD=... FML_PUBLIC_URL=https://...
-export FML_SMTP_HOST=smtp.gmail.com FML_SMTP_USERNAME=... FML_SMTP_PASSWORD=...   # docs/operations.md
+export POSTGRES_PASSWORD=... APP_SECRET_KEY=$(python -c "import secrets; print(secrets.token_urlsafe(48))")
+export APP_ROOT_EMAIL=... APP_ROOT_PASSWORD=... APP_PUBLIC_URL=https://...
+export APP_SMTP_HOST=smtp.gmail.com APP_SMTP_USERNAME=... APP_SMTP_PASSWORD=...   # docs/operations.md
 
 docker compose -f docker-compose.prod.yml up --build -d                    # 2 реплики по умолчанию
 docker compose -f docker-compose.prod.yml up -d --scale backend=4          # горизонтально
@@ -528,16 +530,16 @@ WEB_CONCURRENCY=4 docker compose -f docker-compose.prod.yml up -d          # в�
   если одна недоступна.
 - Миграции выполняет отдельный одноразовый контейнер `migrate`, а не приложение при
   старте. Изменения схемы должны быть совместимы с предыдущим релизом.
-- Число соединений с БД: реплики × `WEB_CONCURRENCY` × (`FML_DB_POOL_SIZE` +
-  `FML_DB_MAX_OVERFLOW`). При росте поставьте PgBouncer.
+- Число соединений с БД: реплики × `WEB_CONCURRENCY` × (`APP_DB_POOL_SIZE` +
+  `APP_DB_MAX_OVERFLOW`). При росте поставьте PgBouncer.
 - Пустую базу глоссариями и официальным курсом наполняет первая стартовавшая реплика;
   остальные ждут её и читают готовое. Обновление релиза контент в базе не трогает.
 - Сохранения в разные курсы не мешают друг другу: блокируется строка одного курса.
-- Для production: TLS перед gateway, `FML_COOKIE_SECURE=true`, управляемый PostgreSQL,
-  рабочий SMTP (`FML_SMTP_*`) и `FML_PUBLIC_URL`: без письма с подтверждением не войдёт
+- Для production: TLS перед gateway, `APP_COOKIE_SECURE=true`, управляемый PostgreSQL,
+  рабочий SMTP (`APP_SMTP_*`) и `APP_PUBLIC_URL`: без письма с подтверждением не войдёт
   никто, включая root. См. [docs/operations.md](docs/operations.md).
 
-Все настройки бэкенда: `backend/app/core/config.py` (переменные с префиксом `FML_`).
+Все настройки бэкенда: `backend/app/core/config.py` (переменные с префиксом `APP_`).
 
 ## Как расширять
 
@@ -550,6 +552,8 @@ WEB_CONCURRENCY=4 docker compose -f docker-compose.prod.yml up -d          # в�
 - **Файл, который образ выполняет при старте** (`/docker-entrypoint.d/`): храните в git
   исполняемым (`git update-index --chmod=+x`), иначе на Linux он молча пропускается.
 - **Термин справочника**: запись в `content/glossary/*.json`, см. раздел «Глоссарий» там же.
+- **Новый официальный курс**: папка `content/courses/<id>/`, см. «Как добавить курс» в
+  [docs/content-authoring.md](docs/content-authoring.md).
 - **Статья справки, новая аудитория справки**: [docs/help.md](docs/help.md).
 - **Новый тип задания**: модуль в `backend/app/exercises/types/` (модель, проекция для
   клиента, решение, грейдер, при желании генератор) и запись в `types/__init__.py`.

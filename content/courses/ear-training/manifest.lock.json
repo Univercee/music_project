@@ -1,0 +1,30 @@
+{
+  "topics": [
+    "chords-by-ear",
+    "harmonic-hearing",
+    "intervals-by-ear",
+    "melodic-dictation",
+    "rhythm-dictation",
+    "scales-and-modes-by-ear"
+  ],
+  "lessons": [
+    "bass-line",
+    "cadences-by-ear",
+    "diminished-and-augmented-by-ear",
+    "dotted-and-rests",
+    "leaps-and-thirds",
+    "major-vs-minor",
+    "major-vs-minor-scale",
+    "minor-and-rhythm",
+    "minor-variants",
+    "modes-by-ear",
+    "perfect-intervals",
+    "progressions-by-ear",
+    "quarters-and-eighths",
+    "seconds-sevenths-tritone",
+    "seventh-chords-by-ear",
+    "stepwise-melodies",
+    "syncopation-and-triplets",
+    "thirds-and-sixths"
+  ]
+}

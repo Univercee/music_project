@@ -1,7 +1,7 @@
 {
-  "name": "fml-frontend",
+  "name": "easymusic-frontend",
   "private": true,
-  "version": "0.20.1",
+  "version": "0.21.0",
   "type": "module",
   "packageManager": "pnpm@12.9.1",
   "engines": {
@@ -22,7 +22,7 @@
     "check:api": "openapi-typescript ../backend/openapi.json -o src/shared/api/generated/schema.d.ts --check"
   },
   "dependencies": {
-    "@fml/ui": "workspace:*",
+    "@easymusic/ui": "workspace:*",
     "@fontsource/inter": "^5.3.0",
     "@fontsource/unbounded": "^5.3.0",
     "@reduxjs/toolkit": "^2.13.0",

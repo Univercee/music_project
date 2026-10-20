@@ -22,7 +22,7 @@ from app.auth.models import OFFICIAL_USER_ID
 from app.authoring import checks
 from app.authoring.openapi import install_draft_schemas
 from app.content.provider import ContentCache, GlossaryProvider
-from app.content.repository import FsDocuments, load_bundle
+from app.content.repository import course_directories, fs_documents, load_bundle
 from app.content.seed import seed_content
 from app.core import metrics
 from app.core.config import Settings, get_settings
@@ -40,7 +40,7 @@ def _operation_id(route: APIRoute) -> str:
 
 
 # The release, as the API, the metrics and the reports of failures name it.
-RELEASE = "0.20.1"
+RELEASE = "0.21.0"
 
 
 def create_app(
@@ -66,8 +66,11 @@ def create_app(
             # A new installation takes its glossaries and the official course from the
             # release's content directory. After that the database is the source of
             # truth and the directory is ignored.
-            seed = load_bundle(FsDocuments(settings.content_dir)).documents
-            await seed_content(database.session_factory, seed, OFFICIAL_USER_ID)
+            first, *more = (
+                load_bundle(fs_documents(path)).documents
+                for path in course_directories(settings.content_dir)
+            )
+            await seed_content(database.session_factory, first, OFFICIAL_USER_ID, more)
             # The documentation starts from the release's articles; see help/seed.py.
             await seed_help(
                 database.session_factory, read_help_files(settings.content_dir / "help")

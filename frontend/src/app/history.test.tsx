@@ -44,6 +44,8 @@ function show(
         role,
         permissions: [],
         settings: {},
+        secondFactor: false,
+        secondFactorRequired: false,
       },
     }),
   );

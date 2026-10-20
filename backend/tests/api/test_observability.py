@@ -55,7 +55,7 @@ async def test_a_request_is_counted_under_the_pattern_of_its_route(
     assert 'http_request_duration_seconds_count{method="GET",route="/api/v1/content/{author' in (
         text
     )
-    assert 'fml_build_info{version="' in text
+    assert 'easymusic_build_info{version="' in text
 
 
 async def test_sign_ins_are_counted_by_how_they_ended(
@@ -72,7 +72,7 @@ async def test_sign_ins_are_counted_by_how_they_ended(
     after = await scrape(client)
 
     def grew(result: str) -> float:
-        sample = f'fml_auth_logins_total{{result="{result}"}}'
+        sample = f'easymusic_auth_logins_total{{result="{result}"}}'
         return value(after, sample) - value(before, sample)
 
     assert grew("ok") == 1
@@ -89,18 +89,18 @@ async def test_registrations_mail_and_the_pool_are_measured(
     await register(client, "new-teacher@example.com", role="teacher")
     after = await scrape(client)
 
-    sample = 'fml_auth_registrations_total{role="teacher"}'
+    sample = 'easymusic_auth_registrations_total{role="teacher"}'
     assert value(after, sample) == value(before, sample) + 1
     # The pool is sampled after every request: its states are there, and add up sensibly.
     for state in ("checked_out", "idle", "overflow"):
-        assert f'fml_db_pool_connections{{state="{state}"}}' in after
-    assert value(after, 'fml_db_pool_connections{state="checked_out"}') >= 0
+        assert f'easymusic_db_pool_connections{{state="{state}"}}' in after
+    assert value(after, 'easymusic_db_pool_connections{state="checked_out"}') >= 0
 
 
 async def test_a_finished_test_is_counted_by_kind_and_outcome(
     client: httpx.AsyncClient, auth: Headers
 ) -> None:
-    sample = 'fml_attempts_finished_total{kind="lesson_test",passed="false"}'
+    sample = 'easymusic_attempts_finished_total{kind="lesson_test",passed="false"}'
     before = value(await scrape(client), sample)
     started = await client.post(
         f"{API}/attempts",

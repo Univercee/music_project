@@ -18,10 +18,10 @@ import {
 } from '../helpers';
 
 const PORT = process.env.E2E_HOSTS_PORT ?? '8091';
-const FRONT = `http://fml.localhost:${PORT}`;
-const APP = `http://app.fml.localhost:${PORT}`;
-const ADMIN = `http://admin.fml.localhost:${PORT}`;
-const DEV = `http://dev.fml.localhost:${PORT}`;
+const FRONT = `http://easymusic.localhost:${PORT}`;
+const APP = `http://app.easymusic.localhost:${PORT}`;
+const ADMIN = `http://admin.easymusic.localhost:${PORT}`;
+const DEV = `http://dev.easymusic.localhost:${PORT}`;
 
 /** Fill in the sign-in form the page is at. */
 async function submitSignIn(page: Page, email: string, password = PASSWORD): Promise<void> {
@@ -149,6 +149,10 @@ test('root goes into every part with the one account it has', async ({ page }) =
   await expect(page).toHaveTitle(/Storybook/);
   const reference = await page.goto(`${DEV}/api/docs`);
   expect(reference?.status()).toBe(200);
+  // The database, through Adminer: root may open it, and signs in to PostgreSQL there.
+  const database = await page.goto(`${DEV}/db/`);
+  expect(database?.status()).toBe(200);
+  await expect(page.getByText(/Adminer/).first()).toBeVisible();
 
   // And back to its own work, still signed in.
   await page.goto(`${ADMIN}/moderation`);
@@ -171,6 +175,10 @@ test('a developer has the tools and no part in the product', async ({ page }) =>
   }
   const docs = await page.goto(`${DEV}/docs/`);
   expect(docs?.status()).toBe(200);
+  // The database is not among a developer's tools until root gives it.
+  await expect(page.getByRole('link', { name: /Database/ })).toHaveCount(0);
+  await page.goto(`${DEV}/db/`);
+  await expect(page).toHaveURL(`${DEV}/portal`);
 
   // The hosts of the product send a developer back to the tools.
   await page.goto(`${APP}/`);

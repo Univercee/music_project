@@ -5,6 +5,7 @@
 #   dns       print the records the domain needs for its mail to be trusted
 #   status    say what is in the queue, and which key signs
 #   healthy   whether it is ready to take mail (the image's health check)
+#   check     the same, and whether mail waits, in one line (after a deployment)
 #
 # Outgoing only. Mail is taken from the networks of the stack and nowhere else, and only
 # from an address of the installation's own domain; it goes straight to the recipients'
@@ -29,7 +30,7 @@ die() {
 }
 
 require_domain() {
-    [ -n "$DOMAIN" ] || die "no domain to send from: set FML_BASE_DOMAIN (or MAIL_DOMAIN)"
+    [ -n "$DOMAIN" ] || die "no domain to send from: set APP_BASE_DOMAIN (or MAIL_DOMAIN)"
 }
 
 # The networks the container is on: those of the stack, whose services may send.
@@ -114,13 +115,13 @@ write_metrics() {
     key=0
     [ -s "$KEY" ] && key=1
     {
-        echo "# HELP fml_mail_queue_messages Messages waiting to be sent: being sent now (active), or to be tried again (deferred)."
-        echo "# TYPE fml_mail_queue_messages gauge"
-        echo "fml_mail_queue_messages{queue=\"active\"} $(count active)"
-        echo "fml_mail_queue_messages{queue=\"deferred\"} $(count deferred)"
-        echo "# HELP fml_mail_dkim_key_present 1 if there is a key to sign the mail with."
-        echo "# TYPE fml_mail_dkim_key_present gauge"
-        echo "fml_mail_dkim_key_present $key"
+        echo "# HELP easymusic_mail_queue_messages Messages waiting to be sent: being sent now (active), or to be tried again (deferred)."
+        echo "# TYPE easymusic_mail_queue_messages gauge"
+        echo "easymusic_mail_queue_messages{queue=\"active\"} $(count active)"
+        echo "easymusic_mail_queue_messages{queue=\"deferred\"} $(count deferred)"
+        echo "# HELP easymusic_mail_dkim_key_present 1 if there is a key to sign the mail with."
+        echo "# TYPE easymusic_mail_dkim_key_present gauge"
+        echo "easymusic_mail_dkim_key_present $key"
     } > "$STATE/mail.prom.new"
     mv "$STATE/mail.prom.new" "$STATE/mail.prom"
 }
@@ -164,13 +165,31 @@ healthy() {
     postfix status > /dev/null 2>&1 && pgrep -x opendkim > /dev/null && [ -s "$KEY" ]
 }
 
+# One line after a deployment, as infra/deploy/release.sh check prints them; FAIL is
+# exit status 1. Mail that waits is a warning: a receiver that greylists a new sender
+# defers the first message on purpose, and it goes minutes later.
+check() {
+    if ! healthy; then
+        echo "FAIL  mail: Postfix, OpenDKIM or the DKIM key is missing (logs mail)"
+        return 1
+    fi
+    waiting="$(find /var/spool/postfix/deferred -type f 2> /dev/null | wc -l | tr -d ' ')"
+    if [ "$waiting" -gt 0 ]; then
+        why="$(postqueue -p 2> /dev/null | sed -n 's/^ *(\(.*\))$/\1/p' | sort | uniq -c | sort -rn | head -n 1 | sed 's/^ *//')"
+        echo "warn  mail: $waiting messages wait to be tried again: ${why:-see postqueue -p}"
+        return 0
+    fi
+    echo "ok    mail: signs with the key $(key_fingerprint), nothing waits"
+}
+
 command="${1:-run}"
 case "$command" in
     dns) dns; exit 0 ;;
     status) status; exit 0 ;;
     healthy) healthy; exit $? ;;
+    check) check; exit $? ;;
     run) ;;
-    *) die "unknown command '$command': run, dns, status or healthy" ;;
+    *) die "unknown command '$command': run, dns, status, healthy or check" ;;
 esac
 
 require_domain

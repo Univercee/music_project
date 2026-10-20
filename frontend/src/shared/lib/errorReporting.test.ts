@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { createErrorReporter, withoutQuery, type Tracker } from './errorReporting';
+import { createErrorReporter, errorReportingDsn, withoutQuery, type Tracker } from './errorReporting';
 
 function tracker() {
   const captured: { error: unknown; context: unknown }[] = [];
@@ -92,5 +92,19 @@ describe('reporting errors of the browser', () => {
     expect(withoutQuery('https://learn.example.com/glossary?q=secret#term')).toBe('https://learn.example.com/glossary');
     expect(withoutQuery('/lessons/1#step')).toBe('/lessons/1');
     expect(withoutQuery('/plain')).toBe('/plain');
+  });
+});
+
+describe('the address errors go to', () => {
+  it('is the one the installation tells the page at start, so it needs no new build', () => {
+    window.__EASYMUSIC__ = { errorReportingDsn: 'https://key@easymusic.test/2' };
+    expect(errorReportingDsn()).toBe('https://key@easymusic.test/2');
+  });
+
+  it('is none when the installation says none, and no build gave one either', () => {
+    window.__EASYMUSIC__ = {};
+    expect(errorReportingDsn()).toBe(import.meta.env.VITE_ERROR_REPORTING_DSN);
+    delete window.__EASYMUSIC__;
+    expect(errorReportingDsn()).toBe(import.meta.env.VITE_ERROR_REPORTING_DSN);
   });
 });

@@ -34,34 +34,34 @@ tests:
         values: "0+300x40"
       - series: http_request_duration_seconds_bucket{job="backend", route="/api/v1/catalog", le="+Inf"}
         values: "0+300x40"
-      - series: fml_mail_sent_total{result="ok"}
+      - series: easymusic_mail_sent_total{result="ok"}
         values: "0+1x40"
-      - series: fml_auth_logins_total{result="invalid_credentials"}
+      - series: easymusic_auth_logins_total{result="invalid_credentials"}
         values: "0+1x40"
-      - series: fml_db_pool_connections{instance="10.0.0.2:8000", state="checked_out"}
+      - series: easymusic_db_pool_connections{instance="10.0.0.2:8000", state="checked_out"}
         values: "2x40"
-      - series: fml_db_pool_connections{instance="10.0.0.2:8000", state="idle"}
+      - series: easymusic_db_pool_connections{instance="10.0.0.2:8000", state="idle"}
         values: "3x40"
-      - series: fml_db_pool_connections{instance="10.0.0.2:8000", state="overflow"}
+      - series: easymusic_db_pool_connections{instance="10.0.0.2:8000", state="overflow"}
         values: "0x40"
       - series: pg_stat_activity_count{state="active"}
         values: "10x40"
       - series: pg_settings_max_connections
         values: "100x40"
       # A copy made a moment ago, on a daily schedule.
-      - series: fml_backup_last_success_timestamp_seconds{database="fml"}
+      - series: easymusic_backup_last_success_timestamp_seconds{database="easymusic"}
         values: "0x40"
-      - series: fml_backup_interval_seconds{database="fml"}
+      - series: easymusic_backup_interval_seconds{database="easymusic"}
         values: "86400x40"
-      - series: fml_backup_last_status{database="fml"}
+      - series: easymusic_backup_last_status{database="easymusic"}
         values: "1x40"
       # A certificate with two months left.
-      - series: fml_tls_certificate_expiry_timestamp_seconds
+      - series: easymusic_tls_certificate_expiry_timestamp_seconds
         values: "5184000x40"
-      - series: fml_tls_certificate_placeholder
+      - series: easymusic_tls_certificate_placeholder
         values: "0x40"
       # The mail server's queue is empty.
-      - series: fml_mail_queue_messages{queue="deferred"}
+      - series: easymusic_mail_queue_messages{queue="deferred"}
         values: "0x40"
     alert_rule_test:
       - eval_time: 15m
@@ -262,18 +262,18 @@ tests:
   - name: a pool with nothing free warns
     interval: 30s
     input_series:
-      - series: fml_db_pool_connections{instance="10.0.0.2:8000", state="checked_out"}
+      - series: easymusic_db_pool_connections{instance="10.0.0.2:8000", state="checked_out"}
         values: "10x20"
-      - series: fml_db_pool_connections{instance="10.0.0.2:8000", state="idle"}
+      - series: easymusic_db_pool_connections{instance="10.0.0.2:8000", state="idle"}
         values: "0x20"
-      - series: fml_db_pool_connections{instance="10.0.0.2:8000", state="overflow"}
+      - series: easymusic_db_pool_connections{instance="10.0.0.2:8000", state="overflow"}
         values: "5x20"
       # Another replica is fine and is not named.
-      - series: fml_db_pool_connections{instance="10.0.0.3:8000", state="checked_out"}
+      - series: easymusic_db_pool_connections{instance="10.0.0.3:8000", state="checked_out"}
         values: "1x20"
-      - series: fml_db_pool_connections{instance="10.0.0.3:8000", state="idle"}
+      - series: easymusic_db_pool_connections{instance="10.0.0.3:8000", state="idle"}
         values: "4x20"
-      - series: fml_db_pool_connections{instance="10.0.0.3:8000", state="overflow"}
+      - series: easymusic_db_pool_connections{instance="10.0.0.3:8000", state="overflow"}
         values: "0x20"
     alert_rule_test:
       - eval_time: 6m
@@ -311,9 +311,9 @@ tests:
   - name: a mail that fails is critical at once
     interval: 30s
     input_series:
-      - series: fml_mail_sent_total{result="ok"}
+      - series: easymusic_mail_sent_total{result="ok"}
         values: "5x10"
-      - series: fml_mail_sent_total{result="failed"}
+      - series: easymusic_mail_sent_total{result="failed"}
         values: "0 0 0 0 2 2 2 2 2 2 2"
     alert_rule_test:
       - eval_time: 1m
@@ -332,9 +332,9 @@ tests:
   - name: a burst of wrong passwords warns, a trickle does not
     interval: 30s
     input_series:
-      - series: fml_auth_logins_total{result="invalid_credentials"}
+      - series: easymusic_auth_logins_total{result="invalid_credentials"}
         values: "0+1x10 10+10x20"
-      - series: fml_auth_logins_total{result="ok"}
+      - series: easymusic_auth_logins_total{result="ok"}
         values: "0+10x30"
     alert_rule_test:
       - eval_time: 5m
@@ -354,9 +354,9 @@ tests:
     interval: 1m
     input_series:
       # Copied at the start of the test, hourly schedule, and never again.
-      - series: fml_backup_last_success_timestamp_seconds{database="fml"}
+      - series: easymusic_backup_last_success_timestamp_seconds{database="easymusic"}
         values: "0x180"
-      - series: fml_backup_interval_seconds{database="fml"}
+      - series: easymusic_backup_interval_seconds{database="easymusic"}
         values: "3600x180"
     alert_rule_test:
       # One copy late is not yet an alert: the schedule retries.
@@ -367,10 +367,10 @@ tests:
         exp_alerts:
           - exp_labels:
               severity: critical
-              database: fml
+              database: easymusic
             exp_annotations:
               summary: The database has no recent copy
-              description: "The newest copy of fml is 2h 30m 0s old: two scheduled copies were missed."
+              description: "The newest copy of easymusic is 2h 30m 0s old: two scheduled copies were missed."
               runbook: backup-failing
 
   # ------------------------------------------------------------------------- mail
@@ -378,7 +378,7 @@ tests:
     interval: 1m
     input_series:
       # Two messages wait for forty minutes, then go.
-      - series: fml_mail_queue_messages{queue="deferred", instance="10.0.0.9:9000"}
+      - series: easymusic_mail_queue_messages{queue="deferred", instance="10.0.0.9:9000"}
         values: "2x40 0x20"
     alert_rule_test:
       - eval_time: 20m
@@ -400,9 +400,9 @@ tests:
     interval: 1h
     input_series:
       # Expires twenty days after the start of the test, and is never replaced.
-      - series: fml_tls_certificate_expiry_timestamp_seconds
+      - series: easymusic_tls_certificate_expiry_timestamp_seconds
         values: "1728000x200"
-      - series: fml_tls_certificate_placeholder
+      - series: easymusic_tls_certificate_placeholder
         values: "0x200"
     alert_rule_test:
       # Nineteen days left: renewal is being tried, and that is not yet an alert.
@@ -421,9 +421,9 @@ tests:
   - name: a gateway left on its own certificate is critical, a moment of waiting is not
     interval: 1m
     input_series:
-      - series: fml_tls_certificate_expiry_timestamp_seconds
+      - series: easymusic_tls_certificate_expiry_timestamp_seconds
         values: "86400x60"
-      - series: fml_tls_certificate_placeholder
+      - series: easymusic_tls_certificate_placeholder
         values: "1x60"
     alert_rule_test:
       # Every installation starts like this, for the minute the first certificate takes.
@@ -446,9 +446,9 @@ tests:
     interval: 1m
     input_series:
       # Ten minutes of reports, then nothing: the container is gone.
-      - series: fml_backup_last_success_timestamp_seconds{database="fml"}
+      - series: easymusic_backup_last_success_timestamp_seconds{database="easymusic"}
         values: "0x10"
-      - series: fml_backup_interval_seconds{database="fml"}
+      - series: easymusic_backup_interval_seconds{database="easymusic"}
         values: "3600x10"
     alert_rule_test:
       - eval_time: 2h30m
@@ -456,16 +456,16 @@ tests:
         exp_alerts:
           - exp_labels:
               severity: critical
-              database: fml
+              database: easymusic
             exp_annotations:
               summary: The database has no recent copy
-              description: "The newest copy of fml is 2h 30m 0s old: two scheduled copies were missed."
+              description: "The newest copy of easymusic is 2h 30m 0s old: two scheduled copies were missed."
               runbook: backup-failing
 
   - name: a copy that could not be made warns
     interval: 30s
     input_series:
-      - series: fml_backup_last_status{database="fml"}
+      - series: easymusic_backup_last_status{database="easymusic"}
         values: "1x10 0x20"
     alert_rule_test:
       - eval_time: 4m
@@ -475,10 +475,10 @@ tests:
         exp_alerts:
           - exp_labels:
               severity: warning
-              database: fml
+              database: easymusic
             exp_annotations:
               summary: A copy of the database could not be made
-              description: "The latest attempt to copy fml failed. It is tried again; the earlier copies are intact."
+              description: "The latest attempt to copy easymusic failed. It is tried again; the earlier copies are intact."
               runbook: backup-failing
 
   # --------------------------------------------------------------------- monitoring

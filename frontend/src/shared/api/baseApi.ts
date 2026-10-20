@@ -32,7 +32,7 @@ const rawBaseQuery = fetchBaseQuery({
 
 export type RefreshOutcome = 'ok' | 'signed-out' | 'unreachable';
 
-const REFRESH_LOCK = 'fml-session-refresh';
+const REFRESH_LOCK = 'easymusic-session-refresh';
 const RETRY_DELAY_MS = 400;
 
 const hasLocks = () => typeof navigator !== 'undefined' && Boolean(navigator.locks);
@@ -122,6 +122,7 @@ export const baseApi = createApi({
     'Submissions',
     'Help',
     'Feedback',
+    'Audit',
   ],
   endpoints: () => ({}),
 });

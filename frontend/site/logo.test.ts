@@ -1,4 +1,4 @@
-import { LOGO_BARS } from '@fml/ui';
+import { LOGO_BARS } from '@easymusic/ui';
 import { describe, expect, it } from 'vitest';
 
 import favicon from '../public/favicon.svg?raw';

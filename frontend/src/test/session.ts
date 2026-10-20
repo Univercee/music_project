@@ -19,6 +19,8 @@ export function signedIn(role: Role, permissions: Permission[] = []) {
         role,
         permissions,
         settings: {},
+        secondFactor: false,
+        secondFactorRequired: false,
       },
     }),
   );

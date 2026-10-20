@@ -1,7 +1,7 @@
 # Development stack with hot reload:  docker compose up --build
 # Open http://localhost:8080 (the gateway). API docs: http://localhost:8080/api/docs
 
-name: fml
+name: easymusic
 
 x-backend: &backend
   build:
@@ -9,31 +9,33 @@ x-backend: &backend
     dockerfile: backend/Dockerfile
     target: dev
   environment: &backend-env
-    FML_ENVIRONMENT: ${FML_ENVIRONMENT:-development}
-    FML_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-fml}:${POSTGRES_PASSWORD:-fml}@db:5432/${POSTGRES_DB:-fml}
-    FML_SECRET_KEY: ${FML_SECRET_KEY:-dev-only-change-me}
-    FML_COOKIE_SECURE: ${FML_COOKIE_SECURE:-false}
-    FML_LOG_LEVEL: ${FML_LOG_LEVEL:-INFO}
+    APP_ENVIRONMENT: ${APP_ENVIRONMENT:-development}
+    APP_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-easymusic}:${POSTGRES_PASSWORD:-easymusic}@db:5432/${POSTGRES_DB:-easymusic}
+    APP_SECRET_KEY: ${APP_SECRET_KEY:-dev-only-change-me}
+    # On a developer's machine root signs in without a second factor (it can still set one up).
+    APP_REQUIRE_SECOND_FACTOR: ${APP_REQUIRE_SECOND_FACTOR:-false}
+    APP_COOKIE_SECURE: ${APP_COOKIE_SECURE:-false}
+    APP_LOG_LEVEL: ${APP_LOG_LEVEL:-INFO}
     # The root account, created on first start (it must confirm its e-mail before
     # signing in), and the account that authors the official course.
-    FML_ROOT_EMAIL: ${FML_ROOT_EMAIL:-root@example.com}
-    FML_ROOT_PASSWORD: ${FML_ROOT_PASSWORD:-change-me-root}
-    FML_OFFICIAL_EMAIL: ${FML_OFFICIAL_EMAIL:-official@example.com}
-    FML_OFFICIAL_PASSWORD: ${FML_OFFICIAL_PASSWORD:-change-me-official}
+    APP_ROOT_EMAIL: ${APP_ROOT_EMAIL:-root@example.com}
+    APP_ROOT_PASSWORD: ${APP_ROOT_PASSWORD:-change-me-root}
+    APP_OFFICIAL_EMAIL: ${APP_OFFICIAL_EMAIL:-official@example.com}
+    APP_OFFICIAL_PASSWORD: ${APP_OFFICIAL_PASSWORD:-change-me-official}
     # Mail goes to Mailpit (http://localhost:8025) unless a real server is configured.
-    FML_SMTP_HOST: ${FML_SMTP_HOST:-mailpit}
-    FML_SMTP_PORT: ${FML_SMTP_PORT:-1025}
-    FML_SMTP_USERNAME: ${FML_SMTP_USERNAME:-}
-    FML_SMTP_PASSWORD: ${FML_SMTP_PASSWORD:-}
-    FML_SMTP_STARTTLS: ${FML_SMTP_STARTTLS:-false}
-    FML_APP_NAME: ${FML_APP_NAME:-EasyMusic}
-    FML_MAIL_FROM: ${FML_MAIL_FROM:-noreply@easymusic.localhost}
-    FML_PUBLIC_URL: ${FML_PUBLIC_URL:-http://localhost:8080}
-    FML_ERROR_REPORTING_DSN: ${FML_ERROR_REPORTING_DSN:-}
+    APP_SMTP_HOST: ${APP_SMTP_HOST:-mailpit}
+    APP_SMTP_PORT: ${APP_SMTP_PORT:-1025}
+    APP_SMTP_USERNAME: ${APP_SMTP_USERNAME:-}
+    APP_SMTP_PASSWORD: ${APP_SMTP_PASSWORD:-}
+    APP_SMTP_STARTTLS: ${APP_SMTP_STARTTLS:-false}
+    APP_NAME: ${APP_NAME:-EasyMusic}
+    APP_MAIL_FROM: ${APP_MAIL_FROM:-noreply@easymusic.localhost}
+    APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://localhost:8080}
+    APP_ERROR_REPORTING_DSN: ${APP_ERROR_REPORTING_DSN:-}
     # Where what people report through the application is copied: the chat the alerts
     # of monitoring go to (docs/operations.md, "Обратная связь"). Empty: stored only.
-    FML_TELEGRAM_BOT_TOKEN: ${TG_BOT_TOKEN:-}
-    FML_TELEGRAM_CHAT_ID: ${TG_BOT_ADMIN_ID:-}
+    APP_TELEGRAM_BOT_TOKEN: ${TG_BOT_TOKEN:-}
+    APP_TELEGRAM_CHAT_ID: ${TG_BOT_ADMIN_ID:-}
   volumes:
     - ./backend:/app/backend
     - ./content:/app/content
@@ -45,9 +47,9 @@ services:
   db:
     image: postgres:17-alpine
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-fml}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fml}
-      POSTGRES_DB: ${POSTGRES_DB:-fml}
+      POSTGRES_USER: ${POSTGRES_USER:-easymusic}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-easymusic}
+      POSTGRES_DB: ${POSTGRES_DB:-easymusic}
     volumes:
       - db-data:/var/lib/postgresql/data
     ports:
@@ -100,8 +102,8 @@ services:
       # File watching through a Windows bind mount needs polling.
       VITE_USE_POLLING: ${VITE_USE_POLLING:-true}
       # The name of the product, as the interface shows it.
-      VITE_APP_NAME: ${FML_APP_NAME:-EasyMusic}
-      VITE_ERROR_REPORTING_DSN: ${FML_FRONTEND_ERROR_REPORTING_DSN:-}
+      VITE_APP_NAME: ${APP_NAME:-EasyMusic}
+      VITE_ERROR_REPORTING_DSN: ${APP_FRONTEND_ERROR_REPORTING_DSN:-}
 
   gateway:
     image: nginx:1.29-alpine

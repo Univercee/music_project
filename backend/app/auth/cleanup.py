@@ -1,4 +1,5 @@
-"""Forgetting registrations nobody finished, and guests nobody uses.
+"""Forgetting registrations nobody finished, guests nobody uses, and the entries of
+the journal of account management older than a year (auth/audit.py).
 
 A registration is an address somebody typed. It becomes an account when the link
 mailed to it is opened; if the link expires unopened, the row is removed (see
@@ -16,6 +17,7 @@ import logging
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.auth import audit
 from app.auth.service import AuthService
 from app.core.config import Settings
 from app.core.mail import Mailer
@@ -29,7 +31,8 @@ async def purge_once(
     async with session_factory() as session:
         service = AuthService(session, settings, mailer)
         removed = await service.purge_expired_registrations()
-        return removed + await service.purge_idle_guests()
+        removed += await service.purge_idle_guests()
+        return removed + await audit.forget_old(session)
 
 
 async def purge_periodically(

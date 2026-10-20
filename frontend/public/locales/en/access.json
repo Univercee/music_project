@@ -1,6 +1,6 @@
 {
   "title": "Access",
-  "subtitle": "Every account with its role, and what each administrator may decide. A role is chosen at registration and is not changed here; a permission takes effect at once.",
+  "subtitle": "The accounts, their roles and permissions. Each change is confirmed with the password, goes to the journal and is told to the account's owner.",
   "search": "Name or e-mail",
   "filter": "Role",
   "table": "Accounts",
@@ -9,7 +9,8 @@
     "email": "E-mail",
     "role": "Role",
     "state": "State",
-    "permissions": "May decide"
+    "permissions": "Permissions",
+    "actions": "Actions"
   },
   "everyone": "Everyone",
   "nobody": "No accounts match.",
@@ -20,13 +21,66 @@
     "ok": "active",
     "unverified": "e-mail not confirmed",
     "disabled": "switched off",
-    "blocked": "blocked"
+    "blocked": "blocked",
+    "secondFactor": "second factor"
   },
   "permissions": {
     "of": "What {{name}} may decide",
-    "none": "nothing: not an administrator",
+    "none": "none: the role holds no permissions",
     "moderation_users_decide": "Block and unblock users",
     "moderation_content_decide": "Block and unblock courses and lessons",
-    "help_edit": "Edit the documentation"
+    "help_edit": "Edit the documentation",
+    "accounts_manage": "Manage the accounts (given by root only)",
+    "tools_database": "Open the database"
+  },
+  "roleOf": "Role of {{name}}",
+  "create": {
+    "title": "A new account",
+    "email": "E-mail",
+    "name": "Name",
+    "submit": "Create",
+    "help": "The owner is mailed a link and chooses the password. Nobody can sign in before that.",
+    "done": "Created; the mail went to {{email}}."
+  },
+  "actions": {
+    "disable": "Switch off",
+    "enable": "Switch on",
+    "reset": "New password",
+    "resetQuestion": "Reset the password of {{name}}?",
+    "resetText": "The old password stops working and every session ends. The owner is mailed a link to choose a new one.",
+    "delete": "Remove",
+    "deleteQuestion": "Remove the account of {{name}}?",
+    "deleteText": "The account is gone for good; the journal keeps its address."
+  },
+  "confirm": {
+    "title": "Confirm it is you",
+    "why": "Changes to other accounts are confirmed with your password. The confirmation lasts 5 minutes.",
+    "password": "Your password",
+    "code": "Code from the app",
+    "submit": "Confirm"
+  },
+  "journal": {
+    "title": "Journal",
+    "help": "What was done to accounts: by whom, to whom, from where. The journal cannot be changed.",
+    "at": "When",
+    "actor": "Who",
+    "server": "from the server",
+    "action": "What",
+    "target": "To whom",
+    "details": "Details",
+    "ip": "Address",
+    "empty": "Nothing yet.",
+    "newer": "Newer",
+    "older": "Older",
+    "actions": {
+      "account_created": "created the account",
+      "account_role_changed": "changed the role",
+      "account_permissions_changed": "changed the permissions",
+      "account_disabled": "switched off",
+      "account_enabled": "switched on",
+      "account_deleted": "removed",
+      "account_password_reset": "reset the password",
+      "account_second_factor_reset": "reset the second factor"
+    }
   }
 }

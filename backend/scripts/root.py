@@ -62,8 +62,8 @@ def main() -> int:
         print(asyncio.run(control_root(get_settings(), args.action)))
     except NoRoot:
         print(
-            "ERROR there is no root account; start the application with FML_ROOT_EMAIL "
-            "and FML_ROOT_PASSWORD set",
+            "ERROR there is no root account; start the application with APP_ROOT_EMAIL "
+            "and APP_ROOT_PASSWORD set",
             file=sys.stderr,
         )
         return 1

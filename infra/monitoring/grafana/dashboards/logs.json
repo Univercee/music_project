@@ -1,5 +1,5 @@
 {
-  "uid": "fml-logs",
+  "uid": "easymusic-logs",
   "title": "Logs",
   "description": "The logs of every container, searched by service, level, text and request.",
   "tags": [
@@ -68,14 +68,14 @@
     {
       "title": "Application",
       "type": "link",
-      "url": "/d/fml-application",
+      "url": "/d/easymusic-application",
       "keepTime": true,
       "icon": "dashboard"
     },
     {
       "title": "Infrastructure",
       "type": "link",
-      "url": "/d/fml-infrastructure",
+      "url": "/d/easymusic-infrastructure",
       "keepTime": true,
       "icon": "dashboard"
     }

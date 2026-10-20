@@ -56,8 +56,8 @@ async def _ensure_root(session: AsyncSession, service: AuthService, settings: Se
         return False
     if not settings.root_email or not settings.root_password:
         raise BootstrapError(
-            "this installation has no root account yet: set FML_ROOT_EMAIL and "
-            "FML_ROOT_PASSWORD so that one can be created"
+            "this installation has no root account yet: set APP_ROOT_EMAIL and "
+            "APP_ROOT_PASSWORD so that one can be created"
         )
     user = await service.find_by_email(settings.root_email)
     registered = user is not None
@@ -99,15 +99,15 @@ async def _ensure_official(session: AsyncSession, service: AuthService, settings
             session.add(await _placeholder(session, settings.app_name))
             await session.commit()
         logger.warning(
-            "the official account has no credentials (FML_OFFICIAL_EMAIL, "
-            "FML_OFFICIAL_PASSWORD): nobody can edit the official course"
+            "the official account has no credentials (APP_OFFICIAL_EMAIL, "
+            "APP_OFFICIAL_PASSWORD): nobody can edit the official course"
         )
         return
     email = settings.official_email.lower()
     taken = await service.find_by_email(email)
     if taken is not None and taken.id != OFFICIAL_USER_ID:
         raise BootstrapError(
-            f"FML_OFFICIAL_EMAIL ({email}) already belongs to another account; "
+            f"APP_OFFICIAL_EMAIL ({email}) already belongs to another account; "
             "the official account needs an address of its own"
         )
     if user is None:

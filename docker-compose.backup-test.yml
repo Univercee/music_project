@@ -5,17 +5,17 @@
 #
 # Nothing here is the application's, and nothing leaves the machine.
 
-name: fml-backup-test
+name: easymusic-backup-test
 
 services:
   db:
     image: postgres:17-alpine
     environment:
-      POSTGRES_USER: fml
+      POSTGRES_USER: easymusic
       POSTGRES_PASSWORD: test-only
-      POSTGRES_DB: fml
+      POSTGRES_DB: easymusic
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U fml -d fml"]
+      test: ["CMD-SHELL", "pg_isready -U easymusic -d easymusic"]
       interval: 2s
       timeout: 3s
       retries: 30
@@ -35,9 +35,9 @@ services:
       context: ./infra/backup
     environment:
       PGHOST: db
-      PGUSER: fml
+      PGUSER: easymusic
       PGPASSWORD: test-only
-      PGDATABASE: fml
+      PGDATABASE: easymusic
       S3_URL: http://storage:7070
       # The spelling installations were first configured with: it has to keep working.
       S3_BUCKET: copies
@@ -46,6 +46,8 @@ services:
       BACKUP_PREFIX: test
       BACKUP_INTERVAL_HOURS: "24"
       BACKUP_RETENTION_DAYS: "30"
+      # A key made by the test itself (infra/backup/test.sh).
+      BACKUP_AGE_RECIPIENT: ${BACKUP_AGE_RECIPIENT:-}
     depends_on:
       db:
         condition: service_healthy

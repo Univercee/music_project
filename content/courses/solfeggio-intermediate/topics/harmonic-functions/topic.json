@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../../schemas/topic.schema.json",
+  "id": "harmonic-functions",
+  "title": "title",
+  "description": "description",
+  "retired": true,
+  "check": {
+    "passScore": 0.7,
+    "feedback": "immediate",
+    "shuffle": true,
+    "items": [
+      {
+        "generator": {
+          "type": "note-identify",
+          "count": 3,
+          "params": {
+            "clef": "treble",
+            "range": [
+              "C4",
+              "C5"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "lessons": [
+    "tonic-subdominant-dominant",
+    "cadences",
+    "simple-progressions"
+  ]
+}

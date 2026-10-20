@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schemas/course.schema.json",
+  "id": "solfeggio-intermediate",
+  "title": "title",
+  "locales": [
+    "en",
+    "ru",
+    "zh"
+  ],
+  "defaultLocale": "en",
+  "unlock": "sequential",
+  "topics": [
+    "all-intervals",
+    "triad-inversions",
+    "seventh-chords",
+    "harmonic-functions",
+    "minor-harmony",
+    "modes",
+    "key-relations",
+    "compound-meter-and-syncopation"
+  ]
+}

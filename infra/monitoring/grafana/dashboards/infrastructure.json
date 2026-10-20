@@ -1,5 +1,5 @@
 {
-  "uid": "fml-infrastructure",
+  "uid": "easymusic-infrastructure",
   "title": "Infrastructure",
   "description": "PostgreSQL, the gateway, the containers and the server, and monitoring itself.",
   "tags": [
@@ -26,14 +26,14 @@
     {
       "title": "Application",
       "type": "link",
-      "url": "/d/fml-application",
+      "url": "/d/easymusic-application",
       "keepTime": true,
       "icon": "dashboard"
     },
     {
       "title": "Logs",
       "type": "link",
-      "url": "/d/fml-logs",
+      "url": "/d/easymusic-logs",
       "keepTime": true,
       "icon": "dashboard"
     }
@@ -665,7 +665,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "time() - max(fml_backup_last_success_timestamp_seconds)",
+          "expr": "time() - max(easymusic_backup_last_success_timestamp_seconds)",
           "instant": true
         }
       ],
@@ -726,7 +726,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min(fml_backup_last_status)",
+          "expr": "min(easymusic_backup_last_status)",
           "instant": true
         }
       ],
@@ -782,7 +782,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "fml_backup_last_size_bytes",
+          "expr": "easymusic_backup_last_size_bytes",
           "legendFormat": "{{database}}"
         }
       ],
@@ -834,7 +834,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "fml_backup_last_duration_seconds",
+          "expr": "easymusic_backup_last_duration_seconds",
           "legendFormat": "{{database}}"
         }
       ],

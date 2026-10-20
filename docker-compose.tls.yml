@@ -9,7 +9,7 @@
 # The gateway then listens on 80 and 443 instead of GATEWAY_PORT. The `certs` service
 # gets one certificate for every name of the installation from Let's Encrypt by the
 # HTTP challenge: the names must already point at this machine, and port 80 must be
-# reachable from the internet. Set TLS_EMAIL; with FML_BASE_DOMAIN the names are the
+# reachable from the internet. Set TLS_EMAIL; with APP_BASE_DOMAIN the names are the
 # domain and its app., admin. and dev., otherwise list them in TLS_DOMAINS.
 # See docs/operations.md, "TLS".
 
@@ -21,9 +21,9 @@ services:
     environment:
       # The authority writes here before a certificate expires unrenewed.
       TLS_EMAIL: ${TLS_EMAIL:?set TLS_EMAIL to an address the certificate authority can write to}
-      # The names of the certificate, if not those of FML_BASE_DOMAIN: "a.example.com b.example.com".
+      # The names of the certificate, if not those of APP_BASE_DOMAIN: "a.example.com b.example.com".
       TLS_DOMAINS: ${TLS_DOMAINS:-}
-      BASE_DOMAIN: ${FML_BASE_DOMAIN:-}
+      BASE_DOMAIN: ${APP_BASE_DOMAIN:-}
       # Another ACME authority than Let's Encrypt's own; its staging one for a rehearsal:
       # https://acme-staging-v02.api.letsencrypt.org/directory
       ACME_SERVER: ${TLS_ACME_SERVER:-}
@@ -58,10 +58,10 @@ services:
   # The session cookie is for HTTPS only from now on.
   migrate:
     environment:
-      FML_COOKIE_SECURE: "true"
+      APP_COOKIE_SECURE: "true"
   backend:
     environment:
-      FML_COOKIE_SECURE: "true"
+      APP_COOKIE_SECURE: "true"
 
 volumes:
   # The certificate the gateway serves.

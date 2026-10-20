@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../../schemas/lesson.schema.json",
+  "id": "beat-and-meter",
+  "title": "title",
+  "description": "description",
+  "estimatedMinutes": 50,
+  "retired": true,
+  "steps": [
+    {
+      "id": "goals",
+      "kind": "theory",
+      "title": "goals.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "goals.text"
+        }
+      ]
+    }
+  ],
+  "test": {
+    "passScore": 0.75,
+    "feedback": "on_finish",
+    "shuffle": true,
+    "items": [
+      {
+        "generator": {
+          "type": "rhythm-tap",
+          "count": 3,
+          "params": {
+            "tempo": 72,
+            "measures": 1,
+            "cells": [
+              "q",
+              "8-8",
+              "h"
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

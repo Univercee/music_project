@@ -70,6 +70,8 @@ function show(path: string) {
         role: 'teacher',
         permissions: [],
         settings: {},
+        secondFactor: false,
+        secondFactorRequired: false,
       },
     }),
   );

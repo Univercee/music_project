@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../../../../schemas/lesson.schema.json",
+  "id": "minor-and-rhythm",
+  "title": "title",
+  "description": "description",
+  "estimatedMinutes": 50,
+  "retired": true,
+  "steps": [
+    {
+      "id": "goals",
+      "kind": "theory",
+      "title": "goals.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "goals.text"
+        }
+      ]
+    }
+  ],
+  "test": {
+    "passScore": 0.75,
+    "feedback": "on_finish",
+    "shuffle": true,
+    "items": [
+      {
+        "generator": {
+          "type": "melodic-dictation",
+          "count": 3,
+          "params": {
+            "key": "C",
+            "measures": 1,
+            "range": [
+              "C4",
+              "G4"
+            ],
+            "maxLeap": 1
+          }
+        }
+      }
+    ]
+  }
+}

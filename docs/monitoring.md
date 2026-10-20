@@ -31,8 +31,9 @@ docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up -d
 |---|---|---|
 | `GRAFANA_ADMIN_PASSWORD` | пароль пользователя `admin` в Grafana | `admin` — **замените** |
 | `TG_BOT_TOKEN`, `TG_BOT_ADMIN_ID` | бот и чат для алертов и для копий обратной связи ([operations.md](operations.md), «Обратная связь») | не заданы: алерты никуда не уходят, обратная связь только сохраняется |
-| `FML_ERROR_REPORTING_DSN` | куда бэкенд шлёт свои сбои | пусто: никуда |
-| `FML_FRONTEND_ERROR_REPORTING_DSN` | куда страница шлёт ошибки браузера (задаётся **при сборке** фронтенда) | пусто: никуда |
+| `APP_ERROR_REPORTING_DSN` | куда бэкенд шлёт свои сбои; деплой вписывает сам | пусто: никуда |
+| `APP_FRONTEND_ERROR_REPORTING_DSN` | куда страница шлёт ошибки браузера; деплой вписывает сам, страница получает его при старте контейнера (`/runtime-config.js`), без пересборки | пусто: никуда |
+| `GLITCHTIP_ADMIN_EMAIL` | учётная запись для входа в GlitchTip; без неё — `TLS_EMAIL`. Пароль (`GLITCHTIP_ADMIN_PASSWORD`) деплой создаёт и пишет в `.env` сам | — |
 | `GLITCHTIP_SECRET_KEY`, `GLITCHTIP_DB_PASSWORD` | секреты GlitchTip | значения для разработки — **замените** |
 | `PROMETHEUS_RETENTION`, `LOKI_RETENTION`, `GLITCHTIP_RETENTION_DAYS` | сроки хранения | 15 дней, 336 ч (14 дней), 30 дней |
 
@@ -75,23 +76,21 @@ ssh -L 3000:localhost:3000 -L 9090:localhost:9090 -L 9093:localhost:9093 -L 8002
 
 ### GlitchTip
 
-Первый запуск создаёт учётную запись, организацию и два проекта (бэкенд и браузер) и
-печатает два адреса для `.env`:
+**Настраивается первым деплоем сам** (`infra/secrets/first-run.sh`, его вызывает
+`release.sh` после `up`). Если в `.env` нет адресов для отчётов:
+
+1. в GlitchTip создаются учётная запись (`GLITCHTIP_ADMIN_EMAIL`, иначе `TLS_EMAIL`; пароль
+   создаётся и сохраняется в `.env` как `GLITCHTIP_ADMIN_PASSWORD`), организация и два
+   проекта: бэкенд и браузер (`infra/monitoring/glitchtip/bootstrap.py`);
+2. оба адреса вписываются в `.env`;
+3. бэкенд и фронтенд перезапускаются с ними. Пересборка не нужна: страница получает адрес
+   при старте контейнера (`/runtime-config.js`, `frontend/runtime-config.sh`).
+
+Следующие деплои видят адреса в `.env` и ничего не делают. Вручную, то же самое:
 
 ```bash
-docker compose ... exec -T \
-  -e GLITCHTIP_ADMIN_EMAIL=you@example.com -e GLITCHTIP_ADMIN_PASSWORD='…' \
-  glitchtip ./manage.py shell < infra/monitoring/glitchtip/bootstrap.py
+sh infra/secrets/first-run.sh error-reports
 ```
-
-Внесите напечатанные строки в `.env`, затем пересоберите фронтенд (его адрес вшивается при
-сборке) и перезапустите бэкенд:
-
-```bash
-docker compose ... up -d --build frontend backend
-```
-
-Повторный запуск скрипта ничего не меняет и печатает те же адреса.
 
 ## Что измеряется
 
@@ -102,24 +101,24 @@ docker compose ... up -d --build frontend backend
 |---|---|
 | `http_requests_total{method,route,status}` | запросы; `route` — шаблон маршрута, а не путь |
 | `http_request_duration_seconds{method,route}` | время ответа |
-| `fml_http_requests_in_progress` | запросы в работе сейчас |
-| `fml_build_info{version}` | какой релиз запущен |
-| `fml_db_pool_connections{state}` | соединения пула БД: `checked_out`, `idle`, `overflow` |
-| `fml_mail_sent_total{result}` | письма: `ok`, `failed` |
-| `fml_auth_logins_total{result}` | входы по исходу: `ok`, `invalid_credentials`, `email_not_verified`, … |
-| `fml_auth_registrations_total{role}` | регистрации |
-| `fml_auth_registrations_expired_total` | регистрации, удалённые из-за того, что по ссылке не перешли |
-| `fml_auth_guests_total{event}` | гости (общедоступные уроки без аккаунта): `created`, `merged` — перешли в аккаунт при входе, `expired` — удалены за неиспользованием |
-| `fml_attempts_finished_total{kind,passed}` | завершённые практики и тесты |
-| `fml_authoring_validation_seconds`, `fml_authoring_validations_waiting` | проверка черновиков учителей: время и очередь |
-| `fml_content_cache_events_total{event}` | попадания и промахи кэша контента |
+| `easymusic_http_requests_in_progress` | запросы в работе сейчас |
+| `easymusic_build_info{version}` | какой релиз запущен |
+| `easymusic_db_pool_connections{state}` | соединения пула БД: `checked_out`, `idle`, `overflow` |
+| `easymusic_mail_sent_total{result}` | письма: `ok`, `failed` |
+| `easymusic_auth_logins_total{result}` | входы по исходу: `ok`, `invalid_credentials`, `email_not_verified`, … |
+| `easymusic_auth_registrations_total{role}` | регистрации |
+| `easymusic_auth_registrations_expired_total` | регистрации, удалённые из-за того, что по ссылке не перешли |
+| `easymusic_auth_guests_total{event}` | гости (общедоступные уроки без аккаунта): `created`, `merged` — перешли в аккаунт при входе, `expired` — удалены за неиспользованием |
+| `easymusic_attempts_finished_total{kind,passed}` | завершённые практики и тесты |
+| `easymusic_authoring_validation_seconds`, `easymusic_authoring_validations_waiting` | проверка черновиков учителей: время и очередь |
+| `easymusic_content_cache_events_total{event}` | попадания и промахи кэша контента |
 
 В метках нет идентификаторов пользователей, курсов и попыток: число рядов не растёт вместе с
 данными. Это проверяют тесты.
 
 Кроме них: PostgreSQL (`pg_*`, `postgres-exporter`), gateway (`nginx_*`), контейнеры и
 сервер (`container_*`, `node_*` — с профилем `host`), сами инструменты мониторинга и
-сертификат gateway (`fml_tls_*` — срок действия, исход последнего обращения к центру сертификации; их отдаёт сервис `certs`), резервные копии (`fml_backup_*` — время, размер и исход последней копии каждой базы; их
+сертификат gateway (`easymusic_tls_*` — срок действия, исход последнего обращения к центру сертификации; их отдаёт сервис `certs`), резервные копии (`easymusic_backup_*` — время, размер и исход последней копии каждой базы; их
 отдаёт контейнер `backup`, если стек запущен с `docker-compose.backup.yml`).
 
 **Несколько процессов.** При `WEB_CONCURRENCY > 1` опрос попадает в случайный процесс.
@@ -218,7 +217,7 @@ GlitchTip получает то, чего код не ожидал: необра
 **Бэкенд не отвечает** (`BackendDown`, `AllBackendsDown`). `docker compose ... ps backend`
 и `logs --tail 100 backend`. Частые причины: реплика не стартовала (в логе
 `Application startup failed` — смотрите строку выше: база недоступна, нет root и не заданы
-`FML_ROOT_*`, не применена миграция); контейнер убит по памяти (`docker inspect`,
+`APP_ROOT_*`, не применена миграция); контейнер убит по памяти (`docker inspect`,
 `OOMKilled`). Одна упавшая реплика пользователей не задевает: gateway шлёт запросы остальным.
 
 <a id="gateway-down"></a>
@@ -243,14 +242,14 @@ GlitchTip получает то, чего код не ожидал: необра
 
 <a id="db-connections"></a>
 **Соединения с базой** (`DbPoolExhausted`, `DbConnectionsNearLimit`). Всего соединений =
-реплики × `WEB_CONCURRENCY` × (`FML_DB_POOL_SIZE` + `FML_DB_MAX_OVERFLOW`); это должно быть
+реплики × `WEB_CONCURRENCY` × (`APP_DB_POOL_SIZE` + `APP_DB_MAX_OVERFLOW`); это должно быть
 меньше `max_connections` PostgreSQL. Либо увеличьте пул, либо уменьшите число процессов,
 либо поставьте PgBouncer. Пул, занятый целиком при малой нагрузке, — признак запроса,
 который держит соединение: ищите медленные маршруты.
 
 <a id="mail-failing"></a>
 **Письма не уходят** (`MailFailing`). Без письма с подтверждением никто не может войти.
-`logs backend | grep "could not send mail"`: неверные `FML_SMTP_*`, отозванный пароль
+`logs backend | grep "could not send mail"`: неверные `APP_SMTP_*`, отозванный пароль
 приложения Google, закрытые исходящие порты 587/465 у хостинга. После исправления root
 получит письмо заново командой `python -m scripts.root confirm`.
 
@@ -319,7 +318,7 @@ Encrypt, потерян том `tls-account`. Состояние: `exec certs /b
 
 ## Как расширять
 
-**Метрика.** Объявить в `backend/app/core/metrics.py` (имя с префиксом `fml_`, метки только из
+**Метрика.** Объявить в `backend/app/core/metrics.py` (имя с префиксом `easymusic_`, метки только из
 ограниченных множеств), увеличить в коде модуля, показать на дашборде или в алерте — тест
 `tests/test_monitoring.py` не пропустит метрику, на которую никто не смотрит.
 

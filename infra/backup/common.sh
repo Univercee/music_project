@@ -13,6 +13,12 @@ BACKUP_RETRY_MINUTES="${BACKUP_RETRY_MINUTES:-15}"
 # More databases to copy, as libpq addresses separated by spaces, for example
 # postgresql://glitchtip:secret@glitchtip-db:5432/glitchtip
 BACKUP_EXTRA_DATABASES="${BACKUP_EXTRA_DATABASES:-}"
+# Who can read the copies: public keys of age (age1...), separated by spaces. Each copy
+# is encrypted for them before it is uploaded, and the private key is not on the server:
+# whoever gets the keys of the bucket gets nothing they can read. Without one, copies
+# are made only when BACKUP_UNENCRYPTED=yes says so.
+BACKUP_AGE_RECIPIENT="${BACKUP_AGE_RECIPIENT:-}"
+BACKUP_UNENCRYPTED="${BACKUP_UNENCRYPTED:-}"
 
 export AWS_ACCESS_KEY_ID="${S3_ACCESS_KEY:-}"
 export AWS_SECRET_ACCESS_KEY="${S3_SECRET_KEY:-}"
@@ -70,16 +76,24 @@ database_of() {
 }
 
 # Keys of the copies of one database, oldest first. The time is in the name, so the
-# order of the names is the order in time.
+# order of the names is the order in time. An encrypted copy ends in .dump.age.
 keys_of() {
     s3 s3api list-objects-v2 --bucket "$S3_BUCKET" --prefix "$BACKUP_PREFIX/$1/" \
         --query 'Contents[].Key' --output text \
-        | tr '\t' '\n' | grep '\.dump$' | sort || true
+        | tr '\t' '\n' | grep -E '\.dump(\.age)?$' | sort || true
+}
+
+# Refuse to make a copy anybody with the keys of the bucket could read, unless asked to.
+require_encryption() {
+    [ -n "$BACKUP_AGE_RECIPIENT" ] || [ "$BACKUP_UNENCRYPTED" = yes ] || die \
+        "BACKUP_AGE_RECIPIENT is not set: the copies would be readable by whoever has the" \
+        "keys of the bucket. Set it to a public key of age (docs/operations.md," \
+        "\"Резервные копии\"), or BACKUP_UNENCRYPTED=yes to make them so all the same"
 }
 
 # 20261012T031500Z in a key -> seconds since 1970. Prints nothing for other names.
 epoch_of() {
-    stamp="$(echo "$1" | sed -n 's/.*-\([0-9]\{8\}T[0-9]\{6\}Z\)\.dump$/\1/p')"
+    stamp="$(echo "$1" | sed -n 's/.*-\([0-9]\{8\}T[0-9]\{6\}Z\)\.dump\(\.age\)\{0,1\}$/\1/p')"
     [ -n "$stamp" ] || return 0
     date -u -D '%Y%m%dT%H%M%SZ' -d "$stamp" +%s
 }
@@ -94,21 +108,21 @@ write_metrics() {
     status=0
     [ "$2" = ok ] && status=1
     {
-        echo "# HELP fml_backup_last_success_timestamp_seconds When the newest copy in the bucket was made."
-        echo "# TYPE fml_backup_last_success_timestamp_seconds gauge"
-        echo "fml_backup_last_success_timestamp_seconds{database=\"$1\"} $3"
-        echo "# HELP fml_backup_last_size_bytes Size of the newest copy."
-        echo "# TYPE fml_backup_last_size_bytes gauge"
-        echo "fml_backup_last_size_bytes{database=\"$1\"} $4"
-        echo "# HELP fml_backup_last_duration_seconds How long the newest copy took to make and upload."
-        echo "# TYPE fml_backup_last_duration_seconds gauge"
-        echo "fml_backup_last_duration_seconds{database=\"$1\"} $5"
-        echo "# HELP fml_backup_last_status Whether the latest attempt succeeded (1) or failed (0)."
-        echo "# TYPE fml_backup_last_status gauge"
-        echo "fml_backup_last_status{database=\"$1\"} $status"
-        echo "# HELP fml_backup_interval_seconds How often a copy is made."
-        echo "# TYPE fml_backup_interval_seconds gauge"
-        echo "fml_backup_interval_seconds{database=\"$1\"} $((BACKUP_INTERVAL_HOURS * 3600))"
+        echo "# HELP easymusic_backup_last_success_timestamp_seconds When the newest copy in the bucket was made."
+        echo "# TYPE easymusic_backup_last_success_timestamp_seconds gauge"
+        echo "easymusic_backup_last_success_timestamp_seconds{database=\"$1\"} $3"
+        echo "# HELP easymusic_backup_last_size_bytes Size of the newest copy."
+        echo "# TYPE easymusic_backup_last_size_bytes gauge"
+        echo "easymusic_backup_last_size_bytes{database=\"$1\"} $4"
+        echo "# HELP easymusic_backup_last_duration_seconds How long the newest copy took to make and upload."
+        echo "# TYPE easymusic_backup_last_duration_seconds gauge"
+        echo "easymusic_backup_last_duration_seconds{database=\"$1\"} $5"
+        echo "# HELP easymusic_backup_last_status Whether the latest attempt succeeded (1) or failed (0)."
+        echo "# TYPE easymusic_backup_last_status gauge"
+        echo "easymusic_backup_last_status{database=\"$1\"} $status"
+        echo "# HELP easymusic_backup_interval_seconds How often a copy is made."
+        echo "# TYPE easymusic_backup_interval_seconds gauge"
+        echo "easymusic_backup_interval_seconds{database=\"$1\"} $((BACKUP_INTERVAL_HOURS * 3600))"
     } > "$STATE/$1.prom.tmp"
     mv "$STATE/$1.prom.tmp" "$STATE/$1.prom"
 }

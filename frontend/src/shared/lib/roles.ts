@@ -1,4 +1,4 @@
-import type { Role } from '@/shared/api/types';
+import type { Permission, Role } from '@/shared/api/types';
 
 import { urlOf, type Part } from './site';
 
@@ -54,11 +54,29 @@ interface RoleInterface {
 export const INTERFACES: Record<RoleName, RoleInterface> = {
   student: { part: 'app', home: '/', sections: ['hub', 'history', 'glossary', 'help'], navigation: 'bar' },
   teacher: { part: 'app', home: '/studio', sections: ['studio', 'students', 'hub', 'history', 'glossary', 'help'], navigation: 'bar' },
-  admin: { part: 'admin', home: '/moderation', sections: ['moderation', 'feedback', 'hub', 'glossary', 'help'], navigation: 'side' },
-  developer: { part: 'dev', home: '/portal', sections: ['tools'], navigation: 'bar' },
+  admin: { part: 'admin', home: '/moderation', sections: ['moderation', 'feedback', 'hub', 'glossary', 'help', 'access'], navigation: 'side' },
+  developer: { part: 'dev', home: '/portal', sections: ['tools', 'access'], navigation: 'bar' },
   // Root goes everywhere with the one account it has.
   root: { part: 'admin', home: '/access', sections: ['access', 'moderation', 'feedback', 'hub', 'help', 'tools'], navigation: 'side' },
 };
+
+/**
+ * Sections that are part of a role's interface only for the accounts given this
+ * permission: an admin or a developer who manages the accounts. Root holds them all.
+ */
+export const SECTION_PERMISSIONS: Partial<Record<SectionId, Permission>> = {
+  access: 'accounts.manage',
+};
+
+/** Whether an account of this role holds the permission. Root holds every one. */
+export const holds = (
+  role: RoleName | undefined,
+  permissions: readonly Permission[] | undefined,
+  permission: Permission,
+): boolean => role === 'root' || (permissions?.includes(permission) ?? false);
+
+/** Those who may be given the accounts to manage, besides root. */
+export const ACCOUNT_MANAGERS: readonly RoleName[] = ['admin', 'developer', 'root'];
 
 /**
  * Where an account of this role starts: a path when its part is at this address, a

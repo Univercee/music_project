@@ -99,6 +99,8 @@ describe('outbox delivery', () => {
           role: 'student',
           permissions: [],
           settings: {},
+          secondFactor: false,
+          secondFactorRequired: false,
         },
       }),
     );

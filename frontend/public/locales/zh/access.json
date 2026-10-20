@@ -1,6 +1,6 @@
 {
   "title": "权限",
-  "subtitle": "所有账号及其身份，以及每位管理员可以决定的事项。身份在注册时选择，不能在这里修改；权限立即生效。",
+  "subtitle": "账号及其角色和权限。每次更改都需要密码确认，会记录在日志中并通知账号所有者。",
   "search": "姓名或邮箱",
   "filter": "身份",
   "table": "账号",
@@ -9,7 +9,8 @@
     "email": "邮箱",
     "role": "身份",
     "state": "状态",
-    "permissions": "可以决定"
+    "permissions": "权限",
+    "actions": "操作"
   },
   "everyone": "全部",
   "nobody": "没有符合条件的账号。",
@@ -20,13 +21,66 @@
     "ok": "正常",
     "unverified": "邮箱未确认",
     "disabled": "已停用",
-    "blocked": "已封禁"
+    "blocked": "已封禁",
+    "secondFactor": "双重验证"
   },
   "permissions": {
     "of": "{{name}} 可以决定的事项",
-    "none": "无：不是管理员",
+    "none": "无：该角色没有权限",
     "moderation_users_decide": "封禁和解封用户",
     "moderation_content_decide": "封禁和解封课程与课时",
-    "help_edit": "编辑帮助文档"
+    "help_edit": "编辑帮助文档",
+    "accounts_manage": "管理账号（仅 root 可授予）",
+    "tools_database": "打开数据库"
+  },
+  "roleOf": "{{name}} 的角色",
+  "create": {
+    "title": "新账号",
+    "email": "邮箱",
+    "name": "名称",
+    "submit": "创建",
+    "help": "所有者会收到带链接的邮件并自行设置密码。在此之前无法登录。",
+    "done": "已创建；邮件已发送到 {{email}}。"
+  },
+  "actions": {
+    "disable": "停用",
+    "enable": "启用",
+    "reset": "新密码",
+    "resetQuestion": "重置 {{name}} 的密码？",
+    "resetText": "原密码将失效，所有会话将结束。所有者会收到设置新密码的邮件。",
+    "delete": "删除",
+    "deleteQuestion": "删除 {{name}} 的账号？",
+    "deleteText": "账号将被彻底删除；日志中保留其地址。"
+  },
+  "confirm": {
+    "title": "确认是您本人",
+    "why": "更改其他账号需要用您的密码确认。确认在 5 分钟内有效。",
+    "password": "您的密码",
+    "code": "应用中的验证码",
+    "submit": "确认"
+  },
+  "journal": {
+    "title": "日志",
+    "help": "对账号所做的操作：谁、对谁、从哪里。日志无法修改。",
+    "at": "时间",
+    "actor": "操作者",
+    "server": "服务器",
+    "action": "操作",
+    "target": "对象",
+    "details": "详情",
+    "ip": "地址",
+    "empty": "暂无记录。",
+    "newer": "较新",
+    "older": "较早",
+    "actions": {
+      "account_created": "创建了账号",
+      "account_role_changed": "更改了角色",
+      "account_permissions_changed": "更改了权限",
+      "account_disabled": "停用了",
+      "account_enabled": "启用了",
+      "account_deleted": "删除了",
+      "account_password_reset": "重置了密码",
+      "account_second_factor_reset": "重置了双重验证"
+    }
   }
 }

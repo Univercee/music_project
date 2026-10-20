@@ -2,8 +2,21 @@
   "$schema": "./schemas/course.schema.json",
   "id": "solfeggio-basics",
   "title": "title",
-  "locales": ["en", "ru", "zh"],
+  "locales": [
+    "en",
+    "ru",
+    "zh"
+  ],
   "defaultLocale": "en",
   "unlock": "sequential",
-  "topics": ["notation-basics"]
+  "topics": [
+    "notation-basics",
+    "clefs-and-registers",
+    "accidentals",
+    "meter-and-rhythm",
+    "major-scale",
+    "minor-scale",
+    "simple-intervals",
+    "triads"
+  ]
 }

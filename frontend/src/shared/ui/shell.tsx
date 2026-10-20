@@ -1,9 +1,9 @@
 /**
  * What the frame of the application is built from: the kit's bars, and the device
  * the window is. Like everything in this folder, it is the kit under the
- * application's roof: nothing outside shared/ui imports @fml/ui.
+ * application's roof: nothing outside shared/ui imports @easymusic/ui.
  */
-import { deviceForWidth, type Device } from '@fml/ui';
+import { deviceForWidth, type Device } from '@easymusic/ui';
 import { useEffect, useState } from 'react';
 
 export {
@@ -19,7 +19,7 @@ export {
   type SideNavItem,
   type TabItem,
   type TopBarLink,
-} from '@fml/ui';
+} from '@easymusic/ui';
 
 /**
  * The device the window is, by the kit's breakpoints. For the few places where a

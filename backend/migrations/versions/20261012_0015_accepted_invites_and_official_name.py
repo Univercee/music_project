@@ -6,7 +6,7 @@
   invitation that was used keeps being spent: it gets the time of this migration,
   because the time it was used at was never stored.
 - An official account that still carries the product's first name is given the
-  current one (the environment variable FML_APP_NAME, "EasyMusic" without it).
+  current one (the environment variable APP_NAME, "EasyMusic" without it).
   The application used to look for that name at every start; it is done once here.
 
 The release before this one writes `uses`: migrate after it has stopped.
@@ -50,7 +50,7 @@ def upgrade() -> None:
     op.get_bind().execute(
         sa.text("UPDATE users SET display_name = :name WHERE id = :id AND display_name = :first"),
         {
-            "name": os.environ.get("FML_APP_NAME") or "EasyMusic",
+            "name": os.environ.get("APP_NAME") or "EasyMusic",
             "id": OFFICIAL_USER_ID,
             "first": FIRST_NAME,
         },

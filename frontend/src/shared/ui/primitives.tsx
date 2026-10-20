@@ -1,5 +1,5 @@
 /**
- * The application's basic blocks, drawn by the UI kit (@fml/ui).
+ * The application's basic blocks, drawn by the UI kit (@easymusic/ui).
  *
  * Pages import them from here, not from the kit: this file is the one place that
  * says which kit component stands behind each of them.
@@ -25,7 +25,7 @@ import {
   type DataTableProps,
   type IconName,
   type SelectProps,
-} from '@fml/ui';
+} from '@easymusic/ui';
 import type { ComponentProps, HTMLAttributes, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 

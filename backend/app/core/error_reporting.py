@@ -6,7 +6,7 @@ wrong password, a page that is not the asker's, a draft that does not validate) 
 an `AppError`, is answered with a 4xx status, and is not reported.
 
 The tracker is GlitchTip (docs/monitoring.md), spoken to with Sentry's SDK; this
-module is the only one that knows the SDK. Without `FML_ERROR_REPORTING_DSN`
+module is the only one that knows the SDK. Without `APP_ERROR_REPORTING_DSN`
 nothing is installed and nothing is sent.
 
 What a report carries: the exception with its stack, the route, the request id

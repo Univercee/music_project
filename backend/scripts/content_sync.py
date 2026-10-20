@@ -16,7 +16,9 @@ is how a release that adds terms or definitions reaches an existing installation
 Run it once every replica runs that release.
 
 By default they work on the official course; `--course AUTHOR/COURSE` names another
-one by its address.
+one by its address. The release's other courses lie in `content/courses/<id>`: give
+that directory as `--content-dir`, and `import` stores that course (it shares the
+glossaries of `content/`).
 
 `import` accepts what the editor accepts, so whatever `export` wrote can be read
 back: a text may lack a translation (a warning), but nothing may be invalid.
@@ -46,10 +48,11 @@ from app.content.catalog_store import (
     replace_course,
 )
 from app.content.repository import (
+    COURSES_DIR,
     ContentError,
     Documents,
-    FsDocuments,
     MemoryDocuments,
+    fs_documents,
     load_bundle,
 )
 from app.content.seed import official_course_id
@@ -62,21 +65,30 @@ from app.core.db import Database
 _SCHEMAS = {"course.json": "course", "topic.json": "topic", "lesson.json": "lesson"}
 
 
-def _schema_ref(path: str) -> str | None:
+def _schema_ref(path: str, nested: bool = False) -> str | None:
+    """Where the schema of a document is, from the document. `nested` is a course under
+    `courses/`, whose schemas are two directories further up."""
     name = path.rsplit("/", 1)[-1]
     kind = "glossary" if path.startswith("glossary/") else _SCHEMAS.get(name)
     if kind is None:
         return None
-    depth = path.count("/")
+    depth = path.count("/") + (2 if nested else 0)
     return f"{'../' * depth if depth else './'}schemas/{kind}.schema.json"
 
 
 def write_files(documents: Documents, root: Path) -> int:
-    """Write documents as pretty-printed JSON files under `root`; returns how many."""
+    """Write documents as pretty-printed JSON files under `root`; returns how many.
+
+    A course directory under `courses/` shares the glossaries of the content directory,
+    so they are not written there.
+    """
+    nested = root.parent.name == COURSES_DIR
+    if nested:
+        documents = {k: v for k, v in documents.items() if not k.startswith("glossary/")}
     for path, body in documents.items():
         target = root / path
         target.parent.mkdir(parents=True, exist_ok=True)
-        schema = _schema_ref(path)
+        schema = _schema_ref(path, nested)
         content = {"$schema": schema, **body} if schema else body
         text = json.dumps(content, indent=2, ensure_ascii=False) + "\n"
         target.write_text(text, encoding="utf-8", newline="\n")
@@ -110,7 +122,7 @@ async def import_content(settings: Settings, root: Path) -> tuple[int, list[str]
     the warnings about them. Content with errors is refused and the database is left
     as it was.
     """
-    bundle = load_bundle(FsDocuments(root))
+    bundle = load_bundle(fs_documents(root))
     problems = find_problems(bundle, lenient_translations=True)
     errors = [str(problem) for problem in problems if problem.severity == "error"]
     if errors:
@@ -148,7 +160,7 @@ async def import_glossaries(settings: Settings, root: Path) -> int:
     Refused when the new glossaries are incomplete, or when a text of any stored
     course or lesson, whoever wrote it, refers to a term they no longer have.
     """
-    bundle = load_bundle(FsDocuments(root))
+    bundle = load_bundle(fs_documents(root))
     documents = glossary_documents(bundle.documents)
     glossaries = bundle.glossaries
     problems = find_glossary_problems(glossaries)

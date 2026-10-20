@@ -2,7 +2,7 @@
 apiVersion: 1
 
 providers:
-  - name: fml
+  - name: easymusic
     folder: EasyMusic
     type: file
     disableDeletion: true

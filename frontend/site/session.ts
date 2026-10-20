@@ -2,14 +2,14 @@
  * What the static page knows of the visitor without asking the server.
  *
  * The application sets a cookie for the whole domain (src/shared/api/sessionHint.ts):
- * `fml_signed_in=1` for an account, `=guest` for a guest. An account is greeted with
+ * `easymusic_signed_in=1` for an account, `=guest` for a guest. An account is greeted with
  * "continue" instead of "sign in"; a guest is not signed in yet, and is offered both.
  *
- * The language links remember the choice in a cookie of the whole domain, `fml_lang`:
+ * The language links remember the choice in a cookie of the whole domain, `easymusic_lang`:
  * the gateway sends `/` to that language, and the application starts in it.
  */
-const SIGNED_IN = 'fml_signed_in=1';
-const LANGUAGE_COOKIE = 'fml_lang';
+const SIGNED_IN = 'easymusic_signed_in=1';
+const LANGUAGE_COOKIE = 'easymusic_lang';
 const YEAR = 365 * 86_400;
 
 export function greet(): void {

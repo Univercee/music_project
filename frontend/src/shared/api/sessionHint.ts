@@ -19,8 +19,8 @@
  */
 import { baseDomain } from '@/shared/lib/site';
 
-const KEY = 'fml:signed-in';
-const COOKIE = 'fml_signed_in';
+const KEY = 'easymusic:signed-in';
+const COOKIE = 'easymusic_signed_in';
 // As long as a refresh token lives: a flag that outlives it only costs one request.
 const COOKIE_SECONDS = 30 * 86_400;
 

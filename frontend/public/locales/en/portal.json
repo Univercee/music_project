@@ -26,6 +26,10 @@
     "api": {
       "name": "API reference",
       "about": "Every endpoint of the application, to read and to try."
+    },
+    "database": {
+      "name": "Database",
+      "about": "Adminer: tables and queries. Sign in with a PostgreSQL account, read-only by default."
     }
   }
 }

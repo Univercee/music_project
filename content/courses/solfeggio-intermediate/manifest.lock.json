@@ -1,0 +1,38 @@
+{
+  "topics": [
+    "all-intervals",
+    "compound-meter-and-syncopation",
+    "harmonic-functions",
+    "key-relations",
+    "minor-harmony",
+    "modes",
+    "seventh-chords",
+    "triad-inversions"
+  ],
+  "lessons": [
+    "augmented-and-diminished",
+    "cadences",
+    "circle-of-fifths",
+    "compound-intervals",
+    "dominant-seventh",
+    "dominant-seventh-inversions",
+    "dorian-and-phrygian",
+    "first-inversion",
+    "harmonic-minor-chords",
+    "interval-inversion",
+    "lydian-and-mixolydian",
+    "melodic-minor-in-practice",
+    "minor-cadences",
+    "modes-in-melody",
+    "modulation-intro",
+    "other-seventh-chords",
+    "relative-and-parallel",
+    "second-inversion",
+    "simple-progressions",
+    "six-eight-and-three-eight",
+    "spelling-chords-in-keys",
+    "syncopation",
+    "tonic-subdominant-dominant",
+    "triplets"
+  ]
+}

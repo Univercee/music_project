@@ -5,8 +5,11 @@
  * file is the only one that knows the SDK (ESLint keeps it so): to change the
  * tracker is to change this file.
  *
- * Without an address (`VITE_ERROR_REPORTING_DSN`, set when the application is
- * built) nothing is loaded and nothing is sent. With one, the SDK is loaded apart
+ * The address comes from the installation when the page loads: /runtime-config.js,
+ * which the frontend's container writes at start from APP_FRONTEND_ERROR_REPORTING_DSN
+ * (frontend/runtime-config.sh), so a new address needs no new build. On a developer's
+ * machine it may come from `VITE_ERROR_REPORTING_DSN` instead. Without an address
+ * nothing is loaded and nothing is sent. With one, the SDK is loaded apart
  * from the application, after it has started, so the first screen does not wait
  * for it; what goes wrong in the meantime is kept and sent once it is there.
  *
@@ -111,10 +114,21 @@ const loadSentry: LoadTracker = async ({ dsn, release, environment }) => {
   };
 };
 
-/** The application's reporter. Off unless the build was given an address. */
+/** What the installation says to the page at start (/runtime-config.js). */
+declare global {
+  interface Window {
+    __EASYMUSIC__?: { errorReportingDsn?: string };
+  }
+}
+
+/** The address errors go to: the installation's, else the build's, else none. */
+export const errorReportingDsn = (): string | undefined =>
+  globalThis.window?.__EASYMUSIC__?.errorReportingDsn || import.meta.env.VITE_ERROR_REPORTING_DSN;
+
+/** The application's reporter. Off unless the installation gives it an address. */
 export const errorReporter = createErrorReporter(
   {
-    dsn: import.meta.env.VITE_ERROR_REPORTING_DSN,
+    dsn: errorReportingDsn(),
     release: import.meta.env.VITE_BUILD_ID,
     environment: import.meta.env.MODE,
   },

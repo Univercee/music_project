@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux';
 
 import { LanguageSwitcher } from '@/features/settings/LanguageSwitcher';
 import { LatencyCalibration } from '@/features/settings/LatencyCalibration';
+import { Security } from '@/features/settings/Security';
 import {
   noteNamingChanged,
   selectSettings,
@@ -45,6 +46,8 @@ export function SettingsPage() {
             </p>
           </Card>
         ) : null}
+
+        <Security />
 
         {/* Only a student has teachers of their own. */}
         {role && STUDENTS.includes(role) ? <MyTeachers /> : null}

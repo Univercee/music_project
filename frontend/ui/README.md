@@ -1,4 +1,4 @@
-# @fml/ui — UI kit «Harmonic Solfeggio»
+# @easymusic/ui — UI kit «Harmonic Solfeggio»
 
 Дизайн-система платформы в коде: токены, шрифты, 25 компонентов, Storybook и страница просмотра,
 на которой всё это показано вживую для desktop, tablet и mobile. Перенесена из Figma-файла
@@ -135,19 +135,19 @@ src/
 
 Пакет отдаёт исходники (`exports` указывает на `src/`), их собирает Vite приложения — отдельная
 сборка библиотеки не нужна. Зависимость уже объявлена в `frontend/package.json`
-(`"@fml/ui": "workspace:*"`), а само приложение уже построено на ките.
+(`"@easymusic/ui": "workspace:*"`), а само приложение уже построено на ките.
 
 1. Один раз, во входной точке приложения, подключить стили:
 
    ```ts
-   import '@fml/ui/fonts.css';  // три шрифта кита; не нужно, если они уже подключены иначе
-   import '@fml/ui/styles.css'; // токены и базовые классы
+   import '@easymusic/ui/fonts.css';  // три шрифта кита; не нужно, если они уже подключены иначе
+   import '@easymusic/ui/styles.css'; // токены и базовые классы
    ```
 
 2. Использовать:
 
    ```tsx
-   import { Button, Chip, Tuner } from '@fml/ui';
+   import { Button, Chip, Tuner } from '@easymusic/ui';
 
    <Button icon="play-circle" onClick={start}>Начать</Button>
    ```

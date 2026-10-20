@@ -6,7 +6,7 @@ release before applying it (docs/operations.md, "Адреса курсов и у
 
 - `users.handle`: the account in addresses, made from its display name. The owner
   of the official course is named after the product (the environment variable
-  FML_APP_NAME, "EasyMusic" without it) when it still carries the name earlier
+  APP_NAME, "EasyMusic" without it) when it still carries the name earlier
   migrations gave it: the application renames it at its next start, and its handle
   must be the one that goes with that name. The variable is read here, not through
   the application's settings: a migration does what it did whatever they become.
@@ -112,7 +112,7 @@ def upgrade() -> None:
         sa.text("SELECT id, display_name FROM users ORDER BY created_at, id")
     ).all():
         if str(user_id) == OFFICIAL_USER_ID and name in PLACEHOLDER_NAMES:
-            name = os.environ.get("FML_APP_NAME") or "EasyMusic"
+            name = os.environ.get("APP_NAME") or "EasyMusic"
         handle = _free(_handle_base(name), taken)
         taken.add(handle)
         named.append({"handle": handle, "id": user_id})
@@ -132,22 +132,22 @@ def upgrade() -> None:
 
     # What every id becomes, worked out before any of them is changed.
     op.execute(
-        "CREATE TEMP TABLE fml_course_map ON COMMIT DROP AS "
+        "CREATE TEMP TABLE easymusic_course_map ON COMMIT DROP AS "
         "SELECT c.id AS old, u.handle || '/' || c.id AS new "
         "FROM courses c JOIN users u ON u.id = c.owner_id"
     )
     op.execute(
-        "CREATE TEMP TABLE fml_topic_map ON COMMIT DROP AS "
+        "CREATE TEMP TABLE easymusic_topic_map ON COMMIT DROP AS "
         "SELECT t.id AS old, m.new || '/' || t.id AS new "
-        "FROM topics t JOIN fml_course_map m ON m.old = t.course_id"
+        "FROM topics t JOIN easymusic_course_map m ON m.old = t.course_id"
     )
     op.execute(
-        "CREATE TEMP TABLE fml_lesson_map ON COMMIT DROP AS "
+        "CREATE TEMP TABLE easymusic_lesson_map ON COMMIT DROP AS "
         "SELECT l.id AS old, "
         "CASE WHEN l.course_id IS NULL THEN u.handle || '/-/' || l.id "
         "ELSE m.new || '/' || l.id END AS new "
         "FROM lessons l JOIN users u ON u.id = l.owner_id "
-        "LEFT JOIN fml_course_map m ON m.old = l.course_id"
+        "LEFT JOIN easymusic_course_map m ON m.old = l.course_id"
     )
 
     # Whatever refers to a lesson, a topic or a course, then the things themselves.
@@ -155,34 +155,34 @@ def upgrade() -> None:
     # nothing can be opened by it either way.
     for statement in (
         "UPDATE attempts a SET target_id = m.new || '/' || split_part(a.target_id, '/', 2) "
-        "FROM fml_lesson_map m "
+        "FROM easymusic_lesson_map m "
         "WHERE a.kind = 'practice' AND m.old = split_part(a.target_id, '/', 1)",
-        "UPDATE attempts a SET target_id = m.new FROM fml_lesson_map m "
+        "UPDATE attempts a SET target_id = m.new FROM easymusic_lesson_map m "
         "WHERE a.kind = 'lesson_test' AND m.old = a.target_id",
-        "UPDATE attempts a SET target_id = m.new FROM fml_topic_map m "
+        "UPDATE attempts a SET target_id = m.new FROM easymusic_topic_map m "
         "WHERE a.kind = 'topic_check' AND m.old = a.target_id",
-        "UPDATE attempts a SET root_id = m.new FROM fml_course_map m "
+        "UPDATE attempts a SET root_id = m.new FROM easymusic_course_map m "
         "WHERE a.root_kind = 'course' AND m.old = a.root_id",
-        "UPDATE attempts a SET root_id = m.new FROM fml_lesson_map m "
+        "UPDATE attempts a SET root_id = m.new FROM easymusic_lesson_map m "
         "WHERE a.root_kind = 'lesson' AND m.old = a.root_id",
-        "UPDATE lesson_progress p SET lesson_id = m.new FROM fml_lesson_map m "
+        "UPDATE lesson_progress p SET lesson_id = m.new FROM easymusic_lesson_map m "
         "WHERE m.old = p.lesson_id",
-        "UPDATE topic_progress p SET topic_id = m.new FROM fml_topic_map m "
+        "UPDATE topic_progress p SET topic_id = m.new FROM easymusic_topic_map m "
         "WHERE m.old = p.topic_id",
-        "UPDATE moderation_cases c SET target_id = m.new FROM fml_course_map m "
+        "UPDATE moderation_cases c SET target_id = m.new FROM easymusic_course_map m "
         "WHERE c.target_kind = 'course' AND m.old = c.target_id",
-        "UPDATE moderation_cases c SET target_id = m.new FROM fml_lesson_map m "
+        "UPDATE moderation_cases c SET target_id = m.new FROM easymusic_lesson_map m "
         "WHERE c.target_kind = 'lesson' AND m.old = c.target_id",
-        "UPDATE access_grants g SET course_id = m.new FROM fml_course_map m "
+        "UPDATE access_grants g SET course_id = m.new FROM easymusic_course_map m "
         "WHERE m.old = g.course_id",
-        "UPDATE access_grants g SET lesson_id = m.new FROM fml_lesson_map m "
+        "UPDATE access_grants g SET lesson_id = m.new FROM easymusic_lesson_map m "
         "WHERE m.old = g.lesson_id",
-        "UPDATE lessons l SET topic_id = m.new FROM fml_topic_map m WHERE m.old = l.topic_id",
-        "UPDATE lessons l SET course_id = m.new FROM fml_course_map m WHERE m.old = l.course_id",
-        "UPDATE lessons l SET id = m.new FROM fml_lesson_map m WHERE m.old = l.id",
-        "UPDATE topics t SET course_id = m.new FROM fml_course_map m WHERE m.old = t.course_id",
-        "UPDATE topics t SET id = m.new FROM fml_topic_map m WHERE m.old = t.id",
-        "UPDATE courses c SET id = m.new FROM fml_course_map m WHERE m.old = c.id",
+        "UPDATE lessons l SET topic_id = m.new FROM easymusic_topic_map m WHERE m.old = l.topic_id",
+        "UPDATE lessons l SET course_id = m.new FROM easymusic_course_map m WHERE m.old = l.course_id",
+        "UPDATE lessons l SET id = m.new FROM easymusic_lesson_map m WHERE m.old = l.id",
+        "UPDATE topics t SET course_id = m.new FROM easymusic_course_map m WHERE m.old = t.course_id",
+        "UPDATE topics t SET id = m.new FROM easymusic_topic_map m WHERE m.old = t.id",
+        "UPDATE courses c SET id = m.new FROM easymusic_course_map m WHERE m.old = c.id",
     ):
         op.execute(statement)
 

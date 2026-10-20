@@ -50,6 +50,13 @@ class UnprocessableError(AppError):
     code = "validation_error"
 
 
+class TooManyRequestsError(AppError):
+    """Asked too often: `details` says in how many seconds asking again makes sense."""
+
+    status_code = 429
+    code = "too_many_requests"
+
+
 class ErrorBody(BaseModel):
     code: str
     message: str

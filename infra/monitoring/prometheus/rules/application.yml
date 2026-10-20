@@ -48,22 +48,22 @@ groups:
     rules:
       # Shares of requests over five minutes, per route pattern; recorded once and
       # used by the alerts below and by the dashboards.
-      - record: fml:http_requests:rate5m
+      - record: easymusic:http_requests:rate5m
         expr: sum(rate(http_requests_total{job="backend"}[5m]))
-      - record: fml:http_errors:ratio5m
+      - record: easymusic:http_errors:ratio5m
         # "or vector(0)": with no failed request at all the share is 0, not unknown.
         expr: >
           (sum(rate(http_requests_total{job="backend",status=~"5.."}[5m])) or vector(0))
           /
           sum(rate(http_requests_total{job="backend"}[5m]))
-      - record: fml:http_latency:p95_5m
+      - record: easymusic:http_latency:p95_5m
         expr: >
           histogram_quantile(0.95,
             sum by (le) (rate(http_request_duration_seconds_bucket{job="backend",route!="/metrics"}[5m])))
 
       - alert: HighErrorRate
         # Enough traffic to mean something: one failure among three requests is not a rate.
-        expr: fml:http_errors:ratio5m > 0.05 and fml:http_requests:rate5m > 0.2
+        expr: easymusic:http_errors:ratio5m > 0.05 and easymusic:http_requests:rate5m > 0.2
         for: 5m
         labels:
           severity: critical
@@ -73,7 +73,7 @@ groups:
           runbook: high-error-rate
 
       - alert: HighLatency
-        expr: fml:http_latency:p95_5m > 1 and fml:http_requests:rate5m > 0.2
+        expr: easymusic:http_latency:p95_5m > 1 and easymusic:http_requests:rate5m > 0.2
         for: 10m
         labels:
           severity: warning
@@ -87,9 +87,9 @@ groups:
       - alert: DbPoolExhausted
         # Every connection of a replica's pool, overflow included, is in use.
         expr: >
-          sum by (instance) (fml_db_pool_connections{state="checked_out"})
-          >= on (instance) (sum by (instance) (fml_db_pool_connections{state=~"checked_out|idle"}))
-          and on (instance) sum by (instance) (fml_db_pool_connections{state="overflow"}) > 0
+          sum by (instance) (easymusic_db_pool_connections{state="checked_out"})
+          >= on (instance) (sum by (instance) (easymusic_db_pool_connections{state=~"checked_out|idle"}))
+          and on (instance) sum by (instance) (easymusic_db_pool_connections{state="overflow"}) > 0
         for: 5m
         labels:
           severity: warning
@@ -112,7 +112,7 @@ groups:
     rules:
       - alert: MailFailing
         # Nobody signs in without the confirmation mail, so this is not a detail.
-        expr: increase(fml_mail_sent_total{result="failed"}[15m]) > 0
+        expr: increase(easymusic_mail_sent_total{result="failed"}[15m]) > 0
         for: 1m
         labels:
           severity: critical
@@ -124,7 +124,7 @@ groups:
       # The mail server took the messages but cannot hand them on: the recipients' servers
       # refuse them or cannot be reached. Postfix keeps trying for days; people wait now.
       - alert: MailQueueStuck
-        expr: max(fml_mail_queue_messages{queue="deferred"}) > 0
+        expr: max(easymusic_mail_queue_messages{queue="deferred"}) > 0
         for: 30m
         labels:
           severity: warning
@@ -134,7 +134,7 @@ groups:
           runbook: mail-queue
 
       - alert: LoginFailureSpike
-        expr: sum(increase(fml_auth_logins_total{result="invalid_credentials"}[10m])) > 50
+        expr: sum(increase(easymusic_auth_logins_total{result="invalid_credentials"}[10m])) > 50
         for: 1m
         labels:
           severity: warning
@@ -150,8 +150,8 @@ groups:
       # had backups has no series at all, and no alert.
       - alert: BackupTooOld
         expr: >
-          time() - max_over_time(fml_backup_last_success_timestamp_seconds[7d])
-          > 2 * max_over_time(fml_backup_interval_seconds[7d])
+          time() - max_over_time(easymusic_backup_last_success_timestamp_seconds[7d])
+          > 2 * max_over_time(easymusic_backup_interval_seconds[7d])
         for: 15m
         labels:
           severity: critical
@@ -161,7 +161,7 @@ groups:
           runbook: backup-failing
 
       - alert: BackupFailed
-        expr: fml_backup_last_status == 0
+        expr: easymusic_backup_last_status == 0
         for: 5m
         labels:
           severity: warning
@@ -177,8 +177,8 @@ groups:
       # container that stopped reporting must not take its last report with it.
       - alert: CertificateExpiresSoon
         expr: >
-          min_over_time(fml_tls_certificate_expiry_timestamp_seconds[7d]) - time() < 14 * 86400
-          and max_over_time(fml_tls_certificate_placeholder[7d]) == 0
+          min_over_time(easymusic_tls_certificate_expiry_timestamp_seconds[7d]) - time() < 14 * 86400
+          and max_over_time(easymusic_tls_certificate_placeholder[7d]) == 0
         for: 1h
         labels:
           severity: critical
@@ -189,7 +189,7 @@ groups:
 
       # The gateway is up, on a certificate nobody trusts: browsers warn everybody away.
       - alert: CertificateNotIssued
-        expr: fml_tls_certificate_placeholder == 1
+        expr: easymusic_tls_certificate_placeholder == 1
         for: 30m
         labels:
           severity: critical

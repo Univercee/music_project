@@ -1,4 +1,12 @@
-import { INTERFACES, VISITOR_SECTIONS, type RoleName, type SectionId } from '@/shared/lib/roles';
+import type { Permission } from '@/shared/api/types';
+import {
+  holds,
+  INTERFACES,
+  SECTION_PERMISSIONS,
+  VISITOR_SECTIONS,
+  type RoleName,
+  type SectionId,
+} from '@/shared/lib/roles';
 import { isHere, urlOf, type Part } from '@/shared/lib/site';
 import type { Device, IconName } from '@/shared/ui/shell';
 
@@ -31,9 +39,17 @@ const SECTIONS: Record<SectionId, Omit<Section, 'id'>> = {
  * which); without one, a visitor's. Settings are not one of them: they belong to
  * the account, and are reached from its menu.
  */
-export function sectionsFor(role: RoleName | undefined): Section[] {
+export function sectionsFor(
+  role: RoleName | undefined,
+  permissions: readonly Permission[] = [],
+): Section[] {
   const ids = role ? INTERFACES[role].sections : VISITOR_SECTIONS;
-  return ids.map((id) => ({ id, ...SECTIONS[id] }));
+  // A section some accounts of the role have only with a permission (shared/lib/roles.ts).
+  const held = (id: SectionId) => {
+    const needed = SECTION_PERMISSIONS[id];
+    return needed === undefined || holds(role, permissions, needed);
+  };
+  return ids.filter(held).map((id) => ({ id, ...SECTIONS[id] }));
 }
 
 /**
@@ -54,7 +70,16 @@ export const hrefOf = (section: Section): string => urlOf(section.part, section.
 const within = (pathname: string, path: string) => pathname === path || pathname.startsWith(`${path}/`);
 
 /** Pages that belong to no section: the account's own, and the ways in. */
-const OUTSIDE = ['/settings', '/login', '/register', '/verify-email', '/join', '/feedback'];
+const OUTSIDE = [
+  '/settings',
+  '/login',
+  '/register',
+  '/verify-email',
+  '/forgot-password',
+  '/reset-password',
+  '/join',
+  '/feedback',
+];
 /** Where the sections of every interface are: none of these is a course's address. */
 const SECTION_PATHS = Object.values(SECTIONS)
   .map((section) => section.path)

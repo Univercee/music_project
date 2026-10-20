@@ -60,13 +60,15 @@ async def test_with_a_domain_each_part_has_its_host(
 
 
 def test_hosts_keep_the_port_of_the_front_page() -> None:
-    local = Settings(base_domain="fml.localhost", public_url="http://fml.localhost:8090/")
-    assert local.host_url("app") == "http://app.fml.localhost:8090"
-    assert local.cookie_domain == "fml.localhost"
+    local = Settings(
+        base_domain="easymusic.localhost", public_url="http://easymusic.localhost:8090/"
+    )
+    assert local.host_url("app") == "http://app.easymusic.localhost:8090"
+    assert local.cookie_domain == "easymusic.localhost"
 
 
 def test_the_front_page_must_be_at_the_domain() -> None:
-    with pytest.raises(ValidationError, match="FML_PUBLIC_URL must be at FML_BASE_DOMAIN"):
+    with pytest.raises(ValidationError, match="APP_PUBLIC_URL must be at APP_BASE_DOMAIN"):
         Settings(base_domain="example.com", public_url="https://app.example.com")
 
 
@@ -213,7 +215,7 @@ async def test_a_developer_no_longer_is_out_with_the_next_request(
 async def test_signing_out_closes_the_tools(client: httpx.AsyncClient, developer: Headers) -> None:
     await open_tools(client, developer)
     out = await client.post(f"{API}/auth/logout")
-    assert 'fml_dev=""' in cookie_line(out, DEV_COOKIE)
+    assert 'easymusic_dev=""' in cookie_line(out, DEV_COOKIE)
     assert (await client.get(f"{API}/auth/gate")).status_code == 401
 
 

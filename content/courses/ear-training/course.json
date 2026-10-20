@@ -1,0 +1,20 @@
+{
+  "$schema": "../../schemas/course.schema.json",
+  "id": "ear-training",
+  "title": "title",
+  "locales": [
+    "en",
+    "ru",
+    "zh"
+  ],
+  "defaultLocale": "en",
+  "unlock": "sequential",
+  "topics": [
+    "intervals-by-ear",
+    "chords-by-ear",
+    "scales-and-modes-by-ear",
+    "melodic-dictation",
+    "rhythm-dictation",
+    "harmonic-hearing"
+  ]
+}

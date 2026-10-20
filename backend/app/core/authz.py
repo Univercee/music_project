@@ -12,8 +12,9 @@ interface of its own: a student learns, a teacher writes courses and has
 students, an admin moderates, a developer watches the installation run, root manages
 the accounts. A role does not include
 the ones "below" it: an admin is not a teacher. Permissions are
-attributes of admins, granted one by one; the root account holds every one of
-them without having to be given any.
+attributes granted one by one to the roles they are made for (auth/permissions.py:
+moderation to admins, the database to developers, the accounts to either); the root
+account holds every one of them without having to be given any.
 """
 
 from __future__ import annotations
@@ -65,8 +66,9 @@ class Subject:
         return self.role == ROLE_ROOT
 
     def can(self, permission: str) -> bool:
-        """Whether this admin holds the attribute. Root holds all of them."""
-        return self.is_root or (self.role == ROLE_ADMIN and permission in self.permissions)
+        """Whether the account holds the attribute. Root holds all of them; the others
+        only those granted and made for their role (see `User.permission_set`)."""
+        return self.is_root or permission in self.permissions
 
 
 # A request without a session. Its id is nobody's, so no rule that compares owners
