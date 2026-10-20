@@ -14,6 +14,9 @@ services:
       # Answer at once, and let a challenge be asked again without waiting.
       PEBBLE_VA_NOSLEEP: "1"
       PEBBLE_AUTHZREUSE: "0"
+      # Pebble refuses a share of nonces on purpose, to try clients; a test that asks
+      # several times in a row would then fail now and then for nothing of its own.
+      PEBBLE_WFE_NONCEREJECT: "0"
     volumes:
       - ./infra/tls/test/pebble.json:/test/pebble.json:ro
 
@@ -25,6 +28,9 @@ services:
     environment:
       PEBBLE_VA_NOSLEEP: "1"
       PEBBLE_AUTHZREUSE: "0"
+      # Pebble refuses a share of nonces on purpose, to try clients; a test that asks
+      # several times in a row would then fail now and then for nothing of its own.
+      PEBBLE_WFE_NONCEREJECT: "0"
     volumes:
       - ./infra/tls/test/pebble.json:/test/pebble.json:ro
 

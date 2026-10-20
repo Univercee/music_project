@@ -48,6 +48,21 @@ until_is() {
     echo "ok    $1"
 }
 issuer() { served easymusic.test issuer | sed 's/.*CN *= *//; s/ [0-9a-f]*$//'; }
+# Ask for a certificate at once (renew-now), with the settings given (-e NAME=VALUE).
+# Tried a second time, as the container itself would be, before it counts as a failure;
+# then what certbot said is shown.
+renew() {
+    for try in 1 2; do
+        if said="$(compose exec -T "$@" certs /bin/sh /usr/local/lib/tls/entrypoint.sh renew-now 2>&1)"; then
+            return 0
+        fi
+        [ "$try" -eq 1 ] && sleep 2
+    done
+    echo "FAIL  the authority did not give a certificate:"
+    echo "$said"
+    tool 'cat /var/lib/tls/last.log' | tail -n 30
+    exit 1
+}
 serial() { served easymusic.test serial; }
 
 trap 'compose down --volumes --remove-orphans > /dev/null 2>&1' EXIT
@@ -103,7 +118,7 @@ check "and fails when the time left is too short, as when renewal stopped workin
     "FAIL exit 1"
 
 # --- a renewed certificate is taken up the same way
-tool '/bin/sh /usr/local/lib/tls/entrypoint.sh renew-now' > /dev/null
+renew
 until_is "a renewed certificate replaces the one in use, again without a restart" \
     '[ "$(serial)" != "$first" ] && echo renewed || echo same' "renewed"
 
@@ -111,8 +126,7 @@ until_is "a renewed certificate replaces the one in use, again without a restart
 # (as when a rehearsal with a staging authority is over, and the real one takes its place)
 whole_issuer() { served easymusic.test issuer; }
 rehearsal="$(whole_issuer)"
-compose exec -T -e ACME_SERVER=https://pebble-other:14000/dir certs \
-    /bin/sh /usr/local/lib/tls/entrypoint.sh renew-now > /dev/null
+renew -e ACME_SERVER=https://pebble-other:14000/dir
 until_is "a certificate of the authority now named replaces that of the one before" \
     '[ "$(whole_issuer)" != "$rehearsal" ] && echo other || echo same' "other"
 check "the container says which authority it asks" \
