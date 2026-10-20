@@ -62,6 +62,10 @@ check "the gateway was started once" \
     "$(compose ps --format '{{.Service}} {{.Status}}' gateway | grep -c 'Up')" "1"
 check "nothing waits for a certificate any more" \
     "$(tool 'test -f /etc/tls/live/.placeholder && echo waiting || echo issued')" "issued"
+# The gateway starts after the certificate container: the authority is asked once it
+# answers the challenge, so no validation is spent on a gateway that is not there yet.
+check "the authority was asked only once the gateway answered, and gave it the first time" \
+    "$(compose logs --no-color certs | grep -c 'the authority did not give a certificate' || true)" "0"
 
 # --- one certificate, for every name of the installation
 names="$(served easymusic.test text | grep -o 'DNS:[a-z.]*' | sed 's/DNS://' | sort | tr '\n' ' ')"

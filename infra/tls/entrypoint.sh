@@ -106,7 +106,41 @@ ask() {
     certbot "$@"
 }
 
+# Whether the gateway serves the challenge folder yet: a file put there now comes back
+# through it. Until it does, asking the authority only spends one of the few failed
+# validations it allows an hour (the gateway starts after this container, on the
+# placeholder, so at first it is not there).
+gateway_answers() {
+    probe="ready-$$-$(date +%s)"
+    mkdir -p "$WEBROOT/.well-known/acme-challenge"
+    echo "$probe" > "$WEBROOT/.well-known/acme-challenge/$probe"
+    answer="$(python3 -c '
+import sys, urllib.request
+try:
+    with urllib.request.urlopen(sys.argv[1], timeout=3) as response:
+        print(response.read().decode().strip())
+except Exception:
+    pass
+' "http://${TLS_GATEWAY:-gateway}/.well-known/acme-challenge/$probe")"
+    rm -f "$WEBROOT/.well-known/acme-challenge/$probe"
+    [ "$answer" = "$probe" ]
+}
+
+wait_for_gateway() {
+    waited=0
+    until gateway_answers; do
+        if [ "$waited" -ge "${TLS_GATEWAY_WAIT_SECONDS:-600}" ]; then
+            log "the gateway does not answer the challenge after ${waited}s: asking all the same"
+            return 0
+        fi
+        [ "$waited" -eq 0 ] && log "waiting for the gateway to answer the challenge before asking"
+        sleep 5
+        waited=$((waited + 5))
+    done
+}
+
 attempt() {
+    wait_for_gateway
     if ask "$@" > "$STATE/last.log" 2>&1; then
         deploy
         write_metrics 1

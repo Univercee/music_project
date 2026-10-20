@@ -74,10 +74,30 @@ up() {
     # The images of the release before: the loaded ones took their names, and no
     # container uses them any more. Dangling images are used by nothing, whoever's.
     docker image prune --force > /dev/null
+    wait_for_certificate
     # What an installation needs once after its first start (GlitchTip's addresses, the
     # read-only account of the database): done here, and nothing on the next deployments.
     sh infra/secrets/first-run.sh || log "the first-run steps did not all finish: see above"
     log "running: $(docker compose ps --format '{{.Service}}' | sort -u | tr '\n' ' ')"
+}
+
+# An installation that gets its certificate itself (docker-compose.tls.yml) starts on
+# one of its own when it has none: its first start, or new volumes. The authority is
+# asked as soon as the gateway answers; this waits for its answer, so that the release
+# is asked from outside (ship.sh) over the real one.
+wait_for_certificate() {
+    case " $(docker compose config --services | tr '\n' ' ') " in *" certs "*) ;; *) return 0 ;; esac
+    waited=0
+    while docker compose exec -T certs test -f /etc/tls/live/.placeholder 2> /dev/null; do
+        if [ "$waited" -ge "${DEPLOY_CERT_WAIT_SECONDS:-240}" ]; then
+            log "still no certificate from the authority after ${waited}s (docker compose logs certs)"
+            return 0
+        fi
+        [ "$waited" -eq 0 ] && log "waiting for the first certificate from the authority"
+        sleep 5
+        waited=$((waited + 5))
+    done
+    [ "$waited" -eq 0 ] || log "the certificate came after ${waited}s"
 }
 
 # What a copy of the server's disk would give away: warnings, not failures. The

@@ -105,10 +105,16 @@ release up
 
 if [ -n "$PUBLIC_URL" ]; then
     tries=0
-    until curl -fsS -o /dev/null "$PUBLIC_URL/api/v1/readyz"; do
+    # One line of why, at the end, not one per try.
+    until said="$(curl -fsS -o /dev/null "$PUBLIC_URL/api/v1/readyz" 2>&1)"; do
         tries=$((tries + 1))
         if [ "$tries" -ge 20 ]; then
-            echo "ship: ERROR $PUBLIC_URL/api/v1/readyz does not answer after a minute" >&2
+            echo "ship: ERROR $PUBLIC_URL/api/v1/readyz does not answer after a minute: $(echo "$said" | head -n 1)" >&2
+            case "$said" in
+                *"self-signed"* | *"SSL certificate"*)
+                    echo "ship: the gateway is on a certificate of its own: the authority has not given one yet (docker compose logs certs)" >&2
+                    ;;
+            esac
             exit 1
         fi
         sleep 3
