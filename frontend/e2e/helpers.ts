@@ -458,5 +458,11 @@ export async function openSettings(page: Page): Promise<void> {
 
 export async function signOut(page: Page): Promise<void> {
   const menu = await openAccountMenu(page);
+  // Until the server has answered, the session is still there: a page opened at once
+  // (the sign-in form, say) would cut the request short and find the account signed in.
+  const signedOut = page.waitForResponse(
+    (response) => response.url().endsWith('/api/v1/auth/logout') && response.request().method() === 'POST',
+  );
   await menu.getByRole('button', { name: 'Sign out' }).click();
+  await signedOut;
 }

@@ -261,5 +261,8 @@ test('with a second factor, the password alone does not sign in', async ({ page,
   // The code of the next period: the one shown a moment ago was used to switch it on.
   await page.getByLabel('Code from the app').fill(authenticatorCode(secret, 1));
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Tools' })).toBeVisible();
+  // Signed in, back to where the account was (its settings) or where a developer starts.
+  await expect(page).not.toHaveURL(/\/login/);
+  await expect(page.getByRole('banner').getByText('Developer')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /^(Tools|Settings)$/ })).toBeVisible();
 });
