@@ -92,6 +92,19 @@ async def test_telegram_is_asked_about_the_chat_not_written_to(
     assert "/getChat?chat_id=-100500" in url and "sendMessage" not in url
 
 
+async def test_telegram_reached_through_a_proxy_says_so(monkeypatch: pytest.MonkeyPatch) -> None:
+    def through(_: urllib.request.OpenerDirector, url: str, timeout: float) -> Answer:
+        return Answer(json.dumps({"ok": True, "result": {"id": 1}}).encode())
+
+    monkeypatch.setattr(urllib.request.OpenerDirector, "open", through)
+    notifier = TelegramNotifier("123:token", "1", proxy="http://u:s3cret@proxy.example:3128")
+    result = await check.check_telegram(notifier)
+    assert (result.status, result.detail) == (
+        "ok",
+        "the bot sees the chat through the proxy proxy.example:3128",
+    )
+
+
 @pytest.mark.parametrize(
     "answer",
     [{"ok": False, "description": "Bad Request: chat not found"}, urllib.error.URLError("down")],

@@ -38,6 +38,10 @@ on:
         description: "Changing passwords and keys, end to end"
         type: boolean
         default: true
+      telegram-proxy:
+        description: "Telegram and alerts through the proxy, and alerts by mail, end to end"
+        type: boolean
+        default: true
       e2e:
         description: "End-to-end tests, and the deployment's own test"
         type: boolean
@@ -67,6 +71,7 @@ jobs:
       backup: ${{ steps.diff.outputs.backup }}
       mail: ${{ steps.diff.outputs.mail }}
       secrets: ${{ steps.diff.outputs.secrets }}
+      telegram-proxy: ${{ steps.diff.outputs.telegram-proxy }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -87,6 +92,7 @@ jobs:
             echo "backup=$(touched 'infra/backup/|docker-compose\.backup\.yml' && echo true || echo false)"
             echo "mail=$(touched 'infra/mail/|docker-compose\.mail(-test)?\.yml' && echo true || echo false)"
             echo "secrets=$(touched 'infra/secrets/|docker-compose\.secrets-test\.yml' && echo true || echo false)"
+            echo "telegram-proxy=$(touched 'infra/telegram-test/|infra/monitoring/alertmanager/|backend/app/core/notify\.py|docker-compose\.(monitoring|telegram-test)\.yml' && echo true || echo false)"
           } >> "$GITHUB_OUTPUT"
 
   backend:
@@ -192,14 +198,8 @@ jobs:
             check config /etc/prometheus/prometheus.yml
           docker run --rm -v "$P/prometheus:/etc/prometheus:ro" --entrypoint promtool prom/prometheus:v3.5.0 \
             test rules /etc/prometheus/tests/application_test.yml
-      - name: Alertmanager configuration
-        run: |
-          sed "s/__CHAT_ID__/1/" "$P/alertmanager/telegram.yml" > /tmp/telegram.yml
-          for file in "$P/alertmanager/silent.yml" /tmp/telegram.yml; do
-            docker run --rm -v "$file:/etc/alertmanager/check.yml:ro" \
-              -v "$P/alertmanager/telegram.tmpl:/etc/alertmanager/telegram.tmpl:ro" \
-              --entrypoint amtool prom/alertmanager:v0.28.1 check-config /etc/alertmanager/check.yml
-          done
+      - name: Alertmanager configuration, for each way of telling people
+        run: sh infra/monitoring/alertmanager/test.sh
       - name: Alloy configuration
         run: docker run --rm -v "$P/alloy:/etc/alloy:ro" grafana/alloy:v1.10.2 fmt /etc/alloy/config.alloy > /dev/null
       - name: Loki configuration
@@ -240,11 +240,13 @@ jobs:
       - name: Where the tools of monitoring say they are
         run: sh infra/monitoring/public-url.test.sh
       - name: Scripts of monitoring
-        run: docker run --rm -v "$PWD/infra/monitoring:/mnt:ro" koalaman/shellcheck:v0.10.0 -s sh /mnt/public-url.sh /mnt/public-url.test.sh /mnt/prometheus/start.sh /mnt/grafana/start.sh /mnt/alertmanager/start.sh
+        run: docker run --rm -v "$PWD/infra/monitoring:/mnt:ro" koalaman/shellcheck:v0.10.0 -s sh /mnt/public-url.sh /mnt/public-url.test.sh /mnt/prometheus/start.sh /mnt/grafana/start.sh /mnt/alertmanager/start.sh /mnt/alertmanager/test.sh
       - name: Scripts that change passwords and keys
         run: docker run --rm -v "$PWD:/repo:ro" -w /repo koalaman/shellcheck:v0.10.0 -x -s sh infra/secrets/common.sh infra/secrets/rotate.sh infra/secrets/first-run.sh infra/secrets/first-run.test.sh infra/secrets/test.sh frontend/runtime-config.sh
       - name: Scripts of the mail server
         run: docker run --rm -v "$PWD/infra/mail:/mnt:ro" koalaman/shellcheck:v0.10.0 -s sh /mnt/entrypoint.sh /mnt/test.sh
+      - name: The test of Telegram through a proxy
+        run: docker run --rm -v "$PWD/infra/telegram-test:/mnt:ro" koalaman/shellcheck:v0.10.0 -s sh /mnt/test.sh
 
   # The certificates, end to end: issued by a test authority that asks the gateway for
   # the challenge as the real one does, taken up and renewed without a restart.
@@ -280,6 +282,18 @@ jobs:
         run: sh infra/secrets/first-run.test.sh
       - name: Change, check, change again
         run: sh infra/secrets/test.sh
+
+  # Telegram through a proxy, end to end: from a server with no way out, the backend's
+  # messages and the alerts reach Telegram through it, and the alerts come by mail too.
+  # The proxy itself is the repository telegram-proxy, tested there.
+  telegram-proxy:
+    needs: changes
+    if: needs.changes.outputs.telegram-proxy == 'true' && (github.event_name != 'workflow_dispatch' || inputs.telegram-proxy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Through the proxy, and by mail
+        run: sh infra/telegram-test/test.sh
 
   # The backup, end to end: a copy of a database goes to S3-compatible storage in a
   # container and comes back equal; old copies are removed; failures are failures.
@@ -386,7 +400,7 @@ jobs:
   # The images are built here and sent over SSH: the server builds nothing. To go back
   # to a release, run this job again in the run of that commit.
   deploy:
-    needs: [backend, frontend, monitoring, tls, backup, mail, secrets, e2e, e2e-hosts]
+    needs: [backend, frontend, monitoring, tls, backup, mail, secrets, telegram-proxy, e2e, e2e-hosts]
     # A job left out because nothing of it changed is no failure.
     if: >-
       ${{ !failure() && !cancelled() && github.ref == 'refs/heads/master'

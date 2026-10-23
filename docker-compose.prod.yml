@@ -38,6 +38,8 @@ x-backend: &backend
     # of monitoring go to (docs/operations.md, "Обратная связь"). Empty: stored only.
     APP_TELEGRAM_BOT_TOKEN: ${TG_BOT_TOKEN:-}
     APP_TELEGRAM_CHAT_ID: ${TG_BOT_ADMIN_ID:-}
+    # The proxy Telegram is reached through, where the server cannot reach it itself.
+    APP_TELEGRAM_PROXY_URL: ${TG_PROXY_URL:-}
     # How often a replica looks for content saved through another one, in seconds.
     APP_CONTENT_REFRESH_SECONDS: ${APP_CONTENT_REFRESH_SECONDS:-2}
     # The root account is created from these on first start and must confirm its

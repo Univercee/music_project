@@ -1,7 +1,9 @@
-# Alerts to a Telegram chat. __CHAT_ID__ and the token file are filled in by start.sh.
+# How alerts are grouped and how often they are repeated. Who is told (the receiver
+# `team`: a Telegram chat, mail, both or nobody) is added by start.sh at each start,
+# from the environment.
 
 route:
-  receiver: telegram
+  receiver: team
   # One message per alert name: three replicas down is one message, not three.
   group_by: [alertname]
   group_wait: 30s
@@ -10,7 +12,7 @@ route:
   routes:
     # What stops the application is repeated sooner.
     - matchers: [severity="critical"]
-      receiver: telegram
+      receiver: team
       group_wait: 10s
       repeat_interval: 1h
 
@@ -21,14 +23,5 @@ inhibit_rules:
   - source_matchers: [alertname="PostgresDown"]
     target_matchers: [alertname=~"HighErrorRate|DbPoolExhausted|DbConnectionsNearLimit|ErrorLogBurst"]
 
-receivers:
-  - name: telegram
-    telegram_configs:
-      - bot_token_file: /tmp/telegram-token
-        chat_id: __CHAT_ID__
-        parse_mode: HTML
-        send_resolved: true
-        message: '{{ template "telegram.message" . }}'
-
 templates:
-  - /etc/alertmanager/telegram.tmpl
+  - /etc/alertmanager/*.tmpl

@@ -6,7 +6,7 @@
 |---|---|---|
 | Метрики | Prometheus + экспортёры | Grafana, <http://localhost:3000> |
 | Логи | Alloy → Loki | Grafana, дашборд «Logs» |
-| Алерты | Prometheus и Loki → Alertmanager | Telegram; <http://localhost:9093> |
+| Алерты | Prometheus и Loki → Alertmanager | Telegram и почта; <http://localhost:9093> |
 | Ошибки приложения | GlitchTip | <http://localhost:8002> |
 
 Приложение работает и без мониторинга: это отдельный compose-файл, а интеграции в коде
@@ -30,7 +30,10 @@ docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up -d
 | Переменная | Зачем | По умолчанию |
 |---|---|---|
 | `GRAFANA_ADMIN_PASSWORD` | пароль пользователя `admin` в Grafana | `admin` — **замените** |
-| `TG_BOT_TOKEN`, `TG_BOT_ADMIN_ID` | бот и чат для алертов и для копий обратной связи ([operations.md](operations.md), «Обратная связь») | не заданы: алерты никуда не уходят, обратная связь только сохраняется |
+| `TG_BOT_TOKEN`, `TG_BOT_ADMIN_ID` | бот и чат для алертов и для копий обратной связи ([operations.md](operations.md), «Обратная связь») | не заданы: алерты в Telegram не уходят, обратная связь только сохраняется |
+| `TG_PROXY_URL` | HTTP-прокси, через который бэкенд и Alertmanager ходят в Telegram, если с сервера он недоступен ([operations.md](operations.md), «Telegram через прокси») | пусто: напрямую |
+| `ALERTS_EMAIL` | адреса (через запятую), куда алерты приходят ещё и письмом — независимо от Telegram | пусто: письмом не приходят |
+| `ALERTS_SMARTHOST`, `ALERTS_SMTP_USERNAME`, `ALERTS_SMTP_PASSWORD`, `ALERTS_MAIL_FROM` | через какой сервер и от кого идут письма с алертами («Почта» ниже) | свой почтовый сервер установки `mail:25`, от `noreply@APP_BASE_DOMAIN` (или `MAIL_FROM`) |
 | `APP_ERROR_REPORTING_DSN` | куда бэкенд шлёт свои сбои; деплой вписывает сам | пусто: никуда |
 | `APP_FRONTEND_ERROR_REPORTING_DSN` | куда страница шлёт ошибки браузера; деплой вписывает сам, страница получает его при старте контейнера (`/runtime-config.js`), без пересборки | пусто: никуда |
 | `GLITCHTIP_ADMIN_EMAIL` | учётная запись для входа в GlitchTip; без неё — `TLS_EMAIL`. Пароль (`GLITCHTIP_ADMIN_PASSWORD`) деплой создаёт и пишет в `.env` сам | — |
@@ -62,7 +65,7 @@ ssh -L 3000:localhost:3000 -L 9090:localhost:9090 -L 9093:localhost:9093 -L 8002
    числовой id, например у [@userinfobot](https://t.me/userinfobot); для группы — id
    группы (отрицательное число). Запишите его в `TG_BOT_ADMIN_ID`.
 3. Перезапустите Alertmanager: `docker compose ... up -d alertmanager`. В его логе будет
-   строка `alerts are sent to Telegram chat …`.
+   строка `alerts are sent to: Telegram chat …`.
 4. Проверьте доставку тестовым алертом:
 
    ```bash
@@ -73,6 +76,29 @@ ssh -L 3000:localhost:3000 -L 9090:localhost:9090 -L 9093:localhost:9093 -L 8002
 
 Одинаковые алерты приходят одним сообщением; критические повторяются каждый час, остальные —
 каждые четыре; когда причина исчезла, приходит сообщение `RESOLVED`.
+
+Если с сервера Telegram недоступен (проверка после деплоя пишет `FAIL  telegram: … Network is
+unreachable` или `timed out`), бэкенд и Alertmanager ходят в него через прокси на другом
+сервере — `TG_PROXY_URL`, [operations.md](operations.md), «Telegram через прокси». Строка в
+логе тогда — `… through the proxy host:port`.
+
+### Почта
+
+Алерты приходят и письмом, если в `ALERTS_EMAIL` есть адреса (через запятую) — вместе с
+Telegram или вместо него. Письмо и чат независимы: заблокированный Telegram не мешает
+письмам, и наоборот. Тема — `[EasyMusic] CRITICAL: <summary>` (или `RESOLVED: …`), тело —
+стандартное письмо Alertmanager со ссылками на него.
+
+- **Свой почтовый сервер установки** (`docker-compose.mail.yml`, production) — ничего больше
+  задавать не нужно: письма уходят через `mail:25` внутри стека, от `noreply@APP_BASE_DOMAIN`
+  (или `MAIL_FROM`), подписанные DKIM, как письма приложения.
+- **Другой сервер** (Google и т. п.): `ALERTS_SMARTHOST=smtp.gmail.com:587`,
+  `ALERTS_SMTP_USERNAME`, `ALERTS_SMTP_PASSWORD` (пароль приложения) и `ALERTS_MAIL_FROM` —
+  адрес этой учётной записи. С учётной записью письма идут только по TLS.
+- **Разработка**: `ALERTS_SMARTHOST=mailpit:1025` — письма видны в Mailpit.
+
+После изменения — `docker compose ... up -d alertmanager`; в логе: `alerts are sent to: …,
+and mail to …`. Проверка — тем же тестовым алертом, что и для Telegram.
 
 ### GlitchTip
 
@@ -329,8 +355,9 @@ Encrypt, потерян том `tls-account`. Состояние: `exec certs /b
 `severity`, `summary`, `description`, `runbook`; тест правила в
 `infra/monitoring/prometheus/tests/`; строка в таблице и раздел «что делать» здесь.
 
-**Другой получатель алертов.** Ещё один шаблон в `infra/monitoring/alertmanager/` и ветка
-в `start.sh`.
+**Другой получатель алертов.** Ещё одна функция в `infra/monitoring/alertmanager/start.sh`
+рядом с `telegram` и `email` (дописывает свой `*_configs` к получателю `team`), её
+переменные в `docker-compose.monitoring.yml` и проверка в `alertmanager/test.sh`.
 
 ## Проверка конфигурации
 
@@ -340,8 +367,7 @@ docker run --rm -v "$P/prometheus:/etc/prometheus:ro" --entrypoint promtool prom
   check config /etc/prometheus/prometheus.yml
 docker run --rm -v "$P/prometheus:/etc/prometheus:ro" --entrypoint promtool prom/prometheus:v3.5.0 \
   test rules /etc/prometheus/tests/application_test.yml
-docker run --rm -v "$P/alertmanager:/etc/alertmanager:ro" --entrypoint amtool prom/alertmanager:v0.28.1 \
-  check-config /etc/alertmanager/silent.yml
+sh infra/monitoring/alertmanager/test.sh   # конфигурация Alertmanager для каждого получателя
 docker run --rm -v "$P/alloy:/etc/alloy:ro" grafana/alloy:v1.10.2 fmt /etc/alloy/config.alloy
 cd backend && pytest tests/test_monitoring.py tests/core/test_metrics.py tests/core/test_error_reporting.py
 ```

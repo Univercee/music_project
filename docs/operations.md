@@ -589,6 +589,7 @@ rm .env.bak                                  # когда убедились, ч
 | Пароли пользователей | Сами пользователи: «Забыли пароль?» / настройки; принудительно — «Новый пароль» на странице «Доступ» | — |
 | `S3_ACCESS_KEY`, `S3_SECRET_KEY` | Панель хранилища: новый ключ, старый удалить | `.env`, `docker compose up -d backup` |
 | `TG_BOT_TOKEN` | @BotFather → `/revoke` | `.env`, `docker compose up -d` |
+| `PROXY_PASSWORD` прокси Telegram | `.env` сервера-прокси, `docker compose up -d` там (README telegram-proxy) | `TG_PROXY_URL` в `.env`, `docker compose up -d backend alertmanager` |
 | Ключ DKIM | `MAIL_DKIM_SELECTOR=mail2` в `.env`, `up -d mail`, новая запись из `entrypoint.sh dns` | Старую запись `mail._domainkey` удалить из DNS |
 | Сертификат TLS | Отозвать и выпустить заново (см. «TLS») | — |
 | `BACKUP_AGE_RECIPIENT` | Новый ключ `age-keygen` (см. «Шифрование копий») | `.env`; старые копии открываются старым закрытым ключом — сохраните его |
@@ -623,7 +624,8 @@ PostgreSQL:
   [monitoring.md](monitoring.md), «Telegram»). Без них сообщения только сохраняются, а
   бэкенд пишет в лог, что чат не настроен. Копия уходит после ответа пользователю: медленный
   или недоступный Telegram никого не задерживает. Не дошедшая копия отмечена во входящих
-  («Не отправлено в чат»), сообщение при этом не теряется.
+  («Не отправлено в чат»), сообщение при этом не теряется. Если с сервера Telegram
+  недоступен — через прокси, «Telegram через прокси» ниже.
 - **Входящие** — раздел «Обратная связь» администратора и root на `admin.`
   (`/feedback/inbox`): не разобранные, разобранные, все; у каждого — кто написал, страница,
   отметка «разобрано».
@@ -631,6 +633,65 @@ PostgreSQL:
   с одного адреса (запас 3); чтение входящих не ограничено.
 - **Метрики**: `easymusic_feedback_total{kind}` и `easymusic_notifications_total{result}` — дашборд
   «Application», панель «Feedback and the team's chat».
+
+## Telegram через прокси
+
+Если провайдер сервера блокирует Telegram, проверка после деплоя пишет
+`FAIL  telegram: Telegram cannot be reached as the bot: <urlopen error [Errno 101] Network is
+unreachable>` (или `timed out`), копии обратной связи отмечены «Не отправлено в чат», алерты
+в Telegram не приходят. Что дело в сети, а не в ключах, видно на самом сервере:
+`curl -sS -m 10 https://api.telegram.org` не отвечает.
+
+Тогда бэкенд и Alertmanager ходят в Telegram через HTTP-прокси на другом сервере, откуда он
+доступен, — например, на сервере с VPN Amnezia. Прокси — отдельный репозиторий
+**telegram-proxy** (tinyproxy в контейнере): туннели только к `api.telegram.org:443`, только
+для сервера EasyMusic и только с паролем; токена бота и сообщений он не видит — они идут
+внутри TLS до самого Telegram. MTProxy не подходит: это прокси для приложений Telegram, а Bot
+API работает по HTTPS.
+
+**1. Сервер-прокси** — по README репозитория telegram-proxy: `.env` с `PROXY_ALLOW=<IP
+сервера EasyMusic>` и паролем, `docker compose up -d --build`. Там же — что значат ответы
+прокси, смена пароля и обновление.
+
+**2. Сервер EasyMusic.** В `.env`:
+
+```bash
+TG_PROXY_URL=http://easymusic:<PROXY_PASSWORD>@<адрес сервера-прокси>:8888
+```
+
+Затем `docker compose up -d backend alertmanager` (или следующий деплой). Проверка:
+
+```bash
+curl -sS -m 10 -o /dev/null -w '%{http_code}\n' \
+  -x "http://easymusic:<PROXY_PASSWORD>@<адрес сервера-прокси>:8888" https://api.telegram.org   # 302
+docker compose exec backend python -m scripts.check   # ok    telegram: the bot sees the chat through the proxy …
+docker compose logs alertmanager | grep 'alerts are sent to'   # … through the proxy …
+```
+
+| Ответ | Причина |
+|---|---|
+| `Tunnel connection failed: 407` или `401` | неверный пароль в `TG_PROXY_URL` |
+| `Tunnel connection failed: 403` | адрес сервера EasyMusic не в `PROXY_ALLOW` прокси: он выходит в интернет с другого (`curl -s https://ifconfig.me` на нём) |
+| `Connection refused`, `timed out` | прокси не запущен или порт закрыт файрволом хостинга |
+| `TG_PROXY_URL is not http://user:password@host:port` | адрес записан не так: только `http://`, с портом; в пароле — буквы и цифры (`openssl rand -hex` такой и даёт) |
+
+Если провайдер блокирует Telegram и через прокси (запрос к прокси идёт открыто, и
+фильтр может узнать в нём `api.telegram.org`), нужен шифрованный туннель до сервера-прокси —
+например, XRay на том же сервере Amnezia и его клиент в стеке, отдающий локальный
+HTTP-прокси; `TG_PROXY_URL` тогда указывает на этот клиент.
+
+**Страховка — алерты письмом** (`ALERTS_EMAIL`, [monitoring.md](monitoring.md), «Почта»):
+они приходят, даже когда Telegram недоступен совсем.
+
+**Смена пароля прокси:** новый `PROXY_PASSWORD` на сервере-прокси (README telegram-proxy),
+затем новый `TG_PROXY_URL` на сервере EasyMusic → `docker compose up -d backend
+alertmanager`.
+
+Сквозной тест — `sh infra/telegram-test/test.sh` (job `telegram-proxy` в CI): сервер без
+выхода в интернет доходит до поддельного `api.telegram.org` только через прокси с паролем —
+и уведомления бэкенда, и алерты (а они же — письмом). Прокси в нём — простая заглушка
+(`infra/telegram-test/proxy.py`): что настоящий прокси не пускает лишних, проверяют тесты
+его репозитория.
 
 ## Справка в приложении
 

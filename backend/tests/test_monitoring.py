@@ -155,11 +155,11 @@ def test_alerts_about_the_application_ask_for_metrics_that_exist() -> None:
 
 def test_what_is_inhibited_and_what_inhibits_are_real_alerts() -> None:
     names = {name for name, _ in alerts()}
-    for template in ("telegram.yml", "silent.yml"):
-        text = (MONITORING / "alertmanager" / template).read_text("utf-8")
-        mentioned = set(re.findall(r'alertname=~?"([^"]+)"', text))
-        for group in mentioned:
-            assert set(group.split("|")) <= names, f"{template}: {group}"
+    text = (MONITORING / "alertmanager" / "routes.yml").read_text("utf-8")
+    mentioned = set(re.findall(r'alertname=~?"([^"]+)"', text))
+    assert mentioned
+    for group in mentioned:
+        assert set(group.split("|")) <= names, group
 
 
 def test_the_gateway_does_not_publish_metrics_or_its_status_page() -> None:

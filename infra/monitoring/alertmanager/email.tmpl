@@ -1,0 +1,4 @@
+{{/* The subject of a mail about a group of alerts; its body is Alertmanager's own. */}}
+{{ define "email.subject" -}}
+{{ if eq .Status "firing" }}{{ .CommonLabels.severity | toUpper }}{{ else }}RESOLVED{{ end }}: {{ .CommonAnnotations.summary }}
+{{- end }}

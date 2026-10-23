@@ -54,6 +54,10 @@ class Settings(BaseSettings):
     # of @BotFather and the numeric id of a chat. Empty: the reports are only stored.
     telegram_bot_token: str = ""
     telegram_chat_id: str = ""
+    # Where Telegram cannot be reached from the server: an HTTP proxy that can,
+    # http://user:password@host:port (the repository telegram-proxy). Empty: straight
+    # to Telegram.
+    telegram_proxy_url: str = ""
 
     root_email: str = ""
     root_password: str = ""

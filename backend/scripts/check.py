@@ -6,7 +6,8 @@ Each check says ok, warn, skip or FAIL, one line each:
 
     database     reached, and its migrations are those of this release
     mail         the SMTP server takes a connection and signs the account in (core/mail.py)
-    telegram     the bot's token is valid and the bot sees the chat (core/notify.py)
+    telegram     the bot's token is valid and the bot sees the chat, through the proxy
+                 when there is one (core/notify.py)
     errors       the server of the error reports (GlitchTip) answers
     settings     nothing is left in the environment that should not be
 
@@ -91,7 +92,7 @@ async def check_telegram(notifier: Notifier) -> Result:
         await notifier.verify()
     except NotifyError as exc:
         return Result("telegram", "FAIL", str(exc))
-    return Result("telegram", "ok", "the bot sees the chat")
+    return Result("telegram", "ok", f"the bot sees the chat{notifier.via}")
 
 
 def _answers(url: str, timeout: float) -> None:
