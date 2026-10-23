@@ -180,7 +180,7 @@ services:
       TG_BOT_TOKEN: ${TG_BOT_TOKEN:-}
       TG_BOT_ADMIN_ID: ${TG_BOT_ADMIN_ID:-}
       # Where the server cannot reach Telegram: the HTTP proxy that can, as the backend
-      # uses it (the repository telegram-proxy).
+      # uses it (telegram-api-proxy, or the tunnel to it).
       TG_PROXY_URL: ${TG_PROXY_URL:-}
       # Alerts by mail too, to these addresses (comma-separated); empty: not by mail.
       # Sent through the installation's own mail server (docker-compose.mail.yml) from

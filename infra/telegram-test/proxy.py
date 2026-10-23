@@ -1,5 +1,5 @@
 """An HTTP proxy, as far as the test needs one (infra/telegram-test/test.sh). The proxy a
-real installation uses is the repository telegram-proxy; this one stands for any.
+real installation uses is telegram-api-proxy; this one stands for any.
 
 It opens a tunnel (CONNECT) for whoever gives its password (PROXY_CREDENTIALS,
 user:password) and refuses the rest with 407, as a proxy does; each tunnel's

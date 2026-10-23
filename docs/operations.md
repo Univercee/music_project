@@ -589,7 +589,7 @@ rm .env.bak                                  # когда убедились, ч
 | Пароли пользователей | Сами пользователи: «Забыли пароль?» / настройки; принудительно — «Новый пароль» на странице «Доступ» | — |
 | `S3_ACCESS_KEY`, `S3_SECRET_KEY` | Панель хранилища: новый ключ, старый удалить | `.env`, `docker compose up -d backup` |
 | `TG_BOT_TOKEN` | @BotFather → `/revoke` | `.env`, `docker compose up -d` |
-| `PROXY_PASSWORD` прокси Telegram | `.env` сервера-прокси, `docker compose up -d` там (README telegram-proxy) | `TG_PROXY_URL` в `.env`, `docker compose up -d backend alertmanager` |
+| `PROXY_PASSWORD` или ключ туннеля к прокси Telegram | Сервер прокси (README telegram-api-proxy); ключ — «Telegram через прокси», «Смена ключа» | `TG_PROXY_URL` в `.env`, `docker compose up -d backend alertmanager` |
 | Ключ DKIM | `MAIL_DKIM_SELECTOR=mail2` в `.env`, `up -d mail`, новая запись из `entrypoint.sh dns` | Старую запись `mail._domainkey` удалить из DNS |
 | Сертификат TLS | Отозвать и выпустить заново (см. «TLS») | — |
 | `BACKUP_AGE_RECIPIENT` | Новый ключ `age-keygen` (см. «Шифрование копий») | `.env`; старые копии открываются старым закрытым ключом — сохраните его |
@@ -642,28 +642,88 @@ unreachable>` (или `timed out`), копии обратной связи от�
 в Telegram не приходят. Что дело в сети, а не в ключах, видно на самом сервере:
 `curl -sS -m 10 https://api.telegram.org` не отвечает.
 
-Тогда бэкенд и Alertmanager ходят в Telegram через HTTP-прокси на другом сервере, откуда он
-доступен, — например, на сервере с VPN Amnezia. Прокси — отдельный репозиторий
-**telegram-proxy** (tinyproxy в контейнере): туннели только к `api.telegram.org:443`, только
-для сервера EasyMusic и только с паролем; токена бота и сообщений он не видит — они идут
-внутри TLS до самого Telegram. MTProxy не подходит: это прокси для приложений Telegram, а Bot
-API работает по HTTPS.
+Тогда бэкенд и Alertmanager ходят в Telegram через прокси на другом сервере, откуда он
+доступен, — например, на сервере с VPN Amnezia. Прокси —
+[telegram-api-proxy](https://github.com/Univercee/telegram-api-proxy) (tinyproxy в
+контейнере): туннели только к `api.telegram.org:443`; токена бота и сообщений он не видит —
+они идут внутри TLS до самого Telegram. MTProxy не подходит: это прокси для приложений
+Telegram, а Bot API работает по HTTPS.
 
-**1. Сервер-прокси** — по README репозитория telegram-proxy: `.env` с `PROXY_ALLOW=<IP
-сервера EasyMusic>` и паролем, `docker compose up -d --build`. Там же — что значат ответы
-прокси, смена пароля и обновление.
+Пускать прокси может двумя способами:
+
+- **по ключу SSH** (`PROXY_AUTH=key`, рекомендуется) — путь до прокси зашифрован, провайдер не
+  видит в нём Telegram; на сервере EasyMusic туннель держит сервис `telegram-tunnel`, который
+  поднимается вместе со стеком и сам переподключается;
+- **по паролю и адресу** (`PROXY_AUTH=password`) — проще, но запрос к прокси идёт открыто, и
+  фильтр провайдера может узнать в нём `api.telegram.org`.
+
+### По ключу: туннель со стеком
+
+**1. Ключ — на сервере EasyMusic** (под пользователем деплоя; приватный ключ не покидает
+сервер):
+
+```bash
+ssh-keygen -t ed25519 -N '' -f ~/.ssh/telegram-proxy
+cat ~/.ssh/telegram-proxy.pub          # эту строку — на сервер прокси
+```
+
+**2. Сервер прокси** — по README telegram-api-proxy, раздел «Вход по ключу»: строку `.pub` в
+`authorized_keys`, в `.env` — `PROXY_AUTH=key`, `PROXY_KEYS=./authorized_keys`, `PROXY_PORT`;
+`docker compose up -d --build`. В его логе — отпечаток ключа сервера: `ssh host key SHA256:…`.
+
+**3. Ключ сервера прокси — на сервере EasyMusic**, сверенный с отпечатком из лога:
+
+```bash
+ssh-keyscan -p 8888 <адрес сервера прокси> 2> /dev/null | grep ssh-ed25519 > /tmp/proxy-key
+ssh-keygen -lf /tmp/proxy-key          # SHA256:… — тот же, что в логе прокси
+cut -d' ' -f2- /tmp/proxy-key          # это — значение TG_TUNNEL_HOST_KEY
+```
+
+Туннель принимает только этот ключ: другой сервер на том же адресе за прокси не сойдёт.
+
+**4. `.env` сервера EasyMusic:**
+
+```bash
+COMPOSE_FILE=...:docker-compose.telegram-tunnel.yml   # к прежнему списку
+TG_TUNNEL_HOST=<адрес сервера прокси>
+TG_TUNNEL_PORT=8888                                   # PROXY_PORT там
+TG_TUNNEL_HOST_KEY="ssh-ed25519 AAAA…"                # из шага 3
+#TG_TUNNEL_KEY=~/.ssh/telegram-proxy                  # если ключ лежит в другом месте
+TG_PROXY_URL=http://telegram-tunnel:8888
+```
+
+Затем деплой (или `docker compose up -d`). Туннель поднимается со стеком; оборвался —
+контейнер завершается и Docker поднимает его снова. Проверка после деплоя пишет
+`ok    telegram-tunnel: forwarded to the proxy at …` и `ok    telegram: the bot sees the chat
+through the proxy telegram-tunnel:8888`.
+
+| В логе `docker compose logs telegram-tunnel` | Причина |
+|---|---|
+| `Permission denied (publickey)` | на сервере прокси нет строки `~/.ssh/telegram-proxy.pub` в `authorized_keys` |
+| `Host key verification failed` | ключ сервера прокси не тот, что в `TG_TUNNEL_HOST_KEY`: его том `hostkeys` пересоздан (повторить шаг 3) — или это не тот сервер |
+| `Connection refused`, `timed out` | прокси не запущен или порт закрыт файрволом хостинга |
+| `open failed: administratively prohibited` | прокси не в режиме ключа или другой версии |
+| `no private key` | нет файла `TG_TUNNEL_KEY` (по умолчанию `~/.ssh/telegram-proxy` пользователя деплоя) |
+
+**Смена ключа:** новый ключ (шаг 1), новая строка в `authorized_keys` прокси вместо старой,
+`docker compose up -d telegram-tunnel`.
+
+### По паролю
+
+**1. Сервер прокси** — по README telegram-api-proxy: `.env` с `PROXY_ALLOW=<IP сервера
+EasyMusic>` и паролем, `docker compose up -d --build`.
 
 **2. Сервер EasyMusic.** В `.env`:
 
 ```bash
-TG_PROXY_URL=http://easymusic:<PROXY_PASSWORD>@<адрес сервера-прокси>:8888
+TG_PROXY_URL=http://easymusic:<PROXY_PASSWORD>@<адрес сервера прокси>:8888
 ```
 
 Затем `docker compose up -d backend alertmanager` (или следующий деплой). Проверка:
 
 ```bash
 curl -sS -m 10 -o /dev/null -w '%{http_code}\n' \
-  -x "http://easymusic:<PROXY_PASSWORD>@<адрес сервера-прокси>:8888" https://api.telegram.org   # 302
+  -x "http://easymusic:<PROXY_PASSWORD>@<адрес сервера прокси>:8888" https://api.telegram.org   # 302
 docker compose exec backend python -m scripts.check   # ok    telegram: the bot sees the chat through the proxy …
 docker compose logs alertmanager | grep 'alerts are sent to'   # … through the proxy …
 ```
@@ -675,22 +735,20 @@ docker compose logs alertmanager | grep 'alerts are sent to'   # … through the
 | `Connection refused`, `timed out` | прокси не запущен или порт закрыт файрволом хостинга |
 | `TG_PROXY_URL is not http://user:password@host:port` | адрес записан не так: только `http://`, с портом; в пароле — буквы и цифры (`openssl rand -hex` такой и даёт) |
 
-Если провайдер блокирует Telegram и через прокси (запрос к прокси идёт открыто, и
-фильтр может узнать в нём `api.telegram.org`), нужен шифрованный туннель до сервера-прокси —
-например, XRay на том же сервере Amnezia и его клиент в стеке, отдающий локальный
-HTTP-прокси; `TG_PROXY_URL` тогда указывает на этот клиент.
+**Смена пароля прокси:** новый `PROXY_PASSWORD` на сервере прокси, затем новый
+`TG_PROXY_URL` на сервере EasyMusic → `docker compose up -d backend alertmanager`.
 
-**Страховка — алерты письмом** (`ALERTS_EMAIL`, [monitoring.md](monitoring.md), «Почта»):
-они приходят, даже когда Telegram недоступен совсем.
+### Страховка и тест
 
-**Смена пароля прокси:** новый `PROXY_PASSWORD` на сервере-прокси (README telegram-proxy),
-затем новый `TG_PROXY_URL` на сервере EasyMusic → `docker compose up -d backend
-alertmanager`.
+**Алерты письмом** (`ALERTS_EMAIL`, [monitoring.md](monitoring.md), «Почта») приходят, даже
+когда Telegram недоступен совсем.
 
 Сквозной тест — `sh infra/telegram-test/test.sh` (job `telegram-proxy` в CI): сервер без
-выхода в интернет доходит до поддельного `api.telegram.org` только через прокси с паролем —
-и уведомления бэкенда, и алерты (а они же — письмом). Прокси в нём — простая заглушка
-(`infra/telegram-test/proxy.py`): что настоящий прокси не пускает лишних, проверяют тесты
+выхода в интернет доходит до поддельного `api.telegram.org` только через прокси — и
+уведомления бэкенда, и алерты (а они же — письмом). По паролю прокси в нём — заглушка
+(`infra/telegram-test/proxy.py`); по ключу — сам telegram-api-proxy, собранный из GitHub на
+закреплённом коммите: туннель поднимается, не принимает чужой ключ сервера и сам
+восстанавливается после перезапуска прокси. Что прокси не пускает лишних, проверяют тесты
 его репозитория.
 
 ## Справка в приложении

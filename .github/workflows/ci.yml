@@ -92,7 +92,7 @@ jobs:
             echo "backup=$(touched 'infra/backup/|docker-compose\.backup\.yml' && echo true || echo false)"
             echo "mail=$(touched 'infra/mail/|docker-compose\.mail(-test)?\.yml' && echo true || echo false)"
             echo "secrets=$(touched 'infra/secrets/|docker-compose\.secrets-test\.yml' && echo true || echo false)"
-            echo "telegram-proxy=$(touched 'infra/telegram-test/|infra/monitoring/alertmanager/|backend/app/core/notify\.py|docker-compose\.(monitoring|telegram-test)\.yml' && echo true || echo false)"
+            echo "telegram-proxy=$(touched 'infra/telegram-(test|tunnel)/|infra/monitoring/alertmanager/|backend/app/core/notify\.py|docker-compose\.(monitoring|telegram-test|telegram-tunnel)\.yml' && echo true || echo false)"
           } >> "$GITHUB_OUTPUT"
 
   backend:
@@ -245,8 +245,13 @@ jobs:
         run: docker run --rm -v "$PWD:/repo:ro" -w /repo koalaman/shellcheck:v0.10.0 -x -s sh infra/secrets/common.sh infra/secrets/rotate.sh infra/secrets/first-run.sh infra/secrets/first-run.test.sh infra/secrets/test.sh frontend/runtime-config.sh
       - name: Scripts of the mail server
         run: docker run --rm -v "$PWD/infra/mail:/mnt:ro" koalaman/shellcheck:v0.10.0 -s sh /mnt/entrypoint.sh /mnt/test.sh
-      - name: The test of Telegram through a proxy
-        run: docker run --rm -v "$PWD/infra/telegram-test:/mnt:ro" koalaman/shellcheck:v0.10.0 -s sh /mnt/test.sh
+      - name: The tunnel to the proxy to Telegram, and its test
+        run: docker run --rm -v "$PWD/infra:/mnt:ro" koalaman/shellcheck:v0.10.0 -s sh /mnt/telegram-tunnel/entrypoint.sh /mnt/telegram-test/test.sh
+      - name: The production stack accepts the tunnel to the proxy to Telegram
+        env:
+          TG_TUNNEL_HOST: proxy.example.com
+          TG_TUNNEL_HOST_KEY: ssh-ed25519 AAAA
+        run: docker compose --env-file .env.e2e -f docker-compose.prod.yml -f docker-compose.telegram-tunnel.yml -f docker-compose.monitoring.yml config --quiet
 
   # The certificates, end to end: issued by a test authority that asks the gateway for
   # the challenge as the real one does, taken up and renewed without a restart.
@@ -285,7 +290,8 @@ jobs:
 
   # Telegram through a proxy, end to end: from a server with no way out, the backend's
   # messages and the alerts reach Telegram through it, and the alerts come by mail too.
-  # The proxy itself is the repository telegram-proxy, tested there.
+  # Then over SSH, through the tunnel (infra/telegram-tunnel/) to telegram-api-proxy
+  # itself; what the proxy refuses is tested in its own repository.
   telegram-proxy:
     needs: changes
     if: needs.changes.outputs.telegram-proxy == 'true' && (github.event_name != 'workflow_dispatch' || inputs.telegram-proxy)

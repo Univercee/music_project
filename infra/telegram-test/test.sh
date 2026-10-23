@@ -2,13 +2,17 @@
 # Telegram through a proxy, end to end, in a stack of its own
 # (docker-compose.telegram-test.yml): from a server with no way out, the backend's
 # messages and Alertmanager's alerts reach Telegram's API through the proxy that
-# TG_PROXY_URL names, with its password, and the alerts come by mail as well.
+# TG_PROXY_URL names, with its password, and the alerts come by mail as well. Then over
+# SSH: the tunnel (infra/telegram-tunnel/) to the proxy itself
+# (telegram-api-proxy, PROXY_AUTH=key) comes up, takes no other server for it, and the
+# backend reaches Telegram through it.
 #
 #   sh infra/telegram-test/test.sh        from the root of the repository
 #
-# The proxy here stands for any (infra/telegram-test/proxy.py); the one a server uses is
-# the repository telegram-proxy, with tests of its own. Needs Docker, and the internet to
-# build the image. Leaves nothing behind.
+# With a password, the proxy here stands for any (infra/telegram-test/proxy.py); over
+# SSH, it is telegram-api-proxy itself, built from GitHub. What the proxy refuses is
+# tested in its own repository. Needs Docker, and the internet to build the images.
+# Leaves nothing behind.
 set -eu
 cd "$(dirname "$0")/../.."
 # Git Bash on Windows would rewrite the paths in the commands below.
@@ -52,9 +56,11 @@ until_is() {
     echo "ok    $1"
 }
 
-trap 'compose down --volumes --remove-orphans > /dev/null 2>&1' EXIT
+TEMP_LOG="$(mktemp)"
+trap 'compose --profile tunnel --profile keygen down --volumes --remove-orphans > /dev/null 2>&1; rm -f "$TEMP_LOG"' EXIT
 compose down --volumes --remove-orphans > /dev/null 2>&1 || true
-compose build --quiet
+compose --profile tunnel build --quiet
+compose run --rm --no-deps keygen > /dev/null 2>&1
 compose up -d --wait --quiet-pull > /dev/null 2>&1 || {
     compose ps --all
     compose logs --no-color --tail 30
@@ -85,5 +91,30 @@ check "  in the chat the alerts go to, as HTML" \
 check "  through the proxy too" \
     "$([ "$(tunnels | grep -c '^api.telegram.org:443$')" -ge 3 ] && echo yes || echo no)" "yes"
 until_is "and it comes by mail" "client mails | grep -c '^team@easymusic.test \[EasyMusic\] CRITICAL: Alerts get out$'" "1"
+
+# --- over SSH, through the tunnel
+# The proxy's own key, as the docs have one take it.
+host_key="$(compose exec -T client ssh-keyscan -T 10 -p 8888 keyproxy 2> /dev/null | grep ssh-ed25519)"
+check "the proxy's key can be read, to be pinned" "$(echo "$host_key" | cut -d' ' -f2)" "ssh-ed25519"
+# Another key in its place: the tunnel does not take that server for the proxy.
+TEST_TUNNEL_HOST_KEY="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" \
+    compose --profile tunnel run --rm --no-deps telegram-tunnel > "$TEMP_LOG" 2>&1 || true
+check "with another key pinned, no tunnel: the server is not the proxy" \
+    "$(grep -c 'Host key verification failed' "$TEMP_LOG")" "1"
+check "without one, it does not start, and says what to set" \
+    "$(TEST_TUNNEL_HOST_KEY='' compose --profile tunnel run --rm --no-deps telegram-tunnel 2>&1 | grep -c 'TG_TUNNEL_HOST_KEY is not')" "1"
+TEST_TUNNEL_HOST_KEY="$host_key" compose --profile tunnel up -d --wait telegram-tunnel > /dev/null 2>&1 || {
+    compose --profile tunnel logs --no-color --tail 30 telegram-tunnel keyproxy
+    exit 1
+}
+check "with its key pinned, the tunnel comes up" \
+    "$(compose --profile tunnel exec -T telegram-tunnel /bin/sh /usr/local/lib/telegram-tunnel/entrypoint.sh check | cut -c 1-22)" \
+    "ok    telegram-tunnel:"
+check "the backend reaches the chat through it" \
+    "$(compose exec -T -e TG_PROXY_URL=http://telegram-tunnel:8888 client python3 /test/client.py notify verify)" "ok"
+# Dropped (the proxy restarts), the tunnel is made anew by itself.
+compose restart keyproxy > /dev/null 2>&1
+until_is "after the proxy restarted, the tunnel is back by itself" \
+    "compose exec -T -e TG_PROXY_URL=http://telegram-tunnel:8888 client python3 /test/client.py notify verify" "ok"
 
 echo "all checks of Telegram through a proxy passed"

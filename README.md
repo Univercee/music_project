@@ -205,7 +205,8 @@ infra/monitoring/  Prometheus, Loki, Alloy, Alertmanager, Grafana, GlitchTip (с
 infra/backup/      Резервные копии базы в S3: образ, скрипты и их тест (см. docs/operations.md)
 infra/mail/        Свой почтовый сервер (Postfix, DKIM), только отправка, и его тест (см. docs/operations.md)
 infra/secrets/     Смена паролей и ключей установки одной командой, и её тест (docs/operations.md, «Смена секретов»)
-infra/telegram-test/  Тест: Telegram и алерты через прокси, когда сервер заблокирован (сам прокси — репозиторий telegram-proxy; docs/operations.md)
+infra/telegram-tunnel/  Туннель SSH к прокси Telegram, поднимается со стеком (docker-compose.telegram-tunnel.yml; docs/operations.md, «Telegram через прокси»)
+infra/telegram-test/  Тест: Telegram и алерты через прокси и через туннель (сам прокси — github.com/Univercee/telegram-api-proxy)
 infra/deploy/      Деплой: сборка в CI, передача по SSH, проверка после деплоя (docs/deployment.md)
 docs/        Руководства: архитектура, контент, роли и права, редактор заданий, справка, эксплуатация, мониторинг
 ```

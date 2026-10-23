@@ -55,8 +55,8 @@ class Settings(BaseSettings):
     telegram_bot_token: str = ""
     telegram_chat_id: str = ""
     # Where Telegram cannot be reached from the server: an HTTP proxy that can,
-    # http://user:password@host:port (the repository telegram-proxy). Empty: straight
-    # to Telegram.
+    # http://user:password@host:port, or the tunnel to it (telegram-api-proxy;
+    # docker-compose.telegram-tunnel.yml). Empty: straight to Telegram.
     telegram_proxy_url: str = ""
 
     root_email: str = ""

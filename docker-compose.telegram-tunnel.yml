@@ -1,0 +1,40 @@
+# The tunnel to the proxy to Telegram, for a server whose provider blocks Telegram
+# (docs/operations.md, "Telegram через прокси"): started with the stack, and started
+# again whenever it drops.
+#
+#   COMPOSE_FILE=...:docker-compose.telegram-tunnel.yml
+#   TG_PROXY_URL=http://telegram-tunnel:8888
+#
+# The proxy is https://github.com/Univercee/telegram-api-proxy on another server, with
+# PROXY_AUTH=key: the way to it is SSH, encrypted, and only this server's key gets in.
+
+services:
+  telegram-tunnel:
+    build: ./infra/telegram-tunnel
+    environment:
+      TUNNEL_HOST: ${TG_TUNNEL_HOST:?set TG_TUNNEL_HOST to the address of the proxy's server}
+      TUNNEL_PORT: ${TG_TUNNEL_PORT:-8888}
+      TUNNEL_HOST_KEY: ${TG_TUNNEL_HOST_KEY:?set TG_TUNNEL_HOST_KEY to what ssh-keyscan prints for the proxy}
+    volumes:
+      # The private key, on the server, outside the working copy.
+      - type: bind
+        source: ${TG_TUNNEL_KEY:-~/.ssh/telegram-proxy}
+        target: /run/telegram-tunnel/key
+        read_only: true
+        bind:
+          create_host_path: false
+    # Nothing is published: the backend and Alertmanager reach it by its name.
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    # Root only to read the mounted key whoever owns it; nothing else.
+    cap_drop: [ALL]
+    cap_add: [DAC_OVERRIDE]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 32m
+    cpus: 0.10
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

@@ -161,6 +161,7 @@ check() {
     ask mail /bin/sh /usr/local/lib/mail/entrypoint.sh check
     ask certs /bin/sh /usr/local/lib/tls/entrypoint.sh check
     ask backup /bin/sh /usr/local/lib/backup/entrypoint.sh check
+    ask telegram-tunnel /bin/sh /usr/local/lib/telegram-tunnel/entrypoint.sh check
     # The tools of monitoring may have just started again: Loki, for one, says it is not
     # ready for some fifteen seconds after its start. Each is given a minute.
     # shellcheck disable=SC2016 # run by the container's shell, with its arguments

@@ -2,7 +2,9 @@
 # the server where Telegram is blocked (the network `inside`, which has no way out), with
 # the backend's notifier and Alertmanager on it; a proxy, on that network and the
 # `outside` one; Telegram's API outside, as api.telegram.org with a certificate of a test
-# authority; and Mailpit, for the alerts by mail. Nothing leaves the machine.
+# authority; and Mailpit, for the alerts by mail. Then the same over SSH: the proxy
+# itself (telegram-api-proxy, with PROXY_AUTH=key) and the tunnel to it
+# (docker-compose.telegram-tunnel.yml). Nothing leaves the machine.
 
 name: easymusic-telegram-test
 
@@ -18,7 +20,7 @@ x-blocked-server: &blocked-server
   SSL_CERT_FILE: /tls/ca.pem
 
 services:
-  # Stands for the proxy a server uses (the repository telegram-proxy).
+  # Stands for any proxy that asks a password (the one a server uses: telegram-api-proxy).
   proxy:
     <<: *tools
     command: ["python3", "/test/proxy.py"]
@@ -77,6 +79,52 @@ services:
         condition: service_healthy
     networks: [inside]
 
+  # The pair of keys of the blocked server: made first (test.sh), the proxy has the
+  # public half, the tunnel the private one.
+  keygen:
+    <<: *tools
+    profiles: [keygen]
+    entrypoint:
+      - sh
+      - -c
+      - ssh-keygen -q -t ed25519 -N '' -f /keys/key && cp /keys/key.pub /keys/authorized_keys && chmod 644 /keys/authorized_keys
+    volumes:
+      - keys:/keys
+
+  # The proxy a server uses, at the commit the tunnel is made for.
+  keyproxy:
+    build: https://github.com/Univercee/telegram-api-proxy.git#9f5043ffd0e130d6cea1566845d4920a6388d7e6
+    environment:
+      PROXY_AUTH: key
+    volumes:
+      - keys:/etc/telegram-proxy:ro
+      # Its own key, kept across a restart as on a server: the tunnel has it pinned.
+      - hostkeys:/hostkeys
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    networks:
+      inside:
+      outside:
+
+  # As docker-compose.telegram-tunnel.yml has it; its host key is the proxy's, which
+  # test.sh asks the proxy for once it is up.
+  telegram-tunnel:
+    build: ./infra/telegram-tunnel
+    profiles: [tunnel]
+    environment:
+      TUNNEL_HOST: keyproxy
+      TUNNEL_PORT: "8888"
+      TUNNEL_HOST_KEY: ${TEST_TUNNEL_HOST_KEY:-}
+    volumes:
+      - keys:/run/telegram-tunnel:ro
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    cap_add: [DAC_OVERRIDE]
+    restart: unless-stopped
+    networks: [inside]
+
 networks:
   inside:
     # No way out: only the proxy, which is on both, reaches Telegram.
@@ -85,3 +133,5 @@ networks:
 
 volumes:
   tls:
+  keys:
+  hostkeys:
