@@ -48,8 +48,15 @@ services:
       BACKUP_RETENTION_DAYS: "30"
       # A key made by the test itself (infra/backup/test.sh).
       BACKUP_AGE_RECIPIENT: ${BACKUP_AGE_RECIPIENT:-}
+      # A directory copied with the database, as the mailboxes are.
+      BACKUP_FILES: /files/mailboxes
+    volumes:
+      - mailboxes:/files/mailboxes:ro
     depends_on:
       db:
         condition: service_healthy
       storage:
         condition: service_started
+
+volumes:
+  mailboxes:

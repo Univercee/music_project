@@ -3,9 +3,11 @@
 {{ if eq .Status "firing" }}🔴{{ else }}🟢{{ end }} <b>{{ if eq .Status "firing" }}{{ .CommonLabels.severity | toUpper }}{{ else }}RESOLVED{{ end }}: {{ .CommonAnnotations.summary }}</b>
 {{ range .Alerts }}
 {{ .Annotations.description }}
-{{- if .Labels.instance }}
+{{- if .Labels.job }}
+<i>{{ .Labels.job }}{{ if .Labels.instance }} · {{ .Labels.instance }}{{ end }}</i>
+{{- else if .Labels.instance }}
 <i>{{ .Labels.instance }}</i>{{ end }}
 {{- if .Annotations.runbook }}
-What to do: docs/monitoring.md#{{ .Annotations.runbook }}{{ end }}
+What to do: {{ template "docs.link" . }}{{ end }}
 {{ end -}}
 {{- end }}

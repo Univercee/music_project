@@ -87,6 +87,29 @@ EOF
     fi
 }
 
+# What an alert says to do is a section of docs/monitoring.md: a link to it on the
+# installation's own documentation (dev.<domain>/docs/, docker-compose.hosts.yml), or
+# ALERTS_DOCS_URL, the page of monitoring.md elsewhere; without either, its name.
+docs_link() {
+    page="${ALERTS_DOCS_URL:-}"
+    if [ -z "$page" ] && [ -n "$(dev_url docs)" ]; then
+        page="$(dev_url docs)monitoring/"
+    fi
+    case "$page" in
+        *'"'* | *'<'* | *'>'* | *'{'* | *'}'*)
+            echo "ALERTS_DOCS_URL is not an address: the alerts name the section without a link" >&2
+            page=""
+            ;;
+    esac
+    mkdir -p /tmp/alertmanager-templates
+    if [ -n "$page" ]; then
+        echo "{{ define \"docs.link\" }}<a href=\"$page#{{ .Annotations.runbook }}\">docs/monitoring.md#{{ .Annotations.runbook }}</a>{{ end }}"
+    else
+        echo '{{ define "docs.link" }}docs/monitoring.md#{{ .Annotations.runbook }}{{ end }}'
+    fi > /tmp/alertmanager-templates/docs.tmpl
+}
+docs_link
+
 told=""
 {
     cat /etc/alertmanager/routes.yml

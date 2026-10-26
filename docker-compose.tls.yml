@@ -23,6 +23,9 @@ services:
       TLS_EMAIL: ${TLS_EMAIL:?set TLS_EMAIL to an address the certificate authority can write to}
       # The names of the certificate, if not those of APP_BASE_DOMAIN: "a.example.com b.example.com".
       TLS_DOMAINS: ${TLS_DOMAINS:-}
+      # Names the certificate has besides those: mail.example.com, for the mail server that
+      # receives (docker-compose.mail-inbox.yml). They must point at this machine too.
+      TLS_EXTRA_NAMES: ${TLS_EXTRA_NAMES:-}
       BASE_DOMAIN: ${APP_BASE_DOMAIN:-}
       # Another ACME authority than Let's Encrypt's own; its staging one for a rehearsal:
       # https://acme-staging-v02.api.letsencrypt.org/directory

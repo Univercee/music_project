@@ -25,6 +25,31 @@ services:
       inside:
       outside:
 
+  # The same container receiving (docker-compose.mail-inbox.yml): the outsider stands
+  # for the internet, which sends to its mailboxes; the client for a mail client.
+  inbox:
+    build:
+      context: ./infra
+      dockerfile: mail/Dockerfile
+    environment:
+      BASE_DOMAIN: easymusic.test
+      MAIL_MAILBOXES: official
+      MAIL_ALIASES: postmaster:official,abuse:official
+      # A new certificate of the installation is looked for every 2 s, not every minute.
+      MAIL_TLS_CHECK_SECONDS: "2"
+      MAIL_RELAYHOST: "[mailpit]:1025"
+      MAIL_NETWORKS: 172.31.250.0/24
+      MAIL_PUBLIC_IP: 203.0.113.10
+      MAIL_METRICS_SECONDS: "2"
+    volumes:
+      - inbox-dkim:/var/lib/dkim
+      - inbox-queue:/var/spool/postfix
+      - inbox-boxes:/var/mail
+      - inbox-users:/var/lib/mail-users
+    networks:
+      inside:
+      outside:
+
   mailpit:
     image: axllent/mailpit:v1.27
     networks: [inside]
@@ -56,3 +81,7 @@ networks:
 volumes:
   mail-dkim:
   mail-queue:
+  inbox-dkim:
+  inbox-queue:
+  inbox-boxes:
+  inbox-users:

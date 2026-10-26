@@ -27,6 +27,9 @@ EasyMusic — платформа для занятий сольфеджио: Fas
     (`backend/tests/test_release.py` сверяет всё это с CHANGELOG);
   - аннотированный тег `vX.Y.Z`. Отправлять (`git push`) — только по просьбе.
 
+  Всё это по шагам — скилл `easymusic-release` (`.claude/skills/easymusic-release/`): номер,
+  CHANGELOG и версии в файлах меняет его скрипт `scripts/bump.py`.
+
 ## Прежде чем сказать «готово»
 
 Бэкенд (`backend/`): `ruff check .`, `ruff format --check .`, `mypy app scripts`,

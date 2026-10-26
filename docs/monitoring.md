@@ -33,6 +33,7 @@ docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up -d
 | `TG_BOT_TOKEN`, `TG_BOT_ADMIN_ID` | бот и чат для алертов и для копий обратной связи ([operations.md](operations.md), «Обратная связь») | не заданы: алерты в Telegram не уходят, обратная связь только сохраняется |
 | `TG_PROXY_URL` | HTTP-прокси, через который бэкенд и Alertmanager ходят в Telegram, если с сервера он недоступен ([operations.md](operations.md), «Telegram через прокси») | пусто: напрямую |
 | `ALERTS_EMAIL` | адреса (через запятую), куда алерты приходят ещё и письмом — независимо от Telegram | пусто: письмом не приходят |
+| `ALERTS_DOCS_URL` | куда ведёт «What to do» в алерте: страница `monitoring.md` | с поддоменами — `dev.<домен>/docs/monitoring/` (сайт документации установки); без них — название раздела без ссылки |
 | `ALERTS_SMARTHOST`, `ALERTS_SMTP_USERNAME`, `ALERTS_SMTP_PASSWORD`, `ALERTS_MAIL_FROM` | через какой сервер и от кого идут письма с алертами («Почта» ниже) | свой почтовый сервер установки `mail:25`, от `noreply@APP_BASE_DOMAIN` (или `MAIL_FROM`) |
 | `APP_ERROR_REPORTING_DSN` | куда бэкенд шлёт свои сбои; деплой вписывает сам | пусто: никуда |
 | `APP_FRONTEND_ERROR_REPORTING_DSN` | куда страница шлёт ошибки браузера; деплой вписывает сам, страница получает его при старте контейнера (`/runtime-config.js`), без пересборки | пусто: никуда |
@@ -295,9 +296,20 @@ GlitchTip получает то, чего код не ожидал: необра
 потеряется больше, чем должно. `logs backup` покажет причину: недоступно хранилище, отозван
 ключ, кончилось место в бакете, база не отвечает. Сервис сам повторяет попытку каждые
 `BACKUP_RETRY_MINUTES`; проверить вручную — `run --rm backup once`. `BackupTooOld` срабатывает
-и тогда, когда контейнер `backup` остановлен: его последние показания помнятся неделю. Если
+и тогда, когда контейнер `backup` остановлен: его последние показания помнятся неделю. Счёт
+идёт по базе, а не по контейнеру: после деплоя у нового контейнера другой адрес, и
+показания прежнего, застывшие на его последней копии, тревоги не поднимают. Если
 копии отключены намеренно, заглушите алерт в Alertmanager. Порядок восстановления —
 [operations.md](operations.md#резервные-копии).
+
+Что с копиями на самом деле (на сервере, в каталоге установки):
+
+```bash
+docker compose ps -a backup                      # один контейнер, Up
+docker compose logs --tail 50 backup             # copied easymusic to s3://… — или причина
+docker compose exec backup /bin/sh /usr/local/lib/backup/entrypoint.sh check
+docker compose run --rm backup list | tail -n 3  # три последние копии в бакете
+```
 
 <a id="certificate-failing"></a>
 **Сертификат не выпущен или не продлевается** (`CertificateNotIssued`,

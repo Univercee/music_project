@@ -84,7 +84,8 @@ check "the authority was asked only once the gateway answered, and gave it the f
 
 # --- one certificate, for every name of the installation
 names="$(served easymusic.test text | grep -o 'DNS:[a-z.]*' | sed 's/DNS://' | sort | tr '\n' ' ')"
-check "it names the domain and its hosts" "$names" "admin.easymusic.test app.easymusic.test dev.easymusic.test easymusic.test "
+check "it names the domain, its hosts, and the names asked for besides (the mail server)" "$names" \
+    "admin.easymusic.test app.easymusic.test dev.easymusic.test easymusic.test mail.easymusic.test "
 check "each host is served the same one" "$(served app.easymusic.test serial)" "$(serial)"
 
 # --- what TLS stands in front of is told the truth about the request

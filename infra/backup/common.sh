@@ -13,6 +13,9 @@ BACKUP_RETRY_MINUTES="${BACKUP_RETRY_MINUTES:-15}"
 # More databases to copy, as libpq addresses separated by spaces, for example
 # postgresql://glitchtip:secret@glitchtip-db:5432/glitchtip
 BACKUP_EXTRA_DATABASES="${BACKUP_EXTRA_DATABASES:-}"
+# Directories to copy as well, separated by spaces: each one as a tar archive named
+# after it, under <prefix>/files/<name>/. An empty one is not copied (yet).
+BACKUP_FILES="${BACKUP_FILES:-}"
 # Who can read the copies: public keys of age (age1...), separated by spaces. Each copy
 # is encrypted for them before it is uploaded, and the private key is not on the server:
 # whoever gets the keys of the bucket gets nothing they can read. Without one, copies
@@ -75,12 +78,12 @@ database_of() {
     echo "${name%%\?*}"
 }
 
-# Keys of the copies of one database, oldest first. The time is in the name, so the
-# order of the names is the order in time. An encrypted copy ends in .dump.age.
+# Keys of the copies of one database (or of files/<name>), oldest first. The time is in
+# the name, so the order of the names is the order in time. An encrypted copy ends in .age.
 keys_of() {
     s3 s3api list-objects-v2 --bucket "$S3_BUCKET" --prefix "$BACKUP_PREFIX/$1/" \
         --query 'Contents[].Key' --output text \
-        | tr '\t' '\n' | grep -E '\.dump(\.age)?$' | sort || true
+        | tr '\t' '\n' | grep -E '\.(dump|tar\.gz)(\.age)?$' | sort || true
 }
 
 # Refuse to make a copy anybody with the keys of the bucket could read, unless asked to.
@@ -93,7 +96,7 @@ require_encryption() {
 
 # 20261012T031500Z in a key -> seconds since 1970. Prints nothing for other names.
 epoch_of() {
-    stamp="$(echo "$1" | sed -n 's/.*-\([0-9]\{8\}T[0-9]\{6\}Z\)\.dump\(\.age\)\{0,1\}$/\1/p')"
+    stamp="$(echo "$1" | sed -En 's/.*-([0-9]{8}T[0-9]{6}Z)\.(dump|tar\.gz)(\.age)?$/\1/p')"
     [ -n "$stamp" ] || return 0
     date -u -D '%Y%m%dT%H%M%SZ' -d "$stamp" +%s
 }

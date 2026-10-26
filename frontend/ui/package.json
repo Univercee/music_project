@@ -1,7 +1,7 @@
 {
   "name": "@easymusic/ui",
   "private": true,
-  "version": "0.23.0",
+  "version": "0.24.0",
   "description": "Harmonic Solfeggio UI kit: tokens, components and a page that shows them all.",
   "type": "module",
   "engines": {

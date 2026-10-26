@@ -6,6 +6,7 @@
 #   list [database]     the copies in the bucket
 #   check               whether the bucket answers and the newest copy is recent (after a deployment)
 #   restore ...         see restore.sh
+#   list-files NAME, restore-files NAME ...   the same for a directory of BACKUP_FILES
 set -eu
 . /usr/local/lib/backup/common.sh
 
@@ -14,7 +15,7 @@ case "$command" in
     once)
         exec /bin/sh "$LIB/backup.sh"
         ;;
-    list | restore)
+    list | restore | list-files | restore-files)
         exec /bin/sh "$LIB/restore.sh" "$@"
         ;;
     check)
@@ -40,7 +41,7 @@ case "$command" in
         ;;
     schedule) ;;
     *)
-        die "unknown command '$command': schedule, once, list, restore or check"
+        die "unknown command '$command': schedule, once, list, restore, list-files, restore-files or check"
         ;;
 esac
 

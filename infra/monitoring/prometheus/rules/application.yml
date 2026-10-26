@@ -147,11 +147,13 @@ groups:
     rules:
       # Over seven days, not "now": a backup container that has stopped reports nothing,
       # and its last report must go on counting against it. An installation that never
-      # had backups has no series at all, and no alert.
+      # had backups has no series at all, and no alert. The newest copy of a database is
+      # whichever container made it: one made anew (each deployment) has another address,
+      # and the series of the one before stops where it was, not counting against anybody.
       - alert: BackupTooOld
         expr: >
-          time() - max_over_time(easymusic_backup_last_success_timestamp_seconds[7d])
-          > 2 * max_over_time(easymusic_backup_interval_seconds[7d])
+          time() - max by (database) (max_over_time(easymusic_backup_last_success_timestamp_seconds[7d]))
+          > 2 * max by (database) (max_over_time(easymusic_backup_interval_seconds[7d]))
         for: 15m
         labels:
           severity: critical
@@ -174,11 +176,12 @@ groups:
     rules:
       # Renewal starts a month before the end and is tried twice a day: with two weeks
       # left it has failed some thirty times. Over seven days, like the backups: a
-      # container that stopped reporting must not take its last report with it.
+      # container that stopped reporting must not take its last report with it; and, like
+      # them, the newest certificate counts, whichever container got it.
       - alert: CertificateExpiresSoon
         expr: >
-          min_over_time(easymusic_tls_certificate_expiry_timestamp_seconds[7d]) - time() < 14 * 86400
-          and max_over_time(easymusic_tls_certificate_placeholder[7d]) == 0
+          max(min_over_time(easymusic_tls_certificate_expiry_timestamp_seconds[7d])) - time() < 14 * 86400
+          and on () max(max_over_time(easymusic_tls_certificate_placeholder[7d])) == 0
         for: 1h
         labels:
           severity: critical

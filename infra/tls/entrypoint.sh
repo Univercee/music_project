@@ -34,12 +34,14 @@ die() {
     exit 1
 }
 
-# The names: given, or those of an installation on hosts of its own.
+# The names: given, or those of an installation on hosts of its own; and those of
+# TLS_EXTRA_NAMES besides, the mail server's say (docker-compose.mail-inbox.yml).
 names() {
     given="$(echo "${TLS_DOMAINS:-}" | tr ',' ' ')"
     if [ -z "$(echo "$given" | tr -d ' ')" ] && [ -n "${BASE_DOMAIN:-}" ]; then
         given="$BASE_DOMAIN app.$BASE_DOMAIN admin.$BASE_DOMAIN dev.$BASE_DOMAIN"
     fi
+    given="$given $(echo "${TLS_EXTRA_NAMES:-}" | tr ',' ' ')"
     echo "$given" | tr -s ' ' '\n' | sed '/^$/d'
 }
 

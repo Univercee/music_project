@@ -25,3 +25,5 @@ inhibit_rules:
 
 templates:
   - /etc/alertmanager/*.tmpl
+  # Written by start.sh: where the documentation of this installation is (docs.link).
+  - /tmp/alertmanager-templates/*.tmpl

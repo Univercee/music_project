@@ -9,9 +9,13 @@ RUN apk add --no-cache aws-cli python3 age
 COPY common.sh backup.sh restore.sh entrypoint.sh metrics.py /usr/local/lib/backup/
 RUN chmod 0755 /usr/local/lib/backup/*.sh \
     && mkdir -p /var/lib/backup \
-    && chown postgres:postgres /var/lib/backup
+    && chown postgres:postgres /var/lib/backup \
+    # The group of the mailboxes (infra/mail/): their files are its to read, not to change.
+    && addgroup -g 5000 mailbox \
+    && addgroup postgres mailbox
 
-# Nothing here needs root: it reads a database over the network and writes to a bucket.
+# Nothing here needs root: it reads a database over the network, and the mailboxes as
+# one of their group, and writes to a bucket.
 USER postgres
 WORKDIR /var/lib/backup
 EXPOSE 9000

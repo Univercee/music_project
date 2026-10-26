@@ -89,8 +89,8 @@ jobs:
           touched() { echo "$files" | grep -Eq "^(\(everything\)|\.github/|docker-compose\.prod\.yml|$1)"; }
           {
             echo "tls=$(touched 'infra/tls/|infra/gateway/|docker-compose\.(tls|tls-test|hosts)\.yml' && echo true || echo false)"
-            echo "backup=$(touched 'infra/backup/|docker-compose\.backup\.yml' && echo true || echo false)"
-            echo "mail=$(touched 'infra/mail/|docker-compose\.mail(-test)?\.yml' && echo true || echo false)"
+            echo "backup=$(touched 'infra/backup/|docker-compose\.backup(-test)?\.yml' && echo true || echo false)"
+            echo "mail=$(touched 'infra/mail/|docker-compose\.mail(-test|-inbox)?\.yml' && echo true || echo false)"
             echo "secrets=$(touched 'infra/secrets/|docker-compose\.secrets-test\.yml' && echo true || echo false)"
             echo "telegram-proxy=$(touched 'infra/telegram-(test|tunnel)/|infra/monitoring/alertmanager/|backend/app/core/notify\.py|docker-compose\.(monitoring|telegram-test|telegram-tunnel)\.yml' && echo true || echo false)"
           } >> "$GITHUB_OUTPUT"
@@ -144,6 +144,8 @@ jobs:
         run: |
           PGPASSWORD=easymusic psql -h localhost -U easymusic -d easymusic -c 'CREATE DATABASE easymusic_test'
           uv run pytest
+      - name: The release script (skill easymusic-release)
+        run: uv run pytest ../.claude/skills/easymusic-release/scripts -q
 
   frontend:
     if: (github.event_name != 'workflow_dispatch' || inputs.frontend)
@@ -235,6 +237,12 @@ jobs:
           # With the overlay, .env need not name an SMTP server at all.
           grep -v '^APP_SMTP_' .env.e2e-hosts > "$RUNNER_TEMP/no-smtp.env"
           docker compose --env-file "$RUNNER_TEMP/no-smtp.env" -f docker-compose.prod.yml -f docker-compose.hosts.yml -f docker-compose.mail.yml -f docker-compose.monitoring.yml config --quiet
+      - name: The production stack accepts mail received too, with TLS and the backup
+        env:
+          TLS_EMAIL: ci@example.com
+        run: |
+          grep -v '^APP_SMTP_' .env.e2e-hosts > "$RUNNER_TEMP/no-smtp.env"
+          docker compose --env-file "$RUNNER_TEMP/no-smtp.env" -f docker-compose.prod.yml -f docker-compose.hosts.yml -f docker-compose.tls.yml -f docker-compose.mail.yml -f docker-compose.mail-inbox.yml -f docker-compose.backup.yml -f docker-compose.monitoring.yml config --quiet
       - name: Scripts of the deployment
         run: docker run --rm -v "$PWD/infra/deploy:/mnt:ro" koalaman/shellcheck:v0.10.0 -s sh /mnt/ship.sh /mnt/release.sh /mnt/rename-env.sh /mnt/test.sh /mnt/test-ssh.sh
       - name: Where the tools of monitoring say they are

@@ -74,6 +74,16 @@ check "only what is no secret leaves the server" \
     "$(on_server settings | cut -d= -f1 | tr '\n' ' ')" \
     "COMPOSE_FILE COMPOSE_PROJECT_NAME APP_NAME APP_PUBLIC_URL "
 
+# A file the server's settings name that the commit has not: said as that, before
+# anything is built.
+cp "$server/.env" "$work/kept.env"
+sed -i 's/^COMPOSE_FILE=.*/&:docker-compose.not-in-this-commit.yml/' "$server/.env"
+said="$(DEPLOY_SSH="sh $PWD/infra/deploy/test-ssh.sh" DEPLOY_TARGET=server DEPLOY_PATH="$server" \
+    sh infra/deploy/ship.sh 2>&1 || true)"
+check "a file of COMPOSE_FILE that the commit has not stops the deployment, said as that" \
+    "$(echo "$said" | grep -c "COMPOSE_FILE names docker-compose.not-in-this-commit.yml, which")" "1"
+cp "$work/kept.env" "$server/.env"
+
 # --- a deployment
 # Kept, to be read below; shown either way. A failed deployment fails the test.
 if ! DEPLOY_SSH="sh $PWD/infra/deploy/test-ssh.sh" DEPLOY_TARGET=server DEPLOY_PATH="$server" \

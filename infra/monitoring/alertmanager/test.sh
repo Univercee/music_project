@@ -13,7 +13,7 @@ cd "$(dirname "$0")/../../.."
 export MSYS_NO_PATHCONV=1
 # The directory as Docker takes it on any machine (Git Bash's own path would not do).
 monitoring="$(cd infra/monitoring && (pwd -W 2> /dev/null || pwd))"
-names="TG_BOT_TOKEN TG_BOT_ADMIN_ID TG_PROXY_URL ALERTS_EMAIL ALERTS_SMARTHOST ALERTS_MAIL_FROM ALERTS_SMTP_USERNAME ALERTS_SMTP_PASSWORD APP_NAME APP_BASE_DOMAIN"
+names="TG_BOT_TOKEN TG_BOT_ADMIN_ID TG_PROXY_URL ALERTS_EMAIL ALERTS_SMARTHOST ALERTS_MAIL_FROM ALERTS_SMTP_USERNAME ALERTS_SMTP_PASSWORD APP_NAME APP_BASE_DOMAIN APP_PUBLIC_URL ALERTS_DOCS_URL"
 
 check() {
     if [ "$2" = "$3" ]; then
@@ -23,7 +23,8 @@ check() {
         exit 1
     fi
 }
-# start.sh check with these settings (NAME=VALUE...) and nothing else: what it says,
+# start.sh check with these settings (NAME=VALUE...) and nothing else: what it says
+# (its errors too, in the same stream: Docker would not keep the order of two),
 # then "---" and the configuration it wrote. Fails as start.sh does.
 run() {
     (
@@ -35,7 +36,8 @@ run() {
             -v "$monitoring/alertmanager:/etc/alertmanager:ro" \
             -v "$monitoring/public-url.sh:/etc/monitoring/public-url.sh:ro" \
             --entrypoint /bin/sh prom/alertmanager:v0.28.1 \
-            -c '/bin/sh /etc/alertmanager/start.sh check; status=$?; echo ---; cat /tmp/alertmanager.yml; exit $status' 2>&1
+            -c '/bin/sh /etc/alertmanager/start.sh check 2>&1; status=$?; echo ---; cat /tmp/alertmanager.yml
+                cat /tmp/alertmanager-templates/docs.tmpl 2> /dev/null; exit $status' 2>&1
     )
 }
 # Alertmanager set up with these settings, which amtool must have taken: what start.sh
@@ -110,6 +112,14 @@ config TG_BOT_TOKEN=123:token TG_BOT_ADMIN_ID=1 ALERTS_EMAIL=team@example.com AP
 check "with both, alerts go to the chat and by mail" \
     "$(has "$written" "telegram_configs:")$(has "$written" "email_configs:")" "11"
 check "  and it says so" "$(has "$said" "Telegram chat 1, and mail to team@example.com")" "1"
+
+# --- what to do, linked
+config TG_BOT_TOKEN=123:token TG_BOT_ADMIN_ID=1 APP_BASE_DOMAIN=example.com APP_PUBLIC_URL=https://example.com
+check "with hosts, what to do is a link to the installation's own documentation"     "$(has "$written" '<a href="https://dev.example.com/docs/monitoring/#{{ .Annotations.runbook }}">')" "1"
+config TG_BOT_TOKEN=123:token TG_BOT_ADMIN_ID=1 ALERTS_DOCS_URL=https://docs.example.org/monitoring/
+check "  or to the documentation named"     "$(has "$written" '<a href="https://docs.example.org/monitoring/#{{ .Annotations.runbook }}">')" "1"
+config TG_BOT_TOKEN=123:token TG_BOT_ADMIN_ID=1
+check "  and without either, the section is named"     "$(has "$written" '"docs.link" }}docs/monitoring.md#{{ .Annotations.runbook }}')$(has "$written" '<a ')" "10"
 
 # --- what cannot work
 refused "a chat that is not a number stops it" "numeric id" "" \

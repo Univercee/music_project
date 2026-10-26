@@ -42,6 +42,8 @@ services:
       TLS_EMAIL: certs@easymusic.test
       # No list of names: they follow from the domain, as with docker-compose.hosts.yml.
       BASE_DOMAIN: easymusic.test
+      # And the mail server's, as docker-compose.mail-inbox.yml asks for it.
+      TLS_EXTRA_NAMES: mail.easymusic.test
       ACME_SERVER: https://pebble:14000/dir
       ACME_INSECURE: "true"
       TLS_RETRY_SECONDS: "3"
@@ -68,7 +70,7 @@ services:
     networks:
       default:
         # The names of the installation: the authority finds the gateway by them.
-        aliases: [easymusic.test, app.easymusic.test, admin.easymusic.test, dev.easymusic.test]
+        aliases: [easymusic.test, app.easymusic.test, admin.easymusic.test, dev.easymusic.test, mail.easymusic.test]
 
 volumes:
   tls-live:

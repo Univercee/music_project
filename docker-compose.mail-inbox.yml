@@ -1,0 +1,38 @@
+# Mail received, besides sent (docs/operations.md, "Приём почты"): the `mail` service of
+# docker-compose.mail.yml becomes the domain's mail exchanger, for a few mailboxes read
+# over IMAP. After docker-compose.mail.yml and docker-compose.tls.yml:
+#
+#   COMPOSE_FILE=...:docker-compose.tls.yml:docker-compose.mail.yml:docker-compose.mail-inbox.yml
+#   TLS_EXTRA_NAMES=mail.example.com     the certificate names the mail server too
+#
+# Then a password for each mailbox, on the server (it is asked for, never written down):
+#   docker compose exec mail /bin/sh /usr/local/lib/mail/entrypoint.sh password official
+
+services:
+  mail:
+    environment:
+      # The mailboxes: names of addresses of APP_BASE_DOMAIN. Mail to any other address
+      # of the domain is refused while the sender is connected.
+      MAIL_MAILBOXES: ${MAIL_MAILBOXES:-official}
+      # Addresses that go to a mailbox: postmaster@ and abuse@ every domain must take.
+      MAIL_ALIASES: ${MAIL_ALIASES:-postmaster:official,abuse:official}
+    ports:
+      # IPv4 only: what comes over IPv6 Docker would hand on from its own gateway.
+      - "0.0.0.0:25:25"     # mail from the internet
+      - "0.0.0.0:587:587"   # mail clients sending, signed in, over TLS
+      - "0.0.0.0:993:993"   # mail clients reading, over TLS
+    volumes:
+      - mail-boxes:/var/mail
+      # The passwords, as hashes (entrypoint.sh password).
+      - mail-users:/var/lib/mail-users
+      # The installation's certificate, with mail.<domain> in it (TLS_EXTRA_NAMES).
+      - tls-live:/etc/tls/live:ro
+    # Rspamd and Dovecot besides Postfix: some 250 MB of the server's memory.
+    mem_limit: ${MAIL_MEMORY:-384m}
+    cpus: ${MAIL_CPUS:-0.30}
+
+# The mailboxes are copied with the database by docker-compose.backup.yml.
+volumes:
+  mail-boxes:
+  mail-users:
+  tls-live:

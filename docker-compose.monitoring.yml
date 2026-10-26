@@ -190,6 +190,9 @@ services:
       ALERTS_SMTP_USERNAME: ${ALERTS_SMTP_USERNAME:-}
       ALERTS_SMTP_PASSWORD: ${ALERTS_SMTP_PASSWORD:-}
       ALERTS_MAIL_FROM: ${ALERTS_MAIL_FROM:-${MAIL_FROM:-}}
+      # Where "what to do" in an alert links to: the page of docs/monitoring.md. Empty:
+      # dev.<domain>/docs/monitoring/ with hosts, the section's name without them.
+      ALERTS_DOCS_URL: ${ALERTS_DOCS_URL:-}
       APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://localhost:8080}
       APP_NAME: ${APP_NAME:-EasyMusic}
       # Set, it wins; empty: dev.<domain>/alertmanager/ with hosts, its own port without.

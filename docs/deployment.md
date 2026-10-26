@@ -158,7 +158,7 @@ docker compose ps        # всё running / healthy
 | Сервис | Что проверяется |
 |---|---|
 | backend (`python -m scripts.check`) | база доступна, миграции — этого релиза; SMTP принимает соединение, шифрование и вход; бот Telegram видит чат (`getChat`); сервер GlitchTip отвечает; `APP_ROOT_PASSWORD` после создания root убран (`warn`) |
-| mail | Postfix, OpenDKIM и ключ на месте; отложенные письма — `warn` с причиной |
+| mail | Postfix, OpenDKIM и ключ на месте; отложенные письма — `warn` с причиной. С приёмом почты — ещё строка `mail inbox`: Dovecot и Rspamd отвечают, у ящиков есть пароли, сертификат настоящий и называет `mail.<домен>` (иначе `warn`) |
 | certs | сертификат настоящий и действует ещё 14 дней; пока его выпускают — `warn` |
 | backup | бакет S3 отвечает с этими ключами; последняя копия не старше двух интервалов; копий ещё нет — `skip` |
 | prometheus, alertmanager, grafana, loki | готовы |

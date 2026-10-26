@@ -2,6 +2,7 @@
 # The backup, end to end, against a database and S3-compatible storage of its own
 # (docker-compose.backup-test.yml): a copy is made, is in the bucket, comes back
 # equal to what was copied; old copies are removed; failures are reported as such.
+# A directory (the mailboxes) is copied the same way, once there is something in it.
 #
 #   sh infra/backup/test.sh        from the root of the repository
 #
@@ -152,6 +153,39 @@ fi
 echo "ok    a database that cannot be read ends with an error"
 check "neither left anything in the bucket" "$(copies)" 3
 
+# ------------------------------------------------ a directory, as the mailboxes are
+# Written as the mail container writes them: its user, readable by its group only.
+mailbox() {
+    compose run --rm -T --no-deps --user root --entrypoint /bin/sh -v mailboxes:/seed backup -c "$1"
+}
+file_copies() {
+    backup backup list-files mailboxes | grep -cE '\.tar\.gz\.age$' || true
+}
+check "an empty directory is not copied" "$(file_copies)" 0
+mailbox 'mkdir -p /seed/easymusic.test/official/Maildir/new &&
+    echo "Hello from outside" > /seed/easymusic.test/official/Maildir/new/1.mail &&
+    chown -R 5000:5000 /seed && find /seed -type d -exec chmod 2750 {} + &&
+    find /seed -type f -exec chmod 0640 {} +'
+backup backup once > /dev/null
+check "a directory with mail in it is copied, encrypted" "$(file_copies)" 1
+check "  with the database, whose copies are as before" "$(copies)" 4
+if backup backup restore-files mailboxes latest < /dev/null > /dev/null 2>&1; then
+    echo "FAIL  an encrypted archive was given out without its key"
+    exit 1
+fi
+echo "ok    the archive is not given out without its key"
+backup backup restore-files mailboxes latest < "$identity" > "$work/mailboxes.tar.gz"
+check "with it, the archive comes back, and holds the mail" \
+    "$(tar -xzOf "$work/mailboxes.tar.gz" ./easymusic.test/official/Maildir/new/1.mail)" "Hello from outside"
+mailbox 'echo secret > /seed/unreadable && chown 5000:5000 /seed/unreadable && chmod 0600 /seed/unreadable'
+if backup backup once > /dev/null 2>&1; then
+    echo "FAIL  a directory that could not be read whole was reported as copied"
+    exit 1
+fi
+echo "ok    a directory that cannot be read whole ends with an error"
+check "and left no archive in the bucket" "$(file_copies)" 1
+mailbox 'rm /seed/unreadable'
+
 # --------------------------------------------------- the schedule and its metrics
 compose up -d backup
 metrics=""
@@ -178,6 +212,6 @@ else
     exit 1
 fi
 sleep 3
-check "it does not copy again while the newest copy is recent" "$(copies)" 3
+check "it does not copy again while the newest copy is recent" "$(copies)" 5
 
 echo "all backup checks passed"

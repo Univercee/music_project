@@ -203,7 +203,7 @@ frontend/ui/ UI kit: токены, компоненты, Storybook (пакет @
 infra/       Конфигурация gateway (nginx) для разработки и для production
 infra/monitoring/  Prometheus, Loki, Alloy, Alertmanager, Grafana, GlitchTip (см. docs/monitoring.md)
 infra/backup/      Резервные копии базы в S3: образ, скрипты и их тест (см. docs/operations.md)
-infra/mail/        Свой почтовый сервер (Postfix, DKIM), только отправка, и его тест (см. docs/operations.md)
+infra/mail/        Свой почтовый сервер (Postfix, DKIM); с docker-compose.mail-inbox.yml и приём в ящики (Dovecot, Rspamd); тест (см. docs/operations.md)
 infra/secrets/     Смена паролей и ключей установки одной командой, и её тест (docs/operations.md, «Смена секретов»)
 infra/telegram-tunnel/  Туннель SSH к прокси Telegram, поднимается со стеком (docker-compose.telegram-tunnel.yml; docs/operations.md, «Telegram через прокси»)
 infra/telegram-test/  Тест: Telegram и алерты через прокси и через туннель (сам прокси — github.com/Univercee/telegram-api-proxy)

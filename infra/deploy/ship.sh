@@ -53,6 +53,14 @@ COMPOSE_FILE="$(value COMPOSE_FILE)"
     echo "ship: ERROR the server's .env has no COMPOSE_FILE (docs/deployment.md)" >&2
     exit 1
 }
+# A file the server's settings name ahead of the release that brings it (or after the
+# one that took it away): said as that, not as a failure of the build.
+for file in $(echo "$COMPOSE_FILE" | tr ':' ' '); do
+    [ -f "$file" ] && continue
+    echo "ship: ERROR the server's COMPOSE_FILE names $file, which $(git rev-parse --short "$SHA") does not have:" \
+        "deploy a commit that has it, or take it out of COMPOSE_FILE in the server's .env" >&2
+    exit 1
+done
 # The name the files give the installation, unless its settings give another.
 COMPOSE_PROJECT_NAME="$(value COMPOSE_PROJECT_NAME)"
 COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-easymusic-prod}"

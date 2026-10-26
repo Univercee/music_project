@@ -373,6 +373,25 @@ tests:
               description: "The newest copy of easymusic is 2h 30m 0s old: two scheduled copies were missed."
               runbook: backup-failing
 
+  - name: a backup container made anew is no alert, though the one before stopped reporting
+    interval: 1m
+    input_series:
+      # The container of the deployment before (one address) copied at the start, then
+      # was replaced by another (another address), which copies every hour since.
+      - series: easymusic_backup_last_success_timestamp_seconds{database="easymusic", instance="172.18.0.16:9000"}
+        values: "0x60"
+      - series: easymusic_backup_interval_seconds{database="easymusic", instance="172.18.0.16:9000"}
+        values: "3600x60"
+      - series: easymusic_backup_last_success_timestamp_seconds{database="easymusic", instance="172.18.0.21:9000"}
+        values: "_x60 3600x60 7200x60 10800x60"
+      - series: easymusic_backup_interval_seconds{database="easymusic", instance="172.18.0.21:9000"}
+        values: "_x60 3600x180"
+    alert_rule_test:
+      - eval_time: 2h30m
+        alertname: BackupTooOld
+      - eval_time: 3h50m
+        alertname: BackupTooOld
+
   # ------------------------------------------------------------------------- mail
   - name: mail that waits a moment is no alert, mail that waits half an hour is
     interval: 1m
@@ -417,6 +436,23 @@ tests:
               summary: The certificate is not being renewed
               description: "The gateway's certificate expires in 13d 0h 0m 0s and has not been renewed."
               runbook: certificate-failing
+
+  - name: a certificate container made anew is no alert, though its first one expires
+    interval: 1h
+    input_series:
+      # The container before reported a certificate with twenty days left, then was
+      # replaced; the new one renewed it at once, for ninety days.
+      - series: easymusic_tls_certificate_expiry_timestamp_seconds{instance="172.18.0.5:9000"}
+        values: "1728000x24"
+      - series: easymusic_tls_certificate_placeholder{instance="172.18.0.5:9000"}
+        values: "0x24"
+      - series: easymusic_tls_certificate_expiry_timestamp_seconds{instance="172.18.0.9:9000"}
+        values: "_x24 7776000x200"
+      - series: easymusic_tls_certificate_placeholder{instance="172.18.0.9:9000"}
+        values: "_x24 0x200"
+    alert_rule_test:
+      - eval_time: 7d
+        alertname: CertificateExpiresSoon
 
   - name: a gateway left on its own certificate is critical, a moment of waiting is not
     interval: 1m
