@@ -89,7 +89,9 @@ Mode                    s
 Domain                  $DOMAIN
 Selector                $SELECTOR
 KeyFile                 $KEY
-Canonicalization        relaxed/simple
+# Relaxed for the body too: a line's trailing spaces or a re-wrapped end changed by a
+# server on the way would otherwise break the signature.
+Canonicalization        relaxed/relaxed
 OversignHeaders         From
 InternalHosts           /etc/opendkim/internal
 # What a mail client sends through port 587, signed in (master.cf, submission).
@@ -125,7 +127,8 @@ configure_postfix() {
         "smtpd_milters = inet:127.0.0.1:8891" \
         "non_smtpd_milters = inet:127.0.0.1:8891" \
         "milter_default_action = tempfail" \
-        "maillog_file = /dev/stdout"
+        "maillog_file = /dev/stdout" \
+        "disable_mime_output_conversion = yes"
     receiving && configure_receiving
     # The aliases Postfix insists on, though it delivers nothing locally.
     newaliases
@@ -424,6 +427,24 @@ healthy() {
     dovecot_runs
 }
 
+# Whether the record in DNS is the key this server signs with: matches, differs, or
+# unknown (no record yet, or DNS does not answer here). Asked once per check.
+dkim_in_dns() {
+    if [ -z "${DKIM_DNS:-}" ]; then
+        said="$(timeout 15 opendkim-testkey -d "$DOMAIN" -s "$SELECTOR" -k "$KEY" -vvv 2>&1 || true)"
+        case "$said" in
+            *"keys do not match"*) DKIM_DNS=differs ;;
+            *"key OK"* | *"key not secure"*) DKIM_DNS=matches ;;
+            *) DKIM_DNS=unknown ;;
+        esac
+    fi
+    echo "$DKIM_DNS"
+}
+dkim_in_dns_said() {
+    [ "$(dkim_in_dns)" = matches ] && echo ", the same as in DNS"
+    true
+}
+
 # A line or two after a deployment, as infra/deploy/release.sh check prints them; FAIL
 # is exit status 1. Mail that waits is a warning: a receiver that greylists a new sender
 # defers the first message on purpose, and it goes minutes later.
@@ -437,7 +458,10 @@ check() {
         why="$(postqueue -p 2> /dev/null | sed -n 's/^ *(\(.*\))$/\1/p' | sort | uniq -c | sort -rn | head -n 1 | sed 's/^ *//')"
         echo "warn  mail: $waiting messages wait to be tried again: ${why:-see postqueue -p}"
     else
-        echo "ok    mail: signs with the key $(key_fingerprint), nothing waits"
+        echo "ok    mail: signs with the key $(key_fingerprint)$(dkim_in_dns_said), nothing waits"
+    fi
+    if [ "$(dkim_in_dns)" = differs ]; then
+        echo "warn  mail: the DKIM record in DNS ($SELECTOR._domainkey.$DOMAIN) is not this server's key: receivers find the signature invalid. Publish the one 'entrypoint.sh dns' prints"
     fi
     receiving || return 0
     # A container started just now may still be loading Rspamd: it is given a while.
