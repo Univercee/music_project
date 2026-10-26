@@ -494,7 +494,9 @@ ID и название, заполните шаги и тест, сохрани�
 3. Проверьте и зафиксируйте ID: `python -m scripts.validate_content --update-manifest`
    (без `--content-dir` проверяются все курсы релиза).
 4. Новая установка получит курс при первом старте. На существующую его доставляет
-   `python -m scripts.content_sync import --force --content-dir content/courses/<id>`
+   `docker compose exec backend python -m scripts.content_sync import --force --content-dir /app/content/courses/<id>`
+   (путь — внутри контейнера: команда выполняется в `/app/backend`, а контент лежит в
+   `/app/content`, поэтому относительный `content/courses/<id>` не найдётся)
    (курс создаётся у официальной учётной записи; если он там уже есть, он заменяется).
 
 Курс `content/` (первый) остаётся «официальным курсом» учётной записи, поэтому не меняйте его
