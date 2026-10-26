@@ -1,4 +1,13 @@
 {
   "title": "小调音阶",
-  "description": "小调音阶的三种形式，以及小调与大调的关系。"
+  "description": "小调音阶的三种形式，以及小调与大调的关系。",
+  "check.rel.prompt": "哪个小调是 G 大调的关系小调？",
+  "check.par.prompt": "哪个小调是 C 大调的同主音小调？",
+  "check.am": "a 小调",
+  "check.em": "e 小调",
+  "check.cm": "c 小调",
+  "check.harm.prompt": "a 和声小调的第 VII 级是什么音？",
+  "check.am.2": "a 小调",
+  "check.em.2": "e 小调",
+  "check.cm.2": "c 小调"
 }

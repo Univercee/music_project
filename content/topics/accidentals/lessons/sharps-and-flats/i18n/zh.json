@@ -1,6 +1,23 @@
 {
   "title": "升号、降号与还原号",
-  "description": "书写和读出带升号、降号与还原号的音符，并知道记号的有效范围。",
-  "goals.title": "本课目标",
-  "goals.text": "书写和读出带升号、降号与还原号的音符，并知道记号的有效范围。\n\n*本课正在编写中。*"
+  "description": "认读和记写带升号、降号和还原号的音，并知道记号的有效范围。",
+  "signs.title": "变音记号",
+  "signs.intro": "黑键没有自己的名字：它们借用相邻白键的音名，加上**变音记号**来称呼。\n\n- **升号** ♯ 把音升高半音：{{note:F#}} 是 {{note:F}} 右边紧邻的键。\n- **降号** ♭ 把音降低半音：{{note:Bb}} 是 {{note:B}} 左边紧邻的键。\n- **还原号** ♮ 取消升号或降号。\n\n记号写在音符前面、同一条线或同一个间上。",
+  "signs.sharp": "{{note:F4}}，然后 {{note:F#4}}：高半音",
+  "signs.keyboard": "{{note:F#4}} 是 {{note:F4}} 右边紧邻的黑键",
+  "signs.flat": "{{note:B4}}，然后 {{note:Bb4}}：低半音",
+  "long.title": "记号的有效范围",
+  "long.intro": "临时变音记号一直有效到**小节结束**：对这一小节里后面同一音高的音都起作用。到了下一小节它就失效，音又恢复原样。",
+  "long.caption": "第一小节里两个 {{note:F}} 都是升的；第二小节没有记号，奏 {{note:F}}",
+  "long.natural": "要在同一小节内取消记号，就写**还原号**。",
+  "long.natural-caption": "小节中间的还原号：先 {{note:F#4}}，然后又回到 {{note:F4}}",
+  "long.tip": "记号只对它所在的八度有效：{{note:F4}} 前的升号不影响同一小节里的 {{note:F5}}。",
+  "read.title": "认读带变音记号的音",
+  "write.title": "写出带变音记号的音",
+  "keys.title": "在键盘上找到这个音",
+  "quiz.title": "用哪个记号？",
+  "quiz.prompt": "这一小节已经有 {{note:F#4}}。要在同一小节里把下一个音写成不升的 {{note:F4}}，应该用哪个记号？",
+  "test.measure.prompt": "一个小节：{{note:F#4}}、{{note:G4}}、{{note:A4}}，然后又是第一线上的音，没有记号。最后这个音是什么？",
+  "test.black.prompt": "{{note:C4}} 和 {{note:D4}} 之间的黑键可以怎么称呼？",
+  "test.black.both": "两个名字都可以"
 }

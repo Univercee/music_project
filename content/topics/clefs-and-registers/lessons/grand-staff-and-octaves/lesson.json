@@ -7,19 +7,330 @@
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "grand-staff",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "grand.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "grand.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 84,
+          "caption": "grand.bass",
+          "score": {
+            "clef": "bass",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C3"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E3"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G3"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C4"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 84,
+          "caption": "grand.treble",
+          "score": {
+            "clef": "treble",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C5"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "text": "grand.tip"
         }
       ]
+    },
+    {
+      "id": "octaves",
+      "kind": "theory",
+      "title": "oct.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "oct.intro"
+        },
+        {
+          "type": "keyboard",
+          "low": "C2",
+          "high": "C6",
+          "highlight": [
+            "C2",
+            "C3",
+            "C4",
+            "C5",
+            "C6"
+          ],
+          "labels": true,
+          "caption": "oct.keyboard"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 72,
+          "caption": "oct.low",
+          "score": {
+            "clef": "bass",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C2"
+                  ],
+                  "dur": "h"
+                },
+                {
+                  "keys": [
+                    "C3"
+                  ],
+                  "dur": "h"
+                },
+                {
+                  "keys": [
+                    "C4"
+                  ],
+                  "dur": "h"
+                },
+                {
+                  "rest": true,
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 72,
+          "caption": "oct.high",
+          "score": {
+            "clef": "treble",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4"
+                  ],
+                  "dur": "h"
+                },
+                {
+                  "keys": [
+                    "C5"
+                  ],
+                  "dur": "h"
+                },
+                {
+                  "keys": [
+                    "C6"
+                  ],
+                  "dur": "h"
+                },
+                {
+                  "rest": true,
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "markdown",
+          "text": "oct.names"
+        }
+      ]
+    },
+    {
+      "id": "read-treble",
+      "kind": "practice",
+      "title": "readtreble.title",
+      "generator": {
+        "type": "note-identify",
+        "count": 5,
+        "params": {
+          "clef": "treble",
+          "range": [
+            "C4",
+            "C6"
+          ]
+        }
+      }
+    },
+    {
+      "id": "read-bass",
+      "kind": "practice",
+      "title": "readbass.title",
+      "generator": {
+        "type": "note-identify",
+        "count": 5,
+        "params": {
+          "clef": "bass",
+          "range": [
+            "C2",
+            "C4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "octave-of-a-note",
+      "kind": "practice",
+      "title": "octquiz.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "octquiz.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "bass",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "E3"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "C3",
+              "music": "note:C3"
+            },
+            {
+              "id": "E3",
+              "music": "note:E3"
+            },
+            {
+              "id": "E4",
+              "music": "note:E4"
+            },
+            {
+              "id": "E2",
+              "music": "note:E2"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "E3"
+          ]
+        }
+      }
+    },
+    {
+      "id": "same-pitch",
+      "kind": "practice",
+      "title": "samequiz.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "samequiz.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "C4",
+              "music": "note:C4"
+            },
+            {
+              "id": "C3",
+              "music": "note:C3"
+            },
+            {
+              "id": "C5",
+              "music": "note:C5"
+            },
+            {
+              "id": "A3",
+              "music": "note:A3"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "C4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "anywhere-on-keyboard",
+      "kind": "practice",
+      "title": "keys.title",
+      "generator": {
+        "type": "note-identify",
+        "count": 4,
+        "params": {
+          "clef": "bass",
+          "range": [
+            "C2",
+            "C4"
+          ],
+          "input": "keyboard"
+        }
+      }
     }
   ],
   "test": {
-    "passScore": 0.75,
+    "passScore": 0.8,
     "feedback": "on_finish",
     "shuffle": true,
     "items": [
@@ -31,7 +342,111 @@
             "clef": "treble",
             "range": [
               "C4",
-              "C5"
+              "C6"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "note-identify",
+          "count": 3,
+          "params": {
+            "clef": "bass",
+            "range": [
+              "C2",
+              "C4"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "note-place",
+          "count": 2,
+          "params": {
+            "clef": "bass",
+            "range": [
+              "C2",
+              "C4"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.octave.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "G4"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "G2",
+                "music": "note:G2"
+              },
+              {
+                "id": "G3",
+                "music": "note:G3"
+              },
+              {
+                "id": "G4",
+                "music": "note:G4"
+              },
+              {
+                "id": "G5",
+                "music": "note:G5"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "G4"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.middle.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "C4",
+                "music": "note:C4"
+              },
+              {
+                "id": "C3",
+                "music": "note:C3"
+              },
+              {
+                "id": "C5",
+                "music": "note:C5"
+              },
+              {
+                "id": "C2",
+                "music": "note:C2"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "C4"
             ]
           }
         }

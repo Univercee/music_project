@@ -1,6 +1,23 @@
 {
   "title": "Sharps, flats and naturals",
-  "description": "Write and read notes with a sharp, a flat and a natural, and know how long a sign lasts.",
-  "goals.title": "Goals of the lesson",
-  "goals.text": "Write and read notes with a sharp, a flat and a natural, and know how long a sign lasts.\n\n*This lesson is being written.*"
+  "description": "Read and write notes with sharps, flats and naturals, and know how long a sign lasts.",
+  "signs.title": "Accidentals",
+  "signs.intro": "Black keys have no names of their own: they are named after the white keys next to them, using **accidentals**.\n\n- A **sharp** ♯ raises a note by a semitone: {{note:F#}} is the key just right of {{note:F}}.\n- A **flat** ♭ lowers a note by a semitone: {{note:Bb}} is the key just left of {{note:B}}.\n- A **natural** ♮ cancels a sharp or a flat.\n\nThe sign is written before the note, on the same line or space, but said after its letter: \"F sharp\", \"B flat\".",
+  "signs.sharp": "{{note:F4}}, then {{note:F#4}}: a semitone higher",
+  "signs.keyboard": "{{note:F#4}} is the black key just right of {{note:F4}}",
+  "signs.flat": "{{note:B4}}, then {{note:Bb4}}: a semitone lower",
+  "long.title": "How long a sign lasts",
+  "long.intro": "An accidental lasts **until the end of the bar**: it applies to every later note of the same pitch in that bar. In the next bar it is gone, and the note is played without it again.",
+  "long.caption": "In the first bar both {{note:F}} notes are sharp; in the second there is no sign, and {{note:F}} is played",
+  "long.natural": "To cancel a sign within the same bar, write a **natural**.",
+  "long.natural-caption": "A natural in the middle of the bar: first {{note:F#4}}, then {{note:F4}} again",
+  "long.tip": "A sign holds only for its own octave: a sharp before {{note:F4}} does not touch {{note:F5}} in the same bar.",
+  "read.title": "Read notes with accidentals",
+  "write.title": "Write notes with accidentals",
+  "keys.title": "Find the note on the keyboard",
+  "quiz.title": "Which sign?",
+  "quiz.prompt": "The bar already has {{note:F#4}}. Which sign makes the next note {{note:F4}}, without the sharp, in the same bar?",
+  "test.measure.prompt": "A bar: {{note:F#4}}, {{note:G4}}, {{note:A4}}, then the note on the first line again, with no sign. Which note is that last one?",
+  "test.black.prompt": "What can the black key between {{note:C4}} and {{note:D4}} be called?",
+  "test.black.both": "Either name"
 }

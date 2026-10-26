@@ -1,4 +1,9 @@
 {
   "title": "Semitones and accidentals",
-  "description": "Raising and lowering notes: semitones, whole tones and the signs that change them."
+  "description": "Raising and lowering notes: semitones, whole tones and the signs that change them.",
+  "check.semi.prompt": "Which pair of white keys is a semitone apart?",
+  "check.semi.ef": "{{note:E}} and {{note:F}}",
+  "check.semi.cd": "{{note:C}} and {{note:D}}",
+  "check.semi.ga": "{{note:G}} and {{note:A}}",
+  "check.enh.prompt": "Which note sounds the same as {{note:A#4}}?"
 }

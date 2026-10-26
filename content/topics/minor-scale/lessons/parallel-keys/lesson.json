@@ -3,19 +3,303 @@
   "id": "parallel-keys",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 45,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "same-tonic",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "same.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "same.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 90,
+          "caption": "same.major",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "D4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "A4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C5"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 90,
+          "caption": "same.minor",
+          "score": {
+            "clef": "treble",
+            "key": "Cm",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "D4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "Eb4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "Ab4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "Bb4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C5"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "markdown",
+          "text": "same.diff"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "same.tip"
         }
       ]
+    },
+    {
+      "id": "hear-the-change",
+      "kind": "theory",
+      "title": "hear.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "hear.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 60,
+          "caption": "hear.chords",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "E4",
+                    "G4"
+                  ],
+                  "dur": "h"
+                },
+                {
+                  "keys": [
+                    "C4",
+                    "Eb4",
+                    "G4"
+                  ],
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "parallel-of-a",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "Am",
+              "text": "q1.am"
+            },
+            {
+              "id": "Fsm",
+              "text": "q1.fsm"
+            },
+            {
+              "id": "Cm",
+              "text": "q1.cm"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "Am"
+          ]
+        }
+      }
+    },
+    {
+      "id": "what-changes",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q2.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "3",
+              "text": "q2.iii"
+            },
+            {
+              "id": "6",
+              "text": "q2.vi"
+            },
+            {
+              "id": "7",
+              "text": "q2.vii"
+            },
+            {
+              "id": "5",
+              "text": "q2.v"
+            }
+          ],
+          "multiple": true
+        },
+        "solution": {
+          "correct": [
+            "3",
+            "6",
+            "7"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tonic-chord",
+      "kind": "practice",
+      "title": "chord.title",
+      "generator": {
+        "type": "chord-ear",
+        "count": 5,
+        "params": {
+          "qualities": [
+            "maj",
+            "min"
+          ],
+          "rootRange": [
+            "C4",
+            "A4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "hear-the-scale",
+      "kind": "practice",
+      "title": "ear.title",
+      "generator": {
+        "type": "scale-ear",
+        "count": 4,
+        "params": {
+          "scales": [
+            "major",
+            "natural-minor"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ]
+        }
+      }
     }
   ],
   "test": {
@@ -24,9 +308,102 @@
     "shuffle": true,
     "items": [
       {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.parallel.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "Dm",
+                "text": "test.parallel.dm"
+              },
+              {
+                "id": "Bm",
+                "text": "test.parallel.bm"
+              },
+              {
+                "id": "Fm",
+                "text": "test.parallel.fm"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "Dm"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.relative.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "par",
+                "text": "test.relative.par"
+              },
+              {
+                "id": "rel",
+                "text": "test.relative.rel"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "par"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.third.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "Eb4",
+                "music": "note:Eb4"
+              },
+              {
+                "id": "E4",
+                "music": "note:E4"
+              },
+              {
+                "id": "D4",
+                "music": "note:D4"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "Eb4"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "chord-ear",
+          "count": 2,
+          "params": {
+            "qualities": [
+              "maj",
+              "min"
+            ],
+            "rootRange": [
+              "C4",
+              "A4"
+            ]
+          }
+        }
+      },
+      {
         "generator": {
           "type": "scale-ear",
-          "count": 3,
+          "count": 2,
           "params": {
             "scales": [
               "major",

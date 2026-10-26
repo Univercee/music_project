@@ -7,15 +7,351 @@
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "on-every-degree",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "deg.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "deg.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 72,
+          "caption": "deg.caption",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "E4",
+                    "G4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "D4",
+                    "F4",
+                    "A4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E4",
+                    "G4",
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F4",
+                    "A4",
+                    "C5"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "G4",
+                    "B4",
+                    "D5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "A4",
+                    "C5",
+                    "E5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4",
+                    "D5",
+                    "F5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C5",
+                    "E5",
+                    "G5"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "markdown",
+          "text": "deg.qualities"
         }
       ]
+    },
+    {
+      "id": "numerals",
+      "kind": "theory",
+      "title": "num.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "num.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 60,
+          "caption": "num.main",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "E4",
+                    "G4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F4",
+                    "A4",
+                    "C5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G4",
+                    "B4",
+                    "D5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C4",
+                    "E4",
+                    "G4"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "num.tip"
+        }
+      ]
+    },
+    {
+      "id": "quality-of-ii",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "maj",
+              "music": "chord:maj"
+            },
+            {
+              "id": "min",
+              "music": "chord:min"
+            },
+            {
+              "id": "dim",
+              "music": "chord:dim"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "min"
+          ]
+        }
+      }
+    },
+    {
+      "id": "quality-of-vii",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q2.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "maj",
+              "music": "chord:maj"
+            },
+            {
+              "id": "min",
+              "music": "chord:min"
+            },
+            {
+              "id": "dim",
+              "music": "chord:dim"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "dim"
+          ]
+        }
+      }
+    },
+    {
+      "id": "major-degrees",
+      "kind": "practice",
+      "title": "q3.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q3.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "I",
+              "text": "q3.i"
+            },
+            {
+              "id": "II",
+              "text": "q3.ii"
+            },
+            {
+              "id": "IV",
+              "text": "q3.iv"
+            },
+            {
+              "id": "V",
+              "text": "q3.v"
+            },
+            {
+              "id": "VI",
+              "text": "q3.vi"
+            }
+          ],
+          "multiple": true
+        },
+        "solution": {
+          "correct": [
+            "I",
+            "IV",
+            "V"
+          ]
+        }
+      }
+    },
+    {
+      "id": "numeral-of-chord",
+      "kind": "practice",
+      "title": "q4.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q4.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "key": "G",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "D4",
+                      "F#4",
+                      "A4"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "V",
+              "text": "q3.v.2"
+            },
+            {
+              "id": "IV",
+              "text": "q3.iv.2"
+            },
+            {
+              "id": "I",
+              "text": "q3.i.2"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "V"
+          ]
+        }
+      }
+    },
+    {
+      "id": "build-in-a-key",
+      "kind": "practice",
+      "title": "build.title",
+      "generator": {
+        "type": "chord-build",
+        "count": 4,
+        "params": {
+          "qualities": [
+            "maj",
+            "min",
+            "dim"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "hear-in-a-key",
+      "kind": "practice",
+      "title": "ear.title",
+      "generator": {
+        "type": "chord-ear",
+        "count": 5,
+        "params": {
+          "qualities": [
+            "maj",
+            "min",
+            "dim"
+          ],
+          "rootRange": [
+            "C4",
+            "A4"
+          ]
+        }
+      }
     }
   ],
   "test": {
@@ -24,13 +360,122 @@
     "shuffle": true,
     "items": [
       {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.vi.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "maj",
+                "music": "chord:maj"
+              },
+              {
+                "id": "min",
+                "music": "chord:min"
+              },
+              {
+                "id": "dim",
+                "music": "chord:dim"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "min"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.iv.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "maj",
+                "music": "chord:maj"
+              },
+              {
+                "id": "min",
+                "music": "chord:min"
+              },
+              {
+                "id": "dim",
+                "music": "chord:dim"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "maj"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.main.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "145",
+                "text": "test.main.145"
+              },
+              {
+                "id": "246",
+                "text": "test.main.246"
+              },
+              {
+                "id": "357",
+                "text": "test.main.357"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "145"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.d.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "D",
+                "text": "test.d.d"
+              },
+              {
+                "id": "Dm",
+                "text": "test.d.dm"
+              },
+              {
+                "id": "Ddim",
+                "text": "test.d.ddim"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "D"
+            ]
+          }
+        }
+      },
+      {
         "generator": {
           "type": "chord-ear",
           "count": 3,
           "params": {
             "qualities": [
               "maj",
-              "min"
+              "min",
+              "dim"
             ],
             "rootRange": [
               "C4",

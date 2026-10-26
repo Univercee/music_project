@@ -1,4 +1,9 @@
 {
   "title": "节拍与节奏",
-  "description": "拍、小节与拍号，休止符、附点、连音线以及更短的时值。"
+  "description": "拍、小节与拍号，休止符、附点、连音线以及更短的时值。",
+  "check.meter.prompt": "3/4 拍每小节有几拍？",
+  "check.meter.2": "两拍",
+  "check.meter.3": "三拍",
+  "check.meter.4": "四拍",
+  "check.dot.prompt": "哪种音符加上附点后是三拍？"
 }

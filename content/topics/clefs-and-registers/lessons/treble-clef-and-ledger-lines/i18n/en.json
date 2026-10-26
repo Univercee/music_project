@@ -1,6 +1,20 @@
 {
-  "title": "Treble clef and ledger lines",
+  "title": "The treble clef and ledger lines",
   "description": "Read and write notes above and below the staff in the treble clef.",
-  "goals.title": "Goals of the lesson",
-  "goals.text": "Read and write notes above and below the staff in the treble clef.\n\n*This lesson is being written.*"
+  "beyond.title": "Above and below the staff",
+  "beyond.intro": "Five lines are enough for the notes from {{note:E4}} to {{note:F5}}. For higher and lower notes, short **ledger lines** are written above or below the staff: each is a piece of the staff extended, only not drawn in full.\n\nCount just as inside the staff: line, space, line. Above the fifth line sits {{note:G5}}; on the first ledger line above, {{note:A5}}; above it, {{note:B5}}; on the second ledger line, {{note:C6}}. Below the staff: {{note:D4}} under the first line, {{note:C4}} on the first ledger line, {{note:B3}} under it and {{note:A3}} on the second ledger line.",
+  "beyond.above": "Up from the top line: {{note:F5}}, {{note:G5}}, {{note:A5}}, {{note:B5}}, {{note:C6}}",
+  "beyond.below": "Down from the bottom line: {{note:D4}}, {{note:C4}}, {{note:B3}}, {{note:A3}}",
+  "beyond.tip": "Don't guess a note on a ledger line by its look. Find the nearest note you know on the staff and count the steps: every line and every space is the next note.",
+  "landmarks.title": "Landmark notes",
+  "landmarks.intro": "The quickest way to read is from a few landmark notes: {{note:C4}} on the first ledger line below, {{note:G4}} on the second line (the treble clef marks it), {{note:C5}} in the third space, {{note:G5}} just above the staff and {{note:C6}} on the second ledger line above. No note is more than four steps from a landmark.",
+  "landmarks.caption": "The landmark notes of the treble clef",
+  "landmarks.keyboard": "The same landmarks on the keyboard: {{note:C}} and {{note:G}}, five and four white keys apart",
+  "read.title": "Read the notes",
+  "write.title": "Write the notes",
+  "keys.title": "Find the note on the keyboard",
+  "quiz.title": "The first ledger line above",
+  "quiz.prompt": "In the treble clef, which note sits on the first ledger line above the staff?",
+  "test.c6.prompt": "In the treble clef, which note is written on the second ledger line above the staff?",
+  "test.below.prompt": "Which note is this?"
 }

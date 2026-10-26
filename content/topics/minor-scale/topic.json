@@ -16,12 +16,110 @@
           "params": {
             "scales": [
               "major",
-              "natural-minor"
+              "natural-minor",
+              "harmonic-minor"
             ],
             "rootRange": [
               "C4",
               "G4"
             ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.rel.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "Am",
+                "text": "check.am"
+              },
+              {
+                "id": "Em",
+                "text": "check.em"
+              },
+              {
+                "id": "Cm",
+                "text": "check.cm"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "Em"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.par.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "Am",
+                "text": "check.am.2"
+              },
+              {
+                "id": "Em",
+                "text": "check.em.2"
+              },
+              {
+                "id": "Cm",
+                "text": "check.cm.2"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "Cm"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.harm.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "Gs",
+                "music": "note:G#4"
+              },
+              {
+                "id": "G",
+                "music": "note:G4"
+              },
+              {
+                "id": "Fs",
+                "music": "note:F#4"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "Gs"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "melodic-dictation",
+          "count": 1,
+          "params": {
+            "key": "Am",
+            "measures": 1,
+            "range": [
+              "A4",
+              "E5"
+            ],
+            "maxLeap": 2,
+            "tempo": 66
           }
         }
       }

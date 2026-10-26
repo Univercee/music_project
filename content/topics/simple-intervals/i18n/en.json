@@ -1,4 +1,6 @@
 {
   "title": "Simple intervals",
-  "description": "Name any interval within an octave by its number and its quality."
+  "description": "Name any interval within an octave by its number and its quality.",
+  "check.size.prompt": "Which interval is this?",
+  "check.cons.prompt": "Which of these intervals is a consonance?"
 }

@@ -1,4 +1,6 @@
 {
   "title": "单音程",
-  "description": "按级数和音质说出八度以内的任意音程。"
+  "description": "按级数和音质说出八度以内的任意音程。",
+  "check.size.prompt": "这是什么音程？",
+  "check.cons.prompt": "下面哪个是协和音程？"
 }

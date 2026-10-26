@@ -1,4 +1,16 @@
 {
   "title": "The major scale and key signatures",
-  "description": "Build the major scale from any note and read its key signature."
+  "description": "Build the major scale from any note and read its key signature.",
+  "check.sharps.prompt": "Which major key has {{note:F#}} and {{note:C#}} in its key signature?",
+  "check.flats.prompt": "Which major key has a single {{note:Bb}} in its key signature?",
+  "check.g": "G major",
+  "check.d": "D major",
+  "check.f": "F major",
+  "check.formula.prompt": "Between which degrees of a major scale is the first semitone?",
+  "check.formula.34": "Between III and IV",
+  "check.formula.23": "Between II and III",
+  "check.formula.45": "Between IV and V",
+  "check.g.2": "G major",
+  "check.d.2": "D major",
+  "check.f.2": "F major"
 }

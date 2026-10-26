@@ -7,15 +7,413 @@
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "flats",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "flats.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "flats.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 90,
+          "caption": "flats.f",
+          "score": {
+            "clef": "treble",
+            "key": "F",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "F4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "A4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "Bb4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "C5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "D5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F5"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 90,
+          "caption": "flats.bb",
+          "score": {
+            "clef": "treble",
+            "key": "Bb",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "Bb4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "D5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "Eb5"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "F5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "A5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "Bb5"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 90,
+          "caption": "flats.eb",
+          "score": {
+            "clef": "treble",
+            "key": "Eb",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "Eb4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "Ab4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "Bb4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "D5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "Eb5"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "markdown",
+          "text": "flats.rule"
         }
       ]
+    },
+    {
+      "id": "circle",
+      "kind": "theory",
+      "title": "circle.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "circle.intro"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "circle.tip"
+        }
+      ]
+    },
+    {
+      "id": "one-flat",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "F",
+              "text": "q1.f"
+            },
+            {
+              "id": "Bb",
+              "text": "q1.bb"
+            },
+            {
+              "id": "Eb",
+              "text": "q1.eb"
+            },
+            {
+              "id": "G",
+              "text": "q1.g"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "F"
+          ]
+        }
+      }
+    },
+    {
+      "id": "penultimate",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q2.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "Bb",
+              "text": "q1.bb.2"
+            },
+            {
+              "id": "Eb",
+              "text": "q1.eb.2"
+            },
+            {
+              "id": "Ab",
+              "text": "q2.ab"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "Eb"
+          ]
+        }
+      }
+    },
+    {
+      "id": "next-on-circle",
+      "kind": "practice",
+      "title": "q3.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q3.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "D",
+              "text": "q3.d"
+            },
+            {
+              "id": "A",
+              "text": "q3.a"
+            },
+            {
+              "id": "C",
+              "text": "q3.c"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "A"
+          ]
+        }
+      }
+    },
+    {
+      "id": "which-key",
+      "kind": "practice",
+      "title": "q4.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q4.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "key": "Bb",
+              "time": "4/4",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "Bb4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "D5"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "F5"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "Bb5"
+                    ],
+                    "dur": "q"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "F",
+              "text": "q1.f.2"
+            },
+            {
+              "id": "Bb",
+              "text": "q1.bb.3"
+            },
+            {
+              "id": "Eb",
+              "text": "q1.eb.3"
+            },
+            {
+              "id": "G",
+              "text": "q1.g.2"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "Bb"
+          ]
+        }
+      }
+    },
+    {
+      "id": "dictation-in-f",
+      "kind": "practice",
+      "title": "dict.title",
+      "generator": {
+        "type": "melodic-dictation",
+        "count": 2,
+        "params": {
+          "key": "F",
+          "measures": 1,
+          "range": [
+            "F4",
+            "C5"
+          ],
+          "maxLeap": 2,
+          "tempo": 66
+        }
+      }
     }
   ],
   "test": {
@@ -24,18 +422,170 @@
     "shuffle": true,
     "items": [
       {
-        "generator": {
-          "type": "scale-ear",
-          "count": 3,
-          "params": {
-            "scales": [
-              "major",
-              "natural-minor"
-            ],
-            "rootRange": [
-              "C4",
-              "G4"
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.order.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "a",
+                "text": "test.order.a"
+              },
+              {
+                "id": "b",
+                "text": "test.order.b"
+              },
+              {
+                "id": "c",
+                "text": "test.order.c"
+              }
             ]
+          },
+          "solution": {
+            "correct": [
+              "a"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.two.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "F",
+                "text": "q1.f.3"
+              },
+              {
+                "id": "Bb",
+                "text": "q1.bb.4"
+              },
+              {
+                "id": "Eb",
+                "text": "q1.eb.4"
+              },
+              {
+                "id": "G",
+                "text": "q1.g.3"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "Bb"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.c.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "0",
+                "text": "test.c.0"
+              },
+              {
+                "id": "1",
+                "text": "test.c.1"
+              },
+              {
+                "id": "7",
+                "text": "test.c.7"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "0"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.stimulus.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "key": "Eb",
+                "time": "4/4",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "Eb4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "G4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "Bb4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "Eb5"
+                      ],
+                      "dur": "q"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "F",
+                "text": "q1.f.4"
+              },
+              {
+                "id": "Bb",
+                "text": "q1.bb.5"
+              },
+              {
+                "id": "Eb",
+                "text": "q1.eb.5"
+              },
+              {
+                "id": "G",
+                "text": "q1.g.4"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "Eb"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "melodic-dictation",
+          "count": 1,
+          "params": {
+            "key": "F",
+            "measures": 1,
+            "range": [
+              "F4",
+              "C5"
+            ],
+            "maxLeap": 2,
+            "tempo": 66
           }
         }
       }

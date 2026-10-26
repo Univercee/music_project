@@ -16,8 +16,92 @@
           "params": {
             "clef": "treble",
             "range": [
-              "C4",
-              "C5"
+              "A3",
+              "C6"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "note-identify",
+          "count": 3,
+          "params": {
+            "clef": "bass",
+            "range": [
+              "C2",
+              "C4"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "note-place",
+          "count": 2,
+          "params": {
+            "clef": "treble",
+            "range": [
+              "A3",
+              "C6"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "note-place",
+          "count": 2,
+          "params": {
+            "clef": "bass",
+            "range": [
+              "G2",
+              "C4"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "note-identify",
+          "count": 2,
+          "params": {
+            "clef": "bass",
+            "range": [
+              "C3",
+              "C4"
+            ],
+            "input": "keyboard"
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.clef.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "F3",
+                "music": "note:F3"
+              },
+              {
+                "id": "G4",
+                "music": "note:G4"
+              },
+              {
+                "id": "C4",
+                "music": "note:C4"
+              },
+              {
+                "id": "F4",
+                "music": "note:F4"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "F3"
             ]
           }
         }

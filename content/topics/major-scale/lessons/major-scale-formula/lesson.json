@@ -7,15 +7,456 @@
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "scale-and-degrees",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "scale.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "scale.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 90,
+          "caption": "scale.c",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "D4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "A4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C5"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "keyboard",
+          "low": "C4",
+          "high": "C5",
+          "highlight": [
+            "C4",
+            "D4",
+            "E4",
+            "F4",
+            "G4",
+            "A4",
+            "B4",
+            "C5"
+          ],
+          "labels": true,
+          "caption": "scale.keyboard"
+        },
+        {
+          "type": "markdown",
+          "text": "scale.formula"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "scale.tip"
         }
       ]
+    },
+    {
+      "id": "from-any-note",
+      "kind": "theory",
+      "title": "any.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "any.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 90,
+          "caption": "any.g",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "A4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C5"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "D5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F#5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G5"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "keyboard",
+          "low": "G4",
+          "high": "G5",
+          "highlight": [
+            "G4",
+            "A4",
+            "B4",
+            "C5",
+            "D5",
+            "E5",
+            "F#5",
+            "G5"
+          ],
+          "labels": true,
+          "caption": "any.keyboard"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 90,
+          "caption": "any.d",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "D4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F#4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "A4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C#5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "D5"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "where-are-semitones",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "12",
+              "text": "q1.12"
+            },
+            {
+              "id": "34",
+              "text": "q1.34"
+            },
+            {
+              "id": "56",
+              "text": "q1.56"
+            },
+            {
+              "id": "78",
+              "text": "q1.78"
+            }
+          ],
+          "multiple": true
+        },
+        "solution": {
+          "correct": [
+            "34",
+            "78"
+          ]
+        }
+      }
+    },
+    {
+      "id": "g-major-sign",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q2.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "F#",
+              "music": "note:F#"
+            },
+            {
+              "id": "C#",
+              "music": "note:C#"
+            },
+            {
+              "id": "Bb",
+              "music": "note:Bb"
+            },
+            {
+              "id": "none",
+              "text": "q2.none"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "F#"
+          ]
+        }
+      }
+    },
+    {
+      "id": "is-it-major",
+      "kind": "practice",
+      "title": "q3.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q3.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "time": "4/4",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "D4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "E4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "F4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "G4"
+                    ],
+                    "dur": "q"
+                  }
+                ],
+                [
+                  {
+                    "keys": [
+                      "A4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "C#5"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "D5"
+                    ],
+                    "dur": "q"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "yes",
+              "text": "q3.yes"
+            },
+            {
+              "id": "no",
+              "text": "q3.no"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "no"
+          ]
+        }
+      }
+    },
+    {
+      "id": "hear-major",
+      "kind": "practice",
+      "title": "ear.title",
+      "generator": {
+        "type": "scale-ear",
+        "count": 4,
+        "params": {
+          "scales": [
+            "major",
+            "natural-minor"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "steps-of-the-scale",
+      "kind": "practice",
+      "title": "build.title",
+      "generator": {
+        "type": "interval-build",
+        "count": 4,
+        "params": {
+          "intervals": [
+            "m2",
+            "M2"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ]
+        }
+      }
     }
   ],
   "test": {
@@ -23,6 +464,87 @@
     "feedback": "on_finish",
     "shuffle": true,
     "items": [
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.formula.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "a",
+                "text": "test.formula.a"
+              },
+              {
+                "id": "b",
+                "text": "test.formula.b"
+              },
+              {
+                "id": "c",
+                "text": "test.formula.c"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "a"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.tonic.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "1",
+                "text": "test.tonic.1"
+              },
+              {
+                "id": "5",
+                "text": "test.tonic.5"
+              },
+              {
+                "id": "7",
+                "text": "test.tonic.7"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "1"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.d.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "F#C#",
+                "text": "test.d.fc"
+              },
+              {
+                "id": "F#",
+                "text": "test.d.f"
+              },
+              {
+                "id": "BbEb",
+                "text": "test.d.be"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "F#C#"
+            ]
+          }
+        }
+      },
       {
         "generator": {
           "type": "scale-ear",

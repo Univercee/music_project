@@ -1,4 +1,9 @@
 {
   "title": "半音与变音记号",
-  "description": "升高与降低音高：半音、全音以及改变它们的记号。"
+  "description": "升高与降低音高：半音、全音以及改变它们的记号。",
+  "check.semi.prompt": "哪一对白键相距半音？",
+  "check.semi.ef": "{{note:E}} 和 {{note:F}}",
+  "check.semi.cd": "{{note:C}} 和 {{note:D}}",
+  "check.semi.ga": "{{note:G}} 和 {{note:A}}",
+  "check.enh.prompt": "哪个音和 {{note:A#4}} 音高相同？"
 }

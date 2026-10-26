@@ -1,6 +1,20 @@
 {
   "title": "高音谱号与加线",
-  "description": "在高音谱号中读写五线谱上方和下方的音符。",
-  "goals.title": "本课目标",
-  "goals.text": "在高音谱号中读写五线谱上方和下方的音符。\n\n*本课正在编写中。*"
+  "description": "在高音谱号中认读和记写五线谱上方和下方的音。",
+  "beyond.title": "五线谱的上方和下方",
+  "beyond.intro": "五条线只够记写从 {{note:E4}} 到 {{note:F5}} 的音。更高或更低的音要写在五线谱上方或下方的短**加线**上：每条加线都是五线谱的延伸，只是没有画全。\n\n数法和五线谱里一样：线、间、线。第五线上方的间是 {{note:G5}}，上加一线是 {{note:A5}}，它上面是 {{note:B5}}，上加二线是 {{note:C6}}。向下：第一线下方是 {{note:D4}}，下加一线是 {{note:C4}}，它下面是 {{note:B3}}，下加二线是 {{note:A3}}。",
+  "beyond.above": "从最上面的线向上：{{note:F5}}、{{note:G5}}、{{note:A5}}、{{note:B5}}、{{note:C6}}",
+  "beyond.below": "从最下面的线向下：{{note:D4}}、{{note:C4}}、{{note:B3}}、{{note:A3}}",
+  "beyond.tip": "不要凭样子猜加线上的音。先找到附近一个熟悉的音，再一级一级数：每条线、每个间都是下一个音。",
+  "landmarks.title": "参照音",
+  "landmarks.intro": "从几个参照音读谱最快：下加一线的 {{note:C4}}、第二线上的 {{note:G4}}（高音谱号标出的就是它）、第三间的 {{note:C5}}、五线谱上方的 {{note:G5}}，以及上加二线的 {{note:C6}}。任何音离最近的参照音都不超过四级。",
+  "landmarks.caption": "高音谱号的参照音",
+  "landmarks.keyboard": "键盘上同样的参照音：{{note:C}} 和 {{note:G}}，相隔五个和四个白键",
+  "read.title": "认读音符",
+  "write.title": "写出音符",
+  "keys.title": "在键盘上找到这个音",
+  "quiz.title": "上加一线",
+  "quiz.prompt": "在高音谱号中，上加一线上是哪个音？",
+  "test.c6.prompt": "在高音谱号中，上加二线上写的是哪个音？",
+  "test.below.prompt": "这是哪个音？"
 }

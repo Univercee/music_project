@@ -3,36 +3,393 @@
   "id": "treble-clef-and-ledger-lines",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 45,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "beyond-the-staff",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "beyond.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "beyond.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 84,
+          "caption": "beyond.above",
+          "score": {
+            "clef": "treble",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "F5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "A5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C6"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 84,
+          "caption": "beyond.below",
+          "score": {
+            "clef": "treble",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "D4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B3"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "A3"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "beyond.tip"
         }
       ]
+    },
+    {
+      "id": "landmarks",
+      "kind": "theory",
+      "title": "landmarks.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "landmarks.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 72,
+          "caption": "landmarks.caption",
+          "score": {
+            "clef": "treble",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4"
+                  ],
+                  "dur": "h"
+                },
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "h"
+                },
+                {
+                  "keys": [
+                    "C5"
+                  ],
+                  "dur": "h"
+                },
+                {
+                  "keys": [
+                    "G5"
+                  ],
+                  "dur": "h"
+                },
+                {
+                  "keys": [
+                    "C6"
+                  ],
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "keyboard",
+          "low": "A3",
+          "high": "C6",
+          "highlight": [
+            "C4",
+            "G4",
+            "C5",
+            "G5",
+            "C6"
+          ],
+          "labels": true,
+          "caption": "landmarks.keyboard"
+        }
+      ]
+    },
+    {
+      "id": "read-high-and-low",
+      "kind": "practice",
+      "title": "read.title",
+      "generator": {
+        "type": "note-identify",
+        "count": 8,
+        "params": {
+          "clef": "treble",
+          "range": [
+            "A3",
+            "C6"
+          ]
+        }
+      }
+    },
+    {
+      "id": "write-high-and-low",
+      "kind": "practice",
+      "title": "write.title",
+      "generator": {
+        "type": "note-place",
+        "count": 6,
+        "params": {
+          "clef": "treble",
+          "range": [
+            "A3",
+            "C6"
+          ]
+        }
+      }
+    },
+    {
+      "id": "on-the-keyboard",
+      "kind": "practice",
+      "title": "keys.title",
+      "generator": {
+        "type": "note-identify",
+        "count": 4,
+        "params": {
+          "clef": "treble",
+          "range": [
+            "C4",
+            "C6"
+          ],
+          "input": "keyboard"
+        }
+      }
+    },
+    {
+      "id": "first-ledger-above",
+      "kind": "practice",
+      "title": "quiz.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "quiz.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "A5"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "G5",
+              "music": "note:G5"
+            },
+            {
+              "id": "A5",
+              "music": "note:A5"
+            },
+            {
+              "id": "B5",
+              "music": "note:B5"
+            },
+            {
+              "id": "C6",
+              "music": "note:C6"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "A5"
+          ]
+        }
+      }
     }
   ],
   "test": {
-    "passScore": 0.75,
+    "passScore": 0.8,
     "feedback": "on_finish",
     "shuffle": true,
     "items": [
       {
         "generator": {
           "type": "note-identify",
+          "count": 4,
+          "params": {
+            "clef": "treble",
+            "range": [
+              "A3",
+              "C6"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "note-place",
           "count": 3,
           "params": {
             "clef": "treble",
             "range": [
-              "C4",
-              "C5"
+              "A3",
+              "C6"
             ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.c6.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "A5",
+                "music": "note:A5"
+              },
+              {
+                "id": "B5",
+                "music": "note:B5"
+              },
+              {
+                "id": "C6",
+                "music": "note:C6"
+              },
+              {
+                "id": "D6",
+                "music": "note:D6"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "C6"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.below.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "A3"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "C4",
+                "music": "note:C4"
+              },
+              {
+                "id": "B3",
+                "music": "note:B3"
+              },
+              {
+                "id": "A3",
+                "music": "note:A3"
+              },
+              {
+                "id": "D4",
+                "music": "note:D4"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "A3"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "note-identify",
+          "count": 2,
+          "params": {
+            "clef": "treble",
+            "range": [
+              "C4",
+              "C6"
+            ],
+            "input": "keyboard"
           }
         }
       }

@@ -1,6 +1,25 @@
 {
   "title": "大、小与纯音程",
-  "description": "通过半音数判断音程的音质，并从任意音出发构建音程。",
-  "goals.title": "本课目标",
-  "goals.text": "通过半音数判断音程的音质，并从任意音出发构建音程。\n\n*本课正在编写中。*"
+  "description": "数半音判断音程的性质，并从任意音构建音程。",
+  "size.title": "音程的大小",
+  "size.intro": "从 {{note:C}} 到 {{note:E}} 和到 {{note:Eb}} 的三度跨越同样多的音名，听起来却不同：前者有 4 个半音，后者有 3 个。所以音程除了度数，还有**性质**：“{{interval:M3}}”和“{{interval:m3}}”。",
+  "size.thirds": "大三度（{{note:C4}}–{{note:E4}}）和小三度（{{note:C4}}–{{note:Eb4}}）",
+  "size.keyboard": "数一数半音：到 {{note:E4}} 是四个，到 {{note:Eb4}} 是三个",
+  "size.table": "二度、三度、六度、七度有**大**和**小**之分；小音程比大音程少一个半音。\n\n| 音程 | 半音数 |\n|---|---|\n| {{interval:m2}} | 1 |\n| {{interval:M2}} | 2 |\n| {{interval:m3}} | 3 |\n| {{interval:M3}} | 4 |\n| {{interval:m6}} | 8 |\n| {{interval:M6}} | 9 |\n| {{interval:m7}} | 10 |\n| {{interval:M7}} | 11 |",
+  "perf.title": "纯音程",
+  "perf.intro": "一度、四度、五度和八度不分大小：它们是**纯**音程。纯一度有 0 个半音，纯四度 5 个，纯五度 7 个，纯八度 12 个。\n\n在四度和五度之间、6 个半音的位置，有一个特殊的音程——三全音：增四度或减五度。下一门课有专门的一个单元讲它。",
+  "perf.caption": "{{note:C4}} 上方的纯四度、纯五度和纯八度",
+  "perf.tip": "用大调音阶来核对很方便：从主音向上到它的每一级，都是大音程或纯音程。{{note:C}}–{{note:E}} 是大三度，{{note:C}}–{{note:F}} 是纯四度，{{note:C}}–{{note:B}} 是大七度。",
+  "build1.title": "构建二度和三度",
+  "build2.title": "构建任意音程",
+  "q1.title": "八个半音",
+  "q1.prompt": "哪个音程有 8 个半音？",
+  "ear.title": "大三度还是小三度？",
+  "ear2.title": "听辨音程",
+  "test.m3.prompt": "这是什么音程？",
+  "test.p5.prompt": "纯五度有几个半音？",
+  "test.p5.7": "七个",
+  "test.p5.5": "五个",
+  "test.p5.8": "八个",
+  "test.perfect.prompt": "下面哪些是纯音程？请全部选出。"
 }

@@ -1,6 +1,25 @@
 {
   "title": "Major, minor and perfect intervals",
-  "description": "Tell the quality of an interval by counting its semitones and build it from any note.",
-  "goals.title": "Goals of the lesson",
-  "goals.text": "Tell the quality of an interval by counting its semitones and build it from any note.\n\n*This lesson is being written.*"
+  "description": "Tell an interval's quality by counting semitones and build it on any note.",
+  "size.title": "The size of an interval",
+  "size.intro": "The thirds from {{note:C}} to {{note:E}} and to {{note:Eb}} span the same number of letters but sound different: the first has 4 semitones, the second 3. So besides its number, an interval has a **quality**: \"{{interval:M3}}\" and \"{{interval:m3}}\".",
+  "size.thirds": "A major third ({{note:C4}}–{{note:E4}}) and a minor third ({{note:C4}}–{{note:Eb4}})",
+  "size.keyboard": "Count the semitones: four up to {{note:E4}}, three up to {{note:Eb4}}",
+  "size.table": "Seconds, thirds, sixths and sevenths come as **major** and **minor**; the minor one is a semitone smaller.\n\n| Interval | Semitones |\n|---|---|\n| {{interval:m2}} | 1 |\n| {{interval:M2}} | 2 |\n| {{interval:m3}} | 3 |\n| {{interval:M3}} | 4 |\n| {{interval:m6}} | 8 |\n| {{interval:M6}} | 9 |\n| {{interval:m7}} | 10 |\n| {{interval:M7}} | 11 |",
+  "perf.title": "Perfect intervals",
+  "perf.intro": "The unison, fourth, fifth and octave are not major or minor: they are **perfect**. A perfect unison has 0 semitones, a fourth 5, a fifth 7, an octave 12.\n\nBetween the fourth and the fifth, at 6 semitones, lies a special interval, the tritone: an augmented fourth or a diminished fifth. It has a topic of its own in the next course.",
+  "perf.caption": "A perfect fourth, a perfect fifth and a perfect octave above {{note:C4}}",
+  "perf.tip": "A handy check is the major scale: from the tonic up to each of its degrees, every interval is major or perfect. {{note:C}}–{{note:E}} is a major third, {{note:C}}–{{note:F}} a perfect fourth, {{note:C}}–{{note:B}} a major seventh.",
+  "build1.title": "Build seconds and thirds",
+  "build2.title": "Build any interval",
+  "q1.title": "Eight semitones",
+  "q1.prompt": "Which interval has 8 semitones?",
+  "ear.title": "Major or minor third?",
+  "ear2.title": "Intervals by ear",
+  "test.m3.prompt": "Which interval is this?",
+  "test.p5.prompt": "How many semitones are there in a perfect fifth?",
+  "test.p5.7": "Seven",
+  "test.p5.5": "Five",
+  "test.p5.8": "Eight",
+  "test.perfect.prompt": "Which of these intervals are perfect? Choose all."
 }

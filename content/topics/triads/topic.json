@@ -11,16 +11,112 @@
     "items": [
       {
         "generator": {
-          "type": "chord-ear",
+          "type": "chord-build",
           "count": 3,
           "params": {
             "qualities": [
               "maj",
-              "min"
+              "min",
+              "dim",
+              "aug"
+            ],
+            "rootRange": [
+              "C4",
+              "G4"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "chord-ear",
+          "count": 4,
+          "params": {
+            "qualities": [
+              "maj",
+              "min",
+              "dim",
+              "aug"
             ],
             "rootRange": [
               "C4",
               "A4"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.which.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "E4",
+                        "G4",
+                        "B4"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "maj",
+                "music": "chord:maj"
+              },
+              {
+                "id": "min",
+                "music": "chord:min"
+              },
+              {
+                "id": "dim",
+                "music": "chord:dim"
+              },
+              {
+                "id": "aug",
+                "music": "chord:aug"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "min"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.vii.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "maj",
+                "music": "chord:maj"
+              },
+              {
+                "id": "min",
+                "music": "chord:min"
+              },
+              {
+                "id": "dim",
+                "music": "chord:dim"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "dim"
             ]
           }
         }

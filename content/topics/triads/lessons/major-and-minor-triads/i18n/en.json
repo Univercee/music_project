@@ -1,6 +1,24 @@
 {
   "title": "Major and minor triads",
-  "description": "Stack two thirds into a major or a minor triad, build it from any note and tell the two apart by ear.",
-  "goals.title": "Goals of the lesson",
-  "goals.text": "Stack two thirds into a major or a minor triad, build it from any note and tell the two apart by ear.\n\n*This lesson is being written.*"
+  "description": "Stack two thirds into a major or minor triad, build it on any note and tell them apart by ear.",
+  "triad.title": "The triad",
+  "triad.intro": "A **triad** is a chord of three notes stacked in thirds. The lowest note is the **root**, which gives the chord its name. Above it is the **third**, and above that the **fifth** (a fifth above the root).\n\nA triad is easy to spot on the staff: three notes on neighbouring lines or in neighbouring spaces, like a snowman.",
+  "triad.c": "A triad on {{note:C}}: {{note:C}}, {{note:E}}, {{note:G}}, one by one and together",
+  "triad.keyboard": "On the keyboard: every other white key",
+  "kinds.title": "Major and minor",
+  "kinds.intro": "The thirds in a triad differ, and they decide its colour.\n\n- \"{{chord:maj}}\": a major third below, a minor third above (4 + 3 semitones). It sounds bright.\n- \"{{chord:min}}\": a minor third below, a major third above (3 + 4 semitones). It sounds darker.\n\nThe outer notes of both are a perfect fifth. Only the middle note, the third, changes.",
+  "kinds.maj": "A major triad on {{note:C}}: {{note:C}}, {{note:E}}, {{note:G}}",
+  "kinds.min": "A minor triad on {{note:C}}: {{note:C}}, {{note:Eb}}, {{note:G}}",
+  "kinds.white": "On the white keys, the major triads are on {{note:C}}, {{note:F}} and {{note:G}}, the minor ones on {{note:D}}, {{note:E}} and {{note:A}}. To build a major triad on any other note, count semitones: 4 up from the root for the third, 3 more for the fifth.",
+  "kinds.tip": "When you build a triad, first write the three notes as a snowman, so the letters are right. Then check the semitones and add the accidentals you need.",
+  "q1.title": "Which triad is it?",
+  "q1.prompt": "Which triad is written here?",
+  "build.title": "Build the triad on the staff",
+  "buildkeys.title": "Build the triad on the keyboard",
+  "ear.title": "Major or minor, by ear",
+  "test.build.prompt": "Which thirds make a major triad, from the bottom up?",
+  "test.build.a": "Major, then minor",
+  "test.build.b": "Minor, then major",
+  "test.build.c": "Two major thirds",
+  "test.g.prompt": "Which triad is written here?"
 }

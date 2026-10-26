@@ -7,15 +7,347 @@
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "ties",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "ties.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "ties.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 84,
+          "caption": "ties.sounds",
+          "score": {
+            "clef": "percussion",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "h"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "text": "ties.tip"
         }
       ]
+    },
+    {
+      "id": "sixteenths",
+      "kind": "theory",
+      "title": "six.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "six.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 66,
+          "caption": "six.caption",
+          "score": {
+            "clef": "percussion",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "16"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "16"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "16"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "16"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "16"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "16"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "16"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "16"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 66,
+          "caption": "six.figures",
+          "score": {
+            "clef": "percussion",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "16"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "16"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "16"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "16"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "markdown",
+          "text": "six.count"
+        }
+      ]
+    },
+    {
+      "id": "tie-sum",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "h",
+              "music": "duration:h"
+            },
+            {
+              "id": "w",
+              "music": "duration:w"
+            },
+            {
+              "id": "q",
+              "music": "duration:q"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "h"
+          ]
+        }
+      }
+    },
+    {
+      "id": "four-sixteenths",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q2.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "1",
+              "text": "q2.one"
+            },
+            {
+              "id": "2",
+              "text": "q2.two"
+            },
+            {
+              "id": "half",
+              "text": "q2.half"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tap-sixteenths",
+      "kind": "practice",
+      "title": "tap.title",
+      "generator": {
+        "type": "rhythm-tap",
+        "count": 3,
+        "params": {
+          "time": "2/4",
+          "tempo": 60,
+          "measures": 2,
+          "cells": [
+            "q",
+            "8-8",
+            "16-16-16-16"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tap-figures",
+      "kind": "practice",
+      "title": "tapfig.title",
+      "generator": {
+        "type": "rhythm-tap",
+        "count": 3,
+        "params": {
+          "time": "2/4",
+          "tempo": 60,
+          "measures": 2,
+          "cells": [
+            "q",
+            "8-16-16",
+            "16-16-8"
+          ]
+        }
+      }
+    },
+    {
+      "id": "write-sixteenths",
+      "kind": "practice",
+      "title": "dict.title",
+      "generator": {
+        "type": "rhythm-dictation",
+        "count": 2,
+        "params": {
+          "time": "2/4",
+          "tempo": 60,
+          "measures": 2,
+          "cells": [
+            "q",
+            "8-8",
+            "16-16-16-16",
+            "8-16-16"
+          ]
+        }
+      }
     }
   ],
   "test": {
@@ -24,16 +356,111 @@
     "shuffle": true,
     "items": [
       {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.tie.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "3",
+                "text": "test.tie.3"
+              },
+              {
+                "id": "4",
+                "text": "test.tie.4"
+              },
+              {
+                "id": "2",
+                "text": "test.tie.2"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "3"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.same.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "yes",
+                "text": "test.same.yes"
+              },
+              {
+                "id": "no",
+                "text": "test.same.no"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "no"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.eighth.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "2",
+                "text": "test.eighth.2"
+              },
+              {
+                "id": "4",
+                "text": "test.eighth.4"
+              },
+              {
+                "id": "8",
+                "text": "test.eighth.8"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "2"
+            ]
+          }
+        }
+      },
+      {
         "generator": {
           "type": "rhythm-tap",
-          "count": 3,
+          "count": 2,
           "params": {
-            "tempo": 72,
-            "measures": 1,
+            "time": "2/4",
+            "tempo": 60,
+            "measures": 2,
             "cells": [
               "q",
               "8-8",
-              "h"
+              "16-16-16-16",
+              "8-16-16"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "rhythm-dictation",
+          "count": 1,
+          "params": {
+            "time": "2/4",
+            "tempo": 60,
+            "measures": 2,
+            "cells": [
+              "q",
+              "8-8",
+              "16-16-16-16"
             ]
           }
         }

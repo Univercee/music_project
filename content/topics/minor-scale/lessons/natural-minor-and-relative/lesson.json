@@ -7,15 +7,386 @@
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "natural-minor",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "nat.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "nat.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 90,
+          "caption": "nat.a",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "A4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "D5"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "E5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "A5"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "keyboard",
+          "low": "A4",
+          "high": "A5",
+          "highlight": [
+            "A4",
+            "B4",
+            "C5",
+            "D5",
+            "E5",
+            "F5",
+            "G5",
+            "A5"
+          ],
+          "labels": true,
+          "caption": "nat.keyboard"
+        },
+        {
+          "type": "markdown",
+          "text": "nat.formula"
         }
       ]
+    },
+    {
+      "id": "relative",
+      "kind": "theory",
+      "title": "rel.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "rel.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 90,
+          "caption": "rel.e",
+          "score": {
+            "clef": "treble",
+            "key": "Em",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "E4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F#4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "A4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "D5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E5"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 90,
+          "caption": "rel.d",
+          "score": {
+            "clef": "treble",
+            "key": "Dm",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "D4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "A4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "Bb4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "D5"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "rel.tip"
+        }
+      ]
+    },
+    {
+      "id": "major-or-minor",
+      "kind": "practice",
+      "title": "ear.title",
+      "generator": {
+        "type": "scale-ear",
+        "count": 5,
+        "params": {
+          "scales": [
+            "major",
+            "natural-minor"
+          ],
+          "rootRange": [
+            "C4",
+            "A4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "relative-of-c",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "Am",
+              "text": "q.am"
+            },
+            {
+              "id": "Em",
+              "text": "q.em"
+            },
+            {
+              "id": "Dm",
+              "text": "q.dm"
+            },
+            {
+              "id": "Cm",
+              "text": "q.cm"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "Am"
+          ]
+        }
+      }
+    },
+    {
+      "id": "relative-of-g",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q2.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "Am",
+              "text": "q.am.2"
+            },
+            {
+              "id": "Em",
+              "text": "q.em.2"
+            },
+            {
+              "id": "Dm",
+              "text": "q.dm.2"
+            },
+            {
+              "id": "Cm",
+              "text": "q.cm.2"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "Em"
+          ]
+        }
+      }
+    },
+    {
+      "id": "one-flat-minor",
+      "kind": "practice",
+      "title": "q3.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q3.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "Am",
+              "text": "q.am.3"
+            },
+            {
+              "id": "Em",
+              "text": "q.em.3"
+            },
+            {
+              "id": "Dm",
+              "text": "q.dm.3"
+            },
+            {
+              "id": "Cm",
+              "text": "q.cm.3"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "Dm"
+          ]
+        }
+      }
+    },
+    {
+      "id": "dictation-in-a-minor",
+      "kind": "practice",
+      "title": "dict.title",
+      "generator": {
+        "type": "melodic-dictation",
+        "count": 2,
+        "params": {
+          "key": "Am",
+          "measures": 1,
+          "range": [
+            "A4",
+            "E5"
+          ],
+          "maxLeap": 2,
+          "tempo": 66
+        }
+      }
     }
   ],
   "test": {
@@ -23,6 +394,123 @@
     "feedback": "on_finish",
     "shuffle": true,
     "items": [
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.formula.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "a",
+                "text": "test.formula.a"
+              },
+              {
+                "id": "b",
+                "text": "test.formula.b"
+              },
+              {
+                "id": "c",
+                "text": "test.formula.c"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "a"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.where.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "6",
+                "text": "test.where.6"
+              },
+              {
+                "id": "3",
+                "text": "test.where.3"
+              },
+              {
+                "id": "5",
+                "text": "test.where.5"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "6"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.key.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "key": "Em",
+                "time": "4/4",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "E4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "G4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "B4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "E5"
+                      ],
+                      "dur": "q"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "Am",
+                "text": "q.am.4"
+              },
+              {
+                "id": "Em",
+                "text": "q.em.4"
+              },
+              {
+                "id": "Dm",
+                "text": "q.dm.4"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "Em"
+            ]
+          }
+        }
+      },
       {
         "generator": {
           "type": "scale-ear",
@@ -34,8 +522,24 @@
             ],
             "rootRange": [
               "C4",
-              "G4"
+              "A4"
             ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "melodic-dictation",
+          "count": 1,
+          "params": {
+            "key": "Am",
+            "measures": 1,
+            "range": [
+              "A4",
+              "E5"
+            ],
+            "maxLeap": 2,
+            "tempo": 66
           }
         }
       }

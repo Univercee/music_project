@@ -7,15 +7,411 @@
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "harmonic",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "harm.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "harm.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 90,
+          "caption": "harm.a",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "A4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "D5"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "E5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G#5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "A5"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "keyboard",
+          "low": "A4",
+          "high": "A5",
+          "highlight": [
+            "A4",
+            "B4",
+            "C5",
+            "D5",
+            "E5",
+            "F5",
+            "G#5",
+            "A5"
+          ],
+          "labels": true,
+          "caption": "harm.keyboard"
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "text": "harm.tip"
         }
       ]
+    },
+    {
+      "id": "melodic",
+      "kind": "theory",
+      "title": "mel.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "mel.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 90,
+          "caption": "mel.up",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "A4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "D5"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "E5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F#5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G#5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "A5"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 90,
+          "caption": "mel.down",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "A5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E5"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "D5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "A4"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "which-degree",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "7",
+              "text": "q.vii"
+            },
+            {
+              "id": "6",
+              "text": "q.vi"
+            },
+            {
+              "id": "3",
+              "text": "q.iii"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "7"
+          ]
+        }
+      }
+    },
+    {
+      "id": "g-sharp",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q2.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "time": "4/4",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "A4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "C5"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "D5"
+                    ],
+                    "dur": "q"
+                  }
+                ],
+                [
+                  {
+                    "keys": [
+                      "E5"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "F5"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "G#5"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "A5"
+                    ],
+                    "dur": "q"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "nat",
+              "music": "scale:natural-minor"
+            },
+            {
+              "id": "harm",
+              "music": "scale:harmonic-minor"
+            },
+            {
+              "id": "mel",
+              "music": "scale:melodic-minor"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "harm"
+          ]
+        }
+      }
+    },
+    {
+      "id": "three-minors",
+      "kind": "practice",
+      "title": "ear.title",
+      "generator": {
+        "type": "scale-ear",
+        "count": 5,
+        "params": {
+          "scales": [
+            "natural-minor",
+            "harmonic-minor",
+            "melodic-minor"
+          ],
+          "rootRange": [
+            "C4",
+            "A4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "augmented-second",
+      "kind": "practice",
+      "title": "sec.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "sec.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "3",
+              "text": "sec.3"
+            },
+            {
+              "id": "2",
+              "text": "sec.2"
+            },
+            {
+              "id": "1",
+              "text": "sec.1"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "3"
+          ]
+        }
+      }
     }
   ],
   "test": {
@@ -24,17 +420,160 @@
     "shuffle": true,
     "items": [
       {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.mel.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "67",
+                "text": "test.mel.67"
+              },
+              {
+                "id": "7",
+                "text": "test.mel.7"
+              },
+              {
+                "id": "36",
+                "text": "test.mel.36"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "67"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.down.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "nat",
+                "music": "scale:natural-minor"
+              },
+              {
+                "id": "harm",
+                "music": "scale:harmonic-minor"
+              },
+              {
+                "id": "mel",
+                "music": "scale:melodic-minor"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "nat"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.which.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "time": "4/4",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "A4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "B4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "C5"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "D5"
+                      ],
+                      "dur": "q"
+                    }
+                  ],
+                  [
+                    {
+                      "keys": [
+                        "E5"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "F#5"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "G#5"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "A5"
+                      ],
+                      "dur": "q"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "nat",
+                "music": "scale:natural-minor"
+              },
+              {
+                "id": "harm",
+                "music": "scale:harmonic-minor"
+              },
+              {
+                "id": "mel",
+                "music": "scale:melodic-minor"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "mel"
+            ]
+          }
+        }
+      },
+      {
         "generator": {
           "type": "scale-ear",
           "count": 3,
           "params": {
             "scales": [
-              "major",
-              "natural-minor"
+              "natural-minor",
+              "harmonic-minor",
+              "melodic-minor"
             ],
             "rootRange": [
               "C4",
-              "G4"
+              "A4"
             ]
           }
         }

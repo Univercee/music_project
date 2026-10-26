@@ -3,19 +3,418 @@
   "id": "beat-and-meter",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 45,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "pulse",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "pulse.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "pulse.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 80,
+          "caption": "pulse.caption",
+          "score": {
+            "clef": "percussion",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "pulse.tip"
         }
       ]
+    },
+    {
+      "id": "meters",
+      "kind": "theory",
+      "title": "meters.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "meters.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 90,
+          "caption": "meters.two",
+          "score": {
+            "clef": "percussion",
+            "time": "2/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 90,
+          "caption": "meters.three",
+          "score": {
+            "clef": "percussion",
+            "time": "3/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "h"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 90,
+          "caption": "meters.four",
+          "score": {
+            "clef": "percussion",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "h"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "markdown",
+          "text": "meters.count"
+        }
+      ]
+    },
+    {
+      "id": "how-many-beats",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "percussion",
+              "time": "3/4",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "q"
+                  }
+                ],
+                [
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "h"
+                  },
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "q"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "2",
+              "text": "q1.two"
+            },
+            {
+              "id": "3",
+              "text": "q1.three"
+            },
+            {
+              "id": "4",
+              "text": "q1.four"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "3"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tap-in-two",
+      "kind": "practice",
+      "title": "tap2.title",
+      "generator": {
+        "type": "rhythm-tap",
+        "count": 2,
+        "params": {
+          "time": "2/4",
+          "tempo": 76,
+          "measures": 2,
+          "cells": [
+            "q",
+            "8-8",
+            "h"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tap-in-three",
+      "kind": "practice",
+      "title": "tap3.title",
+      "generator": {
+        "type": "rhythm-tap",
+        "count": 2,
+        "params": {
+          "time": "3/4",
+          "tempo": 76,
+          "measures": 2,
+          "cells": [
+            "q",
+            "8-8",
+            "h"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tap-in-four",
+      "kind": "practice",
+      "title": "tap4.title",
+      "generator": {
+        "type": "rhythm-tap",
+        "count": 2,
+        "params": {
+          "time": "4/4",
+          "tempo": 76,
+          "measures": 1,
+          "cells": [
+            "q",
+            "8-8",
+            "h"
+          ]
+        }
+      }
+    },
+    {
+      "id": "write-in-three",
+      "kind": "practice",
+      "title": "dict.title",
+      "generator": {
+        "type": "rhythm-dictation",
+        "count": 2,
+        "params": {
+          "time": "3/4",
+          "tempo": 72,
+          "measures": 2,
+          "cells": [
+            "q",
+            "8-8",
+            "h"
+          ]
+        }
+      }
     }
   ],
   "test": {
@@ -24,12 +423,136 @@
     "shuffle": true,
     "items": [
       {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.strong.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "first",
+                "text": "test.strong.first"
+              },
+              {
+                "id": "second",
+                "text": "test.strong.second"
+              },
+              {
+                "id": "last",
+                "text": "test.strong.last"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "first"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.meter.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "percussion",
+                "time": "2/4",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "B4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "B4"
+                      ],
+                      "dur": "8"
+                    },
+                    {
+                      "keys": [
+                        "B4"
+                      ],
+                      "dur": "8"
+                    }
+                  ],
+                  [
+                    {
+                      "keys": [
+                        "B4"
+                      ],
+                      "dur": "h"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "24",
+                "text": "test.meter.24"
+              },
+              {
+                "id": "34",
+                "text": "test.meter.34"
+              },
+              {
+                "id": "44",
+                "text": "test.meter.44"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "24"
+            ]
+          }
+        }
+      },
+      {
         "generator": {
           "type": "rhythm-tap",
-          "count": 3,
+          "count": 2,
           "params": {
+            "time": "3/4",
+            "tempo": 76,
+            "measures": 2,
+            "cells": [
+              "q",
+              "8-8",
+              "h"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "rhythm-tap",
+          "count": 1,
+          "params": {
+            "time": "2/4",
+            "tempo": 76,
+            "measures": 2,
+            "cells": [
+              "q",
+              "8-8",
+              "h"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "rhythm-dictation",
+          "count": 1,
+          "params": {
+            "time": "3/4",
             "tempo": 72,
-            "measures": 1,
+            "measures": 2,
             "cells": [
               "q",
               "8-8",

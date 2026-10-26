@@ -1,4 +1,5 @@
 {
   "title": "Clefs and registers",
-  "description": "Reading notes in both clefs and finding them across the whole keyboard."
+  "description": "Reading notes in both clefs and finding them across the whole keyboard.",
+  "check.clef.prompt": "Which note do the two dots of the bass clef mark?"
 }

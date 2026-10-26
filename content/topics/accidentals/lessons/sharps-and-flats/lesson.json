@@ -7,15 +7,280 @@
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "signs",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "signs.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "signs.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 70,
+          "caption": "signs.sharp",
+          "score": {
+            "clef": "treble",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "F4"
+                  ],
+                  "dur": "h"
+                },
+                {
+                  "keys": [
+                    "F#4"
+                  ],
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "keyboard",
+          "low": "C4",
+          "high": "B4",
+          "highlight": [
+            "F4",
+            "F#4"
+          ],
+          "labels": true,
+          "caption": "signs.keyboard"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 70,
+          "caption": "signs.flat",
+          "score": {
+            "clef": "treble",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "h"
+                },
+                {
+                  "keys": [
+                    "Bb4"
+                  ],
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
         }
       ]
+    },
+    {
+      "id": "how-long",
+      "kind": "theory",
+      "title": "long.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "long.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 84,
+          "caption": "long.caption",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "F#4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F#4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "A4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "F4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "A4"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "markdown",
+          "text": "long.natural"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 84,
+          "caption": "long.natural-caption",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "F#4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "text": "long.tip"
+        }
+      ]
+    },
+    {
+      "id": "read-with-signs",
+      "kind": "practice",
+      "title": "read.title",
+      "generator": {
+        "type": "note-identify",
+        "count": 6,
+        "params": {
+          "clef": "treble",
+          "range": [
+            "C4",
+            "C5"
+          ],
+          "accidentals": true
+        }
+      }
+    },
+    {
+      "id": "write-with-signs",
+      "kind": "practice",
+      "title": "write.title",
+      "generator": {
+        "type": "note-place",
+        "count": 5,
+        "params": {
+          "clef": "treble",
+          "range": [
+            "C4",
+            "C5"
+          ],
+          "accidentals": true
+        }
+      }
+    },
+    {
+      "id": "on-the-keyboard",
+      "kind": "practice",
+      "title": "keys.title",
+      "generator": {
+        "type": "note-identify",
+        "count": 4,
+        "params": {
+          "clef": "treble",
+          "range": [
+            "C4",
+            "C5"
+          ],
+          "accidentals": true,
+          "input": "keyboard"
+        }
+      }
+    },
+    {
+      "id": "which-sign",
+      "kind": "practice",
+      "title": "quiz.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "quiz.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "sharp",
+              "music": "term:sharp"
+            },
+            {
+              "id": "flat",
+              "music": "term:flat"
+            },
+            {
+              "id": "natural",
+              "music": "term:natural"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "natural"
+          ]
+        }
+      }
     }
   ],
   "test": {
@@ -26,13 +291,132 @@
       {
         "generator": {
           "type": "note-identify",
+          "count": 4,
+          "params": {
+            "clef": "treble",
+            "range": [
+              "C4",
+              "C5"
+            ],
+            "accidentals": true
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "note-place",
           "count": 3,
           "params": {
             "clef": "treble",
             "range": [
               "C4",
               "C5"
+            ],
+            "accidentals": true
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.measure.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "time": "4/4",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "F#4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "G4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "A4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "F#4"
+                      ],
+                      "dur": "q"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "F#4",
+                "music": "note:F#4"
+              },
+              {
+                "id": "F4",
+                "music": "note:F4"
+              },
+              {
+                "id": "G4",
+                "music": "note:G4"
+              }
             ]
+          },
+          "solution": {
+            "correct": [
+              "F#4"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.black.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "C#4",
+                "music": "note:C#4"
+              },
+              {
+                "id": "Db4",
+                "music": "note:Db4"
+              },
+              {
+                "id": "both",
+                "text": "test.black.both"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "both"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "note-identify",
+          "count": 2,
+          "params": {
+            "clef": "treble",
+            "range": [
+              "C4",
+              "C5"
+            ],
+            "accidentals": true,
+            "input": "keyboard"
           }
         }
       }

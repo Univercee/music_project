@@ -1,4 +1,6 @@
 {
   "title": "三和弦",
-  "description": "四种三和弦，以及建立在调的各级音上的三和弦。"
+  "description": "四种三和弦，以及建立在调的各级音上的三和弦。",
+  "check.which.prompt": "这里写的是什么三和弦？",
+  "check.vii.prompt": "大调第 VII 级上是什么三和弦？"
 }

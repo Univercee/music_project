@@ -3,19 +3,244 @@
   "id": "major-minor-perfect",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 55,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "size",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "size.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "size.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 60,
+          "caption": "size.thirds",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "E4"
+                  ],
+                  "dur": "h"
+                },
+                {
+                  "keys": [
+                    "C4",
+                    "Eb4"
+                  ],
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "keyboard",
+          "low": "C4",
+          "high": "B4",
+          "highlight": [
+            "C4",
+            "Eb4",
+            "E4"
+          ],
+          "labels": true,
+          "caption": "size.keyboard"
+        },
+        {
+          "type": "markdown",
+          "text": "size.table"
         }
       ]
+    },
+    {
+      "id": "perfect",
+      "kind": "theory",
+      "title": "perf.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "perf.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 60,
+          "caption": "perf.caption",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "F4"
+                  ],
+                  "dur": "h"
+                },
+                {
+                  "keys": [
+                    "C4",
+                    "G4"
+                  ],
+                  "dur": "h"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "C5"
+                  ],
+                  "dur": "w"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "text": "perf.tip"
+        }
+      ]
+    },
+    {
+      "id": "build-seconds-thirds",
+      "kind": "practice",
+      "title": "build1.title",
+      "generator": {
+        "type": "interval-build",
+        "count": 5,
+        "params": {
+          "intervals": [
+            "m2",
+            "M2",
+            "m3",
+            "M3"
+          ],
+          "rootRange": [
+            "C4",
+            "A4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "build-all",
+      "kind": "practice",
+      "title": "build2.title",
+      "generator": {
+        "type": "interval-build",
+        "count": 6,
+        "params": {
+          "intervals": [
+            "m2",
+            "M2",
+            "m3",
+            "M3",
+            "P4",
+            "P5",
+            "m6",
+            "M6",
+            "m7",
+            "M7",
+            "P8"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "count-semitones",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "M6",
+              "music": "interval:M6"
+            },
+            {
+              "id": "m6",
+              "music": "interval:m6"
+            },
+            {
+              "id": "P5",
+              "music": "interval:P5"
+            },
+            {
+              "id": "m7",
+              "music": "interval:m7"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "m6"
+          ]
+        }
+      }
+    },
+    {
+      "id": "hear-thirds",
+      "kind": "practice",
+      "title": "ear.title",
+      "generator": {
+        "type": "interval-ear",
+        "count": 5,
+        "params": {
+          "intervals": [
+            "m3",
+            "M3"
+          ],
+          "rootRange": [
+            "C4",
+            "A4"
+          ],
+          "mode": [
+            "melodic-asc",
+            "harmonic"
+          ]
+        }
+      }
+    },
+    {
+      "id": "hear-many",
+      "kind": "practice",
+      "title": "ear2.title",
+      "generator": {
+        "type": "interval-ear",
+        "count": 5,
+        "params": {
+          "intervals": [
+            "M2",
+            "M3",
+            "P4",
+            "P5",
+            "P8"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ]
+        }
+      }
     }
   ],
   "test": {
@@ -24,18 +249,147 @@
     "shuffle": true,
     "items": [
       {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.m3.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "D4",
+                        "F4"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "m3",
+                "music": "interval:m3"
+              },
+              {
+                "id": "M3",
+                "music": "interval:M3"
+              },
+              {
+                "id": "M2",
+                "music": "interval:M2"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "m3"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.p5.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "7",
+                "text": "test.p5.7"
+              },
+              {
+                "id": "5",
+                "text": "test.p5.5"
+              },
+              {
+                "id": "8",
+                "text": "test.p5.8"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "7"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.perfect.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "P4",
+                "music": "interval:P4"
+              },
+              {
+                "id": "P5",
+                "music": "interval:P5"
+              },
+              {
+                "id": "M3",
+                "music": "interval:M3"
+              },
+              {
+                "id": "m7",
+                "music": "interval:m7"
+              }
+            ],
+            "multiple": true
+          },
+          "solution": {
+            "correct": [
+              "P4",
+              "P5"
+            ]
+          }
+        }
+      },
+      {
         "generator": {
           "type": "interval-build",
+          "count": 4,
+          "params": {
+            "intervals": [
+              "m2",
+              "M2",
+              "m3",
+              "M3",
+              "P4",
+              "P5",
+              "m6",
+              "M6",
+              "m7",
+              "M7",
+              "P8"
+            ],
+            "rootRange": [
+              "C4",
+              "G4"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "interval-ear",
           "count": 3,
           "params": {
             "intervals": [
-              "M2",
+              "m3",
               "M3",
               "P5"
             ],
             "rootRange": [
               "C4",
-              "G4"
+              "A4"
             ]
           }
         }

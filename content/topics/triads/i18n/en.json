@@ -1,4 +1,6 @@
 {
   "title": "Triads",
-  "description": "The four kinds of triad and the triads that grow on the degrees of a key."
+  "description": "The four kinds of triad and the triads that grow on the degrees of a key.",
+  "check.which.prompt": "Which triad is written here?",
+  "check.vii.prompt": "Which kind of triad is on degree VII of a major key?"
 }

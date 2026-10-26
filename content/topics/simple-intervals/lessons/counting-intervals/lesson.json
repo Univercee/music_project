@@ -3,35 +3,428 @@
   "id": "counting-intervals",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 45,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "count-steps",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "count.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "count.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 60,
+          "caption": "count.caption",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "C4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C4",
+                    "D4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C4",
+                    "E4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C4",
+                    "F4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "G4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C4",
+                    "A4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C4",
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C4",
+                    "C5"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "markdown",
+          "text": "count.names"
         }
       ]
+    },
+    {
+      "id": "on-the-staff",
+      "kind": "theory",
+      "title": "staff.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "staff.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 60,
+          "caption": "staff.odd",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "E4",
+                    "G4"
+                  ],
+                  "dur": "h"
+                },
+                {
+                  "keys": [
+                    "E4",
+                    "B4"
+                  ],
+                  "dur": "h"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "G4",
+                    "D5"
+                  ],
+                  "dur": "w"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "staff.tip"
+        }
+      ]
+    },
+    {
+      "id": "name-the-number",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "D4",
+                      "A4"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "3",
+              "text": "n.3"
+            },
+            {
+              "id": "4",
+              "text": "n.4"
+            },
+            {
+              "id": "5",
+              "text": "n.5"
+            },
+            {
+              "id": "6",
+              "text": "n.6"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "5"
+          ]
+        }
+      }
+    },
+    {
+      "id": "count-up",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q2.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "6",
+              "text": "n.6.2"
+            },
+            {
+              "id": "5",
+              "text": "n.5.2"
+            },
+            {
+              "id": "7",
+              "text": "n.7"
+            },
+            {
+              "id": "4",
+              "text": "n.4.2"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "6"
+          ]
+        }
+      }
+    },
+    {
+      "id": "same-shape",
+      "kind": "practice",
+      "title": "q3.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q3.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "E4",
+                      "A4"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "2",
+              "text": "n.2"
+            },
+            {
+              "id": "3",
+              "text": "n.3.2"
+            },
+            {
+              "id": "4",
+              "text": "n.4.3"
+            },
+            {
+              "id": "7",
+              "text": "n.7.2"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "build-by-count",
+      "kind": "practice",
+      "title": "build.title",
+      "generator": {
+        "type": "interval-build",
+        "count": 5,
+        "params": {
+          "intervals": [
+            "M2",
+            "M3",
+            "P4",
+            "P5",
+            "M6",
+            "P8"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ]
+        }
+      }
     }
   ],
   "test": {
-    "passScore": 0.75,
+    "passScore": 0.8,
     "feedback": "on_finish",
     "shuffle": true,
     "items": [
       {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.ce.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "2",
+                "text": "n.2.2"
+              },
+              {
+                "id": "3",
+                "text": "n.3.3"
+              },
+              {
+                "id": "4",
+                "text": "n.4.4"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "3"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.staff.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "D4",
+                        "C5"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "5",
+                "text": "n.5.3"
+              },
+              {
+                "id": "6",
+                "text": "n.6.3"
+              },
+              {
+                "id": "7",
+                "text": "n.7.3"
+              },
+              {
+                "id": "8",
+                "text": "n.8"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "7"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.prima.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "1",
+                "text": "n.1"
+              },
+              {
+                "id": "8",
+                "text": "n.8.2"
+              },
+              {
+                "id": "2",
+                "text": "n.2.3"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "1"
+            ]
+          }
+        }
+      },
+      {
         "generator": {
           "type": "interval-build",
-          "count": 3,
+          "count": 4,
           "params": {
             "intervals": [
               "M2",
               "M3",
-              "P5"
+              "P4",
+              "P5",
+              "M6",
+              "P8"
             ],
             "rootRange": [
               "C4",

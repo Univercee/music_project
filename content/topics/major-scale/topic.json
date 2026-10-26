@@ -24,6 +24,103 @@
             ]
           }
         }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.sharps.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "G",
+                "text": "check.g"
+              },
+              {
+                "id": "D",
+                "text": "check.d"
+              },
+              {
+                "id": "F",
+                "text": "check.f"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "D"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.flats.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "G",
+                "text": "check.g.2"
+              },
+              {
+                "id": "D",
+                "text": "check.d.2"
+              },
+              {
+                "id": "F",
+                "text": "check.f.2"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "F"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.formula.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "34",
+                "text": "check.formula.34"
+              },
+              {
+                "id": "23",
+                "text": "check.formula.23"
+              },
+              {
+                "id": "45",
+                "text": "check.formula.45"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "34"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "melodic-dictation",
+          "count": 1,
+          "params": {
+            "key": "G",
+            "measures": 1,
+            "range": [
+              "G4",
+              "D5"
+            ],
+            "maxLeap": 2,
+            "tempo": 66
+          }
+        }
       }
     ]
   },

@@ -7,15 +7,418 @@
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "rests",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "rests.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "rests.intro"
+        },
+        {
+          "type": "notation",
+          "playable": false,
+          "caption": "rests.caption",
+          "score": {
+            "clef": "percussion",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "rest": true,
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "rest": true,
+                  "dur": "h"
+                },
+                {
+                  "rest": true,
+                  "dur": "h"
+                }
+              ],
+              [
+                {
+                  "rest": true,
+                  "dur": "q"
+                },
+                {
+                  "rest": true,
+                  "dur": "q"
+                },
+                {
+                  "rest": true,
+                  "dur": "q"
+                },
+                {
+                  "rest": true,
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "rest": true,
+                  "dur": "8"
+                },
+                {
+                  "rest": true,
+                  "dur": "8"
+                },
+                {
+                  "rest": true,
+                  "dur": "8"
+                },
+                {
+                  "rest": true,
+                  "dur": "8"
+                },
+                {
+                  "rest": true,
+                  "dur": "8"
+                },
+                {
+                  "rest": true,
+                  "dur": "8"
+                },
+                {
+                  "rest": true,
+                  "dur": "8"
+                },
+                {
+                  "rest": true,
+                  "dur": "8"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 84,
+          "caption": "rests.music",
+          "score": {
+            "clef": "percussion",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "rest": true,
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "rest": true,
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "h"
+                },
+                {
+                  "rest": true,
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "rests.tip"
         }
       ]
+    },
+    {
+      "id": "dots",
+      "kind": "theory",
+      "title": "dots.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "dots.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 84,
+          "caption": "dots.half",
+          "score": {
+            "clef": "percussion",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "h",
+                  "dots": 1
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "h",
+                  "dots": 1
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 84,
+          "caption": "dots.quarter",
+          "score": {
+            "clef": "percussion",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q",
+                  "dots": 1
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "h"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q",
+                  "dots": 1
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q",
+                  "dots": 1
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "markdown",
+          "text": "dots.count"
+        }
+      ]
+    },
+    {
+      "id": "dotted-half",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "2",
+              "text": "q1.two"
+            },
+            {
+              "id": "3",
+              "text": "q1.three"
+            },
+            {
+              "id": "4",
+              "text": "q1.four"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "3"
+          ]
+        }
+      }
+    },
+    {
+      "id": "after-dotted-quarter",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q2.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "percussion",
+              "time": "4/4",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "q",
+                    "dots": 1
+                  },
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "8"
+                  },
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "h"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "e",
+              "music": "duration:8"
+            },
+            {
+              "id": "q",
+              "music": "duration:q"
+            },
+            {
+              "id": "h",
+              "music": "duration:h"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "e"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tap-rests",
+      "kind": "practice",
+      "title": "taprest.title",
+      "generator": {
+        "type": "rhythm-tap",
+        "count": 3,
+        "params": {
+          "time": "4/4",
+          "tempo": 76,
+          "measures": 1,
+          "cells": [
+            "q",
+            "qr",
+            "8-8",
+            "h"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tap-dots",
+      "kind": "practice",
+      "title": "tapdot.title",
+      "generator": {
+        "type": "rhythm-tap",
+        "count": 3,
+        "params": {
+          "time": "4/4",
+          "tempo": 72,
+          "measures": 1,
+          "cells": [
+            "q",
+            "q.-8",
+            "h."
+          ]
+        }
+      }
+    },
+    {
+      "id": "write-dots",
+      "kind": "practice",
+      "title": "dict.title",
+      "generator": {
+        "type": "rhythm-dictation",
+        "count": 2,
+        "params": {
+          "time": "3/4",
+          "tempo": 72,
+          "measures": 2,
+          "cells": [
+            "q",
+            "q.-8",
+            "h.",
+            "qr"
+          ]
+        }
+      }
     }
   ],
   "test": {
@@ -24,16 +427,119 @@
     "shuffle": true,
     "items": [
       {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.rest.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "percussion",
+                "measures": [
+                  [
+                    {
+                      "rest": true,
+                      "dur": "h"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "w",
+                "music": "duration:w"
+              },
+              {
+                "id": "h",
+                "music": "duration:h"
+              },
+              {
+                "id": "q",
+                "music": "duration:q"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "h"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.dot.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "1",
+                "text": "test.dot.1"
+              },
+              {
+                "id": "15",
+                "text": "test.dot.15"
+              },
+              {
+                "id": "2",
+                "text": "test.dot.2"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "15"
+            ]
+          }
+        }
+      },
+      {
         "generator": {
           "type": "rhythm-tap",
-          "count": 3,
+          "count": 2,
           "params": {
+            "time": "4/4",
             "tempo": 72,
             "measures": 1,
             "cells": [
               "q",
-              "8-8",
-              "h"
+              "qr",
+              "q.-8",
+              "h."
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "rhythm-tap",
+          "count": 1,
+          "params": {
+            "time": "3/4",
+            "tempo": 72,
+            "measures": 2,
+            "cells": [
+              "q",
+              "qr",
+              "h."
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "rhythm-dictation",
+          "count": 1,
+          "params": {
+            "time": "4/4",
+            "tempo": 72,
+            "measures": 1,
+            "cells": [
+              "q",
+              "q.-8",
+              "h",
+              "qr"
             ]
           }
         }

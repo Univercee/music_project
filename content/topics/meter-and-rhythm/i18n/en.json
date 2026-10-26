@@ -1,4 +1,9 @@
 {
   "title": "Meter and rhythm",
-  "description": "Beats, bars and time signatures, rests, dots, ties and shorter note values."
+  "description": "Beats, bars and time signatures, rests, dots, ties and shorter note values.",
+  "check.meter.prompt": "How many beats are there in a bar of 3/4?",
+  "check.meter.2": "Two",
+  "check.meter.3": "Three",
+  "check.meter.4": "Four",
+  "check.dot.prompt": "Which note value lasts three beats when it is dotted?"
 }

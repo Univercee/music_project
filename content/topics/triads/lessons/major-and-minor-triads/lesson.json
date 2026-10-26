@@ -7,15 +7,279 @@
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "triad",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "triad.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "triad.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 72,
+          "caption": "triad.c",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "h"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "E4",
+                    "G4"
+                  ],
+                  "dur": "w"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "keyboard",
+          "low": "C4",
+          "high": "B4",
+          "highlight": [
+            "C4",
+            "E4",
+            "G4"
+          ],
+          "labels": true,
+          "caption": "triad.keyboard"
         }
       ]
+    },
+    {
+      "id": "two-kinds",
+      "kind": "theory",
+      "title": "kinds.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "kinds.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 72,
+          "caption": "kinds.maj",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "h"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "E4",
+                    "G4"
+                  ],
+                  "dur": "w"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 72,
+          "caption": "kinds.min",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "Eb4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "h"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "Eb4",
+                    "G4"
+                  ],
+                  "dur": "w"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "markdown",
+          "text": "kinds.white"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "kinds.tip"
+        }
+      ]
+    },
+    {
+      "id": "which-third",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "D4",
+                      "F4",
+                      "A4"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "maj",
+              "music": "chord:maj"
+            },
+            {
+              "id": "min",
+              "music": "chord:min"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "min"
+          ]
+        }
+      }
+    },
+    {
+      "id": "build-major-minor",
+      "kind": "practice",
+      "title": "build.title",
+      "generator": {
+        "type": "chord-build",
+        "count": 5,
+        "params": {
+          "qualities": [
+            "maj",
+            "min"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "build-on-keyboard",
+      "kind": "practice",
+      "title": "buildkeys.title",
+      "generator": {
+        "type": "chord-build",
+        "count": 3,
+        "params": {
+          "qualities": [
+            "maj",
+            "min"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ],
+          "input": "keyboard"
+        }
+      }
+    },
+    {
+      "id": "hear-major-minor",
+      "kind": "practice",
+      "title": "ear.title",
+      "generator": {
+        "type": "chord-ear",
+        "count": 6,
+        "params": {
+          "qualities": [
+            "maj",
+            "min"
+          ],
+          "rootRange": [
+            "C4",
+            "A4"
+          ],
+          "mode": [
+            "harmonic",
+            "arpeggio"
+          ]
+        }
+      }
     }
   ],
   "test": {
@@ -24,9 +288,93 @@
     "shuffle": true,
     "items": [
       {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.build.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "a",
+                "text": "test.build.a"
+              },
+              {
+                "id": "b",
+                "text": "test.build.b"
+              },
+              {
+                "id": "c",
+                "text": "test.build.c"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "a"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.g.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "G4",
+                        "B4",
+                        "D5"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "maj",
+                "music": "chord:maj"
+              },
+              {
+                "id": "min",
+                "music": "chord:min"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "maj"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "chord-build",
+          "count": 3,
+          "params": {
+            "qualities": [
+              "maj",
+              "min"
+            ],
+            "rootRange": [
+              "C4",
+              "G4"
+            ]
+          }
+        }
+      },
+      {
         "generator": {
           "type": "chord-ear",
-          "count": 3,
+          "count": 4,
           "params": {
             "qualities": [
               "maj",

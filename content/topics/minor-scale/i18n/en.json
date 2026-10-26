@@ -1,4 +1,13 @@
 {
   "title": "The minor scale",
-  "description": "The three forms of the minor scale and how minor keys relate to major ones."
+  "description": "The three forms of the minor scale and how minor keys relate to major ones.",
+  "check.rel.prompt": "Which minor key is the relative of G major?",
+  "check.par.prompt": "Which minor key is the parallel of C major?",
+  "check.am": "A minor",
+  "check.em": "E minor",
+  "check.cm": "C minor",
+  "check.harm.prompt": "What is degree VII of A harmonic minor?",
+  "check.am.2": "A minor",
+  "check.em.2": "E minor",
+  "check.cm.2": "C minor"
 }

@@ -18,6 +18,96 @@
             "range": [
               "C4",
               "C5"
+            ],
+            "accidentals": true
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "note-place",
+          "count": 2,
+          "params": {
+            "clef": "treble",
+            "range": [
+              "C4",
+              "C5"
+            ],
+            "accidentals": true
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "interval-ear",
+          "count": 3,
+          "params": {
+            "intervals": [
+              "m2",
+              "M2"
+            ],
+            "rootRange": [
+              "C4",
+              "A4"
+            ],
+            "mode": "melodic-asc"
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.semi.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "ef",
+                "text": "check.semi.ef"
+              },
+              {
+                "id": "cd",
+                "text": "check.semi.cd"
+              },
+              {
+                "id": "ga",
+                "text": "check.semi.ga"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "ef"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.enh.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "Bb4",
+                "music": "note:Bb4"
+              },
+              {
+                "id": "B4",
+                "music": "note:B4"
+              },
+              {
+                "id": "A4",
+                "music": "note:A4"
+              },
+              {
+                "id": "Ab4",
+                "music": "note:Ab4"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "Bb4"
             ]
           }
         }

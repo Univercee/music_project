@@ -1,4 +1,16 @@
 {
   "title": "大调音阶与调号",
-  "description": "从任意音出发构建大调音阶，并读懂它的调号。"
+  "description": "从任意音出发构建大调音阶，并读懂它的调号。",
+  "check.sharps.prompt": "哪个大调的调号是 {{note:F#}} 和 {{note:C#}}？",
+  "check.flats.prompt": "哪个大调的调号只有一个 {{note:Bb}}？",
+  "check.g": "G 大调",
+  "check.d": "D 大调",
+  "check.f": "F 大调",
+  "check.formula.prompt": "大调音阶的第一个半音在哪两级之间？",
+  "check.formula.34": "III 和 IV 之间",
+  "check.formula.23": "II 和 III 之间",
+  "check.formula.45": "IV 和 V 之间",
+  "check.g.2": "G 大调",
+  "check.d.2": "D 大调",
+  "check.f.2": "F 大调"
 }

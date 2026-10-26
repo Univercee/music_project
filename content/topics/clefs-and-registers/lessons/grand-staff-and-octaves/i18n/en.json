@@ -1,6 +1,24 @@
 {
   "title": "The grand staff and octaves",
-  "description": "Connect both clefs on the grand staff and name the octave of any note.",
-  "goals.title": "Goals of the lesson",
-  "goals.text": "Connect both clefs on the grand staff and name the octave of any note.\n\n*This lesson is being written.*"
+  "description": "Join both clefs on the grand staff and name the octave of any note.",
+  "grand.title": "The grand staff",
+  "grand.intro": "Piano music is written on two staves at once: the treble clef on top for the right hand, the bass clef below for the left. A brace joins them, and together they are called the **grand staff**.\n\n{{note:C4}} sits between the staves: on the first ledger line below the treble staff and on the first ledger line above the bass staff. It is the same key, in the middle of the keyboard.",
+  "grand.bass": "The lower staff: from {{note:C3}} up to {{note:C4}}",
+  "grand.treble": "The upper staff goes on: from {{note:C4}} to {{note:C5}}",
+  "grand.tip": "When a note on the upper staff is below {{note:C4}}, or one on the lower staff is above it, it is easier to write it on the other staff: fewer ledger lines.",
+  "oct.title": "Octaves",
+  "oct.intro": "There are only seven note names but 88 keys on a piano. So notes are grouped into **octaves**, each running from {{note:C}} up to the next {{note:B}}. Every octave starts on {{note:C}} and has the same seven names.\n\nTo name a note exactly, add its octave number: {{note:C4}}, {{note:G2}}, {{note:E5}}.",
+  "oct.keyboard": "Where octaves begin on the keyboard: each {{note:C}} starts a new one",
+  "oct.low": "{{note:C2}}, {{note:C3}} and {{note:C4}} in the bass clef",
+  "oct.high": "{{note:C4}}, {{note:C5}} and {{note:C6}} in the treble clef",
+  "oct.names": "Octaves are numbered from the bottom of the piano: its lowest C is {{note:C1}} and its highest is {{note:C8}}. Octave 4 is in the middle, starting at {{note:C4}}, which is why {{note:C4}} is called **middle C**. Most music that people sing lies in octaves 3, 4 and 5.",
+  "readtreble.title": "Notes of the upper staff",
+  "readbass.title": "Notes of the lower staff",
+  "octquiz.title": "Which octave?",
+  "octquiz.prompt": "Which note is written here?",
+  "samequiz.title": "One key, two clefs",
+  "samequiz.prompt": "Which note is written on the first ledger line both above the bass staff and below the treble staff?",
+  "keys.title": "Find the note on the keyboard",
+  "test.octave.prompt": "Which note is written here?",
+  "test.middle.prompt": "Which note lies exactly between the upper and the lower staff of the grand staff?"
 }

@@ -3,19 +3,288 @@
   "id": "enharmonics-and-double-accidentals",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 45,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "same-key",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "same.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "same.intro"
+        },
+        {
+          "type": "keyboard",
+          "low": "C4",
+          "high": "B4",
+          "highlight": [
+            "C#4",
+            "Eb4",
+            "F#4",
+            "Ab4",
+            "Bb4"
+          ],
+          "labels": true,
+          "caption": "same.keyboard"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 70,
+          "caption": "same.caption",
+          "score": {
+            "clef": "treble",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C#4"
+                  ],
+                  "dur": "h"
+                },
+                {
+                  "keys": [
+                    "Db4"
+                  ],
+                  "dur": "h"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "F#4"
+                  ],
+                  "dur": "h"
+                },
+                {
+                  "keys": [
+                    "Gb4"
+                  ],
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "text": "same.tip"
         }
       ]
+    },
+    {
+      "id": "white-keys-too",
+      "kind": "theory",
+      "title": "white.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "white.intro"
+        },
+        {
+          "type": "keyboard",
+          "low": "C4",
+          "high": "C5",
+          "highlight": [
+            "E4",
+            "F4",
+            "B4",
+            "C5"
+          ],
+          "labels": true,
+          "caption": "white.keyboard"
+        }
+      ]
+    },
+    {
+      "id": "double",
+      "kind": "theory",
+      "title": "double.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "double.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 70,
+          "caption": "double.caption",
+          "score": {
+            "clef": "treble",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "F##4"
+                  ],
+                  "dur": "h"
+                },
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "h"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "Bbb4"
+                  ],
+                  "dur": "h"
+                },
+                {
+                  "keys": [
+                    "A4"
+                  ],
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "c-sharp-is",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "Db4",
+              "music": "note:Db4"
+            },
+            {
+              "id": "D#4",
+              "music": "note:D#4"
+            },
+            {
+              "id": "Cb4",
+              "music": "note:Cb4"
+            },
+            {
+              "id": "B#3",
+              "music": "note:B#3"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "Db4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "e-sharp-is",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q2.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "F4",
+              "music": "note:F4"
+            },
+            {
+              "id": "E4",
+              "music": "note:E4"
+            },
+            {
+              "id": "F#4",
+              "music": "note:F#4"
+            },
+            {
+              "id": "Eb4",
+              "music": "note:Eb4"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "F4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "double-sharp-is",
+      "kind": "practice",
+      "title": "q3.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q3.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "G4",
+              "music": "note:G4"
+            },
+            {
+              "id": "F#4",
+              "music": "note:F#4"
+            },
+            {
+              "id": "Gb4",
+              "music": "note:Gb4"
+            },
+            {
+              "id": "A4",
+              "music": "note:A4"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "G4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "read-signs",
+      "kind": "practice",
+      "title": "read.title",
+      "generator": {
+        "type": "note-identify",
+        "count": 6,
+        "params": {
+          "clef": "treble",
+          "range": [
+            "C4",
+            "C5"
+          ],
+          "accidentals": true
+        }
+      }
+    },
+    {
+      "id": "build-by-spelling",
+      "kind": "practice",
+      "title": "build.title",
+      "generator": {
+        "type": "interval-build",
+        "count": 3,
+        "params": {
+          "intervals": [
+            "M3"
+          ],
+          "rootRange": [
+            "D4",
+            "A4"
+          ]
+        }
+      }
     }
   ],
   "test": {
@@ -23,6 +292,132 @@
     "feedback": "on_finish",
     "shuffle": true,
     "items": [
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.gb.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "F#4",
+                "music": "note:F#4"
+              },
+              {
+                "id": "G#4",
+                "music": "note:G#4"
+              },
+              {
+                "id": "F4",
+                "music": "note:F4"
+              },
+              {
+                "id": "Ab4",
+                "music": "note:Ab4"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "F#4"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.cb.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "B3",
+                "music": "note:B3"
+              },
+              {
+                "id": "C4",
+                "music": "note:C4"
+              },
+              {
+                "id": "Bb3",
+                "music": "note:Bb3"
+              },
+              {
+                "id": "D4",
+                "music": "note:D4"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "B3"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.bbb.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "A4",
+                "music": "note:A4"
+              },
+              {
+                "id": "Bb4",
+                "music": "note:Bb4"
+              },
+              {
+                "id": "Ab4",
+                "music": "note:Ab4"
+              },
+              {
+                "id": "G4",
+                "music": "note:G4"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "A4"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.not.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "Db",
+                "music": "note:Db4"
+              },
+              {
+                "id": "B#",
+                "music": "note:B#3"
+              },
+              {
+                "id": "D",
+                "music": "note:D4"
+              },
+              {
+                "id": "Bbb",
+                "music": "note:Bbb3"
+              }
+            ],
+            "multiple": true
+          },
+          "solution": {
+            "correct": [
+              "D",
+              "Bbb"
+            ]
+          }
+        }
+      },
       {
         "generator": {
           "type": "note-identify",
@@ -32,7 +427,8 @@
             "range": [
               "C4",
               "C5"
-            ]
+            ],
+            "accidentals": true
           }
         }
       }

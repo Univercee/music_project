@@ -7,31 +7,394 @@
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "f-clef",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "fclef.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "fclef.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 72,
+          "caption": "fclef.f",
+          "score": {
+            "clef": "bass",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "F3"
+                  ],
+                  "dur": "w"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 84,
+          "caption": "fclef.lines",
+          "score": {
+            "clef": "bass",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "G2"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B2"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "D3"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F3"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "A3"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 84,
+          "caption": "fclef.spaces",
+          "score": {
+            "clef": "bass",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "A2"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C3"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E3"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G3"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "fclef.tip"
         }
       ]
+    },
+    {
+      "id": "why-bass",
+      "kind": "theory",
+      "title": "why.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "why.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 90,
+          "caption": "why.caption",
+          "score": {
+            "clef": "bass",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C3"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "D3"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E3"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F3"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G3"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "A3"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B3"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C4"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "keyboard",
+          "low": "C3",
+          "high": "C4",
+          "highlight": [
+            "C3",
+            "D3",
+            "E3",
+            "F3",
+            "G3",
+            "A3",
+            "B3",
+            "C4"
+          ],
+          "labels": true,
+          "caption": "why.keyboard"
+        }
+      ]
+    },
+    {
+      "id": "read-bass",
+      "kind": "practice",
+      "title": "read.title",
+      "generator": {
+        "type": "note-identify",
+        "count": 8,
+        "params": {
+          "clef": "bass",
+          "range": [
+            "G2",
+            "C4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "write-bass",
+      "kind": "practice",
+      "title": "write.title",
+      "generator": {
+        "type": "note-place",
+        "count": 6,
+        "params": {
+          "clef": "bass",
+          "range": [
+            "G2",
+            "C4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "bass-on-keyboard",
+      "kind": "practice",
+      "title": "keys.title",
+      "generator": {
+        "type": "note-identify",
+        "count": 4,
+        "params": {
+          "clef": "bass",
+          "range": [
+            "C3",
+            "C4"
+          ],
+          "input": "keyboard"
+        }
+      }
+    },
+    {
+      "id": "which-line",
+      "kind": "practice",
+      "title": "quiz.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "quiz.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "second",
+              "text": "quiz.second"
+            },
+            {
+              "id": "third",
+              "text": "quiz.third"
+            },
+            {
+              "id": "fourth",
+              "text": "quiz.fourth"
+            },
+            {
+              "id": "fifth",
+              "text": "quiz.fifth"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "fourth"
+          ]
+        }
+      }
     }
   ],
   "test": {
-    "passScore": 0.75,
+    "passScore": 0.8,
     "feedback": "on_finish",
     "shuffle": true,
     "items": [
       {
         "generator": {
           "type": "note-identify",
+          "count": 5,
+          "params": {
+            "clef": "bass",
+            "range": [
+              "G2",
+              "C4"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "note-place",
           "count": 3,
           "params": {
-            "clef": "treble",
+            "clef": "bass",
             "range": [
-              "C4",
-              "C5"
+              "G2",
+              "C4"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.c4.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "bass",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "C4"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "C3",
+                "music": "note:C3"
+              },
+              {
+                "id": "C4",
+                "music": "note:C4"
+              },
+              {
+                "id": "A3",
+                "music": "note:A3"
+              },
+              {
+                "id": "B3",
+                "music": "note:B3"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "C4"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.same.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "treble",
+                "text": "test.same.treble"
+              },
+              {
+                "id": "bass",
+                "text": "test.same.bass"
+              },
+              {
+                "id": "both",
+                "text": "test.same.both"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "both"
             ]
           }
         }

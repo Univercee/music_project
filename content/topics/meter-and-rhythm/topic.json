@@ -12,13 +12,102 @@
       {
         "generator": {
           "type": "rhythm-tap",
-          "count": 3,
+          "count": 2,
           "params": {
+            "time": "3/4",
+            "tempo": 72,
+            "measures": 2,
+            "cells": [
+              "q",
+              "qr",
+              "h.",
+              "8-8"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "rhythm-tap",
+          "count": 1,
+          "params": {
+            "time": "2/4",
+            "tempo": 60,
+            "measures": 2,
+            "cells": [
+              "q",
+              "8-8",
+              "16-16-16-16"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "rhythm-dictation",
+          "count": 1,
+          "params": {
+            "time": "4/4",
             "tempo": 72,
             "measures": 1,
             "cells": [
               "q",
-              "8-8",
+              "q.-8",
+              "h",
+              "qr"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.meter.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "2",
+                "text": "check.meter.2"
+              },
+              {
+                "id": "3",
+                "text": "check.meter.3"
+              },
+              {
+                "id": "4",
+                "text": "check.meter.4"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "3"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.dot.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "h",
+                "music": "duration:h"
+              },
+              {
+                "id": "q",
+                "music": "duration:q"
+              },
+              {
+                "id": "w",
+                "music": "duration:w"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
               "h"
             ]
           }

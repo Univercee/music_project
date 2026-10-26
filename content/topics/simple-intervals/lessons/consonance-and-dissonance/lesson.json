@@ -3,19 +3,190 @@
   "id": "consonance-and-dissonance",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 45,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "two-kinds",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "kinds.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "kinds.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 50,
+          "caption": "kinds.cons",
+          "sequence": [
+            [
+              "C4",
+              "G4"
+            ],
+            [
+              "C4",
+              "E4"
+            ],
+            [
+              "C4",
+              "C5"
+            ]
+          ]
+        },
+        {
+          "type": "audio",
+          "tempo": 50,
+          "caption": "kinds.diss",
+          "sequence": [
+            [
+              "C4",
+              "D4"
+            ],
+            [
+              "C4",
+              "B4"
+            ],
+            [
+              "C4",
+              "F#4"
+            ]
+          ]
         }
       ]
+    },
+    {
+      "id": "groups",
+      "kind": "theory",
+      "title": "groups.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "groups.intro"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "groups.tip"
+        }
+      ]
+    },
+    {
+      "id": "which-are-consonant",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "P5",
+              "music": "interval:P5"
+            },
+            {
+              "id": "M3",
+              "music": "interval:M3"
+            },
+            {
+              "id": "m2",
+              "music": "interval:m2"
+            },
+            {
+              "id": "M7",
+              "music": "interval:M7"
+            }
+          ],
+          "multiple": true
+        },
+        "solution": {
+          "correct": [
+            "P5",
+            "M3"
+          ]
+        }
+      }
+    },
+    {
+      "id": "hear-tension",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q2.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "E4",
+                "F4"
+              ]
+            ]
+          },
+          "options": [
+            {
+              "id": "cons",
+              "text": "q2.cons"
+            },
+            {
+              "id": "diss",
+              "text": "q2.diss"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "diss"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ear-consonances",
+      "kind": "practice",
+      "title": "ear1.title",
+      "generator": {
+        "type": "interval-ear",
+        "count": 5,
+        "params": {
+          "intervals": [
+            "m3",
+            "M3",
+            "P5",
+            "P8"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ],
+          "mode": "harmonic"
+        }
+      }
+    },
+    {
+      "id": "ear-mixed",
+      "kind": "practice",
+      "title": "ear2.title",
+      "generator": {
+        "type": "interval-ear",
+        "count": 5,
+        "params": {
+          "intervals": [
+            "M2",
+            "m3",
+            "P4",
+            "P5",
+            "M6",
+            "m7"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ],
+          "mode": "harmonic"
+        }
+      }
     }
   ],
   "test": {
@@ -24,19 +195,115 @@
     "shuffle": true,
     "items": [
       {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.diss.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "M2",
+                "music": "interval:M2"
+              },
+              {
+                "id": "m7",
+                "music": "interval:m7"
+              },
+              {
+                "id": "P8",
+                "music": "interval:P8"
+              },
+              {
+                "id": "M6",
+                "music": "interval:M6"
+              }
+            ],
+            "multiple": true
+          },
+          "solution": {
+            "correct": [
+              "M2",
+              "m7"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.imperfect.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "36",
+                "text": "test.imperfect.36"
+              },
+              {
+                "id": "45",
+                "text": "test.imperfect.45"
+              },
+              {
+                "id": "27",
+                "text": "test.imperfect.27"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "36"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.sound.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "C4",
+                  "A4"
+                ]
+              ]
+            },
+            "options": [
+              {
+                "id": "cons",
+                "text": "q2.cons.2"
+              },
+              {
+                "id": "diss",
+                "text": "q2.diss.2"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "cons"
+            ]
+          }
+        }
+      },
+      {
         "generator": {
-          "type": "interval-build",
-          "count": 3,
+          "type": "interval-ear",
+          "count": 4,
           "params": {
             "intervals": [
               "M2",
-              "M3",
-              "P5"
+              "m3",
+              "P4",
+              "P5",
+              "M6",
+              "m7"
             ],
             "rootRange": [
               "C4",
               "G4"
-            ]
+            ],
+            "mode": "harmonic"
           }
         }
       }

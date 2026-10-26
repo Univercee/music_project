@@ -3,19 +3,257 @@
   "id": "semitones-and-whole-tones",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 45,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "keys-of-the-piano",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "keys.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "keys.intro"
+        },
+        {
+          "type": "keyboard",
+          "low": "C4",
+          "high": "B4",
+          "highlight": [
+            "C4",
+            "C#4",
+            "D4",
+            "D#4",
+            "E4"
+          ],
+          "labels": true,
+          "caption": "keys.keyboard"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "keys.tip"
         }
       ]
+    },
+    {
+      "id": "semitone",
+      "kind": "theory",
+      "title": "semi.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "semi.intro"
+        },
+        {
+          "type": "keyboard",
+          "low": "C4",
+          "high": "B4",
+          "highlight": [
+            "E4",
+            "F4",
+            "B4"
+          ],
+          "labels": true,
+          "caption": "semi.white"
+        },
+        {
+          "type": "audio",
+          "tempo": 70,
+          "caption": "semi.sound",
+          "sequence": [
+            [
+              "E4"
+            ],
+            [
+              "F4"
+            ],
+            [
+              "E4",
+              "F4"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "whole-tone",
+      "kind": "theory",
+      "title": "tone.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "tone.intro"
+        },
+        {
+          "type": "keyboard",
+          "low": "C4",
+          "high": "B4",
+          "highlight": [
+            "C4",
+            "D4"
+          ],
+          "labels": true,
+          "caption": "tone.keyboard"
+        },
+        {
+          "type": "audio",
+          "tempo": 70,
+          "caption": "tone.sound",
+          "sequence": [
+            [
+              "C4"
+            ],
+            [
+              "D4"
+            ],
+            [
+              "C4",
+              "D4"
+            ]
+          ]
+        },
+        {
+          "type": "markdown",
+          "text": "tone.white"
+        }
+      ]
+    },
+    {
+      "id": "e-to-f",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "semi",
+              "text": "q.semi"
+            },
+            {
+              "id": "tone",
+              "text": "q.tone"
+            },
+            {
+              "id": "two",
+              "text": "q.two"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "semi"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c-to-d",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q2.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "semi",
+              "text": "q.semi.2"
+            },
+            {
+              "id": "tone",
+              "text": "q.tone.2"
+            },
+            {
+              "id": "two",
+              "text": "q.two.2"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "tone"
+          ]
+        }
+      }
+    },
+    {
+      "id": "which-pairs",
+      "kind": "practice",
+      "title": "q3.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q3.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "ef",
+              "text": "q3.ef"
+            },
+            {
+              "id": "bc",
+              "text": "q3.bc"
+            },
+            {
+              "id": "cd",
+              "text": "q3.cd"
+            },
+            {
+              "id": "fg",
+              "text": "q3.fg"
+            }
+          ],
+          "multiple": true
+        },
+        "solution": {
+          "correct": [
+            "ef",
+            "bc"
+          ]
+        }
+      }
+    },
+    {
+      "id": "hear-steps",
+      "kind": "practice",
+      "title": "hear.title",
+      "generator": {
+        "type": "interval-ear",
+        "count": 6,
+        "params": {
+          "intervals": [
+            "m2",
+            "M2"
+          ],
+          "rootRange": [
+            "C4",
+            "A4"
+          ],
+          "mode": "melodic-asc"
+        }
+      }
+    },
+    {
+      "id": "build-steps",
+      "kind": "practice",
+      "title": "build.title",
+      "generator": {
+        "type": "interval-build",
+        "count": 4,
+        "params": {
+          "intervals": [
+            "m2",
+            "M2"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ],
+          "input": "keyboard"
+        }
+      }
     }
   ],
   "test": {
@@ -24,15 +262,117 @@
     "shuffle": true,
     "items": [
       {
-        "generator": {
-          "type": "note-identify",
-          "count": 3,
-          "params": {
-            "clef": "treble",
-            "range": [
-              "C4",
-              "C5"
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.bc.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "semi",
+                "text": "q.semi.3"
+              },
+              {
+                "id": "tone",
+                "text": "q.tone.3"
+              },
+              {
+                "id": "two",
+                "text": "q.two.3"
+              }
             ]
+          },
+          "solution": {
+            "correct": [
+              "semi"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.fg.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "semi",
+                "text": "q.semi.4"
+              },
+              {
+                "id": "tone",
+                "text": "q.tone.4"
+              },
+              {
+                "id": "two",
+                "text": "q.two.4"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "tone"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.count.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "1",
+                "text": "test.count.1"
+              },
+              {
+                "id": "2",
+                "text": "test.count.2"
+              },
+              {
+                "id": "12",
+                "text": "test.count.12"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "2"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "interval-ear",
+          "count": 4,
+          "params": {
+            "intervals": [
+              "m2",
+              "M2"
+            ],
+            "rootRange": [
+              "C4",
+              "A4"
+            ],
+            "mode": "melodic-asc"
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "interval-build",
+          "count": 2,
+          "params": {
+            "intervals": [
+              "m2",
+              "M2"
+            ],
+            "rootRange": [
+              "C4",
+              "G4"
+            ],
+            "input": "keyboard"
           }
         }
       }
