@@ -10,13 +10,191 @@
     "shuffle": true,
     "items": [
       {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.q.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "time": "4/4",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "C4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "D4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "Eb4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "F4"
+                      ],
+                      "dur": "q"
+                    }
+                  ],
+                  [
+                    {
+                      "keys": [
+                        "G4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "A4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "Bb4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "C5"
+                      ],
+                      "dur": "q"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "natural-minor",
+                "music": "scale:natural-minor"
+              },
+              {
+                "id": "dorian",
+                "music": "scale:dorian"
+              },
+              {
+                "id": "phrygian",
+                "music": "scale:phrygian"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "dorian"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.q.prompt.2",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "time": "4/4",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "Bb4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "C5"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "D5"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "E5"
+                      ],
+                      "dur": "q"
+                    }
+                  ],
+                  [
+                    {
+                      "keys": [
+                        "F5"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "G5"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "A5"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "Bb5"
+                      ],
+                      "dur": "q"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "major",
+                "music": "scale:major"
+              },
+              {
+                "id": "lydian",
+                "music": "scale:lydian"
+              },
+              {
+                "id": "mixolydian",
+                "music": "scale:mixolydian"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "lydian"
+            ]
+          }
+        }
+      },
+      {
         "generator": {
           "type": "scale-ear",
           "count": 3,
           "params": {
             "scales": [
-              "major",
-              "natural-minor"
+              "dorian",
+              "phrygian",
+              "lydian",
+              "mixolydian"
             ],
             "rootRange": [
               "C4",

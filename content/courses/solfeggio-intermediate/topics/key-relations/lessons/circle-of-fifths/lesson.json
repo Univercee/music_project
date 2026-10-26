@@ -3,19 +3,222 @@
   "id": "circle-of-fifths",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 45,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "sharps",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "sharp.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "sharp.intro"
+        },
+        {
+          "type": "notation",
+          "playable": false,
+          "caption": "sharp.example",
+          "score": {
+            "clef": "treble",
+            "key": "A",
+            "measures": [
+              [
+                {
+                  "rest": true,
+                  "dur": "w"
+                }
+              ]
+            ]
+          }
         }
       ]
+    },
+    {
+      "id": "flats",
+      "kind": "theory",
+      "title": "flat.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "flat.intro"
+        },
+        {
+          "type": "notation",
+          "playable": false,
+          "caption": "flat.example",
+          "score": {
+            "clef": "treble",
+            "key": "Eb",
+            "measures": [
+              [
+                {
+                  "rest": true,
+                  "dur": "w"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "flat.tip"
+        }
+      ]
+    },
+    {
+      "id": "count-sharps",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "2",
+              "text": "count.2"
+            },
+            {
+              "id": "3",
+              "text": "count.3"
+            },
+            {
+              "id": "4",
+              "text": "count.4"
+            },
+            {
+              "id": "5",
+              "text": "count.5"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "three-flats",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q2.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "eb",
+              "text": "key.eb"
+            },
+            {
+              "id": "bb",
+              "text": "key.bb"
+            },
+            {
+              "id": "ab",
+              "text": "key.ab"
+            },
+            {
+              "id": "f",
+              "text": "key.f"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "eb"
+          ]
+        }
+      }
+    },
+    {
+      "id": "neighbours",
+      "kind": "practice",
+      "title": "q3.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q3.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "g",
+              "text": "key.g"
+            },
+            {
+              "id": "a",
+              "text": "key.a"
+            },
+            {
+              "id": "e",
+              "text": "key.e"
+            },
+            {
+              "id": "c",
+              "text": "key.c"
+            }
+          ],
+          "multiple": true
+        },
+        "solution": {
+          "correct": [
+            "g",
+            "a"
+          ]
+        }
+      }
+    },
+    {
+      "id": "read-signature",
+      "kind": "practice",
+      "title": "q4.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q4.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "key": "B",
+              "measures": [
+                [
+                  {
+                    "rest": true,
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "b",
+              "text": "key.b"
+            },
+            {
+              "id": "e",
+              "text": "key.e.2"
+            },
+            {
+              "id": "fs",
+              "text": "key.fs"
+            },
+            {
+              "id": "a",
+              "text": "key.a.2"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "b"
+          ]
+        }
+      }
     }
   ],
   "test": {
@@ -24,14 +227,157 @@
     "shuffle": true,
     "items": [
       {
-        "generator": {
-          "type": "note-identify",
-          "count": 3,
-          "params": {
-            "clef": "treble",
-            "range": [
-              "C4",
-              "C5"
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.q1.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "2",
+                "text": "count.2.2"
+              },
+              {
+                "id": "3",
+                "text": "count.3.2"
+              },
+              {
+                "id": "4",
+                "text": "count.4.2"
+              },
+              {
+                "id": "5",
+                "text": "count.5.2"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "3"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.q2.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "key": "Ab",
+                "measures": [
+                  [
+                    {
+                      "rest": true,
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "ab",
+                "text": "key.ab.2"
+              },
+              {
+                "id": "eb",
+                "text": "key.eb.2"
+              },
+              {
+                "id": "bb",
+                "text": "key.bb.2"
+              },
+              {
+                "id": "f",
+                "text": "key.f.2"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "ab"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.q3.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "bb",
+                "text": "key.bb.3"
+              },
+              {
+                "id": "c",
+                "text": "key.c.2"
+              },
+              {
+                "id": "d",
+                "text": "key.d"
+              },
+              {
+                "id": "eb",
+                "text": "key.eb.3"
+              }
+            ],
+            "multiple": true
+          },
+          "solution": {
+            "correct": [
+              "bb",
+              "c"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.q4.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "key": "E",
+                "measures": [
+                  [
+                    {
+                      "rest": true,
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "fs",
+                "text": "key.fs.2"
+              },
+              {
+                "id": "b",
+                "text": "key.b.2"
+              },
+              {
+                "id": "e",
+                "text": "key.e.3"
+              },
+              {
+                "id": "d",
+                "text": "key.d.2"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "e"
             ]
           }
         }

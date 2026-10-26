@@ -3,19 +3,618 @@
   "id": "lydian-and-mixolydian",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 45,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "lydian",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "lyd.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "lyd.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 100,
+          "caption": "lyd.white",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "F4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "A4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "C5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "D5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F5"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 100,
+          "caption": "lyd.from-c",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "D4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F#4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "A4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C5"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
         }
       ]
+    },
+    {
+      "id": "mixolydian",
+      "kind": "theory",
+      "title": "mix.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "mix.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 100,
+          "caption": "mix.white",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "A4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C5"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "D5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G5"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 100,
+          "caption": "mix.from-c",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "D4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "A4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "Bb4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C5"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "mix.tip"
+        }
+      ]
+    },
+    {
+      "id": "name-1",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "time": "4/4",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "D4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "E4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "F#4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "G#4"
+                    ],
+                    "dur": "q"
+                  }
+                ],
+                [
+                  {
+                    "keys": [
+                      "A4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "C#5"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "D5"
+                    ],
+                    "dur": "q"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "major",
+              "music": "scale:major"
+            },
+            {
+              "id": "lydian",
+              "music": "scale:lydian"
+            },
+            {
+              "id": "mixolydian",
+              "music": "scale:mixolydian"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "lydian"
+          ]
+        }
+      }
+    },
+    {
+      "id": "name-2",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q.prompt.2",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "time": "4/4",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "D4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "E4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "F#4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "G4"
+                    ],
+                    "dur": "q"
+                  }
+                ],
+                [
+                  {
+                    "keys": [
+                      "A4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "C5"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "D5"
+                    ],
+                    "dur": "q"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "major",
+              "music": "scale:major"
+            },
+            {
+              "id": "lydian",
+              "music": "scale:lydian"
+            },
+            {
+              "id": "mixolydian",
+              "music": "scale:mixolydian"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "mixolydian"
+          ]
+        }
+      }
+    },
+    {
+      "id": "name-3",
+      "kind": "practice",
+      "title": "q3.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q.prompt.3",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "time": "4/4",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "A4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "C#5"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "D5"
+                    ],
+                    "dur": "q"
+                  }
+                ],
+                [
+                  {
+                    "keys": [
+                      "E5"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "F#5"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "G#5"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "A5"
+                    ],
+                    "dur": "q"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "major",
+              "music": "scale:major"
+            },
+            {
+              "id": "lydian",
+              "music": "scale:lydian"
+            },
+            {
+              "id": "mixolydian",
+              "music": "scale:mixolydian"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "major"
+          ]
+        }
+      }
+    },
+    {
+      "id": "which-note",
+      "kind": "practice",
+      "title": "q4.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "note.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "fs4",
+              "music": "note:F#4"
+            },
+            {
+              "id": "bb4",
+              "music": "note:Bb4"
+            },
+            {
+              "id": "cs4",
+              "music": "note:C#4"
+            },
+            {
+              "id": "eb4",
+              "music": "note:Eb4"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "fs4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "hear-major-modes",
+      "kind": "practice",
+      "title": "ear1.title",
+      "generator": {
+        "type": "scale-ear",
+        "count": 6,
+        "params": {
+          "scales": [
+            "major",
+            "lydian",
+            "mixolydian"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ]
+        }
+      }
     }
   ],
   "test": {
@@ -24,13 +623,221 @@
     "shuffle": true,
     "items": [
       {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.q.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "time": "4/4",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "G4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "A4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "B4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "C#5"
+                      ],
+                      "dur": "q"
+                    }
+                  ],
+                  [
+                    {
+                      "keys": [
+                        "D5"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "E5"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "F#5"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "G5"
+                      ],
+                      "dur": "q"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "major",
+                "music": "scale:major"
+              },
+              {
+                "id": "lydian",
+                "music": "scale:lydian"
+              },
+              {
+                "id": "mixolydian",
+                "music": "scale:mixolydian"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "lydian"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.q.prompt.2",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "time": "4/4",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "A4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "B4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "C#5"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "D5"
+                      ],
+                      "dur": "q"
+                    }
+                  ],
+                  [
+                    {
+                      "keys": [
+                        "E5"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "F#5"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "G5"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "A5"
+                      ],
+                      "dur": "q"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "major",
+                "music": "scale:major"
+              },
+              {
+                "id": "lydian",
+                "music": "scale:lydian"
+              },
+              {
+                "id": "mixolydian",
+                "music": "scale:mixolydian"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "mixolydian"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.note.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "bb4",
+                "music": "note:Bb4"
+              },
+              {
+                "id": "b4",
+                "music": "note:B4"
+              },
+              {
+                "id": "fs4",
+                "music": "note:F#4"
+              },
+              {
+                "id": "eb4",
+                "music": "note:Eb4"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "bb4"
+            ]
+          }
+        }
+      },
+      {
         "generator": {
           "type": "scale-ear",
           "count": 3,
           "params": {
             "scales": [
               "major",
-              "natural-minor"
+              "lydian",
+              "mixolydian"
             ],
             "rootRange": [
               "C4",

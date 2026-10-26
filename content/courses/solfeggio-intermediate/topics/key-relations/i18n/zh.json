@@ -1,4 +1,19 @@
 {
   "title": "调的关系",
-  "description": "关系调与同名调、五度圈以及转调入门。"
+  "description": "关系调与同名调、五度圈以及转调入门。",
+  "check.rel.prompt": "哪个调是 D 大调的关系调？",
+  "check.sig.prompt": "哪些调使用这个调号？请选出两个。",
+  "check.where.prompt": "音乐从 C 大调开始。它转到哪个调？",
+  "key.g": "G 大调",
+  "key.d": "D 大调",
+  "key.f": "F 大调",
+  "key.am": "a 小调",
+  "key.em": "e 小调",
+  "key.bm": "b 小调",
+  "key.dm": "d 小调",
+  "key.bm.2": "b 小调",
+  "key.em.2": "e 小调",
+  "key.g.2": "G 大调",
+  "key.am.2": "a 小调",
+  "key.dm.2": "d 小调"
 }

@@ -5,22 +5,146 @@
   "description": "description",
   "retired": true,
   "check": {
-    "passScore": 0.7,
+    "passScore": 0.75,
     "feedback": "immediate",
     "shuffle": true,
     "items": [
       {
         "generator": {
-          "type": "chord-ear",
-          "count": 3,
+          "type": "chord-build",
+          "count": 2,
           "params": {
             "qualities": [
-              "maj",
-              "min"
+              "dom7",
+              "maj7",
+              "min7",
+              "hdim7",
+              "dim7"
             ],
             "rootRange": [
               "C4",
               "A4"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "chord-ear",
+          "count": 2,
+          "params": {
+            "qualities": [
+              "dom7",
+              "maj7",
+              "min7"
+            ],
+            "rootRange": [
+              "C4",
+              "G4"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.q.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "D4",
+                        "F4",
+                        "A4",
+                        "C5"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "dom7",
+                "music": "chord:dom7"
+              },
+              {
+                "id": "maj7",
+                "music": "chord:maj7"
+              },
+              {
+                "id": "min7",
+                "music": "chord:min7"
+              },
+              {
+                "id": "hdim7",
+                "music": "chord:hdim7"
+              },
+              {
+                "id": "dim7",
+                "music": "chord:dim7"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "min7"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.inv.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "A4",
+                        "C5",
+                        "D5",
+                        "F#5"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "seven",
+                "text": "inv.seven"
+              },
+              {
+                "id": "six-five",
+                "text": "inv.six-five"
+              },
+              {
+                "id": "four-three",
+                "text": "inv.four-three"
+              },
+              {
+                "id": "two",
+                "text": "inv.two"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "four-three"
             ]
           }
         }

@@ -1,4 +1,10 @@
 {
   "title": "Seventh chords",
-  "description": "Chords of four notes: the dominant seventh and the other kinds, with their inversions."
+  "description": "Chords of four notes: the dominant seventh and the other kinds, with their inversions.",
+  "check.q.prompt": "Which seventh chord is written?",
+  "check.inv.prompt": "Which inversion of the dominant seventh is this?",
+  "inv.seven": "Root position (7)",
+  "inv.six-five": "First inversion (6/5)",
+  "inv.four-three": "Second inversion (4/3)",
+  "inv.two": "Third inversion (2)"
 }

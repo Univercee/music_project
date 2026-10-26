@@ -1,6 +1,19 @@
 {
   "title": "Compound intervals",
-  "description": "Name intervals wider than an octave, such as a ninth or a tenth, by reducing them to simple ones.",
-  "goals.title": "Goals of the lesson",
-  "goals.text": "Name intervals wider than an octave, such as a ninth or a tenth, by reducing them to simple ones.\n\n*This lesson is being written.*"
+  "description": "Name intervals wider than an octave, such as the ninth and the tenth, by reducing them to simple ones.",
+  "beyond.title": "Beyond the octave",
+  "beyond.intro": "Intervals within an octave are called **simple**, and those wider than an octave **compound**. The counting goes on: after the octave (8) come the **ninth** (9), **tenth** (10), **eleventh** (11), **twelfth** (12)… Two octaves make a **fifteenth** (15).\n\nA compound interval has the quality of the simple interval plus an octave: {{interval:M2}} + an octave = {{interval:M9}}.",
+  "beyond.example": "{{interval:M9}}, {{interval:M10}}, {{interval:P11}} and {{interval:P12}} above {{note:C4}}",
+  "reduce.title": "Reduce it to a simple one",
+  "reduce.intro": "To name a compound interval, subtract 7 from its number: a ninth (9) is a second plus an octave, a tenth (10) a third, a twelfth (12) a fifth.\n\nWhy 7 and not 8? The bottom note of the octave also counts as the first degree of the new interval: from C to the C an octave higher is eight degrees but only seven steps.",
+  "reduce.third": "{{interval:M3}} and {{interval:M10}} above {{note:C4}}: the same colour, more spacious",
+  "reduce.tip": "A compound interval sounds more transparent than the simple one, but its colour is the same. A major third and a major tenth are both bright.",
+  "q1.title": "The ninth",
+  "q1.prompt": "Which interval is written?",
+  "q2.title": "The tenth",
+  "q2.prompt": "Which interval is written?",
+  "build1.title": "Build compound intervals",
+  "ear1.title": "Third or tenth?",
+  "test.name.prompt": "Which interval is written?",
+  "test.size.prompt": "Which interval is written?"
 }

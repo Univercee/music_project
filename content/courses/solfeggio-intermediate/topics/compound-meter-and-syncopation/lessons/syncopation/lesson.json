@@ -3,37 +3,518 @@
   "id": "syncopation",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 45,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "against-the-beat",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "against.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "against.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 72,
+          "caption": "against.short",
+          "score": {
+            "clef": "percussion",
+            "time": "2/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 72,
+          "caption": "against.long",
+          "score": {
+            "clef": "percussion",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "h"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
         }
       ]
+    },
+    {
+      "id": "keep-the-pulse",
+      "kind": "theory",
+      "title": "pulse.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "pulse.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 72,
+          "caption": "pulse.example",
+          "score": {
+            "clef": "percussion",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "pulse.tip"
+        }
+      ]
+    },
+    {
+      "id": "find-it",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "find.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "percussion",
+              "time": "4/4",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "h"
+                  },
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "q"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "first",
+              "text": "note.first"
+            },
+            {
+              "id": "second",
+              "text": "note.second"
+            },
+            {
+              "id": "third",
+              "text": "note.third"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "second"
+          ]
+        }
+      }
+    },
+    {
+      "id": "find-it-2",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "find.prompt.2",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "percussion",
+              "time": "2/4",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "8"
+                  },
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "8"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "first",
+              "text": "note.first.2"
+            },
+            {
+              "id": "second",
+              "text": "note.second.2"
+            },
+            {
+              "id": "third",
+              "text": "note.third.2"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "second"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tap-syncopes",
+      "kind": "practice",
+      "title": "tap.title",
+      "generator": {
+        "type": "rhythm-tap",
+        "count": 2,
+        "params": {
+          "time": "2/4",
+          "tempo": 72,
+          "measures": 2,
+          "cells": [
+            "q",
+            "8-8",
+            "8-q-8"
+          ]
+        }
+      }
+    },
+    {
+      "id": "write-syncopes",
+      "kind": "practice",
+      "title": "dict1.title",
+      "generator": {
+        "type": "rhythm-dictation",
+        "count": 3,
+        "params": {
+          "time": "4/4",
+          "tempo": 72,
+          "measures": 2,
+          "cells": [
+            "q",
+            "8-8",
+            "8-q-8",
+            "q-h-q"
+          ]
+        }
+      }
+    },
+    {
+      "id": "write-syncopes-2",
+      "kind": "practice",
+      "title": "dict2.title",
+      "generator": {
+        "type": "rhythm-dictation",
+        "count": 2,
+        "params": {
+          "time": "2/4",
+          "tempo": 72,
+          "measures": 2,
+          "cells": [
+            "q",
+            "8-8",
+            "8-q-8",
+            "16-16-8"
+          ]
+        }
+      }
     }
   ],
   "test": {
-    "passScore": 0.75,
+    "passScore": 0.7,
     "feedback": "on_finish",
     "shuffle": true,
     "items": [
       {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.find.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "percussion",
+                "time": "4/4",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "B4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "B4"
+                      ],
+                      "dur": "8"
+                    },
+                    {
+                      "keys": [
+                        "B4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "B4"
+                      ],
+                      "dur": "8"
+                    },
+                    {
+                      "keys": [
+                        "B4"
+                      ],
+                      "dur": "q"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "first",
+                "text": "note.first.3"
+              },
+              {
+                "id": "second",
+                "text": "note.second.3"
+              },
+              {
+                "id": "third",
+                "text": "note.third.3"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "third"
+            ]
+          }
+        }
+      },
+      {
         "generator": {
-          "type": "rhythm-tap",
+          "type": "rhythm-dictation",
           "count": 3,
           "params": {
+            "time": "4/4",
             "tempo": 72,
-            "measures": 1,
+            "measures": 2,
             "cells": [
               "q",
               "8-8",
-              "h"
+              "8-q-8",
+              "q-h-q"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "rhythm-tap",
+          "count": 1,
+          "params": {
+            "time": "2/4",
+            "tempo": 72,
+            "measures": 2,
+            "cells": [
+              "q",
+              "8-8",
+              "8-q-8"
             ]
           }
         }

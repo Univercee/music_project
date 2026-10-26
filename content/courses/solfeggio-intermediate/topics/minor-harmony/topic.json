@@ -5,19 +5,208 @@
   "description": "description",
   "retired": true,
   "check": {
-    "passScore": 0.7,
+    "passScore": 0.75,
     "feedback": "immediate",
     "shuffle": true,
     "items": [
       {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.deg.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "key": "Am",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "E4",
+                        "G#4",
+                        "B4"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "i",
+                "text": "deg.i"
+              },
+              {
+                "id": "ii",
+                "text": "deg.ii"
+              },
+              {
+                "id": "iii",
+                "text": "deg.iii"
+              },
+              {
+                "id": "iv",
+                "text": "deg.iv"
+              },
+              {
+                "id": "v",
+                "text": "deg.v"
+              },
+              {
+                "id": "vi",
+                "text": "deg.vi"
+              },
+              {
+                "id": "vii",
+                "text": "deg.vii"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "v"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.frag.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "key": "Am",
+                "time": "4/4",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "E4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "F#4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "G#4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "A4"
+                      ],
+                      "dur": "q"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "natural-minor",
+                "music": "scale:natural-minor"
+              },
+              {
+                "id": "harmonic-minor",
+                "music": "scale:harmonic-minor"
+              },
+              {
+                "id": "melodic-minor",
+                "music": "scale:melodic-minor"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "melodic-minor"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.cad.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "key": "Dm",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "C#4",
+                        "E4",
+                        "A4"
+                      ],
+                      "dur": "w"
+                    }
+                  ],
+                  [
+                    {
+                      "keys": [
+                        "D4",
+                        "F4",
+                        "A4"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "authentic",
+                "text": "cad.authentic"
+              },
+              {
+                "id": "plagal",
+                "text": "cad.plagal"
+              },
+              {
+                "id": "half",
+                "text": "cad.half"
+              },
+              {
+                "id": "deceptive",
+                "text": "cad.deceptive"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "authentic"
+            ]
+          }
+        }
+      },
+      {
         "generator": {
-          "type": "note-identify",
-          "count": 3,
+          "type": "scale-ear",
+          "count": 2,
           "params": {
-            "clef": "treble",
-            "range": [
+            "scales": [
+              "natural-minor",
+              "harmonic-minor",
+              "melodic-minor"
+            ],
+            "rootRange": [
               "C4",
-              "C5"
+              "G4"
             ]
           }
         }

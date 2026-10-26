@@ -1,4 +1,6 @@
 {
   "title": "Modes",
-  "description": "The church modes, their colours and their use in melodies."
+  "description": "The church modes, their colours and their use in melodies.",
+  "check.q.prompt": "Which mode is written?",
+  "check.q.prompt.2": "Which mode is written?"
 }

@@ -1,4 +1,20 @@
 {
   "title": "三和弦的转位",
-  "description": "六和弦与四六和弦，以及在任意调中书写和弦。"
+  "description": "六和弦与四六和弦，以及在任意调中书写和弦。",
+  "check.pos.prompt": "这个和弦是怎样排列的？",
+  "check.pos.prompt.2": "这个和弦是怎样排列的？",
+  "check.deg.prompt": "这个三和弦建立在 A 大调的第几级上？",
+  "pos.root": "原位三和弦",
+  "pos.six": "六和弦（第一转位）",
+  "pos.six-four": "四六和弦（第二转位）",
+  "deg.i": "I",
+  "deg.ii": "II",
+  "deg.iii": "III",
+  "deg.iv": "IV",
+  "deg.v": "V",
+  "deg.vi": "VI",
+  "deg.vii": "VII",
+  "pos.root.2": "原位三和弦",
+  "pos.six.2": "六和弦（第一转位）",
+  "pos.six-four.2": "四六和弦（第二转位）"
 }

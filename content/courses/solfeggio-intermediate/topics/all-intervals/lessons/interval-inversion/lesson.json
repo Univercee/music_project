@@ -3,19 +3,309 @@
   "id": "interval-inversion",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 40,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "turn-over",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "turn.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "turn.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 60,
+          "caption": "turn.example",
+          "score": {
+            "clef": "treble",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "E4"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "E4",
+                    "C5"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "D4",
+                    "A4"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "A4",
+                    "D5"
+                  ],
+                  "dur": "w"
+                }
+              ]
+            ]
+          }
         }
       ]
+    },
+    {
+      "id": "rule-of-nine",
+      "kind": "theory",
+      "title": "nine.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "nine.intro"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "nine.tip"
+        }
+      ]
+    },
+    {
+      "id": "invert-1",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "E4",
+                      "G4"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "m3",
+              "music": "interval:m3"
+            },
+            {
+              "id": "M6",
+              "music": "interval:M6"
+            },
+            {
+              "id": "m6",
+              "music": "interval:m6"
+            },
+            {
+              "id": "M3",
+              "music": "interval:M3"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "M6"
+          ]
+        }
+      }
+    },
+    {
+      "id": "invert-2",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q2.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "C4",
+                      "G4"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "P4",
+              "music": "interval:P4"
+            },
+            {
+              "id": "P5",
+              "music": "interval:P5"
+            },
+            {
+              "id": "A4",
+              "music": "interval:A4"
+            },
+            {
+              "id": "d5",
+              "music": "interval:d5"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "P4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "invert-3",
+      "kind": "practice",
+      "title": "q3.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q3.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "D4",
+                      "C#5"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "m2",
+              "music": "interval:m2"
+            },
+            {
+              "id": "M2",
+              "music": "interval:M2"
+            },
+            {
+              "id": "m7",
+              "music": "interval:m7"
+            },
+            {
+              "id": "M7",
+              "music": "interval:M7"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "m2"
+          ]
+        }
+      }
+    },
+    {
+      "id": "invert-4",
+      "kind": "practice",
+      "title": "q4.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q4.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "F4",
+                      "B4"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "A4",
+              "music": "interval:A4"
+            },
+            {
+              "id": "d5",
+              "music": "interval:d5"
+            },
+            {
+              "id": "P4",
+              "music": "interval:P4"
+            },
+            {
+              "id": "P5",
+              "music": "interval:P5"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "d5"
+          ]
+        }
+      }
+    },
+    {
+      "id": "build-pairs",
+      "kind": "practice",
+      "title": "build1.title",
+      "generator": {
+        "type": "interval-build",
+        "count": 5,
+        "params": {
+          "intervals": [
+            "m3",
+            "M6",
+            "M2",
+            "m7",
+            "P4",
+            "P5"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ]
+        }
+      }
     }
   ],
   "test": {
@@ -24,14 +314,207 @@
     "shuffle": true,
     "items": [
       {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.inv1.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "G4",
+                        "A4"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "M2",
+                "music": "interval:M2"
+              },
+              {
+                "id": "m7",
+                "music": "interval:m7"
+              },
+              {
+                "id": "M7",
+                "music": "interval:M7"
+              },
+              {
+                "id": "m2",
+                "music": "interval:m2"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "m7"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.inv2.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "C4",
+                        "E4"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "m6",
+                "music": "interval:m6"
+              },
+              {
+                "id": "M6",
+                "music": "interval:M6"
+              },
+              {
+                "id": "M3",
+                "music": "interval:M3"
+              },
+              {
+                "id": "m3",
+                "music": "interval:m3"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "m6"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.inv3.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "Bb4",
+                        "C#5"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "d7",
+                "music": "interval:d7"
+              },
+              {
+                "id": "A2",
+                "music": "interval:A2"
+              },
+              {
+                "id": "M6",
+                "music": "interval:M6"
+              },
+              {
+                "id": "m3",
+                "music": "interval:m3"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "d7"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.inv4.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "D4",
+                        "D5"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "P1",
+                "music": "interval:P1"
+              },
+              {
+                "id": "P8",
+                "music": "interval:P8"
+              },
+              {
+                "id": "P5",
+                "music": "interval:P5"
+              },
+              {
+                "id": "P4",
+                "music": "interval:P4"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "P1"
+            ]
+          }
+        }
+      },
+      {
         "generator": {
           "type": "interval-build",
           "count": 3,
           "params": {
             "intervals": [
-              "M2",
+              "m6",
               "M3",
-              "P5"
+              "m7",
+              "M2"
             ],
             "rootRange": [
               "C4",

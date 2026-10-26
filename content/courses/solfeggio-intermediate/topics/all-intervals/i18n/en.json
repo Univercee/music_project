@@ -1,4 +1,5 @@
 {
   "title": "All intervals",
-  "description": "Augmented and diminished intervals, intervals wider than an octave and inversion."
+  "description": "Augmented and diminished intervals, intervals wider than an octave and inversion.",
+  "check.inv.prompt": "What does this interval become when inverted?"
 }

@@ -1,6 +1,19 @@
 {
-  "title": "The dominant seventh chord",
+  "title": "The dominant seventh",
   "description": "Add a minor seventh to a major triad, build the chord on the fifth degree and hear its pull to the tonic.",
-  "goals.title": "Goals of the lesson",
-  "goals.text": "Add a minor seventh to a major triad, build the chord on the fifth degree and hear its pull to the tonic.\n\n*This lesson is being written.*"
+  "four.title": "Four notes",
+  "four.intro": "A **seventh chord** has four notes stacked in thirds. The outer notes form a seventh, hence the name.\n\nThe {{chord:dom7}} is a major triad with a minor third on top (from the root to the top note is a minor seventh). It is built on degree V of major and harmonic minor, so it is called the **dominant seventh** (V7).",
+  "four.example": "A G major triad and the dominant seventh on {{note:G4}}",
+  "pull.title": "The pull to the tonic",
+  "pull.intro": "A V7 holds two unstable notes that form a tritone: degree VII (the leading note) and degree IV (the seventh of the chord). That is why it demands resolution so insistently:\n\n- the leading note rises a semitone to the tonic;\n- the seventh falls a step to the third of the tonic;\n- the fifth falls to the tonic, and the root leaps to the tonic.\n\nFinding the tonic from a V7 is easy: it lies a fifth below the root (or a fourth above).",
+  "pull.resolve": "The V7 of C major (G – F – B – D) resolves to the tonic",
+  "pull.in-keys": "G major: the V7 on D and the tonic triad",
+  "pull.tip": "To build a V7 in a key quickly, take degree V and stack three thirds from the notes of the scale. In minor, remember to raise degree VII: the dominant is major there too.",
+  "build1.title": "Build dominant sevenths",
+  "ear1.title": "Triad or V7?",
+  "q1.title": "Where will it resolve?",
+  "q1.prompt": "This is a dominant seventh. Which tonic is it waiting to resolve to?",
+  "q2.title": "Recognise the chord",
+  "q2.prompt": "Which seventh chord is written?",
+  "test.key.prompt": "This is a dominant seventh. Which tonic is it waiting to resolve to?"
 }

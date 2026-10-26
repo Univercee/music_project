@@ -1,4 +1,10 @@
 {
   "title": "复拍子与切分音",
-  "description": "以三分的拍子、三连音，以及与拍子相悖的节奏。"
+  "description": "以三分的拍子、三连音，以及与拍子相悖的节奏。",
+  "check.meter.prompt": "听到每小节六个八分音符的律动。这是什么拍号？",
+  "check.div.prompt": "这个节奏中一拍分成了几份？",
+  "meter.six-eight": "6/8",
+  "meter.three-four": "3/4",
+  "div.two": "分成两份",
+  "div.three": "分成三份"
 }

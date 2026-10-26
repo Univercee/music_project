@@ -1,4 +1,17 @@
 {
   "title": "Harmonic functions",
-  "description": "Tonic, subdominant and dominant, cadences and the simplest chord progressions."
+  "description": "Tonic, subdominant and dominant, cadences and the simplest chord progressions.",
+  "check.fn.prompt": "What function does this triad have in G major?",
+  "check.cad.prompt": "Which cadence is written (C major)?",
+  "check.hold.prompt": "Which primary triad of G major fits this melody note?",
+  "fn.t": "Tonic (T)",
+  "fn.s": "Subdominant (S)",
+  "fn.d": "Dominant (D)",
+  "ch.i": "I",
+  "ch.iv": "IV",
+  "ch.v": "V",
+  "cad.authentic": "Authentic (V → I)",
+  "cad.plagal": "Plagal (IV → I)",
+  "cad.half": "Half (→ V)",
+  "cad.deceptive": "Deceptive (V → vi)"
 }

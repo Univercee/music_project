@@ -5,22 +5,175 @@
   "description": "description",
   "retired": true,
   "check": {
-    "passScore": 0.7,
+    "passScore": 0.75,
     "feedback": "immediate",
     "shuffle": true,
     "items": [
       {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.pos.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "A4",
+                        "D5",
+                        "F#5"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "root",
+                "text": "pos.root"
+              },
+              {
+                "id": "six",
+                "text": "pos.six"
+              },
+              {
+                "id": "six-four",
+                "text": "pos.six-four"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "six-four"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.pos.prompt.2",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "G4",
+                        "Bb4",
+                        "Eb5"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "root",
+                "text": "pos.root.2"
+              },
+              {
+                "id": "six",
+                "text": "pos.six.2"
+              },
+              {
+                "id": "six-four",
+                "text": "pos.six-four.2"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "six"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.deg.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "key": "A",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "E4",
+                        "G#4",
+                        "B4"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "i",
+                "text": "deg.i"
+              },
+              {
+                "id": "ii",
+                "text": "deg.ii"
+              },
+              {
+                "id": "iii",
+                "text": "deg.iii"
+              },
+              {
+                "id": "iv",
+                "text": "deg.iv"
+              },
+              {
+                "id": "v",
+                "text": "deg.v"
+              },
+              {
+                "id": "vi",
+                "text": "deg.vi"
+              },
+              {
+                "id": "vii",
+                "text": "deg.vii"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "v"
+            ]
+          }
+        }
+      },
+      {
         "generator": {
-          "type": "chord-ear",
-          "count": 3,
+          "type": "chord-build",
+          "count": 2,
           "params": {
             "qualities": [
               "maj",
-              "min"
+              "min",
+              "dim"
             ],
             "rootRange": [
               "C4",
-              "A4"
+              "B4"
             ]
           }
         }

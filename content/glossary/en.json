@@ -68,6 +68,22 @@
         "major seconds"
       ]
     },
+    "A2": {
+      "name": "augmented second",
+      "short": "A2",
+      "definition": "Three semitones written as a second: a major second widened by a semitone. It sounds like a minor third and is typical of harmonic minor.",
+      "forms": [
+        "augmented seconds"
+      ]
+    },
+    "d3": {
+      "name": "diminished third",
+      "short": "d3",
+      "definition": "Two semitones written as a third: a minor third narrowed by a semitone. The inversion of the augmented sixth.",
+      "forms": [
+        "diminished thirds"
+      ]
+    },
     "m3": {
       "name": "minor third",
       "short": "m3",
@@ -82,6 +98,14 @@
       "definition": "Four semitones. It gives a major triad its bright colour.",
       "forms": [
         "major thirds"
+      ]
+    },
+    "d4": {
+      "name": "diminished fourth",
+      "short": "d4",
+      "definition": "Four semitones written as a fourth. It sounds like a major third and occurs in harmonic minor.",
+      "forms": [
+        "diminished fourths"
       ]
     },
     "P4": {
@@ -118,6 +142,14 @@
         "perfect fifths"
       ]
     },
+    "A5": {
+      "name": "augmented fifth",
+      "short": "A5",
+      "definition": "Eight semitones written as a fifth: a perfect fifth widened by a semitone. The outer notes of an augmented triad.",
+      "forms": [
+        "augmented fifths"
+      ]
+    },
     "m6": {
       "name": "minor sixth",
       "short": "m6",
@@ -132,6 +164,22 @@
       "definition": "Nine semitones: a perfect fifth and a whole tone more.",
       "forms": [
         "major sixths"
+      ]
+    },
+    "A6": {
+      "name": "augmented sixth",
+      "short": "A6",
+      "definition": "Ten semitones written as a sixth: a major sixth widened by a semitone. It sounds like a minor seventh.",
+      "forms": [
+        "augmented sixths"
+      ]
+    },
+    "d7": {
+      "name": "diminished seventh",
+      "short": "d7",
+      "definition": "Nine semitones written as a seventh. It sounds like a major sixth; the outer notes of a diminished seventh chord.",
+      "forms": [
+        "diminished sevenths"
       ]
     },
     "m7": {
@@ -156,6 +204,64 @@
       "definition": "Twelve semitones: from a note to the next note of the same name.",
       "forms": [
         "perfect octaves"
+      ]
+    },
+    "m9": {
+      "name": "minor ninth",
+      "short": "m9",
+      "definition": "Thirteen semitones: an octave and a minor second.",
+      "forms": [
+        "minor ninths"
+      ]
+    },
+    "M9": {
+      "name": "major ninth",
+      "short": "M9",
+      "definition": "Fourteen semitones: an octave and a major second.",
+      "forms": [
+        "major ninths"
+      ]
+    },
+    "m10": {
+      "name": "minor tenth",
+      "short": "m10",
+      "definition": "Fifteen semitones: an octave and a minor third.",
+      "forms": [
+        "minor tenths"
+      ]
+    },
+    "M10": {
+      "name": "major tenth",
+      "short": "M10",
+      "definition": "Sixteen semitones: an octave and a major third.",
+      "forms": [
+        "major tenths"
+      ]
+    },
+    "P11": {
+      "name": "perfect eleventh",
+      "short": "P11",
+      "definition": "Seventeen semitones: an octave and a perfect fourth.",
+      "forms": [
+        "perfect elevenths"
+      ]
+    },
+    "P12": {
+      "name": "perfect twelfth",
+      "short": "P12",
+      "definition": "Nineteen semitones: an octave and a perfect fifth.",
+      "forms": [
+        "perfect twelfths"
+      ]
+    },
+    "P15": {
+      "name": "perfect fifteenth",
+      "short": "P15",
+      "definition": "Twenty-four semitones: two octaves.",
+      "forms": [
+        "perfect fifteenths",
+        "double octave",
+        "double octaves"
       ]
     }
   },

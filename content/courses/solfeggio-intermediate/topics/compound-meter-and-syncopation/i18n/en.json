@@ -1,4 +1,10 @@
 {
   "title": "Compound meter and syncopation",
-  "description": "Meters divided in threes, triplets and rhythms that go against the beat."
+  "description": "Meters divided in threes, triplets and rhythms that go against the beat.",
+  "check.meter.prompt": "You heard a pulse of six eighths to the bar. Which meter is it?",
+  "check.div.prompt": "Into how many parts is the beat divided in this rhythm?",
+  "meter.six-eight": "6/8",
+  "meter.three-four": "3/4",
+  "div.two": "Into two",
+  "div.three": "Into three"
 }

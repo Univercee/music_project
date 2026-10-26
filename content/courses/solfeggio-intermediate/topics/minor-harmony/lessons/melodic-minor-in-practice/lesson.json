@@ -3,19 +3,443 @@
   "id": "melodic-minor-in-practice",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 40,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "up-and-down",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "updown.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "updown.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 100,
+          "caption": "updown.example",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "A4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "D5"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "E5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F#5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G#5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "A5"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "A5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E5"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "D5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "A4"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
         }
       ]
+    },
+    {
+      "id": "why-raise",
+      "kind": "theory",
+      "title": "why.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "why.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 70,
+          "caption": "why.harmonic",
+          "sequence": [
+            [
+              "E4"
+            ],
+            [
+              "F4"
+            ],
+            [
+              "G#4"
+            ],
+            [
+              "A4"
+            ]
+          ]
+        },
+        {
+          "type": "audio",
+          "tempo": 70,
+          "caption": "why.melodic",
+          "sequence": [
+            [
+              "E4"
+            ],
+            [
+              "F#4"
+            ],
+            [
+              "G#4"
+            ],
+            [
+              "A4"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "why.tip"
+        }
+      ]
+    },
+    {
+      "id": "which-minor-1",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "frag.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "key": "Am",
+              "time": "4/4",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "E4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "F#4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "G#4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "A4"
+                    ],
+                    "dur": "q"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "natural-minor",
+              "music": "scale:natural-minor"
+            },
+            {
+              "id": "harmonic-minor",
+              "music": "scale:harmonic-minor"
+            },
+            {
+              "id": "melodic-minor",
+              "music": "scale:melodic-minor"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "melodic-minor"
+          ]
+        }
+      }
+    },
+    {
+      "id": "which-minor-2",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "frag.prompt.2",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "key": "Am",
+              "time": "4/4",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "E4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "F4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "G#4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "A4"
+                    ],
+                    "dur": "q"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "natural-minor",
+              "music": "scale:natural-minor"
+            },
+            {
+              "id": "harmonic-minor",
+              "music": "scale:harmonic-minor"
+            },
+            {
+              "id": "melodic-minor",
+              "music": "scale:melodic-minor"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "harmonic-minor"
+          ]
+        }
+      }
+    },
+    {
+      "id": "which-minor-3",
+      "kind": "practice",
+      "title": "q3.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "frag.prompt.3",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "key": "Em",
+              "time": "4/4",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "C#5"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "D#5"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "E5"
+                    ],
+                    "dur": "q"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "natural-minor",
+              "music": "scale:natural-minor"
+            },
+            {
+              "id": "harmonic-minor",
+              "music": "scale:harmonic-minor"
+            },
+            {
+              "id": "melodic-minor",
+              "music": "scale:melodic-minor"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "melodic-minor"
+          ]
+        }
+      }
+    },
+    {
+      "id": "what-changes",
+      "kind": "practice",
+      "title": "q4.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "change.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "ii",
+              "text": "deg.ii"
+            },
+            {
+              "id": "iii",
+              "text": "deg.iii"
+            },
+            {
+              "id": "vi",
+              "text": "deg.vi"
+            },
+            {
+              "id": "vii",
+              "text": "deg.vii"
+            }
+          ],
+          "multiple": true
+        },
+        "solution": {
+          "correct": [
+            "vi",
+            "vii"
+          ]
+        }
+      }
+    },
+    {
+      "id": "hear-minors",
+      "kind": "practice",
+      "title": "ear1.title",
+      "generator": {
+        "type": "scale-ear",
+        "count": 6,
+        "params": {
+          "scales": [
+            "natural-minor",
+            "harmonic-minor",
+            "melodic-minor"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ]
+        }
+      }
     }
   ],
   "test": {
@@ -24,14 +448,207 @@
     "shuffle": true,
     "items": [
       {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.frag.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "key": "Dm",
+                "time": "4/4",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "A4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "B4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "C#5"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "D5"
+                      ],
+                      "dur": "q"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "natural-minor",
+                "music": "scale:natural-minor"
+              },
+              {
+                "id": "harmonic-minor",
+                "music": "scale:harmonic-minor"
+              },
+              {
+                "id": "melodic-minor",
+                "music": "scale:melodic-minor"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "melodic-minor"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.frag.prompt.2",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "key": "Gm",
+                "time": "4/4",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "D5"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "Eb5"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "F#5"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "G5"
+                      ],
+                      "dur": "q"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "natural-minor",
+                "music": "scale:natural-minor"
+              },
+              {
+                "id": "harmonic-minor",
+                "music": "scale:harmonic-minor"
+              },
+              {
+                "id": "melodic-minor",
+                "music": "scale:melodic-minor"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "harmonic-minor"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.frag.prompt.3",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "key": "Am",
+                "time": "4/4",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "E4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "F4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "G4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "A4"
+                      ],
+                      "dur": "q"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "natural-minor",
+                "music": "scale:natural-minor"
+              },
+              {
+                "id": "harmonic-minor",
+                "music": "scale:harmonic-minor"
+              },
+              {
+                "id": "melodic-minor",
+                "music": "scale:melodic-minor"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "natural-minor"
+            ]
+          }
+        }
+      },
+      {
         "generator": {
-          "type": "note-identify",
+          "type": "scale-ear",
           "count": 3,
           "params": {
-            "clef": "treble",
-            "range": [
+            "scales": [
+              "natural-minor",
+              "harmonic-minor",
+              "melodic-minor"
+            ],
+            "rootRange": [
               "C4",
-              "C5"
+              "G4"
             ]
           }
         }

@@ -5,19 +5,172 @@
   "description": "description",
   "retired": true,
   "check": {
-    "passScore": 0.7,
+    "passScore": 0.75,
     "feedback": "immediate",
     "shuffle": true,
     "items": [
       {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.fn.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "key": "G",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "D4",
+                        "F#4",
+                        "A4"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "t",
+                "text": "fn.t"
+              },
+              {
+                "id": "s",
+                "text": "fn.s"
+              },
+              {
+                "id": "d",
+                "text": "fn.d"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "d"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.cad.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "key": "C",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "C4",
+                        "F4",
+                        "A4"
+                      ],
+                      "dur": "w"
+                    }
+                  ],
+                  [
+                    {
+                      "keys": [
+                        "C4",
+                        "E4",
+                        "G4"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "authentic",
+                "text": "cad.authentic"
+              },
+              {
+                "id": "plagal",
+                "text": "cad.plagal"
+              },
+              {
+                "id": "half",
+                "text": "cad.half"
+              },
+              {
+                "id": "deceptive",
+                "text": "cad.deceptive"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "plagal"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.hold.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "key": "G",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "B4"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "i",
+                "text": "ch.i"
+              },
+              {
+                "id": "iv",
+                "text": "ch.iv"
+              },
+              {
+                "id": "v",
+                "text": "ch.v"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "i"
+            ]
+          }
+        }
+      },
+      {
         "generator": {
-          "type": "note-identify",
-          "count": 3,
+          "type": "chord-build",
+          "count": 2,
           "params": {
-            "clef": "treble",
-            "range": [
+            "qualities": [
+              "maj",
+              "min"
+            ],
+            "rootRange": [
               "C4",
-              "C5"
+              "A4"
             ]
           }
         }

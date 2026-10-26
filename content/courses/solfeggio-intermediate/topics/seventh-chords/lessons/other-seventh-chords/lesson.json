@@ -7,15 +7,422 @@
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "five-kinds",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "kinds.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "kinds.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 60,
+          "caption": "kinds.example",
+          "score": {
+            "clef": "treble",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "E4",
+                    "G4",
+                    "Bb4"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "E4",
+                    "G4",
+                    "B4"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "Eb4",
+                    "G4",
+                    "Bb4"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "Eb4",
+                    "Gb4",
+                    "Bb4"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "Eb4",
+                    "Gb4",
+                    "Bbb4"
+                  ],
+                  "dur": "w"
+                }
+              ]
+            ]
+          }
         }
       ]
+    },
+    {
+      "id": "in-major",
+      "kind": "theory",
+      "title": "deg.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "deg.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 60,
+          "caption": "deg.example",
+          "score": {
+            "clef": "treble",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "E4",
+                    "G4",
+                    "B4"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "D4",
+                    "F4",
+                    "A4",
+                    "C5"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "G4",
+                    "B4",
+                    "D5",
+                    "F5"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B4",
+                    "D5",
+                    "F5",
+                    "A5"
+                  ],
+                  "dur": "w"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "deg.tip"
+        }
+      ]
+    },
+    {
+      "id": "name-1",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "F4",
+                      "A4",
+                      "C5",
+                      "E5"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "dom7",
+              "music": "chord:dom7"
+            },
+            {
+              "id": "maj7",
+              "music": "chord:maj7"
+            },
+            {
+              "id": "min7",
+              "music": "chord:min7"
+            },
+            {
+              "id": "hdim7",
+              "music": "chord:hdim7"
+            },
+            {
+              "id": "dim7",
+              "music": "chord:dim7"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "maj7"
+          ]
+        }
+      }
+    },
+    {
+      "id": "name-2",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q.prompt.2",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "E4",
+                      "G4",
+                      "B4",
+                      "D5"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "dom7",
+              "music": "chord:dom7"
+            },
+            {
+              "id": "maj7",
+              "music": "chord:maj7"
+            },
+            {
+              "id": "min7",
+              "music": "chord:min7"
+            },
+            {
+              "id": "hdim7",
+              "music": "chord:hdim7"
+            },
+            {
+              "id": "dim7",
+              "music": "chord:dim7"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "min7"
+          ]
+        }
+      }
+    },
+    {
+      "id": "name-3",
+      "kind": "practice",
+      "title": "q3.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q.prompt.3",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "B3",
+                      "D4",
+                      "F4",
+                      "A4"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "dom7",
+              "music": "chord:dom7"
+            },
+            {
+              "id": "maj7",
+              "music": "chord:maj7"
+            },
+            {
+              "id": "min7",
+              "music": "chord:min7"
+            },
+            {
+              "id": "hdim7",
+              "music": "chord:hdim7"
+            },
+            {
+              "id": "dim7",
+              "music": "chord:dim7"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "hdim7"
+          ]
+        }
+      }
+    },
+    {
+      "id": "name-4",
+      "kind": "practice",
+      "title": "q4.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q.prompt.4",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "G#4",
+                      "B4",
+                      "D5",
+                      "F5"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "dom7",
+              "music": "chord:dom7"
+            },
+            {
+              "id": "maj7",
+              "music": "chord:maj7"
+            },
+            {
+              "id": "min7",
+              "music": "chord:min7"
+            },
+            {
+              "id": "hdim7",
+              "music": "chord:hdim7"
+            },
+            {
+              "id": "dim7",
+              "music": "chord:dim7"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "dim7"
+          ]
+        }
+      }
+    },
+    {
+      "id": "build-sevenths",
+      "kind": "practice",
+      "title": "build1.title",
+      "generator": {
+        "type": "chord-build",
+        "count": 5,
+        "params": {
+          "qualities": [
+            "maj7",
+            "min7",
+            "hdim7",
+            "dim7"
+          ],
+          "rootRange": [
+            "C4",
+            "A4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "hear-sevenths",
+      "kind": "practice",
+      "title": "ear1.title",
+      "generator": {
+        "type": "chord-ear",
+        "count": 6,
+        "params": {
+          "qualities": [
+            "dom7",
+            "maj7",
+            "min7",
+            "hdim7"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ]
+        }
+      }
     }
   ],
   "test": {
@@ -25,16 +432,181 @@
     "items": [
       {
         "generator": {
-          "type": "chord-ear",
-          "count": 3,
+          "type": "chord-build",
+          "count": 4,
           "params": {
             "qualities": [
-              "maj",
-              "min"
+              "dom7",
+              "maj7",
+              "min7",
+              "hdim7",
+              "dim7"
             ],
             "rootRange": [
               "C4",
               "A4"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.q.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "A4",
+                        "C5",
+                        "E5",
+                        "G5"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "dom7",
+                "music": "chord:dom7"
+              },
+              {
+                "id": "maj7",
+                "music": "chord:maj7"
+              },
+              {
+                "id": "min7",
+                "music": "chord:min7"
+              },
+              {
+                "id": "hdim7",
+                "music": "chord:hdim7"
+              },
+              {
+                "id": "dim7",
+                "music": "chord:dim7"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "min7"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.q.prompt.2",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "Bb4",
+                        "D5",
+                        "F5",
+                        "A5"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "dom7",
+                "music": "chord:dom7"
+              },
+              {
+                "id": "maj7",
+                "music": "chord:maj7"
+              },
+              {
+                "id": "min7",
+                "music": "chord:min7"
+              },
+              {
+                "id": "hdim7",
+                "music": "chord:hdim7"
+              },
+              {
+                "id": "dim7",
+                "music": "chord:dim7"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "maj7"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.q.prompt.3",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "C#4",
+                        "E4",
+                        "G4",
+                        "Bb4"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "dom7",
+                "music": "chord:dom7"
+              },
+              {
+                "id": "maj7",
+                "music": "chord:maj7"
+              },
+              {
+                "id": "min7",
+                "music": "chord:min7"
+              },
+              {
+                "id": "hdim7",
+                "music": "chord:hdim7"
+              },
+              {
+                "id": "dim7",
+                "music": "chord:dim7"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "dim7"
             ]
           }
         }

@@ -1,4 +1,17 @@
 {
   "title": "和声功能",
-  "description": "主、下属、属功能，终止式以及最简单的和弦进行。"
+  "description": "主、下属、属功能，终止式以及最简单的和弦进行。",
+  "check.fn.prompt": "这个三和弦在 G 大调中是什么功能？",
+  "check.cad.prompt": "写的是哪种终止式（C 大调）？",
+  "check.hold.prompt": "G 大调的哪个正三和弦适合这个旋律音？",
+  "fn.t": "主（T）",
+  "fn.s": "下属（S）",
+  "fn.d": "属（D）",
+  "ch.i": "I",
+  "ch.iv": "IV",
+  "ch.v": "V",
+  "cad.authentic": "正格终止（V → I）",
+  "cad.plagal": "变格终止（IV → I）",
+  "cad.half": "半终止（→ V）",
+  "cad.deceptive": "阻碍终止（V → vi）"
 }

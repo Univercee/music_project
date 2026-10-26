@@ -1,6 +1,23 @@
 {
   "title": "Augmented and diminished intervals",
-  "description": "Widen or narrow an interval by a semitone and name the tritone and its spellings.",
-  "goals.title": "Goals of the lesson",
-  "goals.text": "Widen or narrow an interval by a semitone and name the tritone and its spellings.\n\n*This lesson is being written.*"
+  "description": "Widen and narrow an interval by a semitone, and name the tritone and its spellings.",
+  "wide.title": "A semitone wider or narrower",
+  "wide.intro": "Any interval can be widened or narrowed by a semitone without changing the note names, using accidentals alone. The number (second, third, fifth) stays the same; the quality changes.\n\n- A perfect interval widened by a semitone becomes **augmented**; narrowed, **diminished**.\n- A major interval widened by a semitone becomes augmented; a minor one narrowed by a semitone becomes diminished.\n\nThe chain of qualities: diminished – minor – major – augmented (for seconds, thirds, sixths and sevenths), and diminished – perfect – augmented (for unisons, fourths, fifths and octaves).",
+  "wide.perfect": "{{interval:P5}}, {{interval:A5}} and {{interval:d5}} above {{note:C4}}",
+  "wide.major": "{{interval:m3}}, {{interval:M3}}, an augmented third and {{interval:d3}} above {{note:C4}}",
+  "wide.tip": "First count the degrees, by the note names, ignoring accidentals. Then count the semitones and compare with the \"normal\" size for that number: that gives the quality.",
+  "same.title": "One sound, two spellings",
+  "same.intro": "Augmented and diminished intervals often sound like familiar ones but are written differently. They are **enharmonically equivalent**.\n\n- {{interval:A4}} and {{interval:d5}} have six semitones each. This is the **tritone**: three whole tones, exactly half an octave.\n- {{interval:A2}} sounds like {{interval:m3}}, and {{interval:d7}} like {{interval:M6}}.\n\nThe ear cannot tell them apart: the key the notes belong to decides which spelling is right.",
+  "same.tritone": "{{interval:A4}} and {{interval:d5}}: they sound the same",
+  "same.second": "{{interval:A2}} and {{interval:m3}}: they sound the same",
+  "q1.title": "The tritone on the staff",
+  "q1.prompt": "Which interval is written?",
+  "q2.title": "A wide second",
+  "q2.prompt": "Which interval is written?",
+  "q3.title": "A narrow seventh",
+  "q3.prompt": "Which interval is written?",
+  "build1.title": "Build tritones",
+  "build2.title": "Build augmented and diminished intervals",
+  "test.name.prompt": "Which interval is written?",
+  "test.name2.prompt": "Which interval is written?"
 }

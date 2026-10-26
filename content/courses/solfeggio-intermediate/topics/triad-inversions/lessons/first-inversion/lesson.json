@@ -3,19 +3,283 @@
   "id": "first-inversion",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 40,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "move-the-root",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "move.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "move.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 60,
+          "caption": "move.example",
+          "score": {
+            "clef": "treble",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "E4",
+                    "G4"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "E4",
+                    "G4",
+                    "C5"
+                  ],
+                  "dur": "w"
+                }
+              ]
+            ]
+          }
         }
       ]
+    },
+    {
+      "id": "why-sixth",
+      "kind": "theory",
+      "title": "why.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "why.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 50,
+          "caption": "why.sound",
+          "sequence": [
+            [
+              "C3",
+              "E4",
+              "G4",
+              "C5"
+            ],
+            [
+              "E3",
+              "G4",
+              "C5"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "why.tip"
+        }
+      ]
+    },
+    {
+      "id": "position-1",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "pos.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "E4",
+                      "G4",
+                      "C5"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "root",
+              "text": "pos.root"
+            },
+            {
+              "id": "six",
+              "text": "pos.six"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "six"
+          ]
+        }
+      }
+    },
+    {
+      "id": "position-2",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "pos.prompt.2",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "G4",
+                      "B4",
+                      "D5"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "root",
+              "text": "pos.root.2"
+            },
+            {
+              "id": "six",
+              "text": "pos.six.2"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "root"
+          ]
+        }
+      }
+    },
+    {
+      "id": "position-3",
+      "kind": "practice",
+      "title": "q3.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "pos.prompt.3",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "F4",
+                      "A4",
+                      "D5"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "root",
+              "text": "pos.root.3"
+            },
+            {
+              "id": "six",
+              "text": "pos.six.3"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "six"
+          ]
+        }
+      }
+    },
+    {
+      "id": "find-root",
+      "kind": "practice",
+      "title": "q4.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "root.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "A4",
+                      "C5",
+                      "F5"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "a4",
+              "music": "note:A4"
+            },
+            {
+              "id": "c5",
+              "music": "note:C5"
+            },
+            {
+              "id": "f5",
+              "music": "note:F5"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "f5"
+          ]
+        }
+      }
+    },
+    {
+      "id": "build-triads",
+      "kind": "practice",
+      "title": "build1.title",
+      "generator": {
+        "type": "chord-build",
+        "count": 4,
+        "params": {
+          "qualities": [
+            "maj",
+            "min"
+          ],
+          "rootRange": [
+            "C4",
+            "A4"
+          ]
+        }
+      }
     }
   ],
   "test": {
@@ -24,17 +288,169 @@
     "shuffle": true,
     "items": [
       {
-        "generator": {
-          "type": "chord-ear",
-          "count": 3,
-          "params": {
-            "qualities": [
-              "maj",
-              "min"
-            ],
-            "rootRange": [
-              "C4",
-              "A4"
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.pos.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "B3",
+                        "D4",
+                        "G4"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "root",
+                "text": "pos.root.4"
+              },
+              {
+                "id": "six",
+                "text": "pos.six.4"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "six"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.pos.prompt.2",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "D4",
+                        "F#4",
+                        "A4"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "root",
+                "text": "pos.root.5"
+              },
+              {
+                "id": "six",
+                "text": "pos.six.5"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "root"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.pos.prompt.3",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "C#4",
+                        "E4",
+                        "A4"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "root",
+                "text": "pos.root.6"
+              },
+              {
+                "id": "six",
+                "text": "pos.six.6"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "six"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.root.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "G4",
+                        "Bb4",
+                        "Eb5"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "g4",
+                "music": "note:G4"
+              },
+              {
+                "id": "bb4",
+                "music": "note:Bb4"
+              },
+              {
+                "id": "eb5",
+                "music": "note:Eb5"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "eb5"
             ]
           }
         }

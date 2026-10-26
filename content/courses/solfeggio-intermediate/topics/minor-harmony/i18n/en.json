@@ -1,4 +1,18 @@
 {
   "title": "Harmony in minor",
-  "description": "Chords of the harmonic and the melodic minor and the cadences of minor keys."
+  "description": "Chords of the harmonic and the melodic minor and the cadences of minor keys.",
+  "check.deg.prompt": "On which degree of A minor does this triad stand?",
+  "check.frag.prompt": "Which kind of A minor is in this rising fragment?",
+  "check.cad.prompt": "Which cadence is written (D minor)?",
+  "deg.i": "I",
+  "deg.ii": "II",
+  "deg.iii": "III",
+  "deg.iv": "IV",
+  "deg.v": "V",
+  "deg.vi": "VI",
+  "deg.vii": "VII",
+  "cad.authentic": "Authentic (V → i)",
+  "cad.plagal": "Plagal (iv → i)",
+  "cad.half": "Half (→ V)",
+  "cad.deceptive": "Deceptive (V → VI)"
 }

@@ -1,4 +1,18 @@
 {
   "title": "小调和声",
-  "description": "和声小调与旋律小调中的和弦，以及小调的终止式。"
+  "description": "和声小调与旋律小调中的和弦，以及小调的终止式。",
+  "check.deg.prompt": "这个三和弦在 a 小调的第几级上？",
+  "check.frag.prompt": "这个上行片段是哪种 a 小调？",
+  "check.cad.prompt": "写的是哪种终止式（d 小调）？",
+  "deg.i": "I",
+  "deg.ii": "II",
+  "deg.iii": "III",
+  "deg.iv": "IV",
+  "deg.v": "V",
+  "deg.vi": "VI",
+  "deg.vii": "VII",
+  "cad.authentic": "正格终止（D → t）",
+  "cad.plagal": "变格终止（s → t）",
+  "cad.half": "半终止（→ D）",
+  "cad.deceptive": "阻碍终止（D → VI）"
 }

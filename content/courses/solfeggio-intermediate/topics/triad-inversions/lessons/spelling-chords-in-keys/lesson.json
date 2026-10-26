@@ -7,15 +7,444 @@
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "triads-of-key",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "key.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "key.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 70,
+          "caption": "key.example",
+          "score": {
+            "clef": "treble",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "E4",
+                    "G4"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "D4",
+                    "F4",
+                    "A4"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "E4",
+                    "G4",
+                    "B4"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "F4",
+                    "A4",
+                    "C5"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "G4",
+                    "B4",
+                    "D5"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "A4",
+                    "C5",
+                    "E5"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B4",
+                    "D5",
+                    "F5"
+                  ],
+                  "dur": "w"
+                }
+              ]
+            ]
+          }
         }
       ]
+    },
+    {
+      "id": "signature",
+      "kind": "theory",
+      "title": "sig.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "sig.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 70,
+          "caption": "sig.example",
+          "score": {
+            "clef": "treble",
+            "key": "D",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "D4",
+                    "F#4",
+                    "A4"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "G4",
+                    "B4",
+                    "D5"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "A4",
+                    "C#5",
+                    "E5"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "D4",
+                    "F#4",
+                    "A4"
+                  ],
+                  "dur": "w"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "sig.tip"
+        }
+      ]
+    },
+    {
+      "id": "degree-1",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "deg.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "key": "D",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "G4",
+                      "B4",
+                      "D5"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "i",
+              "text": "deg.i"
+            },
+            {
+              "id": "ii",
+              "text": "deg.ii"
+            },
+            {
+              "id": "iii",
+              "text": "deg.iii"
+            },
+            {
+              "id": "iv",
+              "text": "deg.iv"
+            },
+            {
+              "id": "v",
+              "text": "deg.v"
+            },
+            {
+              "id": "vi",
+              "text": "deg.vi"
+            },
+            {
+              "id": "vii",
+              "text": "deg.vii"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "iv"
+          ]
+        }
+      }
+    },
+    {
+      "id": "degree-2",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "deg.prompt.2",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "key": "F",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "D4",
+                      "F4",
+                      "A4"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "i",
+              "text": "deg.i.2"
+            },
+            {
+              "id": "ii",
+              "text": "deg.ii.2"
+            },
+            {
+              "id": "iii",
+              "text": "deg.iii.2"
+            },
+            {
+              "id": "iv",
+              "text": "deg.iv.2"
+            },
+            {
+              "id": "v",
+              "text": "deg.v.2"
+            },
+            {
+              "id": "vi",
+              "text": "deg.vi.2"
+            },
+            {
+              "id": "vii",
+              "text": "deg.vii.2"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "vi"
+          ]
+        }
+      }
+    },
+    {
+      "id": "degree-3",
+      "kind": "practice",
+      "title": "q3.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "deg.prompt.3",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "key": "Bb",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "C4",
+                      "Eb4",
+                      "G4"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "i",
+              "text": "deg.i.3"
+            },
+            {
+              "id": "ii",
+              "text": "deg.ii.3"
+            },
+            {
+              "id": "iii",
+              "text": "deg.iii.3"
+            },
+            {
+              "id": "iv",
+              "text": "deg.iv.3"
+            },
+            {
+              "id": "v",
+              "text": "deg.v.3"
+            },
+            {
+              "id": "vi",
+              "text": "deg.vi.3"
+            },
+            {
+              "id": "vii",
+              "text": "deg.vii.3"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "ii"
+          ]
+        }
+      }
+    },
+    {
+      "id": "degree-4",
+      "kind": "practice",
+      "title": "q4.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "deg.prompt.4",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "key": "A",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "G#4",
+                      "B4",
+                      "D5"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "i",
+              "text": "deg.i.4"
+            },
+            {
+              "id": "ii",
+              "text": "deg.ii.4"
+            },
+            {
+              "id": "iii",
+              "text": "deg.iii.4"
+            },
+            {
+              "id": "iv",
+              "text": "deg.iv.4"
+            },
+            {
+              "id": "v",
+              "text": "deg.v.4"
+            },
+            {
+              "id": "vi",
+              "text": "deg.vi.4"
+            },
+            {
+              "id": "vii",
+              "text": "deg.vii.4"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "vii"
+          ]
+        }
+      }
+    },
+    {
+      "id": "build-in-keys",
+      "kind": "practice",
+      "title": "build1.title",
+      "generator": {
+        "type": "chord-build",
+        "count": 5,
+        "params": {
+          "qualities": [
+            "maj",
+            "min",
+            "dim"
+          ],
+          "rootRange": [
+            "C4",
+            "B4"
+          ]
+        }
+      }
     }
   ],
   "test": {
@@ -24,17 +453,266 @@
     "shuffle": true,
     "items": [
       {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.deg.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "key": "G",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "D4",
+                        "F#4",
+                        "A4"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "i",
+                "text": "deg.i.5"
+              },
+              {
+                "id": "ii",
+                "text": "deg.ii.5"
+              },
+              {
+                "id": "iii",
+                "text": "deg.iii.5"
+              },
+              {
+                "id": "iv",
+                "text": "deg.iv.5"
+              },
+              {
+                "id": "v",
+                "text": "deg.v.5"
+              },
+              {
+                "id": "vi",
+                "text": "deg.vi.5"
+              },
+              {
+                "id": "vii",
+                "text": "deg.vii.5"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "v"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.deg.prompt.2",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "key": "Eb",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "Ab4",
+                        "C5",
+                        "Eb5"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "i",
+                "text": "deg.i.6"
+              },
+              {
+                "id": "ii",
+                "text": "deg.ii.6"
+              },
+              {
+                "id": "iii",
+                "text": "deg.iii.6"
+              },
+              {
+                "id": "iv",
+                "text": "deg.iv.6"
+              },
+              {
+                "id": "v",
+                "text": "deg.v.6"
+              },
+              {
+                "id": "vi",
+                "text": "deg.vi.6"
+              },
+              {
+                "id": "vii",
+                "text": "deg.vii.6"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "iv"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.deg.prompt.3",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "key": "D",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "F#4",
+                        "A4",
+                        "C#5"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "i",
+                "text": "deg.i.7"
+              },
+              {
+                "id": "ii",
+                "text": "deg.ii.7"
+              },
+              {
+                "id": "iii",
+                "text": "deg.iii.7"
+              },
+              {
+                "id": "iv",
+                "text": "deg.iv.7"
+              },
+              {
+                "id": "v",
+                "text": "deg.v.7"
+              },
+              {
+                "id": "vi",
+                "text": "deg.vi.7"
+              },
+              {
+                "id": "vii",
+                "text": "deg.vii.7"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "iii"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.deg.prompt.4",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "key": "F",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "E4",
+                        "G4",
+                        "Bb4"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "i",
+                "text": "deg.i.8"
+              },
+              {
+                "id": "ii",
+                "text": "deg.ii.8"
+              },
+              {
+                "id": "iii",
+                "text": "deg.iii.8"
+              },
+              {
+                "id": "iv",
+                "text": "deg.iv.8"
+              },
+              {
+                "id": "v",
+                "text": "deg.v.8"
+              },
+              {
+                "id": "vi",
+                "text": "deg.vi.8"
+              },
+              {
+                "id": "vii",
+                "text": "deg.vii.8"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "vii"
+            ]
+          }
+        }
+      },
+      {
         "generator": {
-          "type": "chord-ear",
-          "count": 3,
+          "type": "chord-build",
+          "count": 2,
           "params": {
             "qualities": [
               "maj",
-              "min"
+              "min",
+              "dim"
             ],
             "rootRange": [
               "C4",
-              "A4"
+              "B4"
             ]
           }
         }

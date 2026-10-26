@@ -1,6 +1,24 @@
 {
   "title": "其他七和弦",
-  "description": "区分大七、小七、半减七与减七和弦，并构建它们。",
-  "goals.title": "本课目标",
-  "goals.text": "区分大七、小七、半减七与减七和弦，并构建它们。\n\n*本课正在编写中。*"
+  "description": "区分并构建大七、小七、半减七和减七和弦。",
+  "kinds.title": "五种",
+  "kinds.intro": "七和弦由两点决定：底部的**三和弦**和**七度**的性质（大或小）。\n\n| 和弦 | 三和弦 | 七度 |\n|---|---|---|\n| {{chord:dom7}} | 大三和弦 | 小七度 |\n| {{chord:maj7}} | 大三和弦 | 大七度 |\n| {{chord:min7}} | 小三和弦 | 小七度 |\n| {{chord:hdim7}} | 减三和弦 | 小七度 |\n| {{chord:dim7}} | 减三和弦 | 减七度 |",
+  "kinds.example": "{{note:C4}} 上的五种七和弦：属七、大七、小七、半减七、减七",
+  "deg.title": "大调中的七和弦",
+  "deg.intro": "用大调音阶自身的音在各级上构建七和弦时，和弦的种类由级数决定：\n\n- I 和 IV：{{chord:maj7}}；\n- II、III 和 VI：{{chord:min7}}；\n- V：{{chord:dom7}}；\n- VII：{{chord:hdim7}}，称为导七和弦。\n\n{{chord:dim7}}在自然大调中不会出现：它建立在和声小调（或和声大调）的第 VII 级上。",
+  "deg.example": "C 大调：I、II、V、VII 级上的七和弦",
+  "deg.tip": "分步判断七和弦：先看底部的三和弦（大、小、减），再看根音上方的七度（大、小、减）。",
+  "q.prompt": "写的是什么七和弦？",
+  "q.prompt.2": "写的是什么七和弦？",
+  "q.prompt.3": "写的是什么七和弦？",
+  "q.prompt.4": "写的是什么七和弦？",
+  "q1.title": "说出七和弦（1）",
+  "q2.title": "说出七和弦（2）",
+  "q3.title": "说出七和弦（3）",
+  "q4.title": "说出七和弦（4）",
+  "build1.title": "构建七和弦",
+  "ear1.title": "听辨七和弦",
+  "test.q.prompt": "写的是什么七和弦？",
+  "test.q.prompt.2": "写的是什么七和弦？",
+  "test.q.prompt.3": "写的是什么七和弦？"
 }

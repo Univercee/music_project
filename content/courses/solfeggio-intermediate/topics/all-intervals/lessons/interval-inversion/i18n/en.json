@@ -1,6 +1,23 @@
 {
-  "title": "Interval inversion",
-  "description": "Invert an interval and use the rule that numbers add up to nine and qualities swap.",
-  "goals.title": "Goals of the lesson",
-  "goals.text": "Invert an interval and use the rule that numbers add up to nine and qualities swap.\n\n*This lesson is being written.*"
+  "title": "Inverting intervals",
+  "description": "Invert an interval and use the rule: the numbers add up to nine, and the quality turns into its opposite.",
+  "turn.title": "Turning an interval over",
+  "turn.intro": "To **invert** an interval is to move its bottom note up an octave (or its top note down an octave). The notes stay the same, but the interval between them changes.\n\nThe third C–E, inverted, becomes the sixth E–C. The fifth D–A becomes the fourth A–D.",
+  "turn.example": "{{interval:M3}} and its inversion {{interval:m6}}; {{interval:P5}} and its inversion {{interval:P4}}",
+  "nine.title": "The rule of nine",
+  "nine.intro": "An interval and its inversion add up to an octave, so:\n\n1. **The numbers add up to 9**: second ↔ seventh (2 + 7), third ↔ sixth (3 + 6), fourth ↔ fifth (4 + 5), unison ↔ octave (1 + 8).\n2. **The quality turns into its opposite**: minor ↔ major, augmented ↔ diminished. Perfect stays perfect.\n\n| Interval | Inversion |\n|---|---|\n| {{interval:m3}} | {{interval:M6}} |\n| {{interval:M2}} | {{interval:m7}} |\n| {{interval:P4}} | {{interval:P5}} |\n| {{interval:A4}} | {{interval:d5}} |\n| {{interval:A2}} | {{interval:d7}} |",
+  "nine.tip": "The rule helps build \"hard\" intervals downward. Need a major sixth below E? Build a minor third above E (G) and move it down an octave: the sixth below E is G.",
+  "q1.title": "Inverting a third",
+  "q1.prompt": "What does this interval become when inverted?",
+  "q2.title": "Inverting a fifth",
+  "q2.prompt": "What does this interval become when inverted?",
+  "q3.title": "Inverting a seventh",
+  "q3.prompt": "What does this interval become when inverted?",
+  "q4.title": "Inverting the tritone",
+  "q4.prompt": "What does this interval become when inverted?",
+  "build1.title": "Build pairs of intervals",
+  "test.inv1.prompt": "What does this interval become when inverted?",
+  "test.inv2.prompt": "What does this interval become when inverted?",
+  "test.inv3.prompt": "What does this interval become when inverted?",
+  "test.inv4.prompt": "What does this interval become when inverted?"
 }

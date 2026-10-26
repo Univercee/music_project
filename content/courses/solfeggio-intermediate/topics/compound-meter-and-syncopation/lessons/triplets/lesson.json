@@ -3,19 +3,499 @@
   "id": "triplets",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 40,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "three-for-two",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "tri.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "tri.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 120,
+          "caption": "tri.two",
+          "sequence": [
+            [
+              "C6"
+            ],
+            [
+              "E5"
+            ],
+            [
+              "C6"
+            ],
+            [
+              "E5"
+            ],
+            [
+              "C6"
+            ],
+            [
+              "E5"
+            ],
+            [
+              "C6"
+            ],
+            [
+              "E5"
+            ],
+            [
+              "C6"
+            ],
+            [
+              "E5"
+            ],
+            [
+              "C6"
+            ],
+            [
+              "E5"
+            ]
+          ]
+        },
+        {
+          "type": "audio",
+          "tempo": 180,
+          "caption": "tri.three",
+          "sequence": [
+            [
+              "C6"
+            ],
+            [
+              "E5"
+            ],
+            [
+              "E5"
+            ],
+            [
+              "C6"
+            ],
+            [
+              "E5"
+            ],
+            [
+              "E5"
+            ],
+            [
+              "C6"
+            ],
+            [
+              "E5"
+            ],
+            [
+              "E5"
+            ],
+            [
+              "C6"
+            ],
+            [
+              "E5"
+            ],
+            [
+              "E5"
+            ],
+            [
+              "C6"
+            ],
+            [
+              "E5"
+            ],
+            [
+              "E5"
+            ],
+            [
+              "C6"
+            ],
+            [
+              "E5"
+            ],
+            [
+              "E5"
+            ]
+          ]
         }
       ]
+    },
+    {
+      "id": "like-six-eight",
+      "kind": "theory",
+      "title": "like.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "like.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 60,
+          "caption": "like.example",
+          "score": {
+            "clef": "percussion",
+            "time": "6/8",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q",
+                  "dots": 1
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "like.tip"
+        }
+      ]
+    },
+    {
+      "id": "two-or-three-1",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "div.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "C6"
+              ],
+              [
+                "E5"
+              ],
+              [
+                "E5"
+              ],
+              [
+                "C6"
+              ],
+              [
+                "E5"
+              ],
+              [
+                "E5"
+              ],
+              [
+                "C6"
+              ],
+              [
+                "E5"
+              ],
+              [
+                "E5"
+              ],
+              [
+                "C6"
+              ],
+              [
+                "E5"
+              ],
+              [
+                "E5"
+              ],
+              [
+                "C6"
+              ],
+              [
+                "E5"
+              ],
+              [
+                "E5"
+              ],
+              [
+                "C6"
+              ],
+              [
+                "E5"
+              ],
+              [
+                "E5"
+              ]
+            ],
+            "tempo": 180
+          },
+          "options": [
+            {
+              "id": "two",
+              "text": "div.two"
+            },
+            {
+              "id": "three",
+              "text": "div.three"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "three"
+          ]
+        }
+      }
+    },
+    {
+      "id": "two-or-three-2",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "div.prompt.2",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "C6"
+              ],
+              [
+                "E5"
+              ],
+              [
+                "C6"
+              ],
+              [
+                "E5"
+              ],
+              [
+                "C6"
+              ],
+              [
+                "E5"
+              ],
+              [
+                "C6"
+              ],
+              [
+                "E5"
+              ],
+              [
+                "C6"
+              ],
+              [
+                "E5"
+              ],
+              [
+                "C6"
+              ],
+              [
+                "E5"
+              ],
+              [
+                "C6"
+              ],
+              [
+                "E5"
+              ],
+              [
+                "C6"
+              ],
+              [
+                "E5"
+              ]
+            ],
+            "tempo": 160
+          },
+          "options": [
+            {
+              "id": "two",
+              "text": "div.two.2"
+            },
+            {
+              "id": "three",
+              "text": "div.three.2"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "two"
+          ]
+        }
+      }
+    },
+    {
+      "id": "two-or-three-3",
+      "kind": "practice",
+      "title": "q3.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "div.prompt.3",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "C6"
+              ],
+              [
+                "E5"
+              ],
+              [
+                "E5"
+              ],
+              [
+                "C6"
+              ],
+              [
+                "E5"
+              ],
+              [
+                "E5"
+              ],
+              [
+                "C6"
+              ],
+              [
+                "E5"
+              ],
+              [
+                "E5"
+              ],
+              [
+                "C6"
+              ],
+              [
+                "E5"
+              ],
+              [
+                "E5"
+              ],
+              [
+                "C6"
+              ],
+              [
+                "E5"
+              ],
+              [
+                "E5"
+              ],
+              [
+                "C6"
+              ],
+              [
+                "E5"
+              ],
+              [
+                "E5"
+              ]
+            ],
+            "tempo": 210
+          },
+          "options": [
+            {
+              "id": "two",
+              "text": "div.two.3"
+            },
+            {
+              "id": "three",
+              "text": "div.three.3"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "three"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tap-threes",
+      "kind": "practice",
+      "title": "tap.title",
+      "generator": {
+        "type": "rhythm-tap",
+        "count": 2,
+        "params": {
+          "time": "6/8",
+          "tempo": 60,
+          "measures": 2,
+          "cells": [
+            "8-8-8",
+            "q."
+          ]
+        }
+      }
+    },
+    {
+      "id": "write-threes",
+      "kind": "practice",
+      "title": "dict1.title",
+      "generator": {
+        "type": "rhythm-dictation",
+        "count": 3,
+        "params": {
+          "time": "6/8",
+          "tempo": 56,
+          "measures": 2,
+          "cells": [
+            "8-8-8",
+            "q-8",
+            "q."
+          ]
+        }
+      }
     }
   ],
   "test": {
@@ -24,16 +504,177 @@
     "shuffle": true,
     "items": [
       {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.div.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "C6"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "C6"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "C6"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "C6"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "C6"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "C6"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "E5"
+                ]
+              ],
+              "tempo": 195
+            },
+            "options": [
+              {
+                "id": "two",
+                "text": "div.two.4"
+              },
+              {
+                "id": "three",
+                "text": "div.three.4"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "three"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.div.prompt.2",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "C6"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "C6"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "C6"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "C6"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "C6"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "C6"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "C6"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "C6"
+                ],
+                [
+                  "E5"
+                ]
+              ],
+              "tempo": 140
+            },
+            "options": [
+              {
+                "id": "two",
+                "text": "div.two.5"
+              },
+              {
+                "id": "three",
+                "text": "div.three.5"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "two"
+            ]
+          }
+        }
+      },
+      {
         "generator": {
-          "type": "rhythm-tap",
-          "count": 3,
+          "type": "rhythm-dictation",
+          "count": 2,
           "params": {
-            "tempo": 72,
-            "measures": 1,
+            "time": "6/8",
+            "tempo": 56,
+            "measures": 2,
             "cells": [
-              "q",
-              "8-8",
-              "h"
+              "8-8-8",
+              "q-8",
+              "q."
             ]
           }
         }

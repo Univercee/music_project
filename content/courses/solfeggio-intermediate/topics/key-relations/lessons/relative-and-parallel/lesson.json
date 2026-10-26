@@ -3,19 +3,335 @@
   "id": "relative-and-parallel",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 40,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "relative",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "rel.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "rel.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 100,
+          "caption": "rel.example",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "D4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "A4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C5"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "A4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "D5"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "E5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "A5"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
         }
       ]
+    },
+    {
+      "id": "parallel",
+      "kind": "theory",
+      "title": "par.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "par.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 60,
+          "caption": "par.example",
+          "score": {
+            "clef": "treble",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "E4",
+                    "G4"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "Eb4",
+                    "G4"
+                  ],
+                  "dur": "w"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "par.tip"
+        }
+      ]
+    },
+    {
+      "id": "relative-1",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "em",
+              "text": "key.em"
+            },
+            {
+              "id": "gm",
+              "text": "key.gm"
+            },
+            {
+              "id": "bm",
+              "text": "key.bm"
+            },
+            {
+              "id": "dm",
+              "text": "key.dm"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "em"
+          ]
+        }
+      }
+    },
+    {
+      "id": "relative-2",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q2.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "f",
+              "text": "key.f"
+            },
+            {
+              "id": "bb",
+              "text": "key.bb"
+            },
+            {
+              "id": "d",
+              "text": "key.d"
+            },
+            {
+              "id": "a",
+              "text": "key.a"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "f"
+          ]
+        }
+      }
+    },
+    {
+      "id": "parallel-1",
+      "kind": "practice",
+      "title": "q3.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q3.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "am",
+              "text": "key.am"
+            },
+            {
+              "id": "dm",
+              "text": "key.dm.2"
+            },
+            {
+              "id": "em",
+              "text": "key.em.2"
+            },
+            {
+              "id": "fsm",
+              "text": "key.fsm"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "dm"
+          ]
+        }
+      }
+    },
+    {
+      "id": "signature-two",
+      "kind": "practice",
+      "title": "q4.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q4.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "key": "Eb",
+              "measures": [
+                [
+                  {
+                    "rest": true,
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "eb",
+              "text": "key.eb"
+            },
+            {
+              "id": "cm",
+              "text": "key.cm"
+            },
+            {
+              "id": "bb",
+              "text": "key.bb.2"
+            },
+            {
+              "id": "gm",
+              "text": "key.gm.2"
+            }
+          ],
+          "multiple": true
+        },
+        "solution": {
+          "correct": [
+            "eb",
+            "cm"
+          ]
+        }
+      }
     }
   ],
   "test": {
@@ -24,14 +340,142 @@
     "shuffle": true,
     "items": [
       {
-        "generator": {
-          "type": "note-identify",
-          "count": 3,
-          "params": {
-            "clef": "treble",
-            "range": [
-              "C4",
-              "C5"
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.q1.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "fsm",
+                "text": "key.fsm.2"
+              },
+              {
+                "id": "bm",
+                "text": "key.bm.2"
+              },
+              {
+                "id": "em",
+                "text": "key.em.3"
+              },
+              {
+                "id": "am",
+                "text": "key.am.2"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "bm"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.q2.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "bb",
+                "text": "key.bb.3"
+              },
+              {
+                "id": "eb",
+                "text": "key.eb.2"
+              },
+              {
+                "id": "g",
+                "text": "key.g"
+              },
+              {
+                "id": "c",
+                "text": "key.c"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "bb"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.q3.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "a",
+                "text": "key.a.2"
+              },
+              {
+                "id": "c",
+                "text": "key.c.2"
+              },
+              {
+                "id": "e",
+                "text": "key.e"
+              },
+              {
+                "id": "fs",
+                "text": "key.fs"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "a"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.q4.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "key": "A",
+                "measures": [
+                  [
+                    {
+                      "rest": true,
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "a",
+                "text": "key.a.3"
+              },
+              {
+                "id": "fsm",
+                "text": "key.fsm.3"
+              },
+              {
+                "id": "d",
+                "text": "key.d.2"
+              },
+              {
+                "id": "bm",
+                "text": "key.bm.3"
+              }
+            ],
+            "multiple": true
+          },
+          "solution": {
+            "correct": [
+              "a",
+              "fsm"
             ]
           }
         }

@@ -7,30 +7,943 @@
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "three-steps",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "steps.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "steps.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 80,
+          "caption": "steps.dorian",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "D4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "A4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "A4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "D4"
+                  ],
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "steps.tip"
         }
       ]
+    },
+    {
+      "id": "examples",
+      "kind": "theory",
+      "title": "ex.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "ex.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 80,
+          "caption": "ex.phrygian",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "E4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "D4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E4"
+                  ],
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 80,
+          "caption": "ex.lydian",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "F4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "A4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C5"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F4"
+                  ],
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 80,
+          "caption": "ex.mixolydian",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "D5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F5"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "E5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G5"
+                  ],
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "melody-1",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "time": "4/4",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "A4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "C5"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "E5"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "F#5"
+                    ],
+                    "dur": "q"
+                  }
+                ],
+                [
+                  {
+                    "keys": [
+                      "E5"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "A4"
+                    ],
+                    "dur": "h"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "dorian",
+              "music": "scale:dorian"
+            },
+            {
+              "id": "phrygian",
+              "music": "scale:phrygian"
+            },
+            {
+              "id": "lydian",
+              "music": "scale:lydian"
+            },
+            {
+              "id": "mixolydian",
+              "music": "scale:mixolydian"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "dorian"
+          ]
+        }
+      }
+    },
+    {
+      "id": "melody-2",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q.prompt.2",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "time": "4/4",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "C4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "E4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "G4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "Bb4"
+                    ],
+                    "dur": "q"
+                  }
+                ],
+                [
+                  {
+                    "keys": [
+                      "G4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "E4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "C4"
+                    ],
+                    "dur": "h"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "dorian",
+              "music": "scale:dorian"
+            },
+            {
+              "id": "phrygian",
+              "music": "scale:phrygian"
+            },
+            {
+              "id": "lydian",
+              "music": "scale:lydian"
+            },
+            {
+              "id": "mixolydian",
+              "music": "scale:mixolydian"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "mixolydian"
+          ]
+        }
+      }
+    },
+    {
+      "id": "melody-3",
+      "kind": "practice",
+      "title": "q3.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q.prompt.3",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "time": "4/4",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "D4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "Eb4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "F4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "D4"
+                    ],
+                    "dur": "q"
+                  }
+                ],
+                [
+                  {
+                    "keys": [
+                      "C4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "Eb4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "D4"
+                    ],
+                    "dur": "h"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "dorian",
+              "music": "scale:dorian"
+            },
+            {
+              "id": "phrygian",
+              "music": "scale:phrygian"
+            },
+            {
+              "id": "lydian",
+              "music": "scale:lydian"
+            },
+            {
+              "id": "mixolydian",
+              "music": "scale:mixolydian"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "phrygian"
+          ]
+        }
+      }
+    },
+    {
+      "id": "melody-4",
+      "kind": "practice",
+      "title": "q4.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q.prompt.4",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "C4"
+              ],
+              [
+                "E4"
+              ],
+              [
+                "F#4"
+              ],
+              [
+                "G4"
+              ],
+              [
+                "F#4"
+              ],
+              [
+                "E4"
+              ],
+              [
+                "D4"
+              ],
+              [
+                "C4"
+              ]
+            ]
+          },
+          "options": [
+            {
+              "id": "dorian",
+              "music": "scale:dorian"
+            },
+            {
+              "id": "phrygian",
+              "music": "scale:phrygian"
+            },
+            {
+              "id": "lydian",
+              "music": "scale:lydian"
+            },
+            {
+              "id": "mixolydian",
+              "music": "scale:mixolydian"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "lydian"
+          ]
+        }
+      }
+    },
+    {
+      "id": "hear-four",
+      "kind": "practice",
+      "title": "ear1.title",
+      "generator": {
+        "type": "scale-ear",
+        "count": 8,
+        "params": {
+          "scales": [
+            "dorian",
+            "phrygian",
+            "lydian",
+            "mixolydian"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ]
+        }
+      }
     }
   ],
   "test": {
-    "passScore": 0.75,
+    "passScore": 0.7,
     "feedback": "on_finish",
     "shuffle": true,
     "items": [
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.q.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "time": "4/4",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "G4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "B4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "C#5"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "D5"
+                      ],
+                      "dur": "q"
+                    }
+                  ],
+                  [
+                    {
+                      "keys": [
+                        "C#5"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "A4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "G4"
+                      ],
+                      "dur": "h"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "dorian",
+                "music": "scale:dorian"
+              },
+              {
+                "id": "phrygian",
+                "music": "scale:phrygian"
+              },
+              {
+                "id": "lydian",
+                "music": "scale:lydian"
+              },
+              {
+                "id": "mixolydian",
+                "music": "scale:mixolydian"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "lydian"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.q.prompt.2",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "time": "4/4",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "E4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "G4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "B4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "C#5"
+                      ],
+                      "dur": "q"
+                    }
+                  ],
+                  [
+                    {
+                      "keys": [
+                        "B4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "F#4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "E4"
+                      ],
+                      "dur": "h"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "dorian",
+                "music": "scale:dorian"
+              },
+              {
+                "id": "phrygian",
+                "music": "scale:phrygian"
+              },
+              {
+                "id": "lydian",
+                "music": "scale:lydian"
+              },
+              {
+                "id": "mixolydian",
+                "music": "scale:mixolydian"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "dorian"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.q.prompt.3",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "time": "4/4",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "D4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "F#4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "A4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "C5"
+                      ],
+                      "dur": "q"
+                    }
+                  ],
+                  [
+                    {
+                      "keys": [
+                        "A4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "F#4"
+                      ],
+                      "dur": "q"
+                    },
+                    {
+                      "keys": [
+                        "D4"
+                      ],
+                      "dur": "h"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "dorian",
+                "music": "scale:dorian"
+              },
+              {
+                "id": "phrygian",
+                "music": "scale:phrygian"
+              },
+              {
+                "id": "lydian",
+                "music": "scale:lydian"
+              },
+              {
+                "id": "mixolydian",
+                "music": "scale:mixolydian"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "mixolydian"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.q.prompt.4",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "E4"
+                ],
+                [
+                  "F4"
+                ],
+                [
+                  "E4"
+                ],
+                [
+                  "G4"
+                ],
+                [
+                  "F4"
+                ],
+                [
+                  "E4"
+                ]
+              ]
+            },
+            "options": [
+              {
+                "id": "dorian",
+                "music": "scale:dorian"
+              },
+              {
+                "id": "phrygian",
+                "music": "scale:phrygian"
+              },
+              {
+                "id": "lydian",
+                "music": "scale:lydian"
+              },
+              {
+                "id": "mixolydian",
+                "music": "scale:mixolydian"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "phrygian"
+            ]
+          }
+        }
+      },
       {
         "generator": {
           "type": "scale-ear",
           "count": 3,
           "params": {
             "scales": [
-              "major",
-              "natural-minor"
+              "dorian",
+              "phrygian",
+              "lydian",
+              "mixolydian"
             ],
             "rootRange": [
               "C4",

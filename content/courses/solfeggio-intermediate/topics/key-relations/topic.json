@@ -5,19 +5,157 @@
   "description": "description",
   "retired": true,
   "check": {
-    "passScore": 0.7,
+    "passScore": 0.67,
     "feedback": "immediate",
     "shuffle": true,
     "items": [
       {
-        "generator": {
-          "type": "note-identify",
-          "count": 3,
-          "params": {
-            "clef": "treble",
-            "range": [
-              "C4",
-              "C5"
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.rel.prompt",
+          "data": {
+            "options": [
+              {
+                "id": "em",
+                "text": "key.em"
+              },
+              {
+                "id": "bm",
+                "text": "key.bm"
+              },
+              {
+                "id": "am",
+                "text": "key.am"
+              },
+              {
+                "id": "dm",
+                "text": "key.dm"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "bm"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.sig.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "key": "D",
+                "measures": [
+                  [
+                    {
+                      "rest": true,
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "d",
+                "text": "key.d"
+              },
+              {
+                "id": "bm",
+                "text": "key.bm.2"
+              },
+              {
+                "id": "g",
+                "text": "key.g"
+              },
+              {
+                "id": "em",
+                "text": "key.em.2"
+              }
+            ],
+            "multiple": true
+          },
+          "solution": {
+            "correct": [
+              "d",
+              "bm"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.where.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "C3",
+                  "E4",
+                  "G4",
+                  "C5"
+                ],
+                [
+                  "A2",
+                  "E4",
+                  "A4",
+                  "C5"
+                ],
+                [
+                  "D3",
+                  "F#4",
+                  "A4",
+                  "C5"
+                ],
+                [
+                  "G2",
+                  "G4",
+                  "B4",
+                  "D5"
+                ],
+                [
+                  "D3",
+                  "F#4",
+                  "A4",
+                  "D5"
+                ],
+                [
+                  "G2",
+                  "G4",
+                  "B4",
+                  "D5"
+                ]
+              ]
+            },
+            "options": [
+              {
+                "id": "g",
+                "text": "key.g.2"
+              },
+              {
+                "id": "f",
+                "text": "key.f"
+              },
+              {
+                "id": "am",
+                "text": "key.am.2"
+              },
+              {
+                "id": "dm",
+                "text": "key.dm.2"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "g"
             ]
           }
         }

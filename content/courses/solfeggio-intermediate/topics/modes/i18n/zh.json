@@ -1,4 +1,6 @@
 {
   "title": "调式",
-  "description": "教会调式、它们的色彩以及在旋律中的运用。"
+  "description": "教会调式、它们的色彩以及在旋律中的运用。",
+  "check.q.prompt": "写的是什么调式？",
+  "check.q.prompt.2": "写的是什么调式？"
 }

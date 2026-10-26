@@ -224,7 +224,7 @@ describe('the glossary page', () => {
       expect(screen.getByRole('region', { name })).toBeVisible();
     }
     expect(screen.getAllByRole('term')).toHaveLength(
-      Object.keys(english.terms).length + 14 + 9 + 8 + 5,
+      Object.keys(english.terms).length + Object.keys(english.intervals).length + 9 + 8 + 5,
     );
   });
 

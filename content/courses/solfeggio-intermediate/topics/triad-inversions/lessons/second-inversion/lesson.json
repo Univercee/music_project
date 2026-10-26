@@ -3,38 +3,569 @@
   "id": "second-inversion",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 40,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "fifth-in-bass",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "fifth.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "fifth.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 60,
+          "caption": "fifth.example",
+          "score": {
+            "clef": "treble",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "E4",
+                    "G4"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "E4",
+                    "G4",
+                    "C5"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "G4",
+                    "C5",
+                    "E5"
+                  ],
+                  "dur": "w"
+                }
+              ]
+            ]
+          }
         }
       ]
+    },
+    {
+      "id": "unstable",
+      "kind": "theory",
+      "title": "unst.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "unst.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 50,
+          "caption": "unst.cadence",
+          "sequence": [
+            [
+              "G2",
+              "E4",
+              "G4",
+              "C5"
+            ],
+            [
+              "G2",
+              "D4",
+              "G4",
+              "B4"
+            ],
+            [
+              "C3",
+              "E4",
+              "G4",
+              "C5"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "unst.tip"
+        }
+      ]
+    },
+    {
+      "id": "position-1",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "pos.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "G4",
+                      "C5",
+                      "E5"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "root",
+              "text": "pos.root"
+            },
+            {
+              "id": "six",
+              "text": "pos.six"
+            },
+            {
+              "id": "six-four",
+              "text": "pos.six-four"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "six-four"
+          ]
+        }
+      }
+    },
+    {
+      "id": "position-2",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "pos.prompt.2",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "F#4",
+                      "A4",
+                      "D5"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "root",
+              "text": "pos.root.2"
+            },
+            {
+              "id": "six",
+              "text": "pos.six.2"
+            },
+            {
+              "id": "six-four",
+              "text": "pos.six-four.2"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "six"
+          ]
+        }
+      }
+    },
+    {
+      "id": "position-3",
+      "kind": "practice",
+      "title": "q3.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "pos.prompt.3",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "E4",
+                      "A4",
+                      "C5"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "root",
+              "text": "pos.root.3"
+            },
+            {
+              "id": "six",
+              "text": "pos.six.3"
+            },
+            {
+              "id": "six-four",
+              "text": "pos.six-four.3"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "six-four"
+          ]
+        }
+      }
+    },
+    {
+      "id": "position-4",
+      "kind": "practice",
+      "title": "q4.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "pos.prompt.4",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "Bb3",
+                      "D4",
+                      "F4"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "root",
+              "text": "pos.root.4"
+            },
+            {
+              "id": "six",
+              "text": "pos.six.4"
+            },
+            {
+              "id": "six-four",
+              "text": "pos.six-four.4"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "root"
+          ]
+        }
+      }
+    },
+    {
+      "id": "find-root",
+      "kind": "practice",
+      "title": "q5.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "root.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "C4",
+                      "F4",
+                      "A4"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "c4",
+              "music": "note:C4"
+            },
+            {
+              "id": "f4",
+              "music": "note:F4"
+            },
+            {
+              "id": "a4",
+              "music": "note:A4"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "f4"
+          ]
+        }
+      }
     }
   ],
   "test": {
-    "passScore": 0.75,
+    "passScore": 0.8,
     "feedback": "on_finish",
     "shuffle": true,
     "items": [
       {
-        "generator": {
-          "type": "chord-ear",
-          "count": 3,
-          "params": {
-            "qualities": [
-              "maj",
-              "min"
-            ],
-            "rootRange": [
-              "C4",
-              "A4"
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.pos.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "D4",
+                        "G4",
+                        "B4"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "root",
+                "text": "pos.root.5"
+              },
+              {
+                "id": "six",
+                "text": "pos.six.5"
+              },
+              {
+                "id": "six-four",
+                "text": "pos.six-four.5"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "six-four"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.pos.prompt.2",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "B3",
+                        "E4",
+                        "G4"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "root",
+                "text": "pos.root.6"
+              },
+              {
+                "id": "six",
+                "text": "pos.six.6"
+              },
+              {
+                "id": "six-four",
+                "text": "pos.six-four.6"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "six-four"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.pos.prompt.3",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "A3",
+                        "C4",
+                        "F4"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "root",
+                "text": "pos.root.7"
+              },
+              {
+                "id": "six",
+                "text": "pos.six.7"
+              },
+              {
+                "id": "six-four",
+                "text": "pos.six-four.7"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "six"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.pos.prompt.4",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "E4",
+                        "G#4",
+                        "B4"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "root",
+                "text": "pos.root.8"
+              },
+              {
+                "id": "six",
+                "text": "pos.six.8"
+              },
+              {
+                "id": "six-four",
+                "text": "pos.six-four.8"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "root"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.root.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "F4",
+                        "Bb4",
+                        "D5"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "f4",
+                "music": "note:F4"
+              },
+              {
+                "id": "bb4",
+                "music": "note:Bb4"
+              },
+              {
+                "id": "d5",
+                "music": "note:D5"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "bb4"
             ]
           }
         }

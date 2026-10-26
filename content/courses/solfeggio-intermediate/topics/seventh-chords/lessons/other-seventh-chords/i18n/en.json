@@ -1,6 +1,24 @@
 {
   "title": "Other seventh chords",
-  "description": "Tell major, minor, half-diminished and diminished seventh chords apart and build them.",
-  "goals.title": "Goals of the lesson",
-  "goals.text": "Tell major, minor, half-diminished and diminished seventh chords apart and build them.\n\n*This lesson is being written.*"
+  "description": "Tell the major seventh, minor seventh, half-diminished and diminished seventh chords apart and build them.",
+  "kinds.title": "Five kinds",
+  "kinds.intro": "A seventh chord is described by two things: the **triad** at its base and the quality of its **seventh** (major or minor).\n\n| Chord | Triad | Seventh |\n|---|---|---|\n| {{chord:dom7}} | major | minor |\n| {{chord:maj7}} | major | major |\n| {{chord:min7}} | minor | minor |\n| {{chord:hdim7}} | diminished | minor |\n| {{chord:dim7}} | diminished | diminished |",
+  "kinds.example": "Five seventh chords on {{note:C4}}: dominant, major, minor, half-diminished, diminished",
+  "deg.title": "Seventh chords in major",
+  "deg.intro": "When you build seventh chords on the degrees of a major scale from its own notes, the degree decides the kind:\n\n- I and IV: {{chord:maj7}};\n- ii, iii and vi: {{chord:min7}};\n- V: {{chord:dom7}};\n- vii: {{chord:hdim7}}, called the leading-note seventh.\n\nThe {{chord:dim7}} does not occur in natural major: it is built on degree VII of harmonic minor (or harmonic major).",
+  "deg.example": "C major: the seventh chords on I, ii, V and vii",
+  "deg.tip": "Identify a seventh chord step by step: first the triad at the bottom (major, minor, diminished), then the seventh above the root (major, minor, diminished).",
+  "q.prompt": "Which seventh chord is written?",
+  "q.prompt.2": "Which seventh chord is written?",
+  "q.prompt.3": "Which seventh chord is written?",
+  "q.prompt.4": "Which seventh chord is written?",
+  "q1.title": "Name the seventh chord (1)",
+  "q2.title": "Name the seventh chord (2)",
+  "q3.title": "Name the seventh chord (3)",
+  "q4.title": "Name the seventh chord (4)",
+  "build1.title": "Build seventh chords",
+  "ear1.title": "Seventh chords by ear",
+  "test.q.prompt": "Which seventh chord is written?",
+  "test.q.prompt.2": "Which seventh chord is written?",
+  "test.q.prompt.3": "Which seventh chord is written?"
 }

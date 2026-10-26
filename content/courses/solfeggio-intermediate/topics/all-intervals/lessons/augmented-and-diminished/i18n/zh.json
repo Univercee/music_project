@@ -1,6 +1,23 @@
 {
   "title": "增音程与减音程",
-  "description": "把音程增加或缩小一个半音，并说出三全音及其不同写法。",
-  "goals.title": "本课目标",
-  "goals.text": "把音程增加或缩小一个半音，并说出三全音及其不同写法。\n\n*本课正在编写中。*"
+  "description": "把音程扩大或缩小一个半音，说出三全音及其不同写法。",
+  "wide.title": "扩大或缩小一个半音",
+  "wide.intro": "任何音程都可以只用变音记号扩大或缩小一个半音，而不改变音名。度数（二度、三度、五度）不变，变的是性质。\n\n- 纯音程扩大一个半音成为**增**音程，缩小一个半音成为**减**音程。\n- 大音程扩大一个半音成为增音程；小音程缩小一个半音成为减音程。\n\n性质的顺序：减—小—大—增（二度、三度、六度、七度），以及减—纯—增（一度、四度、五度、八度）。",
+  "wide.perfect": "{{note:C4}} 上方的{{interval:P5}}、{{interval:A5}}和{{interval:d5}}",
+  "wide.major": "{{note:C4}} 上方的{{interval:m3}}、{{interval:M3}}、增三度和{{interval:d3}}",
+  "wide.tip": "先按音名数度数，不看变音记号。再数半音数，与这个度数的“标准”大小比较，就能得出性质。",
+  "same.title": "同一个声音，两种写法",
+  "same.intro": "增音程和减音程常常听起来和熟悉的音程一样，只是写法不同。它们是**等音**音程。\n\n- {{interval:A4}}和{{interval:d5}}都是六个半音。这就是**三全音**：三个全音，正好半个八度。\n- {{interval:A2}}听起来像{{interval:m3}}，{{interval:d7}}像{{interval:M6}}。\n\n耳朵分辨不出它们：哪种写法正确，由这些音所在的调决定。",
+  "same.tritone": "{{interval:A4}}和{{interval:d5}}：听起来一样",
+  "same.second": "{{interval:A2}}和{{interval:m3}}：听起来一样",
+  "q1.title": "谱上的三全音",
+  "q1.prompt": "写的是什么音程？",
+  "q2.title": "宽的二度",
+  "q2.prompt": "写的是什么音程？",
+  "q3.title": "窄的七度",
+  "q3.prompt": "写的是什么音程？",
+  "build1.title": "构建三全音",
+  "build2.title": "构建增音程与减音程",
+  "test.name.prompt": "写的是什么音程？",
+  "test.name2.prompt": "写的是什么音程？"
 }

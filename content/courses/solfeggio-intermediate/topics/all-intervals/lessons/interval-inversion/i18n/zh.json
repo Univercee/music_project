@@ -1,6 +1,23 @@
 {
   "title": "音程的转位",
-  "description": "转位音程，并运用“级数相加为九、音质互换”的规律。",
-  "goals.title": "本课目标",
-  "goals.text": "转位音程，并运用“级数相加为九、音质互换”的规律。\n\n*本课正在编写中。*"
+  "description": "转位音程并运用规则：度数之和为九，性质变为相反。",
+  "turn.title": "把音程翻过来",
+  "turn.intro": "**转位**音程就是把低音移高一个八度（或把高音移低一个八度）。音还是那些音，但它们之间的音程变了。\n\n三度 C—E 转位后成为六度 E—C。五度 D—A 成为四度 A—D。",
+  "turn.example": "{{interval:M3}}及其转位{{interval:m6}}；{{interval:P5}}及其转位{{interval:P4}}",
+  "nine.title": "“九”的规则",
+  "nine.intro": "音程与它的转位相加是一个八度，所以：\n\n1. **度数之和为 9**：二度 ↔ 七度（2 + 7），三度 ↔ 六度（3 + 6），四度 ↔ 五度（4 + 5），一度 ↔ 八度（1 + 8）。\n2. **性质变为相反**：小 ↔ 大，增 ↔ 减。纯音程仍然是纯音程。\n\n| 音程 | 转位 |\n|---|---|\n| {{interval:m3}} | {{interval:M6}} |\n| {{interval:M2}} | {{interval:m7}} |\n| {{interval:P4}} | {{interval:P5}} |\n| {{interval:A4}} | {{interval:d5}} |\n| {{interval:A2}} | {{interval:d7}} |",
+  "nine.tip": "这个规则有助于向下构建“难”的音程。需要 E 下方的大六度？先在 E 上方构建小三度（G），再把它移低一个八度：E 下方的六度就是 G。",
+  "q1.title": "三度的转位",
+  "q1.prompt": "这个音程转位后成为什么？",
+  "q2.title": "五度的转位",
+  "q2.prompt": "这个音程转位后成为什么？",
+  "q3.title": "七度的转位",
+  "q3.prompt": "这个音程转位后成为什么？",
+  "q4.title": "三全音的转位",
+  "q4.prompt": "这个音程转位后成为什么？",
+  "build1.title": "构建成对的音程",
+  "test.inv1.prompt": "这个音程转位后成为什么？",
+  "test.inv2.prompt": "这个音程转位后成为什么？",
+  "test.inv3.prompt": "这个音程转位后成为什么？",
+  "test.inv4.prompt": "这个音程转位后成为什么？"
 }

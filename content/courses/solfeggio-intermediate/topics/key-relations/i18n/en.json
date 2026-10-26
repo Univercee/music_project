@@ -1,4 +1,19 @@
 {
   "title": "Relations between keys",
-  "description": "Relative and parallel keys, the circle of fifths and a first look at modulation."
+  "description": "Relative and parallel keys, the circle of fifths and a first look at modulation.",
+  "check.rel.prompt": "Which key is the relative of D major?",
+  "check.sig.prompt": "Which keys use this key signature? Choose both.",
+  "check.where.prompt": "The music starts in C major. Which key does it move to?",
+  "key.g": "G major",
+  "key.d": "D major",
+  "key.f": "F major",
+  "key.am": "A minor",
+  "key.em": "E minor",
+  "key.bm": "B minor",
+  "key.dm": "D minor",
+  "key.bm.2": "B minor",
+  "key.em.2": "E minor",
+  "key.g.2": "G major",
+  "key.am.2": "A minor",
+  "key.dm.2": "D minor"
 }

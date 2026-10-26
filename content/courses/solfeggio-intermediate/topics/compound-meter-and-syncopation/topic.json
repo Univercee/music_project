@@ -5,21 +5,223 @@
   "description": "description",
   "retired": true,
   "check": {
-    "passScore": 0.7,
+    "passScore": 0.75,
     "feedback": "immediate",
     "shuffle": true,
     "items": [
       {
         "generator": {
-          "type": "rhythm-tap",
-          "count": 3,
+          "type": "rhythm-dictation",
+          "count": 1,
           "params": {
+            "time": "6/8",
+            "tempo": 56,
+            "measures": 2,
+            "cells": [
+              "8-8-8",
+              "q-8",
+              "q."
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.meter.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "C6"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "A5"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "C6"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "A5"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "C6"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "A5"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "C6"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "A5"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "E5"
+                ]
+              ],
+              "tempo": 180
+            },
+            "options": [
+              {
+                "id": "six-eight",
+                "text": "meter.six-eight"
+              },
+              {
+                "id": "three-four",
+                "text": "meter.three-four"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "six-eight"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.div.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "C6"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "C6"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "C6"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "C6"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "C6"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "C6"
+                ],
+                [
+                  "E5"
+                ],
+                [
+                  "E5"
+                ]
+              ],
+              "tempo": 180
+            },
+            "options": [
+              {
+                "id": "two",
+                "text": "div.two"
+              },
+              {
+                "id": "three",
+                "text": "div.three"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "three"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "rhythm-dictation",
+          "count": 1,
+          "params": {
+            "time": "4/4",
             "tempo": 72,
-            "measures": 1,
+            "measures": 2,
             "cells": [
               "q",
               "8-8",
-              "h"
+              "8-q-8",
+              "q-h-q"
             ]
           }
         }

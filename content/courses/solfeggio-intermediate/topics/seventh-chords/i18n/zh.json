@@ -1,4 +1,10 @@
 {
   "title": "七和弦",
-  "description": "由四个音构成的和弦：属七和弦及其他类型，以及它们的转位。"
+  "description": "由四个音构成的和弦：属七和弦及其他类型，以及它们的转位。",
+  "check.q.prompt": "写的是什么七和弦？",
+  "check.inv.prompt": "这是属七和弦的哪种转位？",
+  "inv.seven": "原位七和弦",
+  "inv.six-five": "五六和弦（第一转位）",
+  "inv.four-three": "三四和弦（第二转位）",
+  "inv.two": "二和弦（第三转位）"
 }

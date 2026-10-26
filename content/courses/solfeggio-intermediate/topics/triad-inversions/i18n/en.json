@@ -1,4 +1,20 @@
 {
   "title": "Inversions of triads",
-  "description": "Sixth chords and six-four chords, and spelling chords in any key."
+  "description": "Sixth chords and six-four chords, and spelling chords in any key.",
+  "check.pos.prompt": "How is this chord arranged?",
+  "check.pos.prompt.2": "How is this chord arranged?",
+  "check.deg.prompt": "On which degree of A major is this triad built?",
+  "pos.root": "Root position",
+  "pos.six": "First inversion (sixth chord)",
+  "pos.six-four": "Second inversion (six-four chord)",
+  "deg.i": "I",
+  "deg.ii": "II",
+  "deg.iii": "III",
+  "deg.iv": "IV",
+  "deg.v": "V",
+  "deg.vi": "VI",
+  "deg.vii": "VII",
+  "pos.root.2": "Root position",
+  "pos.six.2": "First inversion (sixth chord)",
+  "pos.six-four.2": "Second inversion (six-four chord)"
 }

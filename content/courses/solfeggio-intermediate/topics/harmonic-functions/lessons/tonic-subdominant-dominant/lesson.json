@@ -3,35 +3,619 @@
   "id": "tonic-subdominant-dominant",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 45,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "three-functions",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "fn.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "fn.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 60,
+          "caption": "fn.example",
+          "score": {
+            "clef": "treble",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "E4",
+                    "G4"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "F4",
+                    "A4"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B3",
+                    "D4",
+                    "G4"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "E4",
+                    "G4"
+                  ],
+                  "dur": "w"
+                }
+              ]
+            ]
+          }
         }
       ]
+    },
+    {
+      "id": "whole-scale",
+      "kind": "theory",
+      "title": "scale.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "scale.intro"
+        },
+        {
+          "type": "notation",
+          "playable": false,
+          "caption": "scale.example",
+          "score": {
+            "clef": "treble",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "E4",
+                    "G4"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "F4",
+                    "A4",
+                    "C5"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "G4",
+                    "B4",
+                    "D5"
+                  ],
+                  "dur": "w"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "scale.tip"
+        }
+      ]
+    },
+    {
+      "id": "function-1",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "key": "G",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "C4",
+                      "E4",
+                      "G4"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "t",
+              "text": "fn.t"
+            },
+            {
+              "id": "s",
+              "text": "fn.s"
+            },
+            {
+              "id": "d",
+              "text": "fn.d"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "function-2",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q.prompt.2",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "key": "F",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "C4",
+                      "E4",
+                      "G4"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "t",
+              "text": "fn.t.2"
+            },
+            {
+              "id": "s",
+              "text": "fn.s.2"
+            },
+            {
+              "id": "d",
+              "text": "fn.d.2"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "d"
+          ]
+        }
+      }
+    },
+    {
+      "id": "function-3",
+      "kind": "practice",
+      "title": "q3.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q.prompt.3",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "key": "Bb",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "Eb4",
+                      "G4",
+                      "Bb4"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "t",
+              "text": "fn.t.3"
+            },
+            {
+              "id": "s",
+              "text": "fn.s.3"
+            },
+            {
+              "id": "d",
+              "text": "fn.d.3"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "note-in-chord",
+      "kind": "practice",
+      "title": "q4.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "hold.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "key": "C",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "A4"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "i",
+              "text": "ch.i"
+            },
+            {
+              "id": "iv",
+              "text": "ch.iv"
+            },
+            {
+              "id": "v",
+              "text": "ch.v"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "iv"
+          ]
+        }
+      }
+    },
+    {
+      "id": "note-in-two",
+      "kind": "practice",
+      "title": "q5.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "hold.prompt.2",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "key": "C",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "G4"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "i",
+              "text": "ch.i.2"
+            },
+            {
+              "id": "iv",
+              "text": "ch.iv.2"
+            },
+            {
+              "id": "v",
+              "text": "ch.v.2"
+            }
+          ],
+          "multiple": true
+        },
+        "solution": {
+          "correct": [
+            "i",
+            "v"
+          ]
+        }
+      }
+    },
+    {
+      "id": "build-main",
+      "kind": "practice",
+      "title": "build1.title",
+      "generator": {
+        "type": "chord-build",
+        "count": 4,
+        "params": {
+          "qualities": [
+            "maj",
+            "min"
+          ],
+          "rootRange": [
+            "C4",
+            "A4"
+          ]
+        }
+      }
     }
   ],
   "test": {
-    "passScore": 0.75,
+    "passScore": 0.8,
     "feedback": "on_finish",
     "shuffle": true,
     "items": [
       {
-        "generator": {
-          "type": "note-identify",
-          "count": 3,
-          "params": {
-            "clef": "treble",
-            "range": [
-              "C4",
-              "C5"
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.q.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "key": "A",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "E4",
+                        "G#4",
+                        "B4"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "t",
+                "text": "fn.t.4"
+              },
+              {
+                "id": "s",
+                "text": "fn.s.4"
+              },
+              {
+                "id": "d",
+                "text": "fn.d.4"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "d"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.q.prompt.2",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "key": "Eb",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "Eb4",
+                        "G4",
+                        "Bb4"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "t",
+                "text": "fn.t.5"
+              },
+              {
+                "id": "s",
+                "text": "fn.s.5"
+              },
+              {
+                "id": "d",
+                "text": "fn.d.5"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "t"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.q.prompt.3",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "key": "D",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "G4",
+                        "B4",
+                        "D5"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "t",
+                "text": "fn.t.6"
+              },
+              {
+                "id": "s",
+                "text": "fn.s.6"
+              },
+              {
+                "id": "d",
+                "text": "fn.d.6"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "s"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.hold.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "key": "C",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "B4"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "i",
+                "text": "ch.i.3"
+              },
+              {
+                "id": "iv",
+                "text": "ch.iv.3"
+              },
+              {
+                "id": "v",
+                "text": "ch.v.3"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "v"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.hold.prompt.2",
+          "data": {
+            "stimulus": {
+              "kind": "notation",
+              "score": {
+                "clef": "treble",
+                "key": "C",
+                "measures": [
+                  [
+                    {
+                      "keys": [
+                        "C5"
+                      ],
+                      "dur": "w"
+                    }
+                  ]
+                ]
+              }
+            },
+            "options": [
+              {
+                "id": "i",
+                "text": "ch.i.4"
+              },
+              {
+                "id": "iv",
+                "text": "ch.iv.4"
+              },
+              {
+                "id": "v",
+                "text": "ch.v.4"
+              }
+            ],
+            "multiple": true
+          },
+          "solution": {
+            "correct": [
+              "i",
+              "iv"
             ]
           }
         }
