@@ -1,6 +1,25 @@
 {
   "title": "级进旋律",
-  "description": "在给出第一个音的情况下，听写大调中级进的旋律。",
-  "goals.title": "本课目标",
-  "goals.text": "在给出第一个音的情况下，听写大调中级进的旋律。\n\n*本课正在编写中。*"
+  "description": "记写在相邻音之间进行的短旋律。",
+  "how.title": "怎样做听写",
+  "how.intro": "旋律听写就是把听到的旋律用音符写下来。不要想第一遍就全部抓住，要分步进行：\n\n1. 第一遍只把旋律记住，在心里唱出来。\n2. 第二遍注意方向：向上、向下还是原地。\n3. 第三遍核对还不清楚的地方。\n\n第一个音通常是给出的，从它开始数。",
+  "how.example": "C 大调的级进旋律：上行到 {{note:F4}}，再回到主音",
+  "how.tip": "本课的旋律只走到音阶中的相邻音。所以你只需要听出下一步是向上还是向下。",
+  "shape.title": "旋律的轮廓",
+  "shape.intro": "每段旋律都有自己的轮廓：它可能上行、下行、先上后下呈拱形，或者先下后上呈谷形。先判断整体轮廓，就不容易在个别音符上迷路。",
+  "shape.example": "从 {{note:E4}} 开始的拱形旋律：上行到 {{note:A4}} 后返回",
+  "q1.title": "听辨轮廓",
+  "q1.prompt": "这段旋律的轮廓是什么样的？",
+  "dict1.title": "一小节听写",
+  "dict2.title": "两小节听写",
+  "dict3.title": "G 大调听写",
+  "test.contour.prompt": "这段旋律的轮廓是什么样的？",
+  "contour.up": "上行",
+  "contour.down": "下行",
+  "contour.arch": "先上后下",
+  "contour.valley": "先下后上",
+  "contour.up.2": "上行",
+  "contour.down.2": "下行",
+  "contour.arch.2": "先上后下",
+  "contour.valley.2": "先下后上"
 }

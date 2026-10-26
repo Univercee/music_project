@@ -7,34 +7,323 @@
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "minor-key",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "minor.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "minor.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 72,
+          "caption": "minor.example",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "A4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "A4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "E4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "A4"
+                  ],
+                  "dur": "w"
+                }
+              ]
+            ]
+          }
         }
       ]
+    },
+    {
+      "id": "rhythm-first",
+      "kind": "theory",
+      "title": "rhythm.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "rhythm.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 72,
+          "caption": "rhythm.example",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "E4"
+                  ],
+                  "dur": "q",
+                  "dots": 1
+                },
+                {
+                  "keys": [
+                    "F4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "E4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "D4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "C4"
+                  ],
+                  "dur": "h"
+                },
+                {
+                  "keys": [
+                    "E4"
+                  ],
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "rhythm.tip"
+        }
+      ]
+    },
+    {
+      "id": "a-minor",
+      "kind": "practice",
+      "title": "dict1.title",
+      "generator": {
+        "type": "melodic-dictation",
+        "count": 3,
+        "params": {
+          "key": "Am",
+          "range": [
+            "E4",
+            "E5"
+          ],
+          "maxLeap": 2,
+          "measures": 2,
+          "cells": [
+            "q",
+            "h"
+          ],
+          "tempo": 72
+        }
+      }
+    },
+    {
+      "id": "with-eighths",
+      "kind": "practice",
+      "title": "dict2.title",
+      "generator": {
+        "type": "melodic-dictation",
+        "count": 3,
+        "params": {
+          "key": "C",
+          "range": [
+            "C4",
+            "C5"
+          ],
+          "maxLeap": 2,
+          "measures": 2,
+          "cells": [
+            "q",
+            "8-8",
+            "h"
+          ],
+          "tempo": 66
+        }
+      }
+    },
+    {
+      "id": "minor-with-eighths",
+      "kind": "practice",
+      "title": "dict3.title",
+      "generator": {
+        "type": "melodic-dictation",
+        "count": 3,
+        "params": {
+          "key": "Am",
+          "range": [
+            "E4",
+            "E5"
+          ],
+          "maxLeap": 2,
+          "measures": 2,
+          "cells": [
+            "q",
+            "8-8",
+            "q.-8",
+            "h"
+          ],
+          "tempo": 66
+        }
+      }
+    },
+    {
+      "id": "in-three",
+      "kind": "practice",
+      "title": "dict4.title",
+      "generator": {
+        "type": "melodic-dictation",
+        "count": 2,
+        "params": {
+          "key": "G",
+          "time": "3/4",
+          "range": [
+            "G4",
+            "D5"
+          ],
+          "maxLeap": 2,
+          "measures": 2,
+          "cells": [
+            "q",
+            "8-8",
+            "h"
+          ],
+          "tempo": 72
+        }
+      }
     }
   ],
   "test": {
-    "passScore": 0.75,
+    "passScore": 0.7,
     "feedback": "on_finish",
     "shuffle": true,
     "items": [
       {
         "generator": {
           "type": "melodic-dictation",
-          "count": 3,
+          "count": 2,
+          "params": {
+            "key": "Am",
+            "range": [
+              "E4",
+              "E5"
+            ],
+            "maxLeap": 2,
+            "measures": 2,
+            "cells": [
+              "q",
+              "8-8",
+              "h"
+            ],
+            "tempo": 66
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "melodic-dictation",
+          "count": 1,
           "params": {
             "key": "C",
-            "measures": 1,
             "range": [
               "C4",
-              "G4"
+              "C5"
             ],
-            "maxLeap": 1
+            "maxLeap": 2,
+            "measures": 2,
+            "cells": [
+              "q",
+              "8-8",
+              "q.-8",
+              "h"
+            ],
+            "tempo": 66
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.mode.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "E4"
+                ],
+                [
+                  "A4"
+                ],
+                [
+                  "C5"
+                ],
+                [
+                  "B4"
+                ],
+                [
+                  "A4"
+                ]
+              ]
+            },
+            "options": [
+              {
+                "id": "major",
+                "music": "scale:major"
+              },
+              {
+                "id": "natural-minor",
+                "music": "scale:natural-minor"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "natural-minor"
+            ]
           }
         }
       }

@@ -1,6 +1,18 @@
 {
   "title": "Leaps and thirds",
-  "description": "Hear and write the leaps of a third and of a fifth along the tonic triad.",
-  "goals.title": "Goals of the lesson",
-  "goals.text": "Hear and write the leaps of a third and of a fifth along the tonic triad.\n\n*This lesson is being written.*"
+  "description": "Write down melodies whose notes skip a degree or more.",
+  "thirds.title": "Skipping a degree",
+  "thirds.intro": "When a melody skips one note of the scale, the result is a third. To the ear it is a small but noticeable leap, wider than a step to the neighbouring note.\n\nCheck yourself: sing the skipped note in your head. If exactly one note \"fits\" between the two, it is a third.",
+  "thirds.example": "A melody with thirds in C major",
+  "triad.title": "Leaps along the triad",
+  "triad.intro": "In simple melodies, wider leaps most often follow the notes of the tonic triad: degrees I, III and V (C, E and G in C major). The ear recognises these notes easily: they are stable, the \"pillars\" of the key.",
+  "triad.example": "The melody opens with the C major tonic triad and steps down to the tonic",
+  "triad.tip": "When you hear a wide leap, first check whether it lands on a note of the triad. Most of the time, it does.",
+  "dict1.title": "Thirds in C major",
+  "dict2.title": "Thirds in F major",
+  "dict3.title": "Wider leaps",
+  "q1.title": "Steps or leaps?",
+  "q1.prompt": "How does the melody move?",
+  "q1.steps": "Between neighbouring notes",
+  "q1.leaps": "In leaps along the triad"
 }

@@ -1,6 +1,19 @@
 {
-  "title": "Quarter and eighth notes",
-  "description": "Write one- and two-bar rhythms made of quarter and eighth notes.",
-  "goals.title": "Goals of the lesson",
-  "goals.text": "Write one- and two-bar rhythms made of quarter and eighth notes.\n\n*This lesson is being written.*"
+  "title": "Quarters and eighths",
+  "description": "Write down rhythms of quarter, eighth and half notes by ear.",
+  "pulse.title": "The pulse and its division",
+  "pulse.intro": "Under any rhythm runs an even pulse, the beats. A rhythmic dictation starts with feeling that pulse: a count-in plays before each task, so keep the beats going with it.\n\nThen, for each beat, you need to decide one thing: does it carry one note ({{duration:q}}), two ({{duration:8}} + {{duration:8}}), or does a note hold on past it ({{duration:h}})?",
+  "pulse.example": "Quarters, eighths and a half note in four-four",
+  "syl.title": "Rhythm syllables",
+  "syl.intro": "Rhythms are easy to speak in syllables:\n\n- a quarter: \"ta\";\n- two eighths: \"ti-ti\";\n- a half note: \"ta-a\".\n\nSay what you heard in syllables, then turn the syllables into notes.",
+  "syl.tip": "Listen not for which notes are long but for where notes begin. A new note right on the beat means a quarter; one between beats means eighths.",
+  "q1.title": "How many notes?",
+  "q1.prompt": "How many notes are in this bar?",
+  "q1.four": "Four",
+  "q1.five": "Five",
+  "q1.six": "Six",
+  "tap.title": "Tap the rhythm",
+  "dict1.title": "A dictation in two-four",
+  "dict2.title": "A dictation in four-four",
+  "dict3.title": "A dictation in three-four"
 }

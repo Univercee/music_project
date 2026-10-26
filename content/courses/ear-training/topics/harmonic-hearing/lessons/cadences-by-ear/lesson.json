@@ -3,39 +3,837 @@
   "id": "cadences-by-ear",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 45,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "full-and-half",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "full.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "full.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 50,
+          "caption": "full.authentic",
+          "sequence": [
+            [
+              "C3",
+              "E4",
+              "G4",
+              "C5"
+            ],
+            [
+              "F3",
+              "F4",
+              "A4",
+              "C5"
+            ],
+            [
+              "G2",
+              "D4",
+              "G4",
+              "B4"
+            ],
+            [
+              "C3",
+              "E4",
+              "G4",
+              "C5"
+            ]
+          ]
+        },
+        {
+          "type": "audio",
+          "tempo": 50,
+          "caption": "full.half",
+          "sequence": [
+            [
+              "C3",
+              "E4",
+              "G4",
+              "C5"
+            ],
+            [
+              "F3",
+              "F4",
+              "A4",
+              "C5"
+            ],
+            [
+              "C3",
+              "E4",
+              "G4",
+              "C5"
+            ],
+            [
+              "G2",
+              "D4",
+              "G4",
+              "B4"
+            ]
+          ]
         }
       ]
+    },
+    {
+      "id": "plagal-and-deceptive",
+      "kind": "theory",
+      "title": "other.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "other.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 50,
+          "caption": "other.plagal",
+          "sequence": [
+            [
+              "C3",
+              "E4",
+              "G4",
+              "C5"
+            ],
+            [
+              "G2",
+              "D4",
+              "G4",
+              "B4"
+            ],
+            [
+              "F3",
+              "F4",
+              "A4",
+              "C5"
+            ],
+            [
+              "C3",
+              "E4",
+              "G4",
+              "C5"
+            ]
+          ]
+        },
+        {
+          "type": "audio",
+          "tempo": 50,
+          "caption": "other.deceptive",
+          "sequence": [
+            [
+              "C3",
+              "E4",
+              "G4",
+              "C5"
+            ],
+            [
+              "F3",
+              "F4",
+              "A4",
+              "C5"
+            ],
+            [
+              "G2",
+              "D4",
+              "G4",
+              "B4"
+            ],
+            [
+              "A2",
+              "E4",
+              "A4",
+              "C5"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "other.tip"
+        }
+      ]
+    },
+    {
+      "id": "cadence-1",
+      "kind": "practice",
+      "title": "ex1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "ex.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "C3",
+                "E4",
+                "G4",
+                "C5"
+              ],
+              [
+                "D3",
+                "F4",
+                "A4",
+                "D5"
+              ],
+              [
+                "G2",
+                "D4",
+                "G4",
+                "B4"
+              ],
+              [
+                "C3",
+                "E4",
+                "G4",
+                "C5"
+              ]
+            ]
+          },
+          "options": [
+            {
+              "id": "authentic",
+              "text": "cad.authentic"
+            },
+            {
+              "id": "half",
+              "text": "cad.half"
+            },
+            {
+              "id": "plagal",
+              "text": "cad.plagal"
+            },
+            {
+              "id": "deceptive",
+              "text": "cad.deceptive"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "authentic"
+          ]
+        }
+      }
+    },
+    {
+      "id": "cadence-2",
+      "kind": "practice",
+      "title": "ex2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "ex.prompt.2",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "G2",
+                "D4",
+                "G4",
+                "B4"
+              ],
+              [
+                "E3",
+                "E4",
+                "G4",
+                "B4"
+              ],
+              [
+                "C3",
+                "E4",
+                "G4",
+                "C5"
+              ],
+              [
+                "D3",
+                "D4",
+                "F#4",
+                "A4"
+              ]
+            ]
+          },
+          "options": [
+            {
+              "id": "authentic",
+              "text": "cad.authentic.2"
+            },
+            {
+              "id": "half",
+              "text": "cad.half.2"
+            },
+            {
+              "id": "plagal",
+              "text": "cad.plagal.2"
+            },
+            {
+              "id": "deceptive",
+              "text": "cad.deceptive.2"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "half"
+          ]
+        }
+      }
+    },
+    {
+      "id": "cadence-3",
+      "kind": "practice",
+      "title": "ex3.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "ex.prompt.3",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "F2",
+                "C4",
+                "F4",
+                "A4"
+              ],
+              [
+                "C3",
+                "C4",
+                "E4",
+                "G4"
+              ],
+              [
+                "Bb2",
+                "D4",
+                "F4",
+                "Bb4"
+              ],
+              [
+                "F2",
+                "C4",
+                "F4",
+                "A4"
+              ]
+            ]
+          },
+          "options": [
+            {
+              "id": "authentic",
+              "text": "cad.authentic.3"
+            },
+            {
+              "id": "half",
+              "text": "cad.half.3"
+            },
+            {
+              "id": "plagal",
+              "text": "cad.plagal.3"
+            },
+            {
+              "id": "deceptive",
+              "text": "cad.deceptive.3"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "plagal"
+          ]
+        }
+      }
+    },
+    {
+      "id": "cadence-4",
+      "kind": "practice",
+      "title": "ex4.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "ex.prompt.4",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "C3",
+                "E4",
+                "G4",
+                "C5"
+              ],
+              [
+                "F3",
+                "F4",
+                "A4",
+                "C5"
+              ],
+              [
+                "G2",
+                "D4",
+                "F4",
+                "B4"
+              ],
+              [
+                "A2",
+                "E4",
+                "A4",
+                "C5"
+              ]
+            ]
+          },
+          "options": [
+            {
+              "id": "authentic",
+              "text": "cad.authentic.4"
+            },
+            {
+              "id": "half",
+              "text": "cad.half.4"
+            },
+            {
+              "id": "plagal",
+              "text": "cad.plagal.4"
+            },
+            {
+              "id": "deceptive",
+              "text": "cad.deceptive.4"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "deceptive"
+          ]
+        }
+      }
+    },
+    {
+      "id": "cadence-5",
+      "kind": "practice",
+      "title": "ex5.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "ex.prompt.5",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "G2",
+                "D4",
+                "G4",
+                "B4"
+              ],
+              [
+                "C3",
+                "E4",
+                "G4",
+                "C5"
+              ],
+              [
+                "D3",
+                "D4",
+                "F#4",
+                "A4"
+              ],
+              [
+                "G2",
+                "D4",
+                "G4",
+                "B4"
+              ]
+            ]
+          },
+          "options": [
+            {
+              "id": "authentic",
+              "text": "cad.authentic.5"
+            },
+            {
+              "id": "half",
+              "text": "cad.half.5"
+            },
+            {
+              "id": "plagal",
+              "text": "cad.plagal.5"
+            },
+            {
+              "id": "deceptive",
+              "text": "cad.deceptive.5"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "authentic"
+          ]
+        }
+      }
     }
   ],
   "test": {
-    "passScore": 0.75,
+    "passScore": 0.67,
     "feedback": "on_finish",
     "shuffle": true,
     "items": [
       {
-        "generator": {
-          "type": "interval-ear",
-          "count": 3,
-          "params": {
-            "intervals": [
-              "M2",
-              "M3",
-              "P5"
-            ],
-            "rootRange": [
-              "C4",
-              "C5"
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "F2",
+                  "C4",
+                  "F4",
+                  "A4"
+                ],
+                [
+                  "Bb2",
+                  "D4",
+                  "F4",
+                  "Bb4"
+                ],
+                [
+                  "C3",
+                  "C4",
+                  "E4",
+                  "G4"
+                ],
+                [
+                  "F2",
+                  "C4",
+                  "F4",
+                  "A4"
+                ]
+              ]
+            },
+            "options": [
+              {
+                "id": "authentic",
+                "text": "cad.authentic.6"
+              },
+              {
+                "id": "half",
+                "text": "cad.half.6"
+              },
+              {
+                "id": "plagal",
+                "text": "cad.plagal.6"
+              },
+              {
+                "id": "deceptive",
+                "text": "cad.deceptive.6"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "authentic"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.prompt.2",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "C3",
+                  "E4",
+                  "G4",
+                  "C5"
+                ],
+                [
+                  "A2",
+                  "E4",
+                  "A4",
+                  "C5"
+                ],
+                [
+                  "D3",
+                  "F4",
+                  "A4",
+                  "D5"
+                ],
+                [
+                  "G2",
+                  "D4",
+                  "G4",
+                  "B4"
+                ]
+              ]
+            },
+            "options": [
+              {
+                "id": "authentic",
+                "text": "cad.authentic.7"
+              },
+              {
+                "id": "half",
+                "text": "cad.half.7"
+              },
+              {
+                "id": "plagal",
+                "text": "cad.plagal.7"
+              },
+              {
+                "id": "deceptive",
+                "text": "cad.deceptive.7"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "half"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.prompt.3",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "G2",
+                  "D4",
+                  "G4",
+                  "B4"
+                ],
+                [
+                  "D3",
+                  "D4",
+                  "F#4",
+                  "A4"
+                ],
+                [
+                  "C3",
+                  "E4",
+                  "G4",
+                  "C5"
+                ],
+                [
+                  "G2",
+                  "D4",
+                  "G4",
+                  "B4"
+                ]
+              ]
+            },
+            "options": [
+              {
+                "id": "authentic",
+                "text": "cad.authentic.8"
+              },
+              {
+                "id": "half",
+                "text": "cad.half.8"
+              },
+              {
+                "id": "plagal",
+                "text": "cad.plagal.8"
+              },
+              {
+                "id": "deceptive",
+                "text": "cad.deceptive.8"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "plagal"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.prompt.4",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "F2",
+                  "C4",
+                  "F4",
+                  "A4"
+                ],
+                [
+                  "Bb2",
+                  "D4",
+                  "F4",
+                  "Bb4"
+                ],
+                [
+                  "C3",
+                  "C4",
+                  "E4",
+                  "G4"
+                ],
+                [
+                  "D3",
+                  "D4",
+                  "F4",
+                  "A4"
+                ]
+              ]
+            },
+            "options": [
+              {
+                "id": "authentic",
+                "text": "cad.authentic.9"
+              },
+              {
+                "id": "half",
+                "text": "cad.half.9"
+              },
+              {
+                "id": "plagal",
+                "text": "cad.plagal.9"
+              },
+              {
+                "id": "deceptive",
+                "text": "cad.deceptive.9"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "deceptive"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.prompt.5",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "G2",
+                  "D4",
+                  "G4",
+                  "B4"
+                ],
+                [
+                  "A2",
+                  "E4",
+                  "A4",
+                  "C5"
+                ],
+                [
+                  "D3",
+                  "D4",
+                  "F#4",
+                  "A4"
+                ],
+                [
+                  "G2",
+                  "D4",
+                  "G4",
+                  "B4"
+                ]
+              ]
+            },
+            "options": [
+              {
+                "id": "authentic",
+                "text": "cad.authentic.10"
+              },
+              {
+                "id": "half",
+                "text": "cad.half.10"
+              },
+              {
+                "id": "plagal",
+                "text": "cad.plagal.10"
+              },
+              {
+                "id": "deceptive",
+                "text": "cad.deceptive.10"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "authentic"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.prompt.6",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "F2",
+                  "C4",
+                  "F4",
+                  "A4"
+                ],
+                [
+                  "D3",
+                  "D4",
+                  "F4",
+                  "A4"
+                ],
+                [
+                  "Bb2",
+                  "D4",
+                  "F4",
+                  "Bb4"
+                ],
+                [
+                  "C3",
+                  "C4",
+                  "E4",
+                  "G4"
+                ]
+              ]
+            },
+            "options": [
+              {
+                "id": "authentic",
+                "text": "cad.authentic.11"
+              },
+              {
+                "id": "half",
+                "text": "cad.half.11"
+              },
+              {
+                "id": "plagal",
+                "text": "cad.plagal.11"
+              },
+              {
+                "id": "deceptive",
+                "text": "cad.deceptive.11"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "half"
             ]
           }
         }

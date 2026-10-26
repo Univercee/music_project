@@ -5,24 +5,208 @@
   "description": "description",
   "retired": true,
   "check": {
-    "passScore": 0.7,
+    "passScore": 0.75,
     "feedback": "immediate",
     "shuffle": true,
     "items": [
       {
-        "generator": {
-          "type": "interval-ear",
-          "count": 3,
-          "params": {
-            "intervals": [
-              "M2",
-              "M3",
-              "P5"
-            ],
-            "rootRange": [
-              "C4",
-              "C5"
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.cadence.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "C3",
+                  "E4",
+                  "G4",
+                  "C5"
+                ],
+                [
+                  "F3",
+                  "F4",
+                  "A4",
+                  "C5"
+                ],
+                [
+                  "G2",
+                  "D4",
+                  "G4",
+                  "B4"
+                ],
+                [
+                  "C3",
+                  "E4",
+                  "G4",
+                  "C5"
+                ]
+              ]
+            },
+            "options": [
+              {
+                "id": "authentic",
+                "text": "cad.authentic"
+              },
+              {
+                "id": "half",
+                "text": "cad.half"
+              },
+              {
+                "id": "plagal",
+                "text": "cad.plagal"
+              },
+              {
+                "id": "deceptive",
+                "text": "cad.deceptive"
+              }
             ]
+          },
+          "solution": {
+            "correct": [
+              "authentic"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.cadence2.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "G2",
+                  "D4",
+                  "G4",
+                  "B4"
+                ],
+                [
+                  "C3",
+                  "E4",
+                  "G4",
+                  "C5"
+                ],
+                [
+                  "D3",
+                  "D4",
+                  "F#4",
+                  "A4"
+                ],
+                [
+                  "E3",
+                  "E4",
+                  "G4",
+                  "B4"
+                ]
+              ]
+            },
+            "options": [
+              {
+                "id": "authentic",
+                "text": "cad.authentic.2"
+              },
+              {
+                "id": "half",
+                "text": "cad.half.2"
+              },
+              {
+                "id": "plagal",
+                "text": "cad.plagal.2"
+              },
+              {
+                "id": "deceptive",
+                "text": "cad.deceptive.2"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "deceptive"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "check.progression.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "F2",
+                  "C4",
+                  "F4",
+                  "A4"
+                ],
+                [
+                  "C3",
+                  "C4",
+                  "E4",
+                  "G4"
+                ],
+                [
+                  "D3",
+                  "D4",
+                  "F4",
+                  "A4"
+                ],
+                [
+                  "Bb2",
+                  "D4",
+                  "F4",
+                  "Bb4"
+                ]
+              ]
+            },
+            "options": [
+              {
+                "id": "i-iv-v-i",
+                "text": "prog.i-iv-v-i"
+              },
+              {
+                "id": "i-vi-iv-v",
+                "text": "prog.i-vi-iv-v"
+              },
+              {
+                "id": "i-v-vi-iv",
+                "text": "prog.i-v-vi-iv"
+              },
+              {
+                "id": "i-ii-v-i",
+                "text": "prog.i-ii-v-i"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "i-v-vi-iv"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "melodic-dictation",
+          "count": 1,
+          "params": {
+            "clef": "bass",
+            "key": "C",
+            "range": [
+              "C3",
+              "C4"
+            ],
+            "maxLeap": 4,
+            "measures": 2,
+            "cells": [
+              "q",
+              "h"
+            ],
+            "tempo": 66
           }
         }
       }

@@ -7,35 +7,315 @@
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "lowest-voice",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "low.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "low.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 50,
+          "caption": "low.chords",
+          "sequence": [
+            [
+              "C3",
+              "E4",
+              "G4",
+              "C5"
+            ],
+            [
+              "F3",
+              "F4",
+              "A4",
+              "C5"
+            ],
+            [
+              "G2",
+              "D4",
+              "G4",
+              "B4"
+            ],
+            [
+              "C3",
+              "E4",
+              "G4",
+              "C5"
+            ]
+          ]
+        },
+        {
+          "type": "audio",
+          "tempo": 50,
+          "caption": "low.bass",
+          "sequence": [
+            [
+              "C3"
+            ],
+            [
+              "F3"
+            ],
+            [
+              "G2"
+            ],
+            [
+              "C3"
+            ]
+          ]
         }
       ]
+    },
+    {
+      "id": "bass-moves",
+      "kind": "theory",
+      "title": "moves.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "moves.intro"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "moves.tip"
+        }
+      ]
+    },
+    {
+      "id": "bass-degree",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "C3",
+                "E4",
+                "G4",
+                "C5"
+              ],
+              [
+                "G2",
+                "D4",
+                "G4",
+                "B4"
+              ],
+              [
+                "F3",
+                "F4",
+                "A4",
+                "C5"
+              ]
+            ]
+          },
+          "options": [
+            {
+              "id": "i",
+              "text": "deg.i"
+            },
+            {
+              "id": "iv",
+              "text": "deg.iv"
+            },
+            {
+              "id": "v",
+              "text": "deg.v"
+            },
+            {
+              "id": "vi",
+              "text": "deg.vi"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "iv"
+          ]
+        }
+      }
+    },
+    {
+      "id": "bass-steps",
+      "kind": "practice",
+      "title": "dict1.title",
+      "generator": {
+        "type": "melodic-dictation",
+        "count": 3,
+        "params": {
+          "clef": "bass",
+          "key": "C",
+          "range": [
+            "C3",
+            "C4"
+          ],
+          "maxLeap": 2,
+          "measures": 2,
+          "cells": [
+            "q",
+            "h"
+          ],
+          "tempo": 66
+        }
+      }
+    },
+    {
+      "id": "bass-leaps",
+      "kind": "practice",
+      "title": "dict2.title",
+      "generator": {
+        "type": "melodic-dictation",
+        "count": 3,
+        "params": {
+          "clef": "bass",
+          "key": "C",
+          "range": [
+            "C3",
+            "C4"
+          ],
+          "maxLeap": 4,
+          "measures": 2,
+          "cells": [
+            "q",
+            "h"
+          ],
+          "tempo": 66
+        }
+      }
+    },
+    {
+      "id": "bass-in-g",
+      "kind": "practice",
+      "title": "dict3.title",
+      "generator": {
+        "type": "melodic-dictation",
+        "count": 2,
+        "params": {
+          "clef": "bass",
+          "key": "G",
+          "range": [
+            "G2",
+            "G3"
+          ],
+          "maxLeap": 4,
+          "measures": 2,
+          "cells": [
+            "q",
+            "h"
+          ],
+          "tempo": 66
+        }
+      }
     }
   ],
   "test": {
-    "passScore": 0.75,
+    "passScore": 0.7,
     "feedback": "on_finish",
     "shuffle": true,
     "items": [
       {
         "generator": {
-          "type": "interval-ear",
-          "count": 3,
+          "type": "melodic-dictation",
+          "count": 2,
           "params": {
-            "intervals": [
-              "M2",
-              "M3",
-              "P5"
+            "clef": "bass",
+            "key": "C",
+            "range": [
+              "C3",
+              "C4"
             ],
-            "rootRange": [
-              "C4",
-              "C5"
+            "maxLeap": 4,
+            "measures": 2,
+            "cells": [
+              "q",
+              "h"
+            ],
+            "tempo": 66
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "melodic-dictation",
+          "count": 1,
+          "params": {
+            "clef": "bass",
+            "key": "F",
+            "range": [
+              "F2",
+              "F3"
+            ],
+            "maxLeap": 4,
+            "measures": 2,
+            "cells": [
+              "q",
+              "h"
+            ],
+            "tempo": 66
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.degree.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "G2",
+                  "D4",
+                  "G4",
+                  "B4"
+                ],
+                [
+                  "C3",
+                  "E4",
+                  "G4",
+                  "C5"
+                ],
+                [
+                  "D3",
+                  "D4",
+                  "F#4",
+                  "A4"
+                ],
+                [
+                  "E3",
+                  "E4",
+                  "G4",
+                  "B4"
+                ]
+              ]
+            },
+            "options": [
+              {
+                "id": "i",
+                "text": "deg.i.2"
+              },
+              {
+                "id": "iv",
+                "text": "deg.iv.2"
+              },
+              {
+                "id": "v",
+                "text": "deg.v.2"
+              },
+              {
+                "id": "vi",
+                "text": "deg.vi.2"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "vi"
             ]
           }
         }

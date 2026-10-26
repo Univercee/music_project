@@ -11,18 +11,78 @@
     "items": [
       {
         "generator": {
-          "type": "interval-build",
+          "type": "interval-ear",
           "count": 3,
           "params": {
             "intervals": [
-              "M2",
+              "P4",
+              "P5",
+              "P8"
+            ],
+            "rootRange": [
+              "C3",
+              "C5"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "interval-ear",
+          "count": 3,
+          "params": {
+            "intervals": [
+              "m3",
               "M3",
-              "P5"
+              "m6",
+              "M6"
             ],
             "rootRange": [
               "C4",
               "G4"
             ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "interval-ear",
+          "count": 3,
+          "params": {
+            "intervals": [
+              "m2",
+              "M2",
+              "A4",
+              "m7",
+              "M7"
+            ],
+            "rootRange": [
+              "C4",
+              "F4"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "interval-ear",
+          "count": 2,
+          "params": {
+            "intervals": [
+              "M2",
+              "m3",
+              "M3",
+              "P4",
+              "P5",
+              "M6",
+              "m7",
+              "P8"
+            ],
+            "rootRange": [
+              "C4",
+              "F4"
+            ],
+            "mode": "melodic-desc"
           }
         }
       }

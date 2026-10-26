@@ -3,19 +3,293 @@
   "id": "dotted-and-rests",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 45,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "dotted",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "dot.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "dot.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 76,
+          "caption": "dot.example",
+          "score": {
+            "clef": "percussion",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q",
+                  "dots": 1
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "h",
+                  "dots": 1
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
         }
       ]
+    },
+    {
+      "id": "rests",
+      "kind": "theory",
+      "title": "rest.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "rest.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 76,
+          "caption": "rest.example",
+          "score": {
+            "clef": "percussion",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "rest": true,
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "rest": true,
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "rest": true,
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "rest.tip"
+        }
+      ]
+    },
+    {
+      "id": "dot-length",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "percussion",
+              "time": "4/4",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "q",
+                    "dots": 1
+                  },
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "8"
+                  },
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "h"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "one",
+              "text": "q1.one"
+            },
+            {
+              "id": "one-and-half",
+              "text": "q1.one-and-half"
+            },
+            {
+              "id": "two",
+              "text": "q1.two"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "one-and-half"
+          ]
+        }
+      }
+    },
+    {
+      "id": "dotted-quarter",
+      "kind": "practice",
+      "title": "dict1.title",
+      "generator": {
+        "type": "rhythm-dictation",
+        "count": 3,
+        "params": {
+          "time": "4/4",
+          "tempo": 72,
+          "measures": 2,
+          "cells": [
+            "q",
+            "8-8",
+            "q.-8",
+            "h"
+          ]
+        }
+      }
+    },
+    {
+      "id": "with-rests",
+      "kind": "practice",
+      "title": "dict2.title",
+      "generator": {
+        "type": "rhythm-dictation",
+        "count": 3,
+        "params": {
+          "time": "4/4",
+          "tempo": 72,
+          "measures": 2,
+          "cells": [
+            "q",
+            "qr",
+            "8-8",
+            "8r-8",
+            "h"
+          ]
+        }
+      }
+    },
+    {
+      "id": "dotted-half",
+      "kind": "practice",
+      "title": "dict3.title",
+      "generator": {
+        "type": "rhythm-dictation",
+        "count": 2,
+        "params": {
+          "time": "3/4",
+          "tempo": 76,
+          "measures": 2,
+          "cells": [
+            "q",
+            "8-8",
+            "h.",
+            "qr"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tap-dotted",
+      "kind": "practice",
+      "title": "tap.title",
+      "generator": {
+        "type": "rhythm-tap",
+        "count": 2,
+        "params": {
+          "time": "4/4",
+          "tempo": 72,
+          "measures": 1,
+          "cells": [
+            "q",
+            "8-8",
+            "q.-8"
+          ]
+        }
+      }
     }
   ],
   "test": {
@@ -25,16 +299,53 @@
     "items": [
       {
         "generator": {
-          "type": "melodic-dictation",
-          "count": 3,
+          "type": "rhythm-dictation",
+          "count": 2,
           "params": {
-            "key": "C",
-            "measures": 1,
-            "range": [
-              "C4",
-              "G4"
-            ],
-            "maxLeap": 1
+            "time": "4/4",
+            "tempo": 72,
+            "measures": 2,
+            "cells": [
+              "q",
+              "8-8",
+              "q.-8",
+              "h"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "rhythm-dictation",
+          "count": 2,
+          "params": {
+            "time": "4/4",
+            "tempo": 72,
+            "measures": 2,
+            "cells": [
+              "q",
+              "qr",
+              "8-8",
+              "8r-8"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "rhythm-dictation",
+          "count": 1,
+          "params": {
+            "time": "3/4",
+            "tempo": 76,
+            "measures": 2,
+            "cells": [
+              "q",
+              "8-8",
+              "h.",
+              "qr",
+              "q.-8"
+            ]
           }
         }
       }

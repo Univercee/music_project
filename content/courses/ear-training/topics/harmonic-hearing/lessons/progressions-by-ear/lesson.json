@@ -7,35 +7,812 @@
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "functions",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "fn.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "fn.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 50,
+          "caption": "fn.sound",
+          "sequence": [
+            [
+              "C3",
+              "E4",
+              "G4",
+              "C5"
+            ],
+            [
+              "F3",
+              "F4",
+              "A4",
+              "C5"
+            ],
+            [
+              "G2",
+              "D4",
+              "G4",
+              "B4"
+            ],
+            [
+              "C3",
+              "E4",
+              "G4",
+              "C5"
+            ]
+          ]
         }
       ]
+    },
+    {
+      "id": "popular",
+      "kind": "theory",
+      "title": "pop.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "pop.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 60,
+          "caption": "pop.fifties",
+          "sequence": [
+            [
+              "C3",
+              "E4",
+              "G4",
+              "C5"
+            ],
+            [
+              "A2",
+              "E4",
+              "A4",
+              "C5"
+            ],
+            [
+              "F3",
+              "F4",
+              "A4",
+              "C5"
+            ],
+            [
+              "G2",
+              "D4",
+              "G4",
+              "B4"
+            ]
+          ]
+        },
+        {
+          "type": "audio",
+          "tempo": 60,
+          "caption": "pop.axis",
+          "sequence": [
+            [
+              "C3",
+              "E4",
+              "G4",
+              "C5"
+            ],
+            [
+              "G2",
+              "D4",
+              "G4",
+              "B4"
+            ],
+            [
+              "A2",
+              "E4",
+              "A4",
+              "C5"
+            ],
+            [
+              "F3",
+              "F4",
+              "A4",
+              "C5"
+            ]
+          ]
+        },
+        {
+          "type": "audio",
+          "tempo": 60,
+          "caption": "pop.jazz",
+          "sequence": [
+            [
+              "C3",
+              "E4",
+              "G4",
+              "C5"
+            ],
+            [
+              "D3",
+              "F4",
+              "A4",
+              "D5"
+            ],
+            [
+              "G2",
+              "D4",
+              "G4",
+              "B4"
+            ],
+            [
+              "C3",
+              "E4",
+              "G4",
+              "C5"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "pop.tip"
+        }
+      ]
+    },
+    {
+      "id": "which-function",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "C3",
+                "E4",
+                "G4",
+                "C5"
+              ],
+              [
+                "F3",
+                "F4",
+                "A4",
+                "C5"
+              ],
+              [
+                "G2",
+                "D4",
+                "G4",
+                "B4"
+              ]
+            ]
+          },
+          "options": [
+            {
+              "id": "tonic",
+              "text": "fn.tonic"
+            },
+            {
+              "id": "subdominant",
+              "text": "fn.subdominant"
+            },
+            {
+              "id": "dominant",
+              "text": "fn.dominant"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "dominant"
+          ]
+        }
+      }
+    },
+    {
+      "id": "which-function-2",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q2.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "G2",
+                "D4",
+                "G4",
+                "B4"
+              ],
+              [
+                "D3",
+                "D4",
+                "F#4",
+                "A4"
+              ],
+              [
+                "G2",
+                "D4",
+                "G4",
+                "B4"
+              ],
+              [
+                "C3",
+                "E4",
+                "G4",
+                "C5"
+              ]
+            ]
+          },
+          "options": [
+            {
+              "id": "tonic",
+              "text": "fn.tonic.2"
+            },
+            {
+              "id": "subdominant",
+              "text": "fn.subdominant.2"
+            },
+            {
+              "id": "dominant",
+              "text": "fn.dominant.2"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "subdominant"
+          ]
+        }
+      }
+    },
+    {
+      "id": "progression-1",
+      "kind": "practice",
+      "title": "ex1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "ex.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "C3",
+                "E4",
+                "G4",
+                "C5"
+              ],
+              [
+                "F3",
+                "F4",
+                "A4",
+                "C5"
+              ],
+              [
+                "G2",
+                "D4",
+                "G4",
+                "B4"
+              ],
+              [
+                "C3",
+                "E4",
+                "G4",
+                "C5"
+              ]
+            ]
+          },
+          "options": [
+            {
+              "id": "i-iv-v-i",
+              "text": "prog.i-iv-v-i"
+            },
+            {
+              "id": "i-vi-iv-v",
+              "text": "prog.i-vi-iv-v"
+            },
+            {
+              "id": "i-v-vi-iv",
+              "text": "prog.i-v-vi-iv"
+            },
+            {
+              "id": "i-ii-v-i",
+              "text": "prog.i-ii-v-i"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "i-iv-v-i"
+          ]
+        }
+      }
+    },
+    {
+      "id": "progression-2",
+      "kind": "practice",
+      "title": "ex2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "ex.prompt.2",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "G2",
+                "D4",
+                "G4",
+                "B4"
+              ],
+              [
+                "E3",
+                "E4",
+                "G4",
+                "B4"
+              ],
+              [
+                "C3",
+                "E4",
+                "G4",
+                "C5"
+              ],
+              [
+                "D3",
+                "D4",
+                "F#4",
+                "A4"
+              ]
+            ]
+          },
+          "options": [
+            {
+              "id": "i-iv-v-i",
+              "text": "prog.i-iv-v-i.2"
+            },
+            {
+              "id": "i-vi-iv-v",
+              "text": "prog.i-vi-iv-v.2"
+            },
+            {
+              "id": "i-v-vi-iv",
+              "text": "prog.i-v-vi-iv.2"
+            },
+            {
+              "id": "i-ii-v-i",
+              "text": "prog.i-ii-v-i.2"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "i-vi-iv-v"
+          ]
+        }
+      }
+    },
+    {
+      "id": "progression-3",
+      "kind": "practice",
+      "title": "ex3.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "ex.prompt.3",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "F2",
+                "C4",
+                "F4",
+                "A4"
+              ],
+              [
+                "C3",
+                "C4",
+                "E4",
+                "G4"
+              ],
+              [
+                "D3",
+                "D4",
+                "F4",
+                "A4"
+              ],
+              [
+                "Bb2",
+                "D4",
+                "F4",
+                "Bb4"
+              ]
+            ]
+          },
+          "options": [
+            {
+              "id": "i-iv-v-i",
+              "text": "prog.i-iv-v-i.3"
+            },
+            {
+              "id": "i-vi-iv-v",
+              "text": "prog.i-vi-iv-v.3"
+            },
+            {
+              "id": "i-v-vi-iv",
+              "text": "prog.i-v-vi-iv.3"
+            },
+            {
+              "id": "i-ii-v-i",
+              "text": "prog.i-ii-v-i.3"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "i-v-vi-iv"
+          ]
+        }
+      }
+    },
+    {
+      "id": "progression-4",
+      "kind": "practice",
+      "title": "ex4.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "ex.prompt.4",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "G2",
+                "D4",
+                "G4",
+                "B4"
+              ],
+              [
+                "A2",
+                "E4",
+                "A4",
+                "C5"
+              ],
+              [
+                "D3",
+                "D4",
+                "F#4",
+                "A4"
+              ],
+              [
+                "G2",
+                "D4",
+                "G4",
+                "B4"
+              ]
+            ]
+          },
+          "options": [
+            {
+              "id": "i-iv-v-i",
+              "text": "prog.i-iv-v-i.4"
+            },
+            {
+              "id": "i-vi-iv-v",
+              "text": "prog.i-vi-iv-v.4"
+            },
+            {
+              "id": "i-v-vi-iv",
+              "text": "prog.i-v-vi-iv.4"
+            },
+            {
+              "id": "i-ii-v-i",
+              "text": "prog.i-ii-v-i.4"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "i-ii-v-i"
+          ]
+        }
+      }
     }
   ],
   "test": {
-    "passScore": 0.75,
+    "passScore": 0.6,
     "feedback": "on_finish",
     "shuffle": true,
     "items": [
       {
-        "generator": {
-          "type": "interval-ear",
-          "count": 3,
-          "params": {
-            "intervals": [
-              "M2",
-              "M3",
-              "P5"
-            ],
-            "rootRange": [
-              "C4",
-              "C5"
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "F2",
+                  "C4",
+                  "F4",
+                  "A4"
+                ],
+                [
+                  "Bb2",
+                  "D4",
+                  "F4",
+                  "Bb4"
+                ],
+                [
+                  "C3",
+                  "C4",
+                  "E4",
+                  "G4"
+                ],
+                [
+                  "F2",
+                  "C4",
+                  "F4",
+                  "A4"
+                ]
+              ]
+            },
+            "options": [
+              {
+                "id": "i-iv-v-i",
+                "text": "prog.i-iv-v-i.5"
+              },
+              {
+                "id": "i-vi-iv-v",
+                "text": "prog.i-vi-iv-v.5"
+              },
+              {
+                "id": "i-v-vi-iv",
+                "text": "prog.i-v-vi-iv.5"
+              },
+              {
+                "id": "i-ii-v-i",
+                "text": "prog.i-ii-v-i.5"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "i-iv-v-i"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.prompt.2",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "C3",
+                  "E4",
+                  "G4",
+                  "C5"
+                ],
+                [
+                  "G2",
+                  "D4",
+                  "G4",
+                  "B4"
+                ],
+                [
+                  "A2",
+                  "E4",
+                  "A4",
+                  "C5"
+                ],
+                [
+                  "F3",
+                  "F4",
+                  "A4",
+                  "C5"
+                ]
+              ]
+            },
+            "options": [
+              {
+                "id": "i-iv-v-i",
+                "text": "prog.i-iv-v-i.6"
+              },
+              {
+                "id": "i-vi-iv-v",
+                "text": "prog.i-vi-iv-v.6"
+              },
+              {
+                "id": "i-v-vi-iv",
+                "text": "prog.i-v-vi-iv.6"
+              },
+              {
+                "id": "i-ii-v-i",
+                "text": "prog.i-ii-v-i.6"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "i-v-vi-iv"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.prompt.3",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "F2",
+                  "C4",
+                  "F4",
+                  "A4"
+                ],
+                [
+                  "D3",
+                  "D4",
+                  "F4",
+                  "A4"
+                ],
+                [
+                  "Bb2",
+                  "D4",
+                  "F4",
+                  "Bb4"
+                ],
+                [
+                  "C3",
+                  "C4",
+                  "E4",
+                  "G4"
+                ]
+              ]
+            },
+            "options": [
+              {
+                "id": "i-iv-v-i",
+                "text": "prog.i-iv-v-i.7"
+              },
+              {
+                "id": "i-vi-iv-v",
+                "text": "prog.i-vi-iv-v.7"
+              },
+              {
+                "id": "i-v-vi-iv",
+                "text": "prog.i-v-vi-iv.7"
+              },
+              {
+                "id": "i-ii-v-i",
+                "text": "prog.i-ii-v-i.7"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "i-vi-iv-v"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.prompt.4",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "C3",
+                  "E4",
+                  "G4",
+                  "C5"
+                ],
+                [
+                  "D3",
+                  "F4",
+                  "A4",
+                  "D5"
+                ],
+                [
+                  "G2",
+                  "D4",
+                  "G4",
+                  "B4"
+                ],
+                [
+                  "C3",
+                  "E4",
+                  "G4",
+                  "C5"
+                ]
+              ]
+            },
+            "options": [
+              {
+                "id": "i-iv-v-i",
+                "text": "prog.i-iv-v-i.8"
+              },
+              {
+                "id": "i-vi-iv-v",
+                "text": "prog.i-vi-iv-v.8"
+              },
+              {
+                "id": "i-v-vi-iv",
+                "text": "prog.i-v-vi-iv.8"
+              },
+              {
+                "id": "i-ii-v-i",
+                "text": "prog.i-ii-v-i.8"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "i-ii-v-i"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.fn.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "F2",
+                  "C4",
+                  "F4",
+                  "A4"
+                ],
+                [
+                  "Bb2",
+                  "D4",
+                  "F4",
+                  "Bb4"
+                ],
+                [
+                  "C3",
+                  "C4",
+                  "E4",
+                  "G4"
+                ]
+              ]
+            },
+            "options": [
+              {
+                "id": "tonic",
+                "text": "fn.tonic.3"
+              },
+              {
+                "id": "subdominant",
+                "text": "fn.subdominant.3"
+              },
+              {
+                "id": "dominant",
+                "text": "fn.dominant.3"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "dominant"
             ]
           }
         }

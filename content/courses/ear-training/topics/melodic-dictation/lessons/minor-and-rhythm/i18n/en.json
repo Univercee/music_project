@@ -1,6 +1,16 @@
 {
-  "title": "Minor melodies and rhythm",
-  "description": "Write melodies in minor keys with several note values in one bar.",
-  "goals.title": "Goals of the lesson",
-  "goals.text": "Write melodies in minor keys with several note values in one bar.\n\n*This lesson is being written.*"
+  "title": "Minor and rhythm",
+  "description": "Write down melodies in minor, with eighths and dotted rhythms.",
+  "minor.title": "A dictation in minor",
+  "minor.intro": "In minor the anchor notes are different: the tonic of A minor is {{note:A4}}, and the tonic triad is A, C and E. Before the dictation, sing the tonic and the triad in your head: it makes it easier to sense where the melody is heading.\n\nIf the melody ends on the tonic and sounds dusky, check the key signature: A minor has none, like C major.",
+  "minor.example": "A melody in A minor with two eighth notes",
+  "rhythm.title": "Rhythm first",
+  "rhythm.intro": "Once eighths and dotted notes appear, it helps to split the work. First write down the rhythm (you can simply tap it), then place the pitches.\n\nA dotted {{duration:q}} followed by an {{duration:8}} is a dotted rhythm: a long note and a short one, \"taa-ti\".",
+  "rhythm.example": "A melody opening with a dotted rhythm",
+  "rhythm.tip": "Count the beats in your head: \"one-and, two-and\". Eighths fall on \"one\" and \"and\", while the short eighth after a dotted quarter falls on \"and\" only.",
+  "dict1.title": "A dictation in A minor",
+  "dict2.title": "A dictation with eighths",
+  "dict3.title": "Minor, eighths and dots",
+  "dict4.title": "A dictation in three-four",
+  "test.mode.prompt": "Which mode is this melody in?"
 }

@@ -1,6 +1,20 @@
 {
-  "title": "Dotted notes and rests",
-  "description": "Hear dotted rhythms and silences and write them down correctly.",
-  "goals.title": "Goals of the lesson",
-  "goals.text": "Hear dotted rhythms and silences and write them down correctly.\n\n*This lesson is being written.*"
+  "title": "Dots and rests",
+  "description": "Write down rhythms with dotted notes and rests.",
+  "dot.title": "Dotted notes",
+  "dot.intro": "A dot makes a note half as long again. A dotted {{duration:q}} lasts a beat and a half, so the {{duration:8}} after it starts not on a beat but between beats.\n\nTo the ear a dotted rhythm \"limps\": a long note and a short one, \"taa-ti\". A dotted half note lasts three beats and fills a whole bar of three-four.",
+  "dot.example": "A dotted quarter and an eighth, then a dotted half",
+  "rest.title": "Rests",
+  "rest.intro": "A rest is silence of an exact length. A rest matters as much as a note: without it the rhythm shifts. When the rhythm goes quiet, keep counting the beats: the rest takes them up too.\n\nAn eighth rest on the beat is especially tricky: the note comes only on \"and\", as if late.",
+  "rest.example": "A quarter rest, an eighth rest on the beat and a half rest",
+  "rest.tip": "If you hear all the notes but the bar won't add up, look for a rest. It is most often missed at the end of a bar.",
+  "q1.title": "The length of a dotted note",
+  "q1.prompt": "How many beats does the first note of this bar last?",
+  "q1.one": "One",
+  "q1.one-and-half": "One and a half",
+  "q1.two": "Two",
+  "dict1.title": "The dotted quarter",
+  "dict2.title": "Rhythms with rests",
+  "dict3.title": "The dotted half in three-four",
+  "tap.title": "Tap the dotted rhythm"
 }

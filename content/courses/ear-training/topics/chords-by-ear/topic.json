@@ -11,17 +11,51 @@
     "items": [
       {
         "generator": {
-          "type": "interval-ear",
+          "type": "chord-ear",
           "count": 3,
           "params": {
-            "intervals": [
-              "M2",
-              "M3",
-              "P5"
+            "qualities": [
+              "maj",
+              "min"
+            ],
+            "rootRange": [
+              "C3",
+              "C5"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "chord-ear",
+          "count": 3,
+          "params": {
+            "qualities": [
+              "maj",
+              "min",
+              "dim",
+              "aug"
             ],
             "rootRange": [
               "C4",
-              "C5"
+              "A4"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "chord-ear",
+          "count": 3,
+          "params": {
+            "qualities": [
+              "dom7",
+              "maj7",
+              "min7"
+            ],
+            "rootRange": [
+              "C4",
+              "G4"
             ]
           }
         }

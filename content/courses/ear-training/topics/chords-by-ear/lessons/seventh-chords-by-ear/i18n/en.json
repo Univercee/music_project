@@ -1,6 +1,22 @@
 {
   "title": "Seventh chords by ear",
   "description": "Recognise the dominant seventh and the other seventh chords by their colour.",
-  "goals.title": "Goals of the lesson",
-  "goals.text": "Recognise the dominant seventh and the other seventh chords by their colour.\n\n*This lesson is being written.*"
+  "dom.title": "The dominant seventh",
+  "dom.intro": "A **seventh chord** is a triad with one more third stacked on top: from the bottom note to the top one is a seventh. Four notes instead of three make the chord richer and more tense.\n\nThe most common is the \"{{chord:dom7}}\": a major triad and a minor seventh. It sounds like a question and pulls insistently towards a resolution, into the triad a fourth higher.",
+  "dom.sound": "A dominant seventh on {{note:G3}} resolving into a C major triad",
+  "oth.title": "Other seventh chords",
+  "oth.intro": "- \"{{chord:maj7}}\": a major triad and a major seventh. Soft, dreamy, jazzy, with no urge to move.\n- \"{{chord:min7}}\": a minor triad and a minor seventh. Warm and thoughtful.\n- \"{{chord:hdim7}}\": a diminished triad and a minor seventh. Dark and unstable.\n- \"{{chord:dim7}}\": four notes a minor third apart. The most tense and dramatic.",
+  "oth.maj7": "A major seventh chord on {{note:C4}}",
+  "oth.min7": "A minor seventh chord on {{note:C4}}",
+  "oth.hdim7": "A half-diminished seventh chord on {{note:C4}}",
+  "oth.dim7": "A diminished seventh chord on {{note:C4}}",
+  "oth.tip": "The easiest way to tell the dominant seventh from the major seventh is by feel: the dominant seventh demands to go on, the major seventh can sound like an ending. The top note of the major seventh rubs a semitone against the octave of the root.",
+  "ear1.title": "Dominant or major seventh?",
+  "ear2.title": "Three seventh chords",
+  "ear3.title": "All five seventh chords",
+  "q1.title": "Triad or seventh chord?",
+  "q1.prompt": "How many notes did the chord have: was it a triad or a seventh chord?",
+  "q1.triad": "A triad",
+  "q1.seventh": "A seventh chord",
+  "test.sound.prompt": "Which seventh chord did you hear?"
 }

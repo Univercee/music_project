@@ -1,6 +1,25 @@
 {
   "title": "Stepwise melodies",
-  "description": "Write a melody that moves by step in a major key, with the first note given.",
-  "goals.title": "Goals of the lesson",
-  "goals.text": "Write a melody that moves by step in a major key, with the first note given.\n\n*This lesson is being written.*"
+  "description": "Write down short melodies that move between neighbouring notes.",
+  "how.title": "How to take a dictation",
+  "how.intro": "A melodic dictation means writing a melody you hear in notes. Don't try to catch it all the first time. Work in steps:\n\n1. On the first hearing, just memorise the melody and sing it in your head.\n2. On the second, follow the direction: up, down, staying put.\n3. On the third, check the spots that are still unclear.\n\nThe first note is usually given: count from it.",
+  "how.example": "A stepwise melody in C major: up to {{note:F4}} and back to the tonic",
+  "how.tip": "In this lesson the melodies move only to neighbouring notes of the scale. So all you need to hear is whether the next step goes up or down.",
+  "shape.title": "The shape of a melody",
+  "shape.intro": "Every melody has a shape, a contour: it may rise, fall, arch upward or dip downward. First work out the shape as a whole; then you are less likely to lose your way in single notes.",
+  "shape.example": "An arch-shaped melody from {{note:E4}}: it climbs to {{note:A4}} and comes back",
+  "q1.title": "Shape by ear",
+  "q1.prompt": "What shape does the melody have?",
+  "dict1.title": "A one-bar dictation",
+  "dict2.title": "A two-bar dictation",
+  "dict3.title": "A dictation in G major",
+  "test.contour.prompt": "What shape does this melody have?",
+  "contour.up": "It rises",
+  "contour.down": "It falls",
+  "contour.arch": "Up, then down",
+  "contour.valley": "Down, then up",
+  "contour.up.2": "It rises",
+  "contour.down.2": "It falls",
+  "contour.arch.2": "Up, then down",
+  "contour.valley.2": "Down, then up"
 }

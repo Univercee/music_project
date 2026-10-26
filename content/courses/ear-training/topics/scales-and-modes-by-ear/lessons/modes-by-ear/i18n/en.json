@@ -1,6 +1,19 @@
 {
   "title": "Modes by ear",
   "description": "Recognise Dorian, Phrygian, Lydian and Mixolydian by their characteristic degree.",
-  "goals.title": "Goals of the lesson",
-  "goals.text": "Recognise Dorian, Phrygian, Lydian and Mixolydian by their characteristic degree.\n\n*This lesson is being written.*"
+  "colours.title": "Four colours",
+  "colours.intro": "The old modes are scales that resemble major or minor but have one \"unusual\" degree. That degree gives each mode its colour.\n\n- Minor-sounding: **Dorian** and **Phrygian**.\n- Major-sounding: **Lydian** and **Mixolydian**.",
+  "colours.dorian": "The Dorian mode from {{note:D4}}",
+  "colours.phrygian": "The Phrygian mode from {{note:E4}}",
+  "colours.lydian": "The Lydian mode from {{note:F4}}",
+  "colours.mixolydian": "The Mixolydian mode from {{note:G4}}",
+  "char.title": "The characteristic degree",
+  "char.intro": "First decide whether the mode is major or minor, by the third degree. Then look for the characteristic degree.\n\n| Mode | Like | Difference | Colour |\n|---|---|---|---|\n| Dorian | minor | raised 6th | a bright minor, jazz and folk |\n| Phrygian | minor | lowered 2nd | dark, \"Spanish\" |\n| Lydian | major | raised 4th | floating, fairy-tale |\n| Mixolydian | major | lowered 7th | plain, \"rock\" |",
+  "char.tip": "Phrygian gives itself away at once: its second note is only a semitone above the first. Lydian shows on the fourth note: it is a tritone above the tonic.",
+  "ear1.title": "Minor modes",
+  "ear2.title": "Major modes",
+  "ear3.title": "All four modes",
+  "q1.title": "Bright or dark?",
+  "q1.prompt": "Which mode is this melody in?",
+  "test.melody.prompt": "Which mode is this melody in?"
 }

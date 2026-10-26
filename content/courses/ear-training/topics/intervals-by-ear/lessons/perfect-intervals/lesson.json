@@ -3,19 +3,168 @@
   "id": "perfect-intervals",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 45,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "open-sound",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "open.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "open.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 60,
+          "caption": "open.octave",
+          "sequence": [
+            [
+              "C4"
+            ],
+            [
+              "C5"
+            ],
+            [
+              "C4",
+              "C5"
+            ]
+          ]
+        },
+        {
+          "type": "audio",
+          "tempo": 60,
+          "caption": "open.fifth",
+          "sequence": [
+            [
+              "C4"
+            ],
+            [
+              "G4"
+            ],
+            [
+              "C4",
+              "G4"
+            ]
+          ]
+        },
+        {
+          "type": "audio",
+          "tempo": 60,
+          "caption": "open.fourth",
+          "sequence": [
+            [
+              "C4"
+            ],
+            [
+              "F4"
+            ],
+            [
+              "C4",
+              "F4"
+            ]
+          ]
         }
       ]
+    },
+    {
+      "id": "songs",
+      "kind": "theory",
+      "title": "songs.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "songs.intro"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "songs.tip"
+        }
+      ]
+    },
+    {
+      "id": "octave-or-fifth",
+      "kind": "practice",
+      "title": "ear1.title",
+      "generator": {
+        "type": "interval-ear",
+        "count": 6,
+        "params": {
+          "intervals": [
+            "P5",
+            "P8"
+          ],
+          "rootRange": [
+            "C3",
+            "C5"
+          ],
+          "mode": "melodic-asc"
+        }
+      }
+    },
+    {
+      "id": "fourth-or-fifth",
+      "kind": "practice",
+      "title": "ear2.title",
+      "generator": {
+        "type": "interval-ear",
+        "count": 6,
+        "params": {
+          "intervals": [
+            "P4",
+            "P5"
+          ],
+          "rootRange": [
+            "C3",
+            "C5"
+          ],
+          "mode": "melodic-asc"
+        }
+      }
+    },
+    {
+      "id": "three-together",
+      "kind": "practice",
+      "title": "ear3.title",
+      "generator": {
+        "type": "interval-ear",
+        "count": 6,
+        "params": {
+          "intervals": [
+            "P4",
+            "P5",
+            "P8"
+          ],
+          "rootRange": [
+            "C3",
+            "C5"
+          ],
+          "mode": "harmonic"
+        }
+      }
+    },
+    {
+      "id": "going-down",
+      "kind": "practice",
+      "title": "ear4.title",
+      "generator": {
+        "type": "interval-ear",
+        "count": 6,
+        "params": {
+          "intervals": [
+            "P4",
+            "P5",
+            "P8"
+          ],
+          "rootRange": [
+            "C4",
+            "C5"
+          ],
+          "mode": "melodic-desc"
+        }
+      }
     }
   ],
   "test": {
@@ -25,17 +174,92 @@
     "items": [
       {
         "generator": {
-          "type": "interval-build",
+          "type": "interval-ear",
+          "count": 4,
+          "params": {
+            "intervals": [
+              "P4",
+              "P5",
+              "P8"
+            ],
+            "rootRange": [
+              "C3",
+              "C5"
+            ],
+            "mode": "melodic-asc"
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "interval-ear",
           "count": 3,
           "params": {
             "intervals": [
-              "M2",
-              "M3",
-              "P5"
+              "P4",
+              "P5",
+              "P8"
+            ],
+            "rootRange": [
+              "C3",
+              "C5"
+            ],
+            "mode": "harmonic"
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "interval-ear",
+          "count": 2,
+          "params": {
+            "intervals": [
+              "P4",
+              "P5",
+              "P8"
             ],
             "rootRange": [
               "C4",
-              "G4"
+              "C5"
+            ],
+            "mode": "melodic-desc"
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.which.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "D4"
+                ],
+                [
+                  "A4"
+                ]
+              ]
+            },
+            "options": [
+              {
+                "id": "P4",
+                "music": "interval:P4"
+              },
+              {
+                "id": "P5",
+                "music": "interval:P5"
+              },
+              {
+                "id": "P8",
+                "music": "interval:P8"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "P5"
             ]
           }
         }

@@ -1,4 +1,19 @@
 {
   "title": "和声听觉",
-  "description": "听辨和弦序列：终止式、和弦进行与低音线。"
+  "description": "听辨和弦序列：终止式、和弦进行与低音线。",
+  "check.cadence.prompt": "听到的是哪种终止式？",
+  "check.cadence2.prompt": "听到的是哪种终止式？",
+  "check.progression.prompt": "听到的是哪个和声进行？",
+  "cad.authentic": "正格终止（V → I）",
+  "cad.half": "半终止（停在 V）",
+  "cad.plagal": "变格终止（IV → I）",
+  "cad.deceptive": "阻碍终止（V → vi）",
+  "prog.i-iv-v-i": "I – IV – V – I",
+  "prog.i-vi-iv-v": "I – vi – IV – V",
+  "prog.i-v-vi-iv": "I – V – vi – IV",
+  "prog.i-ii-v-i": "I – ii – V – I",
+  "cad.authentic.2": "正格终止（V → I）",
+  "cad.half.2": "半终止（停在 V）",
+  "cad.plagal.2": "变格终止（IV → I）",
+  "cad.deceptive.2": "阻碍终止（V → vi）"
 }

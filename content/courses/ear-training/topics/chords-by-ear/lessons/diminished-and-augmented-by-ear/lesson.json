@@ -3,19 +3,159 @@
   "id": "diminished-and-augmented-by-ear",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 45,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "tense-triads",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "tense.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "tense.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 40,
+          "caption": "tense.dim",
+          "sequence": [
+            [
+              "B3",
+              "D4",
+              "F4"
+            ],
+            [
+              "C4",
+              "E4",
+              "G4"
+            ]
+          ]
+        },
+        {
+          "type": "audio",
+          "tempo": 40,
+          "caption": "tense.aug",
+          "sequence": [
+            [
+              "C4",
+              "E4",
+              "G#4"
+            ],
+            [
+              "C4",
+              "E4",
+              "A4"
+            ]
+          ]
         }
       ]
+    },
+    {
+      "id": "four",
+      "kind": "theory",
+      "title": "four.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "four.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 40,
+          "caption": "four.all",
+          "sequence": [
+            [
+              "C4",
+              "E4",
+              "G4"
+            ],
+            [
+              "C4",
+              "Eb4",
+              "G4"
+            ],
+            [
+              "C4",
+              "Eb4",
+              "Gb4"
+            ],
+            [
+              "C4",
+              "E4",
+              "G#4"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "four.tip"
+        }
+      ]
+    },
+    {
+      "id": "dim-or-min",
+      "kind": "practice",
+      "title": "ear1.title",
+      "generator": {
+        "type": "chord-ear",
+        "count": 6,
+        "params": {
+          "qualities": [
+            "min",
+            "dim"
+          ],
+          "rootRange": [
+            "C4",
+            "A4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "aug-or-maj",
+      "kind": "practice",
+      "title": "ear2.title",
+      "generator": {
+        "type": "chord-ear",
+        "count": 6,
+        "params": {
+          "qualities": [
+            "maj",
+            "aug"
+          ],
+          "rootRange": [
+            "C4",
+            "A4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "all-four",
+      "kind": "practice",
+      "title": "ear3.title",
+      "generator": {
+        "type": "chord-ear",
+        "count": 8,
+        "params": {
+          "qualities": [
+            "maj",
+            "min",
+            "dim",
+            "aug"
+          ],
+          "rootRange": [
+            "C4",
+            "A4"
+          ],
+          "mode": [
+            "harmonic",
+            "arpeggio"
+          ]
+        }
+      }
     }
   ],
   "test": {
@@ -25,17 +165,104 @@
     "items": [
       {
         "generator": {
-          "type": "interval-ear",
-          "count": 3,
+          "type": "chord-ear",
+          "count": 6,
           "params": {
-            "intervals": [
-              "M2",
-              "M3",
-              "P5"
+            "qualities": [
+              "maj",
+              "min",
+              "dim",
+              "aug"
             ],
             "rootRange": [
               "C4",
-              "C5"
+              "A4"
+            ],
+            "mode": [
+              "harmonic",
+              "arpeggio"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.sound.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "D4",
+                  "F#4",
+                  "A#4"
+                ]
+              ]
+            },
+            "options": [
+              {
+                "id": "maj",
+                "music": "chord:maj"
+              },
+              {
+                "id": "min",
+                "music": "chord:min"
+              },
+              {
+                "id": "dim",
+                "music": "chord:dim"
+              },
+              {
+                "id": "aug",
+                "music": "chord:aug"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "aug"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.sound2.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "E4",
+                  "G4",
+                  "Bb4"
+                ]
+              ]
+            },
+            "options": [
+              {
+                "id": "maj",
+                "music": "chord:maj"
+              },
+              {
+                "id": "min",
+                "music": "chord:min"
+              },
+              {
+                "id": "dim",
+                "music": "chord:dim"
+              },
+              {
+                "id": "aug",
+                "music": "chord:aug"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "dim"
             ]
           }
         }

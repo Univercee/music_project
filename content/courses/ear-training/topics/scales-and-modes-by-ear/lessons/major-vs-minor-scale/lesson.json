@@ -3,39 +3,274 @@
   "id": "major-vs-minor-scale",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 35,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "two-scales",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "two.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "two.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 100,
+          "caption": "two.major",
+          "sequence": [
+            [
+              "C4"
+            ],
+            [
+              "D4"
+            ],
+            [
+              "E4"
+            ],
+            [
+              "F4"
+            ],
+            [
+              "G4"
+            ],
+            [
+              "A4"
+            ],
+            [
+              "B4"
+            ],
+            [
+              "C5"
+            ]
+          ]
+        },
+        {
+          "type": "audio",
+          "tempo": 100,
+          "caption": "two.minor",
+          "sequence": [
+            [
+              "C4"
+            ],
+            [
+              "D4"
+            ],
+            [
+              "Eb4"
+            ],
+            [
+              "F4"
+            ],
+            [
+              "G4"
+            ],
+            [
+              "Ab4"
+            ],
+            [
+              "Bb4"
+            ],
+            [
+              "C5"
+            ]
+          ]
         }
       ]
+    },
+    {
+      "id": "listen-for-third",
+      "kind": "theory",
+      "title": "third.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "third.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 90,
+          "caption": "third.sound",
+          "sequence": [
+            [
+              "C4"
+            ],
+            [
+              "D4"
+            ],
+            [
+              "E4"
+            ],
+            [
+              "C4"
+            ],
+            [
+              "D4"
+            ],
+            [
+              "Eb4"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "third.tip"
+        }
+      ]
+    },
+    {
+      "id": "major-or-minor",
+      "kind": "practice",
+      "title": "ear1.title",
+      "generator": {
+        "type": "scale-ear",
+        "count": 6,
+        "params": {
+          "scales": [
+            "major",
+            "natural-minor"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "major-or-minor-more",
+      "kind": "practice",
+      "title": "ear2.title",
+      "generator": {
+        "type": "scale-ear",
+        "count": 8,
+        "params": {
+          "scales": [
+            "major",
+            "natural-minor"
+          ],
+          "rootRange": [
+            "A3",
+            "A4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "melody-mood",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "A4"
+              ],
+              [
+                "C5"
+              ],
+              [
+                "B4"
+              ],
+              [
+                "A4"
+              ],
+              [
+                "E4"
+              ],
+              [
+                "A4"
+              ]
+            ]
+          },
+          "options": [
+            {
+              "id": "major",
+              "music": "scale:major"
+            },
+            {
+              "id": "natural-minor",
+              "music": "scale:natural-minor"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "natural-minor"
+          ]
+        }
+      }
     }
   ],
   "test": {
-    "passScore": 0.75,
+    "passScore": 0.8,
     "feedback": "on_finish",
     "shuffle": true,
     "items": [
       {
         "generator": {
-          "type": "interval-ear",
-          "count": 3,
+          "type": "scale-ear",
+          "count": 5,
           "params": {
-            "intervals": [
-              "M2",
-              "M3",
-              "P5"
+            "scales": [
+              "major",
+              "natural-minor"
             ],
             "rootRange": [
-              "C4",
-              "C5"
+              "A3",
+              "A4"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.melody.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "G4"
+                ],
+                [
+                  "B4"
+                ],
+                [
+                  "D5"
+                ],
+                [
+                  "B4"
+                ],
+                [
+                  "A4"
+                ],
+                [
+                  "G4"
+                ]
+              ]
+            },
+            "options": [
+              {
+                "id": "major",
+                "music": "scale:major"
+              },
+              {
+                "id": "natural-minor",
+                "music": "scale:natural-minor"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "major"
             ]
           }
         }

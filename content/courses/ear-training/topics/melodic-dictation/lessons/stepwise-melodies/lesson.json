@@ -3,38 +3,383 @@
   "id": "stepwise-melodies",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 40,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "how-to",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "how.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "how.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 72,
+          "caption": "how.example",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "D4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "E4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "D4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C4"
+                  ],
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "how.tip"
         }
       ]
+    },
+    {
+      "id": "contour",
+      "kind": "theory",
+      "title": "shape.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "shape.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 72,
+          "caption": "shape.example",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "E4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "A4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E4"
+                  ],
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "hear-contour",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "C4"
+              ],
+              [
+                "D4"
+              ],
+              [
+                "E4"
+              ],
+              [
+                "F4"
+              ],
+              [
+                "G4"
+              ],
+              [
+                "F4"
+              ],
+              [
+                "E4"
+              ],
+              [
+                "D4"
+              ]
+            ]
+          },
+          "options": [
+            {
+              "id": "up",
+              "text": "contour.up"
+            },
+            {
+              "id": "down",
+              "text": "contour.down"
+            },
+            {
+              "id": "arch",
+              "text": "contour.arch"
+            },
+            {
+              "id": "valley",
+              "text": "contour.valley"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "arch"
+          ]
+        }
+      }
+    },
+    {
+      "id": "one-bar",
+      "kind": "practice",
+      "title": "dict1.title",
+      "generator": {
+        "type": "melodic-dictation",
+        "count": 3,
+        "params": {
+          "key": "C",
+          "range": [
+            "C4",
+            "G4"
+          ],
+          "maxLeap": 1,
+          "measures": 1,
+          "cells": [
+            "q"
+          ],
+          "tempo": 72
+        }
+      }
+    },
+    {
+      "id": "two-bars",
+      "kind": "practice",
+      "title": "dict2.title",
+      "generator": {
+        "type": "melodic-dictation",
+        "count": 3,
+        "params": {
+          "key": "C",
+          "range": [
+            "C4",
+            "C5"
+          ],
+          "maxLeap": 1,
+          "measures": 2,
+          "cells": [
+            "q",
+            "h"
+          ],
+          "tempo": 72
+        }
+      }
+    },
+    {
+      "id": "in-g-major",
+      "kind": "practice",
+      "title": "dict3.title",
+      "generator": {
+        "type": "melodic-dictation",
+        "count": 3,
+        "params": {
+          "key": "G",
+          "range": [
+            "G4",
+            "D5"
+          ],
+          "maxLeap": 1,
+          "measures": 2,
+          "cells": [
+            "q",
+            "h"
+          ],
+          "tempo": 72
+        }
+      }
     }
   ],
   "test": {
-    "passScore": 0.75,
+    "passScore": 0.7,
     "feedback": "on_finish",
     "shuffle": true,
     "items": [
       {
         "generator": {
           "type": "melodic-dictation",
-          "count": 3,
+          "count": 2,
           "params": {
             "key": "C",
-            "measures": 1,
             "range": [
               "C4",
-              "G4"
+              "C5"
             ],
-            "maxLeap": 1
+            "maxLeap": 1,
+            "measures": 2,
+            "cells": [
+              "q",
+              "h"
+            ],
+            "tempo": 72
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "melodic-dictation",
+          "count": 1,
+          "params": {
+            "key": "G",
+            "range": [
+              "G4",
+              "D5"
+            ],
+            "maxLeap": 1,
+            "measures": 2,
+            "cells": [
+              "q",
+              "h"
+            ],
+            "tempo": 72
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.contour.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "G4"
+                ],
+                [
+                  "F4"
+                ],
+                [
+                  "E4"
+                ],
+                [
+                  "D4"
+                ],
+                [
+                  "C4"
+                ],
+                [
+                  "D4"
+                ],
+                [
+                  "E4"
+                ]
+              ]
+            },
+            "options": [
+              {
+                "id": "up",
+                "text": "contour.up.2"
+              },
+              {
+                "id": "down",
+                "text": "contour.down.2"
+              },
+              {
+                "id": "arch",
+                "text": "contour.arch.2"
+              },
+              {
+                "id": "valley",
+                "text": "contour.valley.2"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "valley"
+            ]
           }
         }
       }

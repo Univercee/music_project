@@ -1,6 +1,17 @@
 {
-  "title": "Major or minor scale",
-  "description": "Tell a major scale from a natural minor scale by its bright or dark colour.",
-  "goals.title": "Goals of the lesson",
-  "goals.text": "Tell a major scale from a natural minor scale by its bright or dark colour.\n\n*This lesson is being written.*"
+  "title": "Major and minor scales",
+  "description": "Tell a major scale from a natural minor one by ear.",
+  "two.title": "Two scales",
+  "two.intro": "Major and natural minor scales both have seven degrees, but their tones and semitones fall in different places. That is why one sounds bright and the other dusky, just like the triads built on them.",
+  "two.major": "The C major scale",
+  "two.minor": "The C natural minor scale, from the same note",
+  "third.title": "Listen for the third degree",
+  "third.intro": "The first three notes of a scale already give the mode away. In major, the first to the third degree is a major third; in minor, a minor third. Further on, minor darkens even more: its sixth and seventh degrees are lower than in major too.",
+  "third.sound": "The start of a major scale, then a minor one: C–D–E and C–D–E♭",
+  "third.tip": "You don't have to hear the scale to the end: try to answer after the third note, and use the rest as a check.",
+  "ear1.title": "Which scale?",
+  "ear2.title": "More scales from different notes",
+  "q1.title": "The mode of a melody",
+  "q1.prompt": "A short melody was played. Which mode is it in?",
+  "test.melody.prompt": "Which mode is this melody in?"
 }

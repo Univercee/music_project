@@ -1,6 +1,18 @@
 {
   "title": "Thirds and sixths by ear",
-  "description": "Tell major from minor thirds and sixths, with a song or a phrase to remember each one.",
-  "goals.title": "Goals of the lesson",
-  "goals.text": "Tell major from minor thirds and sixths, with a song or a phrase to remember each one.\n\n*This lesson is being written.*"
+  "description": "Tell major thirds and sixths from minor ones, remembering each by a song or a phrase.",
+  "thirds.title": "Major and minor thirds",
+  "thirds.intro": "Thirds sound soft and full: major and minor are built on them. The major third is bright, the minor third dark: the same difference as between a major and a minor chord.\n\n- **Major third up**: \"When the Saints Go Marching In\", its first two notes.\n- **Minor third up**: \"Greensleeves\", its first two notes.",
+  "thirds.major": "A major third: {{note:C4}} and {{note:E4}}",
+  "thirds.minor": "A minor third: {{note:C4}} and {{note:Eb4}}",
+  "sixths.title": "Major and minor sixths",
+  "sixths.intro": "Sixths are wider than thirds but just as singable. The major sixth sounds broad and bright, the minor sixth wistful.\n\n- **Major sixth up**: \"My Bonnie Lies over the Ocean\", its first two notes.\n- **Minor sixth up**: like the major sixth, but as if falling short; tell it by its darker colour.",
+  "sixths.major": "A major sixth: {{note:C4}} and {{note:A4}}",
+  "sixths.minor": "A minor sixth: {{note:C4}} and {{note:Ab4}}",
+  "sixths.tip": "A sixth is a third turned over through the octave: a major third inverted gives a minor sixth, a minor third a major sixth. Listening to a sixth, imagine the third that is missing up to the octave.",
+  "ear1.title": "Major or minor third?",
+  "ear2.title": "Major or minor sixth?",
+  "ear3.title": "Third or sixth?",
+  "ear4.title": "Together with the perfect intervals",
+  "test.inversion.prompt": "What do you get when you invert a major third, moving its lower note up an octave?"
 }

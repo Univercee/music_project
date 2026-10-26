@@ -1,4 +1,19 @@
 {
   "title": "Harmonic hearing",
-  "description": "Hear chords in a sequence: cadences, progressions and the bass line."
+  "description": "Hear chords in a sequence: cadences, progressions and the bass line.",
+  "check.cadence.prompt": "Which cadence did you hear?",
+  "check.cadence2.prompt": "Which cadence did you hear?",
+  "check.progression.prompt": "Which progression did you hear?",
+  "cad.authentic": "Authentic (V → I)",
+  "cad.half": "Half (ending on V)",
+  "cad.plagal": "Plagal (IV → I)",
+  "cad.deceptive": "Deceptive (V → vi)",
+  "prog.i-iv-v-i": "I – IV – V – I",
+  "prog.i-vi-iv-v": "I – vi – IV – V",
+  "prog.i-v-vi-iv": "I – V – vi – IV",
+  "prog.i-ii-v-i": "I – ii – V – I",
+  "cad.authentic.2": "Authentic (V → I)",
+  "cad.half.2": "Half (ending on V)",
+  "cad.plagal.2": "Plagal (IV → I)",
+  "cad.deceptive.2": "Deceptive (V → vi)"
 }

@@ -3,38 +3,316 @@
   "id": "leaps-and-thirds",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 45,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "thirds",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "thirds.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "thirds.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 72,
+          "caption": "thirds.example",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "D4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "E4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C4"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
         }
       ]
+    },
+    {
+      "id": "triad-leaps",
+      "kind": "theory",
+      "title": "triad.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "triad.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 72,
+          "caption": "triad.example",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "E4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "F4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "D4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C4"
+                  ],
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "triad.tip"
+        }
+      ]
+    },
+    {
+      "id": "thirds-in-c",
+      "kind": "practice",
+      "title": "dict1.title",
+      "generator": {
+        "type": "melodic-dictation",
+        "count": 3,
+        "params": {
+          "key": "C",
+          "range": [
+            "C4",
+            "C5"
+          ],
+          "maxLeap": 2,
+          "measures": 2,
+          "cells": [
+            "q",
+            "h"
+          ],
+          "tempo": 72
+        }
+      }
+    },
+    {
+      "id": "thirds-in-f",
+      "kind": "practice",
+      "title": "dict2.title",
+      "generator": {
+        "type": "melodic-dictation",
+        "count": 3,
+        "params": {
+          "key": "F",
+          "range": [
+            "F4",
+            "C5"
+          ],
+          "maxLeap": 2,
+          "measures": 2,
+          "cells": [
+            "q",
+            "h"
+          ],
+          "tempo": 72
+        }
+      }
+    },
+    {
+      "id": "wider-leaps",
+      "kind": "practice",
+      "title": "dict3.title",
+      "generator": {
+        "type": "melodic-dictation",
+        "count": 3,
+        "params": {
+          "key": "C",
+          "range": [
+            "C4",
+            "C5"
+          ],
+          "maxLeap": 4,
+          "measures": 2,
+          "cells": [
+            "q",
+            "h"
+          ],
+          "tempo": 66
+        }
+      }
+    },
+    {
+      "id": "step-or-leap",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "C4"
+              ],
+              [
+                "E4"
+              ],
+              [
+                "G4"
+              ],
+              [
+                "E4"
+              ],
+              [
+                "C4"
+              ]
+            ]
+          },
+          "options": [
+            {
+              "id": "steps",
+              "text": "q1.steps"
+            },
+            {
+              "id": "leaps",
+              "text": "q1.leaps"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "leaps"
+          ]
+        }
+      }
     }
   ],
   "test": {
-    "passScore": 0.75,
+    "passScore": 0.7,
     "feedback": "on_finish",
     "shuffle": true,
     "items": [
       {
         "generator": {
           "type": "melodic-dictation",
-          "count": 3,
+          "count": 2,
           "params": {
             "key": "C",
-            "measures": 1,
             "range": [
               "C4",
-              "G4"
+              "C5"
             ],
-            "maxLeap": 1
+            "maxLeap": 2,
+            "measures": 2,
+            "cells": [
+              "q",
+              "h"
+            ],
+            "tempo": 72
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "melodic-dictation",
+          "count": 1,
+          "params": {
+            "key": "F",
+            "range": [
+              "F4",
+              "C5"
+            ],
+            "maxLeap": 4,
+            "measures": 2,
+            "cells": [
+              "q",
+              "h"
+            ],
+            "tempo": 66
           }
         }
       }

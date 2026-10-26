@@ -11,17 +11,51 @@
     "items": [
       {
         "generator": {
-          "type": "interval-ear",
+          "type": "scale-ear",
           "count": 3,
           "params": {
-            "intervals": [
-              "M2",
-              "M3",
-              "P5"
+            "scales": [
+              "major",
+              "natural-minor"
+            ],
+            "rootRange": [
+              "A3",
+              "A4"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "scale-ear",
+          "count": 3,
+          "params": {
+            "scales": [
+              "natural-minor",
+              "harmonic-minor",
+              "melodic-minor"
             ],
             "rootRange": [
               "C4",
-              "C5"
+              "G4"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "scale-ear",
+          "count": 3,
+          "params": {
+            "scales": [
+              "dorian",
+              "phrygian",
+              "lydian",
+              "mixolydian"
+            ],
+            "rootRange": [
+              "C4",
+              "G4"
             ]
           }
         }

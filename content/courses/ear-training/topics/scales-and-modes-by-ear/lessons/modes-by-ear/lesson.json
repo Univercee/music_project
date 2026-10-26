@@ -3,39 +3,377 @@
   "id": "modes-by-ear",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 55,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "mode-colours",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "colours.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "colours.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 100,
+          "caption": "colours.dorian",
+          "sequence": [
+            [
+              "D4"
+            ],
+            [
+              "E4"
+            ],
+            [
+              "F4"
+            ],
+            [
+              "G4"
+            ],
+            [
+              "A4"
+            ],
+            [
+              "B4"
+            ],
+            [
+              "C5"
+            ],
+            [
+              "D5"
+            ]
+          ]
+        },
+        {
+          "type": "audio",
+          "tempo": 100,
+          "caption": "colours.phrygian",
+          "sequence": [
+            [
+              "E4"
+            ],
+            [
+              "F4"
+            ],
+            [
+              "G4"
+            ],
+            [
+              "A4"
+            ],
+            [
+              "B4"
+            ],
+            [
+              "C5"
+            ],
+            [
+              "D5"
+            ],
+            [
+              "E5"
+            ]
+          ]
+        },
+        {
+          "type": "audio",
+          "tempo": 100,
+          "caption": "colours.lydian",
+          "sequence": [
+            [
+              "F4"
+            ],
+            [
+              "G4"
+            ],
+            [
+              "A4"
+            ],
+            [
+              "B4"
+            ],
+            [
+              "C5"
+            ],
+            [
+              "D5"
+            ],
+            [
+              "E5"
+            ],
+            [
+              "F5"
+            ]
+          ]
+        },
+        {
+          "type": "audio",
+          "tempo": 100,
+          "caption": "colours.mixolydian",
+          "sequence": [
+            [
+              "G4"
+            ],
+            [
+              "A4"
+            ],
+            [
+              "B4"
+            ],
+            [
+              "C5"
+            ],
+            [
+              "D5"
+            ],
+            [
+              "E5"
+            ],
+            [
+              "F5"
+            ],
+            [
+              "G5"
+            ]
+          ]
         }
       ]
+    },
+    {
+      "id": "characteristic",
+      "kind": "theory",
+      "title": "char.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "char.intro"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "char.tip"
+        }
+      ]
+    },
+    {
+      "id": "minor-like",
+      "kind": "practice",
+      "title": "ear1.title",
+      "generator": {
+        "type": "scale-ear",
+        "count": 6,
+        "params": {
+          "scales": [
+            "natural-minor",
+            "dorian",
+            "phrygian"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "major-like",
+      "kind": "practice",
+      "title": "ear2.title",
+      "generator": {
+        "type": "scale-ear",
+        "count": 6,
+        "params": {
+          "scales": [
+            "major",
+            "lydian",
+            "mixolydian"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "four-modes",
+      "kind": "practice",
+      "title": "ear3.title",
+      "generator": {
+        "type": "scale-ear",
+        "count": 8,
+        "params": {
+          "scales": [
+            "dorian",
+            "phrygian",
+            "lydian",
+            "mixolydian"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "bright-or-dark",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "C4"
+              ],
+              [
+                "D4"
+              ],
+              [
+                "E4"
+              ],
+              [
+                "F#4"
+              ],
+              [
+                "G4"
+              ],
+              [
+                "F#4"
+              ],
+              [
+                "E4"
+              ],
+              [
+                "C4"
+              ]
+            ]
+          },
+          "options": [
+            {
+              "id": "dorian",
+              "music": "scale:dorian"
+            },
+            {
+              "id": "phrygian",
+              "music": "scale:phrygian"
+            },
+            {
+              "id": "lydian",
+              "music": "scale:lydian"
+            },
+            {
+              "id": "mixolydian",
+              "music": "scale:mixolydian"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "lydian"
+          ]
+        }
+      }
     }
   ],
   "test": {
-    "passScore": 0.75,
+    "passScore": 0.7,
     "feedback": "on_finish",
     "shuffle": true,
     "items": [
       {
         "generator": {
-          "type": "interval-ear",
+          "type": "scale-ear",
           "count": 3,
           "params": {
-            "intervals": [
-              "M2",
-              "M3",
-              "P5"
+            "scales": [
+              "natural-minor",
+              "dorian",
+              "phrygian"
             ],
             "rootRange": [
               "C4",
-              "C5"
+              "G4"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "scale-ear",
+          "count": 3,
+          "params": {
+            "scales": [
+              "major",
+              "lydian",
+              "mixolydian"
+            ],
+            "rootRange": [
+              "C4",
+              "G4"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.melody.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "D4"
+                ],
+                [
+                  "F4"
+                ],
+                [
+                  "A4"
+                ],
+                [
+                  "B4"
+                ],
+                [
+                  "A4"
+                ],
+                [
+                  "F4"
+                ],
+                [
+                  "D4"
+                ]
+              ]
+            },
+            "options": [
+              {
+                "id": "dorian",
+                "music": "scale:dorian"
+              },
+              {
+                "id": "phrygian",
+                "music": "scale:phrygian"
+              },
+              {
+                "id": "lydian",
+                "music": "scale:lydian"
+              },
+              {
+                "id": "mixolydian",
+                "music": "scale:mixolydian"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "dorian"
             ]
           }
         }

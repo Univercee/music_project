@@ -1,4 +1,19 @@
 {
   "title": "Гармонический слух",
-  "description": "Слышать аккорды в последовательности: каденции, обороты и бас."
+  "description": "Слышать аккорды в последовательности: каденции, обороты и бас.",
+  "check.cadence.prompt": "Какая каденция прозвучала?",
+  "check.cadence2.prompt": "Какая каденция прозвучала?",
+  "check.progression.prompt": "Какая последовательность прозвучала?",
+  "cad.authentic": "Полная (V → I)",
+  "cad.half": "Половинная (на V)",
+  "cad.plagal": "Плагальная (IV → I)",
+  "cad.deceptive": "Прерванная (V → VI)",
+  "prog.i-iv-v-i": "I – IV – V – I",
+  "prog.i-vi-iv-v": "I – VI – IV – V",
+  "prog.i-v-vi-iv": "I – V – VI – IV",
+  "prog.i-ii-v-i": "I – II – V – I",
+  "cad.authentic.2": "Полная (V → I)",
+  "cad.half.2": "Половинная (на V)",
+  "cad.plagal.2": "Плагальная (IV → I)",
+  "cad.deceptive.2": "Прерванная (V → VI)"
 }

@@ -1,6 +1,18 @@
 {
   "title": "听辨三度与六度",
-  "description": "区分大小三度与大小六度，并借助歌曲或乐句记住每一个。",
-  "goals.title": "本课目标",
-  "goals.text": "区分大小三度与大小六度，并借助歌曲或乐句记住每一个。\n\n*本课正在编写中。*"
+  "description": "区分大三度、大六度与小三度、小六度，借助歌曲或乐句记住每一种。",
+  "thirds.title": "大三度与小三度",
+  "thirds.intro": "三度听起来柔和饱满：大调和小调都建立在它上面。大三度明亮，小三度暗淡，正如大三和弦与小三和弦的区别。\n\n- **上行大三度**：《圣者进行曲》（When the Saints Go Marching In）的头两个音。\n- **上行小三度**：《绿袖子》（Greensleeves）的头两个音。",
+  "thirds.major": "大三度：{{note:C4}} 和 {{note:E4}}",
+  "thirds.minor": "小三度：{{note:C4}} 和 {{note:Eb4}}",
+  "sixths.title": "大六度与小六度",
+  "sixths.intro": "六度比三度宽，但同样如歌。大六度宽广明亮，小六度带着一丝惆怅。\n\n- **上行大六度**：《我的邦尼在海洋那边》（My Bonnie Lies over the Ocean）的头两个音。\n- **上行小六度**：像大六度，却好像差了一点；凭它更暗的色彩来分辨。",
+  "sixths.major": "大六度：{{note:C4}} 和 {{note:A4}}",
+  "sixths.minor": "小六度：{{note:C4}} 和 {{note:Ab4}}",
+  "sixths.tip": "六度是三度在八度内转位得到的：大三度转位成小六度，小三度转位成大六度。听六度时，想一想到八度还缺的那个三度。",
+  "ear1.title": "大三度还是小三度？",
+  "ear2.title": "大六度还是小六度？",
+  "ear3.title": "三度还是六度？",
+  "ear4.title": "与纯音程一起听",
+  "test.inversion.prompt": "把大三度转位（下方音移高八度），会得到什么音程？"
 }

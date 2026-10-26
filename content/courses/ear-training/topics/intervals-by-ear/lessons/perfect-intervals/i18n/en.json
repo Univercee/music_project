@@ -1,6 +1,17 @@
 {
   "title": "Perfect intervals by ear",
   "description": "Recognise the octave, the fifth and the fourth by their open, stable sound.",
-  "goals.title": "Goals of the lesson",
-  "goals.text": "Recognise the octave, the fifth and the fourth by their open, stable sound.\n\n*This lesson is being written.*"
+  "open.title": "An open sound",
+  "open.intro": "The octave, fifth and fourth are perfect intervals. Played together, their notes almost merge into one: the sound is open and clear, neither happy nor sad.\n\n- The **octave** is the same note, only higher: the two notes sound like one.\n- The **fifth** is wide and steady, like the open strings of a violin.\n- The **fourth** is clear too, but seems to call somewhere: many anthems and fanfares begin with it.",
+  "open.octave": "An octave: {{note:C4}} and {{note:C5}} one after the other, then together",
+  "open.fifth": "A fifth: {{note:C4}} and {{note:G4}}",
+  "open.fourth": "A fourth: {{note:C4}} and {{note:F4}}",
+  "songs.title": "An interval from a song",
+  "songs.intro": "The easiest way to recognise an interval is by the start of a tune you know. Sing it to yourself and compare it with what you heard.\n\n- **Octave up**: \"Somewhere Over the Rainbow\", its first two notes.\n- **Fifth up**: \"Twinkle, Twinkle, Little Star\", from its second note to its third.\n- **Fourth up**: Wagner's \"Bridal Chorus\" (\"Here Comes the Bride\"), its first two notes.",
+  "songs.tip": "If you don't know these tunes, find your own: any song that starts with the interval works better than someone else's.",
+  "ear1.title": "Octave or fifth?",
+  "ear2.title": "Fourth or fifth?",
+  "ear3.title": "Three intervals together",
+  "ear4.title": "Intervals going down",
+  "test.which.prompt": "Which interval did you hear?"
 }

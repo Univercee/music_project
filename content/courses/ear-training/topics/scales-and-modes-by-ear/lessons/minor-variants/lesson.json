@@ -3,19 +3,260 @@
   "id": "minor-variants",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 45,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "three-minors",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "three.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "three.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 100,
+          "caption": "three.natural",
+          "sequence": [
+            [
+              "C4"
+            ],
+            [
+              "D4"
+            ],
+            [
+              "Eb4"
+            ],
+            [
+              "F4"
+            ],
+            [
+              "G4"
+            ],
+            [
+              "Ab4"
+            ],
+            [
+              "Bb4"
+            ],
+            [
+              "C5"
+            ]
+          ]
+        },
+        {
+          "type": "audio",
+          "tempo": 100,
+          "caption": "three.harmonic",
+          "sequence": [
+            [
+              "C4"
+            ],
+            [
+              "D4"
+            ],
+            [
+              "Eb4"
+            ],
+            [
+              "F4"
+            ],
+            [
+              "G4"
+            ],
+            [
+              "Ab4"
+            ],
+            [
+              "B4"
+            ],
+            [
+              "C5"
+            ]
+          ]
+        },
+        {
+          "type": "audio",
+          "tempo": 100,
+          "caption": "three.melodic",
+          "sequence": [
+            [
+              "C4"
+            ],
+            [
+              "D4"
+            ],
+            [
+              "Eb4"
+            ],
+            [
+              "F4"
+            ],
+            [
+              "G4"
+            ],
+            [
+              "A4"
+            ],
+            [
+              "B4"
+            ],
+            [
+              "C5"
+            ]
+          ]
         }
       ]
+    },
+    {
+      "id": "top-of-scale",
+      "kind": "theory",
+      "title": "top.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "top.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 100,
+          "caption": "top.sound",
+          "sequence": [
+            [
+              "G4"
+            ],
+            [
+              "Ab4"
+            ],
+            [
+              "Bb4"
+            ],
+            [
+              "C5"
+            ],
+            [
+              "G4"
+            ],
+            [
+              "Ab4"
+            ],
+            [
+              "B4"
+            ],
+            [
+              "C5"
+            ],
+            [
+              "G4"
+            ],
+            [
+              "A4"
+            ],
+            [
+              "B4"
+            ],
+            [
+              "C5"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "top.tip"
+        }
+      ]
+    },
+    {
+      "id": "natural-or-harmonic",
+      "kind": "practice",
+      "title": "ear1.title",
+      "generator": {
+        "type": "scale-ear",
+        "count": 6,
+        "params": {
+          "scales": [
+            "natural-minor",
+            "harmonic-minor"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "all-three-minors",
+      "kind": "practice",
+      "title": "ear2.title",
+      "generator": {
+        "type": "scale-ear",
+        "count": 8,
+        "params": {
+          "scales": [
+            "natural-minor",
+            "harmonic-minor",
+            "melodic-minor"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "augmented-second",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "E5"
+              ],
+              [
+                "D#5"
+              ],
+              [
+                "C5"
+              ],
+              [
+                "B4"
+              ],
+              [
+                "A4"
+              ]
+            ]
+          },
+          "options": [
+            {
+              "id": "natural-minor",
+              "music": "scale:natural-minor"
+            },
+            {
+              "id": "harmonic-minor",
+              "music": "scale:harmonic-minor"
+            },
+            {
+              "id": "melodic-minor",
+              "music": "scale:melodic-minor"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "harmonic-minor"
+          ]
+        }
+      }
     }
   ],
   "test": {
@@ -25,17 +266,35 @@
     "items": [
       {
         "generator": {
-          "type": "interval-ear",
-          "count": 3,
+          "type": "scale-ear",
+          "count": 4,
           "params": {
-            "intervals": [
-              "M2",
-              "M3",
-              "P5"
+            "scales": [
+              "natural-minor",
+              "harmonic-minor",
+              "melodic-minor"
             ],
             "rootRange": [
               "C4",
-              "C5"
+              "G4"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "scale-ear",
+          "count": 2,
+          "params": {
+            "scales": [
+              "major",
+              "natural-minor",
+              "harmonic-minor",
+              "melodic-minor"
+            ],
+            "rootRange": [
+              "C4",
+              "G4"
             ]
           }
         }

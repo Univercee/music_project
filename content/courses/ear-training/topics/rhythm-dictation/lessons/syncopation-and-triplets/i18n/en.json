@@ -1,6 +1,20 @@
 {
-  "title": "Syncopation and triplets",
-  "description": "Write rhythms with syncopation and triplets against a steady pulse.",
-  "goals.title": "Goals of the lesson",
-  "goals.text": "Write rhythms with syncopation and triplets against a steady pulse.\n\n*This lesson is being written.*"
+  "title": "Syncopation and sixteenths",
+  "description": "Write down rhythms with syncopation and sixteenth notes against a steady pulse.",
+  "sync.title": "Syncopation",
+  "sync.intro": "A **syncopation** is a note that starts between beats and holds through the next beat. The accent shifts from its usual place, and the rhythm gets a spring in its step: that is the sound of jazz, ragtime and pop.\n\nThe most common syncopation is {{duration:8}}, {{duration:q}}, {{duration:8}}: \"ti-ta-ti\". The quarter in the middle starts on \"and\" and takes in the second beat.",
+  "sync.example": "The \"ti-ta-ti\" syncopation in two-four",
+  "six.title": "Sixteenths",
+  "six.intro": "Divide a beat into four and you get **sixteenth notes** ({{duration:16}}). Four sixteenths, \"ti-ri-ti-ri\", sound like a fast, even patter.\n\nThe beat is often divided unevenly: an eighth and two sixteenths (\"ti ti-ri\"), or two sixteenths and an eighth (\"ti-ri ti\").\n\nA beat can also be divided into three: a **triplet**. There are no triplets in this lesson's tasks; here a beat splits only into two or four.",
+  "six.example": "Sixteenths, and an eighth with two sixteenths",
+  "six.tip": "Sixteenths are fast: don't try to count them. Recognise whole one-beat figures: \"ti-ri-ti-ri\", \"ti ti-ri\", \"ti-ri ti\".",
+  "q1.title": "Where is the syncopation?",
+  "q1.prompt": "Which note of this bar starts between beats and holds through a beat?",
+  "q1.first": "The first",
+  "q1.second": "The second",
+  "q1.third": "The third",
+  "dict1.title": "Syncopation",
+  "dict2.title": "Sixteenths",
+  "dict3.title": "All together",
+  "tap.title": "Tap the syncopation"
 }

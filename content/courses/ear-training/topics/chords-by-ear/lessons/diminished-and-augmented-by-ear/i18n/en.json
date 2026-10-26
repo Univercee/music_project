@@ -1,6 +1,17 @@
 {
   "title": "Diminished and augmented triads by ear",
-  "description": "Add the two tense triads to the ones you know and tell all four apart.",
-  "goals.title": "Goals of the lesson",
-  "goals.text": "Add the two tense triads to the ones you know and tell all four apart.\n\n*This lesson is being written.*"
+  "description": "Add the two tense triads to the familiar ones and tell all four apart.",
+  "tense.title": "Two tense triads",
+  "tense.intro": "A **diminished** triad is a minor triad whose top note has dropped a semitone. It sounds tight and uneasy, as if waiting to resolve.\n\nAn **augmented** triad is a major triad whose top note has risen a semitone. It sounds unsettled and mysterious, as if hanging in the air.",
+  "tense.dim": "A diminished triad on {{note:B3}}, resolving into C major",
+  "tense.aug": "An augmented triad on {{note:C4}}: its top note pulls further up",
+  "four.title": "All four",
+  "four.intro": "Tell the triads apart with two questions. Bright or dark? (Major and augmented are bright; minor and diminished are dark.) Stable or tense? (Major and minor are stable; diminished and augmented are tense.)",
+  "four.all": "Major, minor, diminished and augmented triads on {{note:C4}}",
+  "four.tip": "A diminished triad is easily taken for a minor one, an augmented for a major one: each pair differs only in the top note. Listen to whether the chord is at rest or asks to move.",
+  "ear1.title": "Minor or diminished?",
+  "ear2.title": "Major or augmented?",
+  "ear3.title": "All four triads",
+  "test.sound.prompt": "Which triad did you hear?",
+  "test.sound2.prompt": "Which triad did you hear?"
 }

@@ -3,39 +3,296 @@
   "id": "seventh-chords-by-ear",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 55,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "dominant",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "dom.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "dom.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 40,
+          "caption": "dom.sound",
+          "sequence": [
+            [
+              "G3",
+              "B3",
+              "D4",
+              "F4"
+            ],
+            [
+              "C4",
+              "E4",
+              "G4"
+            ]
+          ]
         }
       ]
+    },
+    {
+      "id": "others",
+      "kind": "theory",
+      "title": "oth.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "oth.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 40,
+          "caption": "oth.maj7",
+          "sequence": [
+            [
+              "C4",
+              "E4",
+              "G4",
+              "B4"
+            ]
+          ]
+        },
+        {
+          "type": "audio",
+          "tempo": 40,
+          "caption": "oth.min7",
+          "sequence": [
+            [
+              "C4",
+              "Eb4",
+              "G4",
+              "Bb4"
+            ]
+          ]
+        },
+        {
+          "type": "audio",
+          "tempo": 40,
+          "caption": "oth.hdim7",
+          "sequence": [
+            [
+              "C4",
+              "Eb4",
+              "Gb4",
+              "Bb4"
+            ]
+          ]
+        },
+        {
+          "type": "audio",
+          "tempo": 40,
+          "caption": "oth.dim7",
+          "sequence": [
+            [
+              "C4",
+              "Eb4",
+              "Gb4",
+              "A4"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "oth.tip"
+        }
+      ]
+    },
+    {
+      "id": "dom-or-maj7",
+      "kind": "practice",
+      "title": "ear1.title",
+      "generator": {
+        "type": "chord-ear",
+        "count": 6,
+        "params": {
+          "qualities": [
+            "dom7",
+            "maj7"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "three-sevenths",
+      "kind": "practice",
+      "title": "ear2.title",
+      "generator": {
+        "type": "chord-ear",
+        "count": 6,
+        "params": {
+          "qualities": [
+            "dom7",
+            "maj7",
+            "min7"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ],
+          "mode": [
+            "harmonic",
+            "arpeggio"
+          ]
+        }
+      }
+    },
+    {
+      "id": "all-five",
+      "kind": "practice",
+      "title": "ear3.title",
+      "generator": {
+        "type": "chord-ear",
+        "count": 8,
+        "params": {
+          "qualities": [
+            "dom7",
+            "maj7",
+            "min7",
+            "hdim7",
+            "dim7"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ],
+          "mode": [
+            "harmonic",
+            "arpeggio"
+          ]
+        }
+      }
+    },
+    {
+      "id": "triad-or-seventh",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "D4",
+                "F#4",
+                "A4",
+                "C5"
+              ]
+            ]
+          },
+          "options": [
+            {
+              "id": "triad",
+              "text": "q1.triad"
+            },
+            {
+              "id": "seventh",
+              "text": "q1.seventh"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "seventh"
+          ]
+        }
+      }
     }
   ],
   "test": {
-    "passScore": 0.75,
+    "passScore": 0.7,
     "feedback": "on_finish",
     "shuffle": true,
     "items": [
       {
         "generator": {
-          "type": "interval-ear",
+          "type": "chord-ear",
           "count": 3,
           "params": {
-            "intervals": [
-              "M2",
-              "M3",
-              "P5"
+            "qualities": [
+              "dom7",
+              "maj7",
+              "min7"
             ],
             "rootRange": [
               "C4",
-              "C5"
+              "G4"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "chord-ear",
+          "count": 4,
+          "params": {
+            "qualities": [
+              "dom7",
+              "maj7",
+              "min7",
+              "hdim7",
+              "dim7"
+            ],
+            "rootRange": [
+              "C4",
+              "G4"
+            ]
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.sound.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "A3",
+                  "C#4",
+                  "E4",
+                  "G4"
+                ]
+              ]
+            },
+            "options": [
+              {
+                "id": "dom7",
+                "music": "chord:dom7"
+              },
+              {
+                "id": "maj7",
+                "music": "chord:maj7"
+              },
+              {
+                "id": "min7",
+                "music": "chord:min7"
+              },
+              {
+                "id": "hdim7",
+                "music": "chord:hdim7"
+              },
+              {
+                "id": "dim7",
+                "music": "chord:dim7"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "dom7"
             ]
           }
         }

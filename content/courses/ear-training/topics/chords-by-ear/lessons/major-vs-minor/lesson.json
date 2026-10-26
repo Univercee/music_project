@@ -3,39 +3,270 @@
   "id": "major-vs-minor",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 40,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "colour",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "colour.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "colour.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 40,
+          "caption": "colour.pair",
+          "sequence": [
+            [
+              "C4",
+              "E4",
+              "G4"
+            ],
+            [
+              "C4",
+              "Eb4",
+              "G4"
+            ],
+            [
+              "C4",
+              "E4",
+              "G4"
+            ],
+            [
+              "C4",
+              "Eb4",
+              "G4"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "colour.tip"
         }
       ]
+    },
+    {
+      "id": "registers",
+      "kind": "theory",
+      "title": "reg.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "reg.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 40,
+          "caption": "reg.low",
+          "sequence": [
+            [
+              "A2",
+              "C3",
+              "E3"
+            ],
+            [
+              "A2",
+              "C#3",
+              "E3"
+            ]
+          ]
+        },
+        {
+          "type": "audio",
+          "tempo": 40,
+          "caption": "reg.high",
+          "sequence": [
+            [
+              "F5",
+              "Ab5",
+              "C6"
+            ],
+            [
+              "F5",
+              "A5",
+              "C6"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "together",
+      "kind": "practice",
+      "title": "ear1.title",
+      "generator": {
+        "type": "chord-ear",
+        "count": 6,
+        "params": {
+          "qualities": [
+            "maj",
+            "min"
+          ],
+          "rootRange": [
+            "C4",
+            "A4"
+          ],
+          "mode": "harmonic"
+        }
+      }
+    },
+    {
+      "id": "broken",
+      "kind": "practice",
+      "title": "ear2.title",
+      "generator": {
+        "type": "chord-ear",
+        "count": 6,
+        "params": {
+          "qualities": [
+            "maj",
+            "min"
+          ],
+          "rootRange": [
+            "C4",
+            "A4"
+          ],
+          "mode": "arpeggio"
+        }
+      }
+    },
+    {
+      "id": "low-and-high",
+      "kind": "practice",
+      "title": "ear3.title",
+      "generator": {
+        "type": "chord-ear",
+        "count": 6,
+        "params": {
+          "qualities": [
+            "maj",
+            "min"
+          ],
+          "rootRange": [
+            "C3",
+            "C5"
+          ],
+          "mode": [
+            "harmonic",
+            "arpeggio"
+          ]
+        }
+      }
+    },
+    {
+      "id": "which-is-major",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "D4",
+                "F4",
+                "A4"
+              ],
+              [
+                "D4",
+                "F#4",
+                "A4"
+              ]
+            ]
+          },
+          "options": [
+            {
+              "id": "first",
+              "text": "q1.first"
+            },
+            {
+              "id": "second",
+              "text": "q1.second"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "second"
+          ]
+        }
+      }
     }
   ],
   "test": {
-    "passScore": 0.75,
+    "passScore": 0.8,
     "feedback": "on_finish",
     "shuffle": true,
     "items": [
       {
         "generator": {
-          "type": "interval-ear",
-          "count": 3,
+          "type": "chord-ear",
+          "count": 4,
           "params": {
-            "intervals": [
-              "M2",
-              "M3",
-              "P5"
+            "qualities": [
+              "maj",
+              "min"
             ],
             "rootRange": [
-              "C4",
+              "C3",
               "C5"
+            ],
+            "mode": "harmonic"
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "chord-ear",
+          "count": 3,
+          "params": {
+            "qualities": [
+              "maj",
+              "min"
+            ],
+            "rootRange": [
+              "C3",
+              "C5"
+            ],
+            "mode": "arpeggio"
+          }
+        }
+      },
+      {
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": "test.sound.prompt",
+          "data": {
+            "stimulus": {
+              "kind": "audio",
+              "sequence": [
+                [
+                  "E3",
+                  "G3",
+                  "B3"
+                ]
+              ]
+            },
+            "options": [
+              {
+                "id": "maj",
+                "music": "chord:maj"
+              },
+              {
+                "id": "min",
+                "music": "chord:min"
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "min"
             ]
           }
         }

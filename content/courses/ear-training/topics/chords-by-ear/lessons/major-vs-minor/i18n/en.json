@@ -1,6 +1,20 @@
 {
   "title": "Major or minor",
   "description": "Tell a major triad from a minor one in any register.",
-  "goals.title": "Goals of the lesson",
-  "goals.text": "Tell a major triad from a minor one in any register.\n\n*This lesson is being written.*"
+  "colour.title": "Bright and dark",
+  "colour.intro": "Major and minor triads differ in one note: the middle one, the third. In a major triad it is a semitone higher, and the chord sounds bright and open. In a minor triad it is a semitone lower, and the sound darkens, turning soft or sad.\n\nDon't try to hear the separate notes: listen to the mood of the whole chord.",
+  "colour.pair": "Major and minor triads on {{note:C4}}, twice in turn",
+  "colour.tip": "If in doubt, sing the middle note of the chord in your head, then the bottom one. A bigger step (a major third) means major, a smaller one (a minor third) minor.",
+  "reg.title": "In any register",
+  "reg.intro": "Low chords sound thicker and gloomier, high ones lighter and brighter. That is why a low major chord can seem minor, and a high minor chord major. Learn to hear the third itself, not the overall height.",
+  "reg.low": "Low: a minor, then a major triad on {{note:A2}}",
+  "reg.high": "High: a minor, then a major triad on {{note:F5}}",
+  "ear1.title": "The whole chord",
+  "ear2.title": "The chord note by note",
+  "ear3.title": "Low and high",
+  "q1.title": "Which one is major?",
+  "q1.prompt": "Two triads were played. Which of them is major?",
+  "q1.first": "The first",
+  "q1.second": "The second",
+  "test.sound.prompt": "Which triad did you hear?"
 }

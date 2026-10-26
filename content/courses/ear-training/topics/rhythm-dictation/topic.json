@@ -5,22 +5,57 @@
   "description": "description",
   "retired": true,
   "check": {
-    "passScore": 0.7,
+    "passScore": 0.67,
     "feedback": "immediate",
     "shuffle": true,
     "items": [
       {
         "generator": {
-          "type": "melodic-dictation",
-          "count": 3,
+          "type": "rhythm-dictation",
+          "count": 1,
           "params": {
-            "key": "C",
-            "measures": 1,
-            "range": [
-              "C4",
-              "G4"
-            ],
-            "maxLeap": 1
+            "time": "4/4",
+            "tempo": 76,
+            "measures": 2,
+            "cells": [
+              "q",
+              "8-8",
+              "h"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "rhythm-dictation",
+          "count": 1,
+          "params": {
+            "time": "4/4",
+            "tempo": 72,
+            "measures": 2,
+            "cells": [
+              "q",
+              "qr",
+              "8-8",
+              "q.-8"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "rhythm-dictation",
+          "count": 1,
+          "params": {
+            "time": "2/4",
+            "tempo": 72,
+            "measures": 2,
+            "cells": [
+              "q",
+              "8-8",
+              "8-q-8",
+              "16-16-16-16"
+            ]
           }
         }
       }

@@ -7,35 +7,301 @@
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "seconds",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "sec.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "sec.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 60,
+          "caption": "sec.major",
+          "sequence": [
+            [
+              "C4"
+            ],
+            [
+              "D4"
+            ],
+            [
+              "C4",
+              "D4"
+            ]
+          ]
+        },
+        {
+          "type": "audio",
+          "tempo": 60,
+          "caption": "sec.minor",
+          "sequence": [
+            [
+              "E4"
+            ],
+            [
+              "F4"
+            ],
+            [
+              "E4",
+              "F4"
+            ]
+          ]
         }
       ]
+    },
+    {
+      "id": "sevenths",
+      "kind": "theory",
+      "title": "sev.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "sev.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 60,
+          "caption": "sev.minor",
+          "sequence": [
+            [
+              "C4"
+            ],
+            [
+              "Bb4"
+            ],
+            [
+              "C4",
+              "Bb4"
+            ]
+          ]
+        },
+        {
+          "type": "audio",
+          "tempo": 60,
+          "caption": "sev.major",
+          "sequence": [
+            [
+              "C4"
+            ],
+            [
+              "B4"
+            ],
+            [
+              "C4",
+              "B4"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "sev.tip"
+        }
+      ]
+    },
+    {
+      "id": "tritone",
+      "kind": "theory",
+      "title": "tri.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "tri.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 60,
+          "caption": "tri.sound",
+          "sequence": [
+            [
+              "F4"
+            ],
+            [
+              "B4"
+            ],
+            [
+              "F4",
+              "B4"
+            ],
+            [
+              "E4",
+              "C5"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hear-seconds",
+      "kind": "practice",
+      "title": "ear1.title",
+      "generator": {
+        "type": "interval-ear",
+        "count": 6,
+        "params": {
+          "intervals": [
+            "m2",
+            "M2"
+          ],
+          "rootRange": [
+            "C4",
+            "A4"
+          ],
+          "mode": [
+            "melodic-asc",
+            "melodic-desc"
+          ]
+        }
+      }
+    },
+    {
+      "id": "hear-sevenths",
+      "kind": "practice",
+      "title": "ear2.title",
+      "generator": {
+        "type": "interval-ear",
+        "count": 6,
+        "params": {
+          "intervals": [
+            "m7",
+            "M7"
+          ],
+          "rootRange": [
+            "C4",
+            "F4"
+          ],
+          "mode": [
+            "melodic-asc",
+            "harmonic"
+          ]
+        }
+      }
+    },
+    {
+      "id": "second-or-seventh",
+      "kind": "practice",
+      "title": "ear3.title",
+      "generator": {
+        "type": "interval-ear",
+        "count": 6,
+        "params": {
+          "intervals": [
+            "M2",
+            "m2",
+            "m7",
+            "M7"
+          ],
+          "rootRange": [
+            "C4",
+            "F4"
+          ],
+          "mode": "harmonic"
+        }
+      }
+    },
+    {
+      "id": "with-the-tritone",
+      "kind": "practice",
+      "title": "ear4.title",
+      "generator": {
+        "type": "interval-ear",
+        "count": 6,
+        "params": {
+          "intervals": [
+            "P4",
+            "A4",
+            "P5"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ],
+          "mode": [
+            "melodic-asc",
+            "harmonic"
+          ]
+        }
+      }
     }
   ],
   "test": {
-    "passScore": 0.75,
+    "passScore": 0.7,
     "feedback": "on_finish",
     "shuffle": true,
     "items": [
       {
         "generator": {
-          "type": "interval-build",
+          "type": "interval-ear",
           "count": 3,
           "params": {
             "intervals": [
-              "M2",
-              "M3",
+              "m2",
+              "M2"
+            ],
+            "rootRange": [
+              "C4",
+              "A4"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "interval-ear",
+          "count": 3,
+          "params": {
+            "intervals": [
+              "m7",
+              "M7"
+            ],
+            "rootRange": [
+              "C4",
+              "F4"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "interval-ear",
+          "count": 2,
+          "params": {
+            "intervals": [
+              "P4",
+              "A4",
               "P5"
             ],
             "rootRange": [
               "C4",
               "G4"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "interval-ear",
+          "count": 3,
+          "params": {
+            "intervals": [
+              "m2",
+              "M2",
+              "m3",
+              "M3",
+              "P4",
+              "A4",
+              "P5",
+              "m6",
+              "M6",
+              "m7",
+              "M7",
+              "P8"
+            ],
+            "rootRange": [
+              "C4",
+              "F4"
             ]
           }
         }

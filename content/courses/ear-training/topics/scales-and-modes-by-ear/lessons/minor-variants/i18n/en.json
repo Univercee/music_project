@@ -1,6 +1,17 @@
 {
-  "title": "The three minors by ear",
-  "description": "Hear the raised seventh of the harmonic minor and the raised sixth of the melodic one.",
-  "goals.title": "Goals of the lesson",
-  "goals.text": "Hear the raised seventh of the harmonic minor and the raised sixth of the melodic one.\n\n*This lesson is being written.*"
+  "title": "Three kinds of minor",
+  "description": "Tell natural, harmonic and melodic minor apart by ear.",
+  "three.title": "Natural, harmonic, melodic",
+  "three.intro": "Minor comes in three kinds, and they differ only in the two top degrees.\n\n- **Natural**: unchanged. Austere, a little old-fashioned.\n- **Harmonic**: the seventh degree is raised. Between the sixth and the seventh there is a wide step, an augmented second, which sounds \"oriental\".\n- **Melodic**: the sixth and seventh are raised. The top of the scale sounds major, while the bottom stays minor.",
+  "three.natural": "C natural minor",
+  "three.harmonic": "C harmonic minor",
+  "three.melodic": "C melodic minor (ascending)",
+  "top.title": "Listen to the top of the scale",
+  "top.intro": "All three begin the same way, so wait for the fifth degree and listen to how the scale climbs to the tonic.\n\n- Calmly, with two whole steps and a semitone? Natural.\n- A noticeable \"jump\" before the last semitone? Harmonic.\n- Like the bright end of a major scale? Melodic.",
+  "top.sound": "The top of the scale from {{note:G4}}: natural, harmonic, melodic",
+  "top.tip": "The augmented second of harmonic minor is easy to spot: it is the widest step in the whole scale, audible even in a fast melody.",
+  "ear1.title": "Natural or harmonic?",
+  "ear2.title": "All three minors",
+  "q1.title": "Where is the augmented second?",
+  "q1.prompt": "Which minor do you hear in this bit of melody?"
 }

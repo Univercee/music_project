@@ -7,34 +7,382 @@
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "syncopation",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "sync.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "sync.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 72,
+          "caption": "sync.example",
+          "score": {
+            "clef": "percussion",
+            "time": "2/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
         }
       ]
+    },
+    {
+      "id": "sixteenths",
+      "kind": "theory",
+      "title": "six.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "six.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 66,
+          "caption": "six.example",
+          "score": {
+            "clef": "percussion",
+            "time": "2/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "16"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "16"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "16"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "16"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "16"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "16"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "16"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "16"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "six.tip"
+        }
+      ]
+    },
+    {
+      "id": "find-syncopation",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "percussion",
+              "time": "2/4",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "8"
+                  },
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "8"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "first",
+              "text": "q1.first"
+            },
+            {
+              "id": "second",
+              "text": "q1.second"
+            },
+            {
+              "id": "third",
+              "text": "q1.third"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "second"
+          ]
+        }
+      }
+    },
+    {
+      "id": "syncopes",
+      "kind": "practice",
+      "title": "dict1.title",
+      "generator": {
+        "type": "rhythm-dictation",
+        "count": 3,
+        "params": {
+          "time": "2/4",
+          "tempo": 72,
+          "measures": 2,
+          "cells": [
+            "q",
+            "8-8",
+            "8-q-8"
+          ]
+        }
+      }
+    },
+    {
+      "id": "write-sixteenths",
+      "kind": "practice",
+      "title": "dict2.title",
+      "generator": {
+        "type": "rhythm-dictation",
+        "count": 3,
+        "params": {
+          "time": "2/4",
+          "tempo": 66,
+          "measures": 2,
+          "cells": [
+            "q",
+            "8-8",
+            "16-16-16-16",
+            "8-16-16",
+            "16-16-8"
+          ]
+        }
+      }
+    },
+    {
+      "id": "mixed",
+      "kind": "practice",
+      "title": "dict3.title",
+      "generator": {
+        "type": "rhythm-dictation",
+        "count": 2,
+        "params": {
+          "time": "4/4",
+          "tempo": 66,
+          "measures": 2,
+          "cells": [
+            "q",
+            "8-8",
+            "8-q-8",
+            "16-16-16-16",
+            "q.-8"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tap-syncopes",
+      "kind": "practice",
+      "title": "tap.title",
+      "generator": {
+        "type": "rhythm-tap",
+        "count": 2,
+        "params": {
+          "time": "2/4",
+          "tempo": 72,
+          "measures": 2,
+          "cells": [
+            "q",
+            "8-8",
+            "8-q-8"
+          ]
+        }
+      }
     }
   ],
   "test": {
-    "passScore": 0.75,
+    "passScore": 0.7,
     "feedback": "on_finish",
     "shuffle": true,
     "items": [
       {
         "generator": {
-          "type": "melodic-dictation",
-          "count": 3,
+          "type": "rhythm-dictation",
+          "count": 2,
           "params": {
-            "key": "C",
-            "measures": 1,
-            "range": [
-              "C4",
-              "G4"
-            ],
-            "maxLeap": 1
+            "time": "2/4",
+            "tempo": 72,
+            "measures": 2,
+            "cells": [
+              "q",
+              "8-8",
+              "8-q-8"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "rhythm-dictation",
+          "count": 2,
+          "params": {
+            "time": "2/4",
+            "tempo": 66,
+            "measures": 2,
+            "cells": [
+              "q",
+              "8-8",
+              "16-16-16-16",
+              "8-16-16",
+              "16-16-8"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "rhythm-dictation",
+          "count": 1,
+          "params": {
+            "time": "4/4",
+            "tempo": 66,
+            "measures": 2,
+            "cells": [
+              "q",
+              "8-8",
+              "8-q-8",
+              "16-16-16-16",
+              "q.-8"
+            ]
           }
         }
       }

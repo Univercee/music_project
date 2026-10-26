@@ -3,38 +3,307 @@
   "id": "quarters-and-eighths",
   "title": "title",
   "description": "description",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 35,
   "retired": true,
   "steps": [
     {
-      "id": "goals",
+      "id": "pulse",
       "kind": "theory",
-      "title": "goals.title",
+      "title": "pulse.title",
       "blocks": [
         {
           "type": "markdown",
-          "text": "goals.text"
+          "text": "pulse.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 80,
+          "caption": "pulse.example",
+          "score": {
+            "clef": "percussion",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
         }
       ]
+    },
+    {
+      "id": "syllables",
+      "kind": "theory",
+      "title": "syl.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "syl.intro"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "syl.tip"
+        }
+      ]
+    },
+    {
+      "id": "count-notes",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "percussion",
+              "time": "4/4",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "8"
+                  },
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "8"
+                  },
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "q"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "four",
+              "text": "q1.four"
+            },
+            {
+              "id": "five",
+              "text": "q1.five"
+            },
+            {
+              "id": "six",
+              "text": "q1.six"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "five"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tap-it",
+      "kind": "practice",
+      "title": "tap.title",
+      "generator": {
+        "type": "rhythm-tap",
+        "count": 2,
+        "params": {
+          "time": "2/4",
+          "tempo": 76,
+          "measures": 2,
+          "cells": [
+            "q",
+            "8-8"
+          ]
+        }
+      }
+    },
+    {
+      "id": "in-two",
+      "kind": "practice",
+      "title": "dict1.title",
+      "generator": {
+        "type": "rhythm-dictation",
+        "count": 3,
+        "params": {
+          "time": "2/4",
+          "tempo": 76,
+          "measures": 2,
+          "cells": [
+            "q",
+            "8-8"
+          ]
+        }
+      }
+    },
+    {
+      "id": "in-four",
+      "kind": "practice",
+      "title": "dict2.title",
+      "generator": {
+        "type": "rhythm-dictation",
+        "count": 3,
+        "params": {
+          "time": "4/4",
+          "tempo": 76,
+          "measures": 1,
+          "cells": [
+            "q",
+            "8-8",
+            "h"
+          ]
+        }
+      }
+    },
+    {
+      "id": "in-three",
+      "kind": "practice",
+      "title": "dict3.title",
+      "generator": {
+        "type": "rhythm-dictation",
+        "count": 2,
+        "params": {
+          "time": "3/4",
+          "tempo": 76,
+          "measures": 2,
+          "cells": [
+            "q",
+            "8-8",
+            "h"
+          ]
+        }
+      }
     }
   ],
   "test": {
-    "passScore": 0.75,
+    "passScore": 0.8,
     "feedback": "on_finish",
     "shuffle": true,
     "items": [
       {
         "generator": {
-          "type": "melodic-dictation",
-          "count": 3,
+          "type": "rhythm-dictation",
+          "count": 2,
           "params": {
-            "key": "C",
-            "measures": 1,
-            "range": [
-              "C4",
-              "G4"
-            ],
-            "maxLeap": 1
+            "time": "2/4",
+            "tempo": 76,
+            "measures": 2,
+            "cells": [
+              "q",
+              "8-8"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "rhythm-dictation",
+          "count": 2,
+          "params": {
+            "time": "4/4",
+            "tempo": 76,
+            "measures": 2,
+            "cells": [
+              "q",
+              "8-8",
+              "h"
+            ]
+          }
+        }
+      },
+      {
+        "generator": {
+          "type": "rhythm-dictation",
+          "count": 1,
+          "params": {
+            "time": "3/4",
+            "tempo": 76,
+            "measures": 2,
+            "cells": [
+              "q",
+              "8-8",
+              "h"
+            ]
           }
         }
       }
