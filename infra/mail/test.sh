@@ -108,6 +108,11 @@ check "a restart keeps the DKIM key" "$(mail status | grep '^DKIM key')" "$key"
 # --- receiving: what the internet sends to the mailboxes
 OFFICIAL=official@easymusic.test
 SECRET=a-password-for-the-test
+# On the share of a core the server gives it, Rspamd loads for a minute or more: the
+# container is ready for the stack's mail before that, and the check waits for Rspamd.
+check "the container is healthy while Rspamd may still be loading"     "$(docker inspect -f '{{.State.Health.Status}}' "$(compose ps -q inbox)")" "healthy"
+check "and the check after a deployment waits for Rspamd" "$(inbox check | grep -c '^FAIL')" "0"
+check "being asked whether it is healthy writes nothing to the log"     "$(compose logs --no-color inbox | grep -c 'Login aborted' || true)" "0"
 check "mail from the internet to the mailbox is taken, before it has a password" \
     "$(outsider send friend@outside.test "$OFFICIAL" inbox 'Hello from outside')" "sent"
 check "the check says the mailbox has no password yet" \
@@ -174,7 +179,8 @@ check "and the check finds it real, and naming the mail server"     "$(inbox che
 # --- a restart keeps the mail and the password
 compose restart inbox > /dev/null 2>&1
 compose up -d --wait inbox > /dev/null 2>&1
-check "after a restart, the mail and the password are kept" \
-    "$(outsider read "$OFFICIAL" "$SECRET" | head -n 1)" "inbox=4 junk=1"
+# Dovecot takes its port a moment after the container is up again, as a client would see.
+until_is "after a restart, the mail and the password are kept" \
+    "outsider read $OFFICIAL $SECRET 2> /dev/null | head -n 1" "inbox=4 junk=1"
 
 echo "all mail checks passed"

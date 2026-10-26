@@ -27,9 +27,10 @@ services:
       - mail-users:/var/lib/mail-users
       # The installation's certificate, with mail.<domain> in it (TLS_EXTRA_NAMES).
       - tls-live:/etc/tls/live:ro
-    # Rspamd and Dovecot besides Postfix: some 250 MB of the server's memory.
+    # Rspamd and Dovecot besides Postfix: some 250 MB of the server's memory, and half a
+    # core, on which Rspamd loads its rules in a minute or two after each start.
     mem_limit: ${MAIL_MEMORY:-384m}
-    cpus: ${MAIL_CPUS:-0.30}
+    cpus: ${MAIL_CPUS:-0.50}
 
 # The mailboxes are copied with the database by docker-compose.backup.yml.
 volumes:

@@ -46,6 +46,9 @@ services:
       - inbox-queue:/var/spool/postfix
       - inbox-boxes:/var/mail
       - inbox-users:/var/lib/mail-users
+    # The share of a core the server gives it (docker-compose.mail-inbox.yml, at least):
+    # Rspamd loads its rules slowly on it, and the container must be healthy all the same.
+    cpus: 0.3
     networks:
       inside:
       outside:

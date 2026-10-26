@@ -129,6 +129,9 @@ configure_postfix() {
     receiving && configure_receiving
     # The aliases Postfix insists on, though it delivers nothing locally.
     newaliases
+    # The queue is a volume older than the image: its group postdrop may have had
+    # another number in the image before (the packages of receiving added users).
+    chgrp -R postdrop /var/spool/postfix/public /var/spool/postfix/maildrop 2> /dev/null || true
     postfix set-permissions > /dev/null 2>&1 || true
     postfix check
 }
@@ -269,6 +272,9 @@ follow_certificate() {
 }
 
 configure_dovecot() {
+    # A restarted container keeps /run: the pid of the Dovecot before may now belong to
+    # another process, and Dovecot would refuse to start, "already running".
+    rm -f /run/dovecot/master.pid
     cp "$LIB/inbox/dovecot.conf" /etc/dovecot/dovecot.conf
     cp "$LIB/inbox/junk.sieve" /etc/dovecot/junk.sieve
     sievec /etc/dovecot/junk.sieve
@@ -397,21 +403,25 @@ status() {
 # Which key signs, without showing it: a hash of its public record.
 key_fingerprint() { sha256sum "$RECORD" | cut -c 1-16; }
 
-# Whether Dovecot and Rspamd answer: their ports, as Postfix reaches them (their
-# processes change their names once started, which pgrep -x would miss).
-receiving_answers() {
-    nc -z 127.0.0.1 993 2> /dev/null && nc -z 127.0.0.1 11332 2> /dev/null
-}
+# Dovecot runs: its master process, by its pid (it runs as /usr/sbin/dovecot, which
+# pgrep -x misses; and asking its port would write a failed login to the log each time).
+dovecot_runs() { kill -0 "$(cat /run/dovecot/master.pid 2> /dev/null)" 2> /dev/null; }
+
+# Rspamd answers Postfix. It takes a minute or more to load its rules, on a share of a
+# core more still; until then mail from the internet is deferred by Postfix (it comes
+# again), and the stack's own mail does not pass through Rspamd at all.
+rspamd_answers() { nc -z 127.0.0.1 11332 2> /dev/null; }
 
 has_password() { grep -q "^$1@$DOMAIN:" "$USERS" 2> /dev/null; }
 
 # Postfix's master is running (`postfix status` would say so in the log, each time).
 postfix_runs() { kill -0 "$(tr -d ' ' < /var/spool/postfix/pid/master.pid 2> /dev/null)" 2> /dev/null; }
 
+# Ready for the stack's mail, which the backend waits for: Rspamd is not needed for it.
 healthy() {
     postfix_runs && pgrep -x opendkim > /dev/null && [ -s "$KEY" ] || return 1
     receiving || return 0
-    receiving_answers
+    dovecot_runs
 }
 
 # A line or two after a deployment, as infra/deploy/release.sh check prints them; FAIL
@@ -419,7 +429,7 @@ healthy() {
 # defers the first message on purpose, and it goes minutes later.
 check() {
     if ! healthy; then
-        echo "FAIL  mail: Postfix, OpenDKIM, Dovecot, Rspamd or the DKIM key is missing (logs mail)"
+        echo "FAIL  mail: Postfix, OpenDKIM, Dovecot or the DKIM key is missing (logs mail)"
         return 1
     fi
     waiting="$(find /var/spool/postfix/deferred -type f 2> /dev/null | wc -l | tr -d ' ')"
@@ -430,6 +440,16 @@ check() {
         echo "ok    mail: signs with the key $(key_fingerprint), nothing waits"
     fi
     receiving || return 0
+    # A container started just now may still be loading Rspamd: it is given a while.
+    waited=0
+    until rspamd_answers; do
+        if [ "$waited" -ge "${MAIL_RSPAMD_WAIT_SECONDS:-180}" ]; then
+            echo "FAIL  mail inbox: Rspamd does not answer after ${waited}s: mail from the internet is deferred (logs mail)"
+            return 1
+        fi
+        sleep 5
+        waited=$((waited + 5))
+    done
     unset_passwords=""
     for name in $MAILBOXES; do
         has_password "$name" || unset_passwords="$unset_passwords $name@$DOMAIN"

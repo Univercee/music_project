@@ -1,7 +1,7 @@
 {
   "name": "easymusic-frontend",
   "private": true,
-  "version": "0.25.0",
+  "version": "0.25.1",
   "type": "module",
   "packageManager": "pnpm@12.9.1",
   "engines": {
