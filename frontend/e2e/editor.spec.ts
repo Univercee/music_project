@@ -50,9 +50,11 @@ test('a teacher writes music on a staff and builds exercises in forms, with a pr
   await page.keyboard.press('2');
   await expect(notes.getByRole('listitem').nth(5)).toContainText('half note');
 
-  // The same data is there as JSON for whoever wants it.
-  // (The first such button on the page: the one of this block; the test's item has another.)
-  const asJson = page.getByRole('button', { name: 'JSON', exact: true }).first();
+  // The same data is there as JSON for whoever wants it, under "More settings":
+  // the score's are the ones before those of the step itself.
+  const step = page.locator('[data-step]').first();
+  await step.getByRole('button', { name: 'More settings' }).nth(-2).click();
+  const asJson = step.getByRole('button', { name: 'JSON', exact: true });
   await asJson.click();
   await expect(page.getByLabel('Score (JSON)')).toHaveValue(/"E4"/);
   await expect(score).toHaveCount(0);
@@ -61,7 +63,7 @@ test('a teacher writes music on a staff and builds exercises in forms, with a pr
 
   // --- the test of the lesson: a generator, set up in a form
   const test_ = page.locator('div').filter({ has: page.getByRole('heading', { name: 'Lesson test' }) }).last();
-  await expect(test_.getByLabel('Exercise type')).toHaveText('Name the note');
+  await expect(test_.getByRole('radio', { name: /^Name the note/ })).toBeChecked();
   await test_.getByRole('checkbox', { name: 'With sharps and flats' }).check();
   const range = test_.getByRole('group', { name: 'Range of notes' });
   await choose(range.getByRole('group', { name: 'To' }).getByRole('combobox', { name: 'Octave' }), '6');
@@ -74,11 +76,11 @@ test('a teacher writes music on a staff and builds exercises in forms, with a pr
   await expect(preview.getByText('Example 1 of 3')).toBeVisible();
 
   // --- and a question with options, written by hand
-  await choose(test_.getByLabel('What to give'), 'One fixed exercise');
-  await choose(test_.getByLabel('Exercise type'), 'Question with options');
+  await test_.getByRole('radio', { name: /^A question with options/ }).check();
   await test_.getByLabel('Question (EN)').fill('Which note value lasts one beat here?');
   const right = test_.getByRole('group', { name: 'Right options' });
-  await expect(right.getByRole('checkbox', { name: 'q', exact: true })).toBeChecked();
+  // Named by their place: the second option, the quarter note, is the right one.
+  await expect(right.getByRole('radio', { name: /^2\. quarter note/ })).toBeChecked();
   await test_.getByRole('button', { name: 'Preview', exact: true }).click();
   await expect(
     preview.getByRole('heading', { name: 'Which note value lasts one beat here?' }),
@@ -130,10 +132,10 @@ test('note values in the rhythm cells of an exercise are drawn, not blank', asyn
     .locator('div')
     .filter({ has: page.getByRole('heading', { name: 'Lesson test' }) })
     .last();
-  await expect(test_.getByLabel('Exercise type')).toHaveText('Name the note');
+  await expect(test_.getByRole('radio', { name: /^Name the note/ })).toBeChecked();
 
   for (const type of ['Rhythm dictation', 'Tap the rhythm', 'Melodic dictation']) {
-    await choose(test_.getByLabel('Exercise type'), type);
+    await test_.getByRole('radio', { name: new RegExp(`^${type}`) }).check();
     const cells = test_.getByRole('group', { name: 'Rhythm cells' });
     await expect(cells).toBeVisible();
     const quarter = cells.getByRole('button', { name: 'Add: quarter note' }).first();

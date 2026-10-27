@@ -66,7 +66,8 @@ export function CourseLayout() {
     <EditorEnvProvider value={env}>
       <BackToStudio />
       <div className="grid items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
-        <aside className="lg:sticky lg:top-4">
+        {/* Scrolls on its own: a long course stays reachable beside a long form. */}
+        <aside className="lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
           <ContentTree tree={tree.data} base={studioOf(courseId)} />
         </aside>
         <div className="min-w-0">
@@ -155,7 +156,13 @@ export function TopicPage() {
       onReload={() => void refetch()}
     >
       {(draft, change) => (
-        <TopicForm draft={draft} onChange={change} isNew={false} lessonTitles={titles.lessons} />
+        <TopicForm
+          draft={draft}
+          onChange={change}
+          isNew={false}
+          lessonTitles={titles.lessons}
+          addLesson={`${studioOf(courseId)}/new-lesson?topic=${topicId}`}
+        />
       )}
     </EditorFrame>
   );

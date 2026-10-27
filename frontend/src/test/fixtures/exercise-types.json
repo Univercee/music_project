@@ -61,7 +61,8 @@
                 "maxLength": 32,
                 "pattern": "^[A-Za-z0-9_#-]+$",
                 "title": "Id",
-                "type": "string"
+                "type": "string",
+                "x-widget": "option-id"
               },
               "text": {
                 "anyOf": [
@@ -2329,6 +2330,7 @@
     "key",
     "music-token",
     "note",
+    "option-id",
     "option-ids",
     "rhythm-cell",
     "rhythm-palette",

@@ -7,14 +7,22 @@ an exercise whose own solution does not pass, an id that silently disappeared.
 
 from __future__ import annotations
 
-from collections.abc import Collection, Iterator, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from random import Random
 from typing import Any, Literal
 
 from pydantic import BaseModel
 
-from app.content.models import Glossary, ItemSource, Lesson, PracticeStep, Term, Topic
+from app.content.models import (
+    Glossary,
+    ItemSource,
+    Lesson,
+    PracticeStep,
+    Term,
+    Topic,
+    practice_count,
+)
 from app.content.repository import ContentBundle
 from app.content.service import LessonContent
 from app.core.schema import is_l10n_field
@@ -48,6 +56,26 @@ def iter_l10n_keys(value: Any) -> Iterator[str]:
     elif isinstance(value, dict):
         for item in value.values():
             yield from iter_l10n_keys(item)
+
+
+def map_l10n_keys(value: Any, rename: Callable[[str], str]) -> Any:
+    """A copy of a content model with every i18n key in it renamed (the original is kept)."""
+    if isinstance(value, BaseModel):
+        changes: dict[str, Any] = {}
+        for name, field in type(value).model_fields.items():
+            item = getattr(value, name)
+            if isinstance(item, str) and is_l10n_field(field):
+                changes[name] = rename(item)
+            elif item is not None and not isinstance(item, str | int | float | bool):
+                changes[name] = map_l10n_keys(item, rename)
+        return value.model_copy(update=changes)
+    if isinstance(value, list):
+        return [map_l10n_keys(item, rename) for item in value]
+    if isinstance(value, tuple):
+        return tuple(map_l10n_keys(item, rename) for item in value)
+    if isinstance(value, dict):
+        return {key: map_l10n_keys(item, rename) for key, item in value.items()}
+    return value
 
 
 def _item_sources(owner: Lesson | Topic) -> Iterator[tuple[str, ItemSource]]:
@@ -301,6 +329,9 @@ def find_lesson_problems(
     return problems
 
 
+EMPTY_ASSESSMENT = "{} has no exercises: add some, or practice for it to include"
+
+
 def find_problems(
     bundle: ContentBundle,
     *,
@@ -342,12 +373,14 @@ def find_problems(
     for where, token in _used_tokens(bundle):
         problems.extend(map(_problem, _check_token(where, token, bundle.glossaries)))
 
+    # A test or a check made only of the practice it includes needs practice to include.
+    for lesson_id, lesson in bundle.lessons.items():
+        if not lesson.test.items and not practice_count([lesson]):
+            problems.append(Problem(f"lesson:{lesson_id}", EMPTY_ASSESSMENT.format("the test")))
     for topic_id, topic in bundle.topics.items():
-        visible = [lesson for lesson in topic.lessons if not bundle.lessons[lesson].retired]
-        if not topic.retired and not visible:
-            problems.append(
-                Problem(f"topic:{topic_id}", "a topic shown to learners needs at least one lesson")
-            )
+        shown = (bundle.lessons[slug] for slug in topic.lessons if not bundle.lessons[slug].retired)
+        if not topic.check.items and not practice_count(shown):
+            problems.append(Problem(f"topic:{topic_id}", EMPTY_ASSESSMENT.format("the check")))
 
     for bundle_id, document in checked.items():
         if isinstance(document, Lesson | Topic):

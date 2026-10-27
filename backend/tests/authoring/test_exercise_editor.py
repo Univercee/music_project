@@ -33,6 +33,7 @@ KNOWN_WIDGETS = {
     "rhythm-palette",
     "score",
     "music-token",
+    "option-id",
     "option-ids",
 }
 
@@ -115,6 +116,8 @@ def test_a_choice_question_marks_its_texts_tokens_and_answers() -> None:
     text, music = option["properties"]["text"], option["properties"]["music"]
     assert text["anyOf"][0]["x-l10n"] is True
     assert music["anyOf"][0]["x-widget"] == "music-token"
+    # Options are named by their place: their ids are made, not typed.
+    assert option["properties"]["id"]["x-widget"] == "option-id"
     # What is shown or played with the question is one of two things, told apart by `kind`.
     stimulus = field(choice, "data")["properties"]["stimulus"]["anyOf"][0]
     assert stimulus["discriminator"]["propertyName"] == "kind"

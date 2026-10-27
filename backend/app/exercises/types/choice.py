@@ -27,7 +27,9 @@ from app.music.pitch import Pitch
 
 
 class ChoiceOptionSpec(CamelModel):
-    id: str = Field(pattern=r"^[A-Za-z0-9_#-]+$", max_length=32)
+    # How the solution names the option. Nobody needs to see it: the editor names
+    # options by their place and makes the id of a new one itself.
+    id: Annotated[str, Widget("option-id")] = Field(pattern=r"^[A-Za-z0-9_#-]+$", max_length=32)
     text: L10nKey | None = None
     music: MusicToken | None = None
 

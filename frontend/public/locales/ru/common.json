@@ -30,10 +30,6 @@
     "locked": "Закрыт"
   },
   "course": {
-    "minutes_one": "{{count}} минута",
-    "minutes_few": "{{count}} минуты",
-    "minutes_many": "{{count}} минут",
-    "minutes_other": "{{count}} минуты",
     "best": "лучший результат {{score}}",
     "check": "Проверочное задание по теме",
     "checkDescription": "Задания по всему материалу темы. После его сдачи откроется следующая тема.",

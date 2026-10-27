@@ -3,7 +3,6 @@
   "id": "meter-and-rhythm",
   "title": "title",
   "description": "description",
-  "retired": true,
   "check": {
     "passScore": 0.7,
     "feedback": "immediate",

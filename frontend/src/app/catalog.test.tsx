@@ -53,8 +53,8 @@ const course: CourseOut = {
       description: null,
       check: { itemCount: 5, passScore: 0.8 },
       lessons: [
-        { id: L1, title: 'Staff', description: null, estimatedMinutes: 50, stepCount: 2 },
-        { id: L2, title: 'Rhythm', description: null, estimatedMinutes: 40, stepCount: 2 },
+        { id: L1, title: 'Staff', description: null, stepCount: 2 },
+        { id: L2, title: 'Rhythm', description: null, stepCount: 2 },
       ],
     },
   ],
@@ -67,7 +67,7 @@ const lesson = (overrides: Partial<LessonOut>): LessonOut => ({
   canEdit: false,
   title: 'Staff',
   description: null,
-  estimatedMinutes: 50,
+ 
   test: { itemCount: 1, passScore: 0.8 },
   steps: [
     { id: 'read', kind: 'theory', title: 'Read', blocks: [{ type: 'markdown', text: 'Hello' }] },
@@ -135,7 +135,7 @@ describe('the hub', () => {
     locales: ['en'],
     topicCount: 1,
     lessonCount: 2,
-    estimatedMinutes: null,
+   
     updatedAt: '2026-01-01T00:00:00Z',
     ...overrides,
   });
@@ -147,7 +147,7 @@ describe('the hub', () => {
     author: AUTHOR,
     topicCount: null,
     lessonCount: null,
-    estimatedMinutes: 25,
+   
   });
 
   it('shows a course as one card and a standalone lesson as another', async () => {
@@ -166,7 +166,7 @@ describe('the hub', () => {
     expect(within(lessonCard).getByText('Lesson')).toBeVisible();
     expect(within(lessonCard).queryByText('Official')).not.toBeInTheDocument();
     expect(lessonCard).toHaveTextContent('Triads and their inversions');
-    expect(lessonCard).toHaveTextContent('25 minutes · by Anna');
+    expect(lessonCard).toHaveTextContent(/inversionsby Anna$/);
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
   });
 

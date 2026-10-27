@@ -283,7 +283,8 @@ async def test_the_course_moves_into_the_catalog_and_to_the_official_account(
         assert await read_course_documents(session, course) == expected
         assert (str(course.owner_id), course.visibility) == (OFFICIAL, "public")
         assert (course.archived, course.moderation_state, course.version) == (False, "ok", 1)
-        assert course.summary["topicCount"] == 1 and course.summary["lessonCount"] == 2
+        assert course.summary["topicCount"] == len(bundle.topics)
+        assert course.summary["lessonCount"] == len(bundle.lessons)
         assert course.summary["title"]["ru"] == "Сольфеджио: основы"
         assert "solfeggio: the basics" in course.search_text
         lesson = await session.get(LessonRow, "notes-on-the-staff")

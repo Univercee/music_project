@@ -43,9 +43,12 @@ async def official_course_id(session: AsyncSession, owner_id: uuid.UUID) -> str 
     )
 
 
-def _visibility(documents: Documents) -> str:
-    """A course with nothing to show learners yet is seeded private: its authors publish
-    it in the studio when its lessons are ready."""
+def _visibility(documents: Documents, *, first: bool) -> str:
+    """The official course is public once it has something to show learners. The other
+    courses of a release start private: who sees a course is decided for the course as a
+    whole, by its author in the studio, when its lessons are ready."""
+    if not first:
+        return PRIVATE
     bundle = load_bundle(MemoryDocuments(documents))
     shown = any(
         not lesson.retired and not bundle.topics[bundle.lesson_topic[slug]].retired
@@ -90,7 +93,8 @@ async def seed_content(
         for course in (documents, *more_courses):
             seed_id = course_address(handle, course[COURSE_PATH]["id"])
             if await get_course(session, seed_id) is None:
+                visibility = _visibility(course, first=seed_id == first_id)
                 await create_course(
-                    session, course, owner_id, course_id=seed_id, visibility=_visibility(course)
+                    session, course, owner_id, course_id=seed_id, visibility=visibility
                 )
         return first_id

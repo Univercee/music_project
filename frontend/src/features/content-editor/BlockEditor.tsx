@@ -6,7 +6,7 @@ import { NotePicker } from '@/music/editor/NotePicker';
 import { ScoreEditor } from '@/music/editor/ScoreEditor';
 import type { DraftBlock, Score } from '@/shared/api/types';
 
-import { Checkbox, JsonField, LocalizedField, NumberInput, Select } from './fields';
+import { Checkbox, JsonField, LocalizedField, MoreSettings, NumberInput, Select } from './fields';
 
 interface BlockEditorProps {
   block: DraftBlock;
@@ -34,14 +34,16 @@ function MusicData({ label, value, onChange, children }: MusicDataProps) {
   return (
     <div className="space-y-2">
       {asJson ? <JsonField label={label} rows={8} value={value} onChange={onChange} /> : children}
-      <button
-        type="button"
-        aria-pressed={asJson}
-        onClick={() => setAsJson(!asJson)}
-        className="h-8 rounded-lg border border-line bg-surface px-3 text-xs hover:bg-sunken aria-pressed:border-brand aria-pressed:bg-brand-soft aria-pressed:text-brand"
-      >
-        {t('schema.json')}
-      </button>
+      <MoreSettings summary={asJson ? t('schema.json') : undefined} open={asJson}>
+        <button
+          type="button"
+          aria-pressed={asJson}
+          onClick={() => setAsJson(!asJson)}
+          className="h-8 rounded-lg border border-line bg-surface px-3 text-xs hover:bg-sunken aria-pressed:border-brand aria-pressed:bg-brand-soft aria-pressed:text-brand"
+        >
+          {t('schema.json')}
+        </button>
+      </MoreSettings>
     </div>
   );
 }

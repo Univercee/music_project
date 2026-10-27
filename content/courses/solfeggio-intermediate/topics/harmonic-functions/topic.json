@@ -3,7 +3,6 @@
   "id": "harmonic-functions",
   "title": "title",
   "description": "description",
-  "retired": true,
   "check": {
     "passScore": 0.75,
     "feedback": "immediate",

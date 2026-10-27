@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "EasyMusic API",
-    "version": "0.27.0"
+    "version": "0.28.0"
   },
   "paths": {
     "/api/v1/auth/register": {
@@ -11360,17 +11360,6 @@
             ],
             "title": "Lessoncount"
           },
-          "estimatedMinutes": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Estimatedminutes"
-          },
           "updatedAt": {
             "type": "string",
             "format": "date-time",
@@ -12877,10 +12866,6 @@
             ],
             "title": "Description"
           },
-          "estimatedMinutes": {
-            "type": "integer",
-            "title": "Estimatedminutes"
-          },
           "steps": {
             "items": {
               "oneOf": [
@@ -12914,7 +12899,6 @@
           "topicId",
           "title",
           "description",
-          "estimatedMinutes",
           "steps",
           "test"
         ],
@@ -12982,10 +12966,6 @@
             ],
             "title": "Description"
           },
-          "estimatedMinutes": {
-            "type": "integer",
-            "title": "Estimatedminutes"
-          },
           "stepCount": {
             "type": "integer",
             "title": "Stepcount"
@@ -12997,7 +12977,6 @@
           "id",
           "title",
           "description",
-          "estimatedMinutes",
           "stepCount"
         ],
         "title": "LessonSummary"
@@ -15676,19 +15655,19 @@
             "title": "Shuffle",
             "type": "boolean"
           },
+          "includePractice": {
+            "title": "Includepractice",
+            "type": "boolean"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/DraftItemSource"
             },
             "maxItems": 40,
-            "minItems": 1,
             "title": "Items",
             "type": "array"
           }
         },
-        "required": [
-          "items"
-        ],
         "title": "Assessment",
         "type": "object"
       },
@@ -15770,7 +15749,8 @@
             "maxLength": 32,
             "pattern": "^[A-Za-z0-9_#-]+$",
             "title": "Id",
-            "type": "string"
+            "type": "string",
+            "x-widget": "option-id"
           },
           "text": {
             "anyOf": [
@@ -18228,10 +18208,17 @@
             "title": "Description"
           },
           "estimatedMinutes": {
-            "maximum": 240,
-            "minimum": 1,
-            "title": "Estimatedminutes",
-            "type": "integer"
+            "anyOf": [
+              {
+                "maximum": 240,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimatedminutes"
           },
           "steps": {
             "items": {

@@ -8,6 +8,7 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
+from app.content.repository import ContentBundle
 from app.core.config import Settings
 from tests.conftest import COURSE, OFFICIAL_HANDLE, new_client, register, titled
 
@@ -143,7 +144,7 @@ async def test_a_new_teacher_has_an_empty_studio(
 
 
 async def test_the_official_course_is_in_the_studio_of_the_official_account(
-    client: httpx.AsyncClient, author: Headers, teacher: Headers
+    client: httpx.AsyncClient, author: Headers, teacher: Headers, bundle: ContentBundle
 ) -> None:
     [course] = (await studio(client, author))["courses"]
     assert (course["id"], course["kind"]) == (COURSE, "course")
@@ -154,7 +155,10 @@ async def test_the_official_course_is_in_the_studio_of_the_official_account(
         "moderationState": "ok",
         "moderationNote": None,
     }
-    assert (course["topicCount"], course["lessonCount"]) == (1, 2)
+    assert (course["topicCount"], course["lessonCount"]) == (
+        len(bundle.topics),
+        len(bundle.lessons),
+    )
     # A studio shows what its owner made, not what is public.
     assert (await studio(client, teacher))["courses"] == []
 

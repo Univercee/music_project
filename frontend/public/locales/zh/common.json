@@ -30,7 +30,6 @@
     "locked": "未解锁"
   },
   "course": {
-    "minutes_other": "{{count}} 分钟",
     "best": "最好成绩 {{score}}",
     "check": "专题测验",
     "checkDescription": "涵盖本专题全部内容的练习。通过后将解锁下一个专题。",

@@ -11,6 +11,7 @@ import { Alert } from '@/shared/ui/primitives';
 
 import { sameContent } from './draft';
 import { ValidityProvider } from './EditorContext';
+import { LanguageBar } from './fields';
 
 /** What a save request resolves to: RTK Query's mutation result. */
 export type SaveResult = { data: SaveOut } | { error: unknown };
@@ -168,6 +169,7 @@ export function EditorFrame<Draft>({
         <h1 className="text-2xl font-bold tracking-tight">{heading}</h1>
         {toolbar}
       </header>
+      <LanguageBar draft={draft} />
 
       {children(draft, change)}
 
@@ -186,7 +188,8 @@ export function EditorFrame<Draft>({
           <Button onClick={() => void send(false)} disabled={!sendable || !dirty}>
             {busy === 'save' ? t('actions.saving') : t('actions.save')}
           </Button>
-          <Button variant="secondary" onClick={() => void send(true)} disabled={!sendable}>
+          {/* Saving checks too: this is for trying a draft out without storing it. */}
+          <Button variant="ghost" onClick={() => void send(true)} disabled={!sendable}>
             {t('actions.check')}
           </Button>
           <span

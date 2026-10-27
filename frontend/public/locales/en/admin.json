@@ -7,7 +7,12 @@
     "addTopic": "+ Add a topic",
     "noLessons": "This topic has no lessons yet. Add one from the course structure.",
     "noTopics": "This course has no topics yet. Add one from the course structure.",
-    "back": "← Studio"
+    "back": "← Studio",
+    "toggle": "Lessons of “{{name}}”",
+    "unfoldAll": "Unfold all",
+    "foldAll": "Fold all",
+    "lessonCount": "lessons: {{count}}",
+    "hiddenCount": "hidden: {{count}}"
   },
   "new": {
     "topic": "New topic",
@@ -26,15 +31,10 @@
   },
   "fields": {
     "addressNew": "Its address is made from the title when you first save, and stays the same afterwards.",
-    "addressFixed": "Its address was made from its first title and does not change with a new one: learners' progress and every link refer to it.",
     "stepId": "Step id",
     "stepIdHint": "Lower-case Latin letters, digits and hyphens; unique within the lesson.",
     "title": "Title",
     "description": "Description",
-    "minutes": "Duration, minutes",
-    "hidden": "Hidden from learners",
-    "hiddenHint": "A hidden lesson does not appear in the course and does not hold up the lessons after it. Use it while the lesson is being written.",
-    "hiddenTopicHint": "A hidden topic does not appear in the course. A topic can be shown once it has at least one visible lesson.",
     "unlock": "How lessons open",
     "text": "Text",
     "textHint": "Markdown. Terms such as {{note}} or {{interval}} are named in the reader's language.",
@@ -51,9 +51,9 @@
     "highlight": "Highlighted keys (JSON)",
     "labels": "Show note names on the keys",
     "json": "Block (JSON)",
-    "source": "What to give",
-    "type": "Exercise type",
-    "count": "How many",
+    "source": "What the learner gets",
+    "type": "Which exercise",
+    "count": "How many exercises",
     "params": "Generator settings (JSON)",
     "paramsHint": "Ranges and pools the generator draws from. Every attempt gets different exercises.",
     "prompt": "Question",
@@ -65,7 +65,12 @@
     "shuffle": "Shuffle the exercises",
     "scoreEditor": "Score",
     "sounds": "Sounds, one after another",
-    "keys": "Highlighted keys"
+    "keys": "Highlighted keys",
+    "includeLessonPractice": "Use the exercises of the lesson",
+    "includeLessonPracticeHint": "The test takes in the exercises of the lesson's practice steps too, as the lesson has them now.",
+    "includeTopicPractice": "Use the exercises of the lessons",
+    "includeTopicPracticeHint": "The check takes in the exercises of the practice steps of the topic's lessons too.",
+    "promptPlaceholder": "Choose the right answer."
   },
   "variants": {
     "info": "Information",
@@ -87,25 +92,40 @@
     "callout": "note",
     "notation": "score",
     "audio": "sound",
-    "keyboard": "keyboard"
+    "keyboard": "keyboard",
+    "hints": {
+      "markdown": "Paragraphs, lists and tables.",
+      "callout": "A highlighted tip or warning.",
+      "notation": "A music example that can be played.",
+      "audio": "Notes and chords to listen to.",
+      "keyboard": "A keyboard with highlighted keys."
+    }
   },
   "steps": {
     "step": "Step {{number}}",
     "theory": "theory",
     "practice": "practice",
-    "addTheory": "+ Theory step",
-    "addPractice": "+ Practice step"
+    "addTheory": "Theory",
+    "addPractice": "Practice",
+    "add": "Add a step:",
+    "theoryHint": "Text, scores, sound and a keyboard: what the learner reads and listens to.",
+    "practiceHint": "An exercise the learner does to practise what was explained."
   },
   "items": {
     "item": "Item {{number}}",
-    "generator": "Generated exercises (new every time)",
-    "exercise": "One fixed exercise",
-    "add": "+ Add an item"
+    "generator": "Trainer",
+    "exercise": "A question with options",
+    "add": "+ Add an item",
+    "exerciseHint": "A question and its answers to choose from, written by you; the same for every learner.",
+    "generatorHint": "Fresh exercises on every attempt, made to the settings below.",
+    "typeForTrainer": "The type is chosen for a trainer. A question with options is a kind of its own.",
+    "trainerOf": "trainer: {{type}}",
+    "onlyPractice": "No items of its own: the test is made of the lesson's exercises."
   },
   "actions": {
     "save": "Save",
     "saving": "Saving…",
-    "check": "Check",
+    "check": "Check without saving",
     "reload": "Reload the latest version",
     "open": "Open the lesson",
     "up": "Move up: {{name}}",
@@ -182,7 +202,7 @@
     "add": "+ Add: {{name}}",
     "item": "{{name}} {{number}}",
     "noOptions": "Add the options first; the right ones are then ticked here.",
-    "tokenKind": "What is named",
+    "tokenKind": "Category",
     "tokenValue": "Which one",
     "tokenNote": "Note",
     "tokenNoteHint": "C4, F#, Bb3…",
@@ -282,7 +302,32 @@
       "melodic-dictation": "Melodic dictation",
       "rhythm-tap": "Tap the rhythm",
       "rhythm-dictation": "Rhythm dictation"
-    }
+    },
+    "groups": {
+      "question": "Question",
+      "notes": "Notes",
+      "intervals": "Intervals",
+      "chords": "Chords",
+      "scales": "Scales and modes",
+      "dictation": "Dictation",
+      "rhythm": "Rhythm",
+      "other": "Other"
+    },
+    "typeHints": {
+      "theory-choice": "A question with answers to choose from; it can show a score or play a sound.",
+      "note-identify": "The learner sees a note on the staff and names it.",
+      "note-place": "The learner puts a named note on the staff.",
+      "interval-build": "The learner builds an interval from a given note.",
+      "interval-ear": "An interval is played and the learner names it.",
+      "chord-build": "The learner completes a chord from its root.",
+      "chord-ear": "A chord is played and the learner names its kind.",
+      "scale-ear": "A scale is played and the learner names the mode.",
+      "melodic-dictation": "A melody is played and the learner writes it down.",
+      "rhythm-tap": "The learner taps a written rhythm.",
+      "rhythm-dictation": "A rhythm is played and the learner writes it down."
+    },
+    "optionNumber": "Option {{number}}",
+    "optionNumbered": "{{number}}. {{text}}"
   },
   "preview": {
     "title": "Preview",
@@ -296,5 +341,21 @@
     "showAnswer": "Show the answer",
     "hideAnswer": "Hide the answer",
     "failed": "This cannot be shown yet:"
+  },
+  "language": {
+    "label": "Language of the texts",
+    "missing": "empty: {{count}}",
+    "compare": "All languages side by side"
+  },
+  "more": {
+    "title": "More settings",
+    "stepId": "id {{id}}",
+    "passFrom": "pass from {{percent}}%",
+    "feedback": {
+      "on_finish": "answers at the end",
+      "immediate": "answers right away"
+    },
+    "shuffled": "shuffled",
+    "inOrder": "in order"
   }
 }

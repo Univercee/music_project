@@ -7,7 +7,12 @@
     "addTopic": "+ 添加专题",
     "noLessons": "这个专题还没有课程。请在课程结构中添加。",
     "noTopics": "这门课程还没有主题。请在课程结构中添加。",
-    "back": "← 工作室"
+    "back": "← 工作室",
+    "toggle": "“{{name}}”的课",
+    "unfoldAll": "全部展开",
+    "foldAll": "全部折叠",
+    "lessonCount": "课：{{count}}",
+    "hiddenCount": "隐藏：{{count}}"
   },
   "new": {
     "topic": "新专题",
@@ -26,15 +31,10 @@
   },
   "fields": {
     "addressNew": "地址在首次保存时根据标题生成，之后不再改变。",
-    "addressFixed": "地址由最初的标题生成，修改标题不会改变它：学员的进度和所有链接都指向它。",
     "stepId": "步骤标识符",
     "stepIdHint": "小写拉丁字母、数字和连字符；在本课内不能重复。",
     "title": "标题",
     "description": "简介",
-    "minutes": "时长（分钟）",
-    "hidden": "对学员隐藏",
-    "hiddenHint": "隐藏的课不会出现在课程中，也不会阻挡它后面的课。适合在编写过程中使用。",
-    "hiddenTopicHint": "隐藏的专题不会出现在课程中。专题至少有一节可见的课之后才能显示。",
     "unlock": "课程的解锁方式",
     "text": "正文",
     "textHint": "Markdown。{{note}}、{{interval}} 这样的术语会按读者的语言显示。",
@@ -51,9 +51,9 @@
     "highlight": "高亮的琴键（JSON）",
     "labels": "在琴键上显示音名",
     "json": "内容块（JSON）",
-    "source": "出题方式",
-    "type": "题型",
-    "count": "数量",
+    "source": "学员得到什么",
+    "type": "哪种练习",
+    "count": "练习数量",
     "params": "生成器设置（JSON）",
     "paramsHint": "生成器从这些范围和集合中选取。每次作答的题目都不同。",
     "prompt": "题目",
@@ -65,7 +65,12 @@
     "shuffle": "打乱题目顺序",
     "scoreEditor": "乐谱",
     "sounds": "依次发声的音",
-    "keys": "高亮的琴键"
+    "keys": "高亮的琴键",
+    "includeLessonPractice": "使用本课的练习",
+    "includeLessonPracticeHint": "测试也包含本课练习步骤中的练习，以本课当前的内容为准。",
+    "includeTopicPractice": "使用各课的练习",
+    "includeTopicPracticeHint": "检测也包含本主题各课练习步骤中的练习。",
+    "promptPlaceholder": "请选择正确答案。"
   },
   "variants": {
     "info": "信息",
@@ -87,25 +92,40 @@
     "callout": "提示",
     "notation": "乐谱",
     "audio": "声音",
-    "keyboard": "键盘"
+    "keyboard": "键盘",
+    "hints": {
+      "markdown": "段落、列表和表格。",
+      "callout": "醒目的提示或警告。",
+      "notation": "可以播放的乐谱示例。",
+      "audio": "供聆听的音和和弦。",
+      "keyboard": "带高亮琴键的键盘。"
+    }
   },
   "steps": {
     "step": "第 {{number}} 步",
     "theory": "理论",
     "practice": "练习",
-    "addTheory": "+ 理论步骤",
-    "addPractice": "+ 练习步骤"
+    "addTheory": "理论",
+    "addPractice": "练习",
+    "add": "添加步骤：",
+    "theoryHint": "文字、乐谱、声音和键盘：学员阅读和聆听的内容。",
+    "practiceHint": "学员为巩固所学而完成的练习。"
   },
   "items": {
     "item": "第 {{number}} 项",
-    "generator": "生成的练习（每次都不同）",
-    "exercise": "一道固定的练习",
-    "add": "+ 添加一项"
+    "generator": "练习器",
+    "exercise": "选择题",
+    "add": "+ 添加一项",
+    "exerciseHint": "由您编写的问题和答案选项；所有学员都相同。",
+    "generatorHint": "每次尝试都按下面的设置生成新的练习。",
+    "typeForTrainer": "类型只为练习器选择。选择题是单独的一种练习。",
+    "trainerOf": "练习器：{{type}}",
+    "onlyPractice": "没有自己的题目：测试由本课的练习组成。"
   },
   "actions": {
     "save": "保存",
     "saving": "保存中…",
-    "check": "检查",
+    "check": "检查但不保存",
     "reload": "加载最新版本",
     "open": "打开这一课",
     "up": "上移：{{name}}",
@@ -182,7 +202,7 @@
     "add": "+ 添加：{{name}}",
     "item": "{{name}} {{number}}",
     "noOptions": "请先添加选项，然后在这里勾选正确的选项。",
-    "tokenKind": "指称的对象",
+    "tokenKind": "类别",
     "tokenValue": "具体是哪个",
     "tokenNote": "音",
     "tokenNoteHint": "C4、F#、Bb3……",
@@ -282,7 +302,32 @@
       "melodic-dictation": "旋律听写",
       "rhythm-tap": "敲击节奏",
       "rhythm-dictation": "节奏听写"
-    }
+    },
+    "groups": {
+      "question": "问题",
+      "notes": "音符",
+      "intervals": "音程",
+      "chords": "和弦",
+      "scales": "音阶与调式",
+      "dictation": "听写",
+      "rhythm": "节奏",
+      "other": "其他"
+    },
+    "typeHints": {
+      "theory-choice": "带选项的问题；可以显示乐谱或播放声音。",
+      "note-identify": "学员看到谱上的音符并说出它的名称。",
+      "note-place": "学员把指定的音符写到谱上。",
+      "interval-build": "学员从给定的音构建音程。",
+      "interval-ear": "播放一个音程，学员说出它的名称。",
+      "chord-build": "学员从根音补全和弦。",
+      "chord-ear": "播放一个和弦，学员说出它的种类。",
+      "scale-ear": "播放一个音阶，学员说出调式。",
+      "melodic-dictation": "播放一段旋律，学员用音符记写下来。",
+      "rhythm-tap": "学员拍出写好的节奏。",
+      "rhythm-dictation": "播放一段节奏，学员记写下来。"
+    },
+    "optionNumber": "选项 {{number}}",
+    "optionNumbered": "{{number}}. {{text}}"
   },
   "preview": {
     "title": "预览",
@@ -296,5 +341,21 @@
     "showAnswer": "显示答案",
     "hideAnswer": "隐藏答案",
     "failed": "暂时无法显示："
+  },
+  "language": {
+    "label": "文字语言",
+    "missing": "未填写：{{count}}",
+    "compare": "各语言并排显示"
+  },
+  "more": {
+    "title": "更多设置",
+    "stepId": "标识 {{id}}",
+    "passFrom": "{{percent}}% 及格",
+    "feedback": {
+      "on_finish": "最后显示答案",
+      "immediate": "立即显示答案"
+    },
+    "shuffled": "随机顺序",
+    "inOrder": "按顺序"
   }
 }

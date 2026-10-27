@@ -1,4 +1,6 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+
+import { useStoredState } from '@/shared/lib/hooks';
 
 import type { EditorTemplates, ExerciseTypes, PreviewIn, PreviewOut } from '@/shared/api/types';
 
@@ -7,7 +9,7 @@ export type PreviewResult = { data: PreviewOut } | { problems: string[] };
 
 /** What every form in the editor needs to know about the course it is editing. */
 export interface EditorEnv {
-  /** Languages of the course, in its order. Every text has one field per language. */
+  /** Languages of the course, in its order. Every text is written in each of them. */
   locales: string[];
   /** The language learners fall back to; a text must at least exist in it. */
   defaultLocale: string;
@@ -24,8 +26,52 @@ export interface EditorEnv {
 
 const EnvContext = createContext<EditorEnv | null>(null);
 
-export function EditorEnvProvider({ value, children }: { value: EditorEnv; children: ReactNode }) {
-  return <EnvContext value={value}>{children}</EnvContext>;
+/**
+ * Which language the author is writing in. Texts are edited one language at a
+ * time: a field per language for every text made the forms several times longer.
+ * `compare` brings all languages back side by side, for translating.
+ */
+export interface EditLanguage {
+  locale: string;
+  setLocale: (locale: string) => void;
+  compare: boolean;
+  setCompare: (compare: boolean) => void;
+}
+
+const LanguageContext = createContext<EditLanguage | null>(null);
+
+const isText = (value: unknown): value is string => typeof value === 'string';
+
+export function EditorEnvProvider({
+  value,
+  children,
+}: {
+  value: EditorEnv;
+  children: ReactNode;
+}) {
+  // One choice for the whole studio: an author usually writes in one language.
+  const [stored, setLocale] = useStoredState('studio.editLanguage', value.defaultLocale, isText);
+  const [compare, setCompare] = useState(false);
+  const locale = value.locales.includes(stored) ? stored : value.defaultLocale;
+  const language = useMemo(
+    () => ({ locale, setLocale, compare, setCompare }),
+    [locale, setLocale, compare],
+  );
+  return (
+    <EnvContext value={value}>
+      <LanguageContext value={language}>{children}</LanguageContext>
+    </EnvContext>
+  );
+}
+
+/** The language being written in. Outside an editor: none. */
+export function useEditLanguage(): EditLanguage | null {
+  return useContext(LanguageContext);
+}
+
+/** The environment, if there is one: for parts that also appear outside the editor. */
+export function useOptionalEditorEnv(): EditorEnv | null {
+  return useContext(EnvContext);
 }
 
 export function useEditorEnv(): EditorEnv {

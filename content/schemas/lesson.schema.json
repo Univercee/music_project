@@ -25,19 +25,20 @@
           "title": "Shuffle",
           "type": "boolean"
         },
+        "includePractice": {
+          "default": false,
+          "title": "Includepractice",
+          "type": "boolean"
+        },
         "items": {
           "items": {
             "$ref": "#/$defs/ItemSource"
           },
           "maxItems": 40,
-          "minItems": 1,
           "title": "Items",
           "type": "array"
         }
       },
-      "required": [
-        "items"
-      ],
       "title": "Assessment",
       "type": "object"
     },
@@ -207,7 +208,8 @@
           "maxLength": 32,
           "pattern": "^[A-Za-z0-9_#-]+$",
           "title": "Id",
-          "type": "string"
+          "type": "string",
+          "x-widget": "option-id"
         },
         "text": {
           "anyOf": [
@@ -2749,11 +2751,18 @@
       "title": "Description"
     },
     "estimatedMinutes": {
-      "default": 50,
-      "maximum": 240,
-      "minimum": 1,
-      "title": "Estimatedminutes",
-      "type": "integer"
+      "anyOf": [
+        {
+          "maximum": 240,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Estimatedminutes"
     },
     "steps": {
       "items": {

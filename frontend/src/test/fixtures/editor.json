@@ -22,8 +22,6 @@
           "zh": ""
         }
       },
-      "estimatedMinutes": 50,
-      "retired": true,
       "steps": [
         {
           "id": "step-1",
@@ -85,7 +83,6 @@
           "zh": ""
         }
       },
-      "retired": true,
       "lessons": [],
       "check": {
         "passScore": 0.7,

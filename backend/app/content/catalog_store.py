@@ -182,7 +182,6 @@ def lesson_summary(body: dict[str, Any], texts: dict[str, Any]) -> tuple[dict[st
     summary = {
         "title": title,
         "description": description,
-        "estimatedMinutes": body.get("estimatedMinutes", 50),
         "stepCount": len(body.get("steps", [])),
     }
     return summary, _search_text(title, description)

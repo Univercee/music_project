@@ -168,13 +168,12 @@ def templates(locales: Sequence[str]) -> Json:
         "blocks": [blocks["markdown"]],
     }
     return {
-        # New lessons and topics start hidden: learners see them once the author is done.
+        # Who sees a course is said for the course as a whole: its topics and lessons are
+        # never hidden one by one. A topic without lessons yet is simply not shown.
         "lesson": {
             "id": "",
             "title": text(),
             "description": text(),
-            "estimatedMinutes": 50,
-            "retired": True,
             "steps": [theory_step],
             "test": assessment,
         },
@@ -182,7 +181,6 @@ def templates(locales: Sequence[str]) -> Json:
             "id": "",
             "title": text(),
             "description": text(),
-            "retired": True,
             "lessons": [],
             "check": {**assessment, "passScore": 0.7},
         },

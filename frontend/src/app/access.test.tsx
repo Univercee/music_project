@@ -174,7 +174,7 @@ describe('moving through a lesson', () => {
     canEdit: false,
     title: 'Lesson',
     description: null,
-    estimatedMinutes: 50,
+   
     test: { itemCount: 1, passScore: 0.8 },
     steps: [
       { id: 'read', kind: 'practice', title: 'Practice first', itemCount: 3 },

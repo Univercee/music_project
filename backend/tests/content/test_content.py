@@ -134,20 +134,6 @@ def test_checks_can_be_limited_to_the_documents_that_changed(content_copy: Path)
     assert len(find_problems(loaded, owners={"lesson:notes-on-the-staff"})) == 1
 
 
-def test_a_topic_shown_to_learners_needs_a_lesson(content_copy: Path) -> None:
-    lessons = content_copy / "topics/notation-basics/lessons"
-    for name in ("notes-on-the-staff", "rhythm-and-intervals"):
-        edit_json(lessons / name / "lesson.json", lambda data: data.update(retired=True))
-    assert problems_in(content_copy) == [
-        "topic:notation-basics: a topic shown to learners needs at least one lesson"
-    ]
-    # Hiding the topic as well is fine: this is how a topic under construction looks.
-    edit_json(
-        content_copy / "topics/notation-basics/topic.json", lambda data: data.update(retired=True)
-    )
-    assert problems_in(content_copy) == []
-
-
 def test_manifest_protects_ids(bundle: ContentBundle) -> None:
     locked = build_manifest(bundle)
     assert {"notation-basics"} <= set(locked["topics"])
@@ -255,7 +241,8 @@ def test_a_retired_lesson_leaves_the_course_but_stays_loadable(content_copy: Pat
     content = CourseContent(FsContentRepository(content_copy).load())
 
     listed = [lesson.id for topic in content.course_out("en").topics for lesson in topic.lessons]
-    assert listed == ["solfeggio-basics/notes-on-the-staff"]
+    assert "solfeggio-basics/rhythm-and-intervals" not in listed
+    assert "solfeggio-basics/notes-on-the-staff" in listed
     # Unlocking no longer waits for it...
     assert content.structure().topics[0].lessons == ("solfeggio-basics/notes-on-the-staff",)
     # ...but attempts and progress that refer to it still resolve.

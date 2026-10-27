@@ -2306,8 +2306,6 @@ export interface components {
             topicCount?: number | null;
             /** Lessoncount */
             lessonCount?: number | null;
-            /** Estimatedminutes */
-            estimatedMinutes?: number | null;
             /**
              * Updatedat
              * Format: date-time
@@ -2928,8 +2926,6 @@ export interface components {
             title: string;
             /** Description */
             description: string | null;
-            /** Estimatedminutes */
-            estimatedMinutes: number;
             /** Steps */
             steps: (components["schemas"]["TheoryStepOut"] | components["schemas"]["PracticeStepOut"])[];
             test: components["schemas"]["AssessmentInfo"];
@@ -2956,8 +2952,6 @@ export interface components {
             title: string;
             /** Description */
             description: string | null;
-            /** Estimatedminutes */
-            estimatedMinutes: number;
             /** Stepcount */
             stepCount: number;
         };
@@ -4106,8 +4100,10 @@ export interface components {
             feedback?: "immediate" | "on_finish";
             /** Shuffle */
             shuffle?: boolean;
+            /** Includepractice */
+            includePractice?: boolean;
             /** Items */
-            items: components["schemas"]["DraftItemSource"][];
+            items?: components["schemas"]["DraftItemSource"][];
         };
         /**
          * AudioSequenceStimulus
@@ -4944,7 +4940,7 @@ export interface components {
             /** Description */
             description?: components["schemas"]["LocalizedText"] | null;
             /** Estimatedminutes */
-            estimatedMinutes?: number;
+            estimatedMinutes?: number | null;
             /** Steps */
             steps: (components["schemas"]["DraftTheoryStep"] | components["schemas"]["DraftPracticeStep"])[];
             test: components["schemas"]["DraftAssessment"];

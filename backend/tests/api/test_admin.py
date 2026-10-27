@@ -367,7 +367,7 @@ async def test_two_editors_cannot_overwrite_each_other(
 # ---------------------------------------------------------------------- creating
 
 
-async def test_a_new_lesson_starts_hidden_at_the_end_of_its_topic(
+async def test_a_new_lesson_is_shown_at_the_end_of_its_topic(
     client: httpx.AsyncClient, author: Headers, auth: Headers
 ) -> None:
     draft = await new_document(client, author, "lesson", "chords")
@@ -379,15 +379,11 @@ async def test_a_new_lesson_starts_hidden_at_the_end_of_its_topic(
     assert created.json()["id"] == at("chords") and created.json()["saved"] is True
 
     tree = (await client.get(EDITOR, headers=author)).json()["topics"][0]["lessons"]
-    assert [(entry["id"], entry["retired"]) for entry in tree][-1] == ("chords", True)
-    listed = [entry["id"] for entry in (await course(client))["topics"][0]["lessons"]]
-    assert at("chords") not in listed
-
-    # Showing it puts it in the course, locked behind the lessons before it.
+    assert [(entry["id"], entry["retired"]) for entry in tree][-1] == ("chords", False)
+    # Who sees it is said for the course: the lesson is in it at once, locked behind
+    # the lessons before it.
     document = await opened(client, author, "lessons", "chords")
     assert document["topicId"] == TOPIC
-    document["lesson"]["retired"] = False
-    assert (await save(client, author, "lessons", "chords", document)).status_code == 200
     listed = [entry["id"] for entry in (await course(client))["topics"][0]["lessons"]]
     assert listed == [at(LESSON_1), at(LESSON_2), at("chords")]
     progress = (await client.get(f"{API}/progress/{COURSE}", headers=auth)).json()
@@ -456,7 +452,7 @@ async def test_a_name_is_made_from_the_title_in_the_main_language(
     assert await named({"en": "音程", "ru": "Интервалы", "zh": "音程"}) == at("topic-2")
 
 
-async def test_a_new_topic_is_empty_and_cannot_be_shown_until_it_has_a_lesson(
+async def test_a_new_topic_is_empty_and_shown_once_it_has_a_lesson(
     client: httpx.AsyncClient, author: Headers
 ) -> None:
     draft = await new_document(client, author, "topic", "harmony")
@@ -465,33 +461,20 @@ async def test_a_new_topic_is_empty_and_cannot_be_shown_until_it_has_a_lesson(
     tree = (await client.get(EDITOR, headers=author)).json()["topics"]
     assert [(topic["id"], topic["retired"], topic["lessons"]) for topic in tree][-1] == (
         "harmony",
-        True,
+        False,
         [],
     )
-    assert [topic["id"] for topic in (await course(client))["topics"]] == [at(TOPIC)]
-
+    # With nothing in it yet, learners do not see it.
+    assert at("harmony") not in [topic["id"] for topic in (await course(client))["topics"]]
     document = await opened(client, author, "topics", "harmony")
-    document["topic"]["retired"] = False
-    found = problems(await save(client, author, "topics", "harmony", document))
-    assert found[0] == {
-        "severity": "error",
-        "where": "topic:harmony",
-        "message": "a topic shown to learners needs at least one lesson",
-    }
+    assert (await save(client, author, "topics", "harmony", document)).status_code == 200
 
     lesson_draft = await new_document(client, author, "lesson", "triads")
-    lesson_draft["retired"] = False
     added = await save(
         client, author, "lessons", "", {"lesson": lesson_draft, "topicId": "harmony"}
     )
     assert added.status_code == 200
-    document = await opened(client, author, "topics", "harmony")
-    document["topic"]["retired"] = False
-    assert (await save(client, author, "topics", "harmony", document)).status_code == 200
-    assert [topic["id"] for topic in (await course(client))["topics"]] == [
-        at(TOPIC),
-        at("harmony"),
-    ]
+    assert [topic["id"] for topic in (await course(client))["topics"]][-1] == at("harmony")
 
     prefilled = await new_document(client, author, "topic", "rhythm")
     prefilled["lessons"] = [LESSON_1]

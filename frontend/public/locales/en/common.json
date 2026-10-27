@@ -30,8 +30,6 @@
     "locked": "Locked"
   },
   "course": {
-    "minutes_one": "{{count}} minute",
-    "minutes_other": "{{count}} minutes",
     "best": "best result {{score}}",
     "check": "Topic check",
     "checkDescription": "Exercises on everything from this topic. Passing it opens the next topic.",

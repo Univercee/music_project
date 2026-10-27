@@ -3,7 +3,8 @@ import { defineConfig, devices } from '@playwright/test';
 /**
  * End-to-end tests of an installation whose parts have hosts of their own: the
  * front, `app.`, `admin.` and `dev.` (docker-compose.hosts.yml). They run against a
- * stack of their own, started from .env.e2e-hosts as README.md describes under
+ * stack of their own, started from .env.e2e with .env.e2e-hosts over it, as README.md
+ * describes under
  * "Сквозные тесты":
  *
  *   pnpm e2e:hosts
@@ -21,7 +22,7 @@ process.env.E2E_API_URL ??= `http://127.0.0.1:${PORT}`;
 process.env.E2E_API_HOST ??= DOMAIN;
 process.env.E2E_MAIL_URL ??= 'http://localhost:8027';
 process.env.E2E_STACK ??=
-  'docker compose -p easymusic-hosts --env-file .env.e2e-hosts -f docker-compose.prod.yml -f docker-compose.hosts.yml -f docker-compose.e2e.yml';
+  'docker compose -p easymusic-hosts --env-file .env.e2e --env-file .env.e2e-hosts -f docker-compose.prod.yml -f docker-compose.hosts.yml -f docker-compose.e2e.yml';
 
 export default defineConfig({
   testDir: './e2e/hosts',

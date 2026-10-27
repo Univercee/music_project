@@ -85,7 +85,7 @@ export function StandaloneLessonPage() {
             </a>
           }
         >
-          {(draft, change) => <LessonForm draft={draft} onChange={change} isNew={false} standalone />}
+          {(draft, change) => <LessonForm draft={draft} onChange={change} isNew={false} />}
         </EditorFrame>
       </div>
     </EditorEnvProvider>
@@ -164,7 +164,7 @@ function NewStandaloneLessonEditor({ languages }: { languages: Languages }) {
           void navigate(studioOf(saved.id), { replace: true, state: { saved } })
         }
       >
-        {(draft, change) => <LessonForm draft={draft} onChange={change} isNew standalone />}
+        {(draft, change) => <LessonForm draft={draft} onChange={change} isNew />}
       </EditorFrame>
     </EditorEnvProvider>
   );

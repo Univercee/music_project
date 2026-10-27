@@ -4,7 +4,6 @@
   "title": "title",
   "description": "description",
   "estimatedMinutes": 40,
-  "retired": true,
   "steps": [
     {
       "id": "move-the-root",

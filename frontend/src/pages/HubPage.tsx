@@ -24,7 +24,7 @@ function CatalogCard({ item }: { item: CatalogItem }) {
           t('hub.topics', { count: item.topicCount ?? 0 }),
           t('hub.lessons', { count: item.lessonCount ?? 0 }),
         ]
-      : [t('course.minutes', { count: item.estimatedMinutes ?? 0 })];
+      : [];
   return (
     <Link
       to={hrefOf(item)}

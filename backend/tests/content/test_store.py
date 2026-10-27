@@ -230,15 +230,15 @@ async def test_the_summary_counts_what_learners_are_shown(
             },
             "locales": ["en", "ru", "zh"],
             "defaultLocale": "en",
-            "topicCount": 1,
-            "lessonCount": 2,
+            "topicCount": len(bundle.topics),
+            "lessonCount": len(bundle.lessons),
         }
     hidden = {**bundle.documents[f"{LESSON}/lesson.json"], "retired": True}
     async with database.session_factory() as session, session.begin():
         course = await get_course(session, COURSE, lock=True)
         assert course is not None
         await write_course_documents(session, course, {f"{LESSON}/lesson.json": hidden}, None)
-        assert course.summary["lessonCount"] == 1
+        assert course.summary["lessonCount"] == len(bundle.lessons) - 1
 
 
 async def test_two_courses_can_name_a_lesson_alike_and_stay_apart(

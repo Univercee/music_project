@@ -103,6 +103,8 @@ const WIDGET_SAMPLES: Record<string, unknown> = {
   // Sets that start empty: the author ticks or adds what belongs in them.
   'rhythm-palette': [],
   'option-ids': [],
+  // Made by the widget itself, the first letter no other option has.
+  'option-id': '',
   score: {
     clef: 'treble',
     key: 'C',

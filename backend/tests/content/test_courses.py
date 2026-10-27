@@ -99,7 +99,7 @@ def test_a_course_under_courses_is_exported_without_the_glossaries(
 
 
 @pytest.mark.db
-async def test_a_new_installation_gets_every_course_and_publishes_those_with_lessons(
+async def test_a_new_installation_gets_every_course_and_publishes_the_official_one(
     app: FastAPI, client: httpx.AsyncClient, settings: Settings
 ) -> None:
     database: Database = app.state.db
@@ -115,7 +115,7 @@ async def test_a_new_installation_gets_every_course_and_publishes_those_with_les
         f"{OFFICIAL_HANDLE}/{documents['course.json']['id']}" for documents in (first, *more)
     }
     assert courses[COURSE].visibility == PUBLIC
-    # Courses whose lessons are all still hidden wait for their authors.
+    # The other courses wait for their authors to publish them in the studio.
     assert {c.visibility for c in courses.values() if c.id != COURSE} == {PRIVATE}
 
 

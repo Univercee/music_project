@@ -8,6 +8,7 @@ written once and translations can be added without touching them.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from typing import Annotated, Literal, Self
 
 from pydantic import Field, model_validator
@@ -91,9 +92,20 @@ class Assessment(CamelModel):
     # immediate: each answer is marked at once; on_finish: results appear after finishing.
     feedback: Literal["immediate", "on_finish"] = "on_finish"
     shuffle: bool = False
-    items: list[ItemSource] = Field(min_length=1, max_length=40)
+    # The exercises of practice are part of it too: for a lesson's test, those of the
+    # lesson's practice steps; for a topic's check, those of its lessons. They are taken
+    # as the lessons have them when an attempt starts (see attempts/builder.py).
+    include_practice: bool = False
+    items: list[ItemSource] = Field(default_factory=list, max_length=40)
+
+    @model_validator(mode="after")
+    def _has_exercises(self) -> Self:
+        if not self.items and not self.include_practice:
+            raise ValueError("give `items`, or set `includePractice`")
+        return self
 
     def item_count(self) -> int:
+        """Its own exercises; practice it includes is counted by whoever knows the lessons."""
         return sum(item.item_count() for item in self.items)
 
 
@@ -130,7 +142,8 @@ class Lesson(ContentFile):
     id: Slug
     title: L10nKey
     description: L10nKey | None = None
-    estimated_minutes: int = Field(default=50, ge=1, le=240)
+    # Kept so that documents that still give it load; nothing shows it any more.
+    estimated_minutes: int | None = Field(default=None, ge=1, le=240)
     steps: list[Step] = Field(min_length=1)
     test: Assessment
     # Ids are never deleted or reused, because saved progress refers to them.
@@ -146,6 +159,16 @@ class Lesson(ContentFile):
 
     def step(self, step_id: str) -> TheoryStep | PracticeStep | None:
         return next((step for step in self.steps if step.id == step_id), None)
+
+
+def practice_count(lessons: Iterable[Lesson]) -> int:
+    """How many exercises the practice steps of these lessons deal."""
+    return sum(
+        step.item_count()
+        for lesson in lessons
+        for step in lesson.steps
+        if isinstance(step, PracticeStep)
+    )
 
 
 class Topic(ContentFile):

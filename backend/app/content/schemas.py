@@ -85,7 +85,6 @@ class LessonOut(CamelModel):
     can_edit: bool = Field(default=False, description="Whether the asking account is its author")
     title: str
     description: str | None
-    estimated_minutes: int
     steps: list[StepOut]
     test: AssessmentInfo
 
@@ -94,7 +93,6 @@ class LessonSummary(CamelModel):
     id: str
     title: str
     description: str | None
-    estimated_minutes: int
     step_count: int
 
 
@@ -135,10 +133,9 @@ class CatalogItemOut(CamelModel):
     description: str | None
     author: AuthorOut
     locales: list[str]
-    # Courses: how much there is in it. Lessons: how long one takes.
+    # Courses: how much there is in it.
     topic_count: int | None = None
     lesson_count: int | None = None
-    estimated_minutes: int | None = None
     updated_at: datetime
 
 

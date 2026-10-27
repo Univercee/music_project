@@ -1,5 +1,5 @@
 import type { ThunkDispatch, UnknownAction } from '@reduxjs/toolkit';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 
 /**
@@ -42,4 +42,46 @@ export function useHeld(active: boolean, ms: number): boolean {
     };
   }, [active, ms]);
   return active && elapsed;
+}
+
+function readStored<T>(key: string, accept: (value: unknown) => value is T): T | undefined {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw === null) return undefined;
+    const value: unknown = JSON.parse(raw);
+    return accept(value) ? value : undefined;
+  } catch {
+    return undefined; // unreadable or blocked storage: as if nothing was kept
+  }
+}
+
+/**
+ * State that this browser remembers between visits: a preference of one viewer, such
+ * as which parts of a list are folded. Nothing else depends on it, so storage that is
+ * blocked, full or holding something else simply gives `fallback`. A new `key` reads
+ * what is kept under it.
+ */
+export function useStoredState<T>(
+  key: string,
+  fallback: T,
+  accept: (value: unknown) => value is T,
+): [T, (value: T) => void] {
+  const [state, setState] = useState(() => ({ key, value: readStored(key, accept) ?? fallback }));
+  let current = state;
+  if (state.key !== key) {
+    current = { key, value: readStored(key, accept) ?? fallback };
+    setState(current);
+  }
+  const set = useCallback(
+    (value: T) => {
+      setState({ key, value });
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {
+        // Not remembered, but still in effect for this visit.
+      }
+    },
+    [key],
+  );
+  return [current.value, set];
 }

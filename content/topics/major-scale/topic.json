@@ -3,7 +3,6 @@
   "id": "major-scale",
   "title": "title",
   "description": "description",
-  "retired": true,
   "check": {
     "passScore": 0.7,
     "feedback": "immediate",

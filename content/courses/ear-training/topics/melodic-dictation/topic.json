@@ -3,7 +3,6 @@
   "id": "melodic-dictation",
   "title": "title",
   "description": "description",
-  "retired": true,
   "check": {
     "passScore": 0.67,
     "feedback": "immediate",

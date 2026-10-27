@@ -13,6 +13,7 @@ nowhere above.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import assert_never
 
@@ -33,6 +34,7 @@ from app.content.models import (
     PracticeStep,
     TheoryStep,
     Topic,
+    practice_count,
 )
 from app.content.repository import ContentBundle, ContentError, Documents, content_version
 from app.content.schemas import (
@@ -168,8 +170,9 @@ class CourseContent(_Localized):
         return within(self.id, self._bundle.lesson_topic[self._local(lesson_id) or ""])
 
     def structure(self, *, include_retired: bool = False) -> CourseStructure:
-        """Topics and lessons in order. Retired ones are what learners no longer see."""
-        topics = tuple(
+        """Topics and lessons in order. Retired ones are what learners no longer see, and so
+        is a topic with no lesson to show yet: it is being written."""
+        topics = (
             TopicStructure(
                 id=within(self.id, topic_slug),
                 lessons=tuple(
@@ -181,7 +184,8 @@ class CourseContent(_Localized):
             for topic_slug, topic in self._bundle.topics.items()
             if include_retired or not topic.retired
         )
-        return CourseStructure(unlock=self._bundle.course.unlock, topics=topics)
+        shown = tuple(topic for topic in topics if include_retired or topic.lessons)
+        return CourseStructure(unlock=self._bundle.course.unlock, topics=shown)
 
     # ------------------------------------------------------------------- projections
 
@@ -199,7 +203,9 @@ class CourseContent(_Localized):
                     lessons=[
                         self._lesson_summary(lesson_id, locale) for lesson_id in structure.lessons
                     ],
-                    check=_assessment_info(topic.check),
+                    check=_assessment_info(
+                        topic.check, [self.lesson(lesson_id) for lesson_id in structure.lessons]
+                    ),
                 )
             )
         return CourseOut(
@@ -228,7 +234,6 @@ class CourseContent(_Localized):
             id=lesson_id,
             title=t(lesson.title) or lesson.id,
             description=t(lesson.description),
-            estimated_minutes=lesson.estimated_minutes,
             step_count=len(lesson.steps),
         )
 
@@ -357,14 +362,17 @@ def _lesson_out(
         topic_id=topic_id,
         title=t(lesson.title) or lesson.id,
         description=t(lesson.description),
-        estimated_minutes=lesson.estimated_minutes,
         steps=steps,
-        test=_assessment_info(lesson.test),
+        test=_assessment_info(lesson.test, [lesson]),
     )
 
 
-def _assessment_info(assessment: Assessment) -> AssessmentInfo:
-    return AssessmentInfo(item_count=assessment.item_count(), pass_score=assessment.pass_score)
+def _assessment_info(assessment: Assessment, lessons: Sequence[Lesson]) -> AssessmentInfo:
+    """`lessons`: those whose practice it takes in, if it does (see Assessment)."""
+    included = practice_count(lessons) if assessment.include_practice else 0
+    return AssessmentInfo(
+        item_count=assessment.item_count() + included, pass_score=assessment.pass_score
+    )
 
 
 def _block_out(block: Block, t: Translate) -> BlockOut:

@@ -81,7 +81,6 @@ function LessonRow({ lesson, progress }: { lesson: LessonSummary; progress?: Les
       title={lesson.title}
       description={lesson.description ?? ''}
       meta={[
-        t('course.minutes', { count: lesson.estimatedMinutes }),
         best == null ? null : t('course.best', { score: percent(best) }),
       ]
         .filter(Boolean)

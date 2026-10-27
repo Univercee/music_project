@@ -16,18 +16,21 @@ import type { LocalizedText } from '@/shared/api/types';
 import { cn } from '@/shared/lib/cn';
 import { Button } from '@/shared/ui/Button';
 
+import { useEditLanguage } from '../EditorContext';
 import {
   Checkbox,
+  Foldable,
   ItemControls,
   JsonField,
   LocalizedField,
   NumberInput,
   Select,
   TextInput,
+  useFolding,
 } from '../fields';
 
 import { kindsOf, resolve, sampleOf, shapeOf, type Defs, type JsonSchema } from './schema';
-import { LIST_WIDGETS, WIDGETS } from './widgets';
+import { HIDDEN_WIDGETS, LIST_WIDGETS, WIDGETS } from './widgets';
 
 type Json = Record<string, unknown>;
 
@@ -92,8 +95,7 @@ function CheckboxSet({
   onChange: (value: string[]) => void;
 }) {
   return (
-    <fieldset>
-      <legend className="mb-1 text-sm font-medium">{label}</legend>
+    <Foldable label={label}>
       <div className="grid gap-x-5 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
         {options.map((option) => (
           <Checkbox
@@ -111,13 +113,25 @@ function CheckboxSet({
           />
         ))}
       </div>
-    </fieldset>
+    </Foldable>
   );
+}
+
+/** A few words on what a folded item of a list holds: its text, its term, its value. */
+function summaryOf(entry: unknown, locale: string | undefined): string {
+  if (typeof entry === 'string' || typeof entry === 'number') return String(entry);
+  if (!isObject(entry)) return '';
+  const texts = isObject(entry.text) && isObject(entry.text.$t) ? (entry.text.$t as Record<string, string>) : {};
+  const text = (locale && texts[locale]) || Object.values(texts).find(Boolean);
+  if (text) return text;
+  return typeof entry.music === 'string' ? entry.music : '';
 }
 
 function ListField({ name, label: given, schema, value, onChange, parent, defs, root }: FieldProps) {
   const { t } = useTranslation('admin');
   const labels = useLabels();
+  const folding = useFolding();
+  const locale = useEditLanguage()?.locale;
   const label = given ?? labels.field(name);
   const items = Array.isArray(value) ? value : [];
 
@@ -164,15 +178,28 @@ function ListField({ name, label: given, schema, value, onChange, parent, defs, 
   const least = schema.minItems ?? 0;
   const most = schema.maxItems ?? Infinity;
   return (
-    <fieldset>
-      <legend className="mb-1 text-sm font-medium">{label}</legend>
+    <Foldable label={label}>
       <ol className="space-y-3">
         {items.map((entry, index) => {
           const title = t('schema.item', { name: label, number: index + 1 });
+          const unfolded = folding.isOpen(index);
           return (
             <li key={index} className="rounded-xl border border-line p-3">
-              <div className="mb-2 flex items-center justify-between gap-3">
-                <span className="text-xs font-semibold text-muted">{title}</span>
+              <div className={cn('flex items-center justify-between gap-3', unfolded && 'mb-2')}>
+                <button
+                  type="button"
+                  aria-expanded={unfolded}
+                  onClick={() => folding.toggle(index)}
+                  className="flex min-w-0 flex-1 items-center gap-2 text-left text-xs font-semibold text-muted"
+                >
+                  <span aria-hidden>{unfolded ? '▾' : '▸'}</span>
+                  <span className="shrink-0">{title}</span>
+                  {unfolded ? null : (
+                    <span aria-hidden className="min-w-0 truncate font-normal">
+                      {summaryOf(entry, locale)}
+                    </span>
+                  )}
+                </button>
                 <ItemControls
                   name={title}
                   index={index}
@@ -182,21 +209,31 @@ function ListField({ name, label: given, schema, value, onChange, parent, defs, 
                     const [moved] = next.splice(index, 1);
                     next.splice(index + delta, 0, moved);
                     onChange(next);
+                    folding.reset();
                   }}
-                  onRemove={items.length > least ? () => onChange(items.filter((_, at) => at !== index)) : undefined}
+                  onRemove={
+                    items.length > least
+                      ? () => {
+                          onChange(items.filter((_, at) => at !== index));
+                          folding.reset();
+                        }
+                      : undefined
+                  }
                 />
               </div>
-              <SchemaField
-                name={name}
-                label={title}
-                schema={item}
-                value={entry}
-                onChange={(next) => onChange(items.map((old, at) => (at === index ? next : old)))}
-                parent={parent}
-                defs={defs}
-                root={root}
-                bare
-              />
+              {unfolded ? (
+                <SchemaField
+                  name={name}
+                  label={title}
+                  schema={item}
+                  value={entry}
+                  onChange={(next) => onChange(items.map((old, at) => (at === index ? next : old)))}
+                  parent={parent}
+                  defs={defs}
+                  root={root}
+                  bare
+                />
+              ) : null}
             </li>
           );
         })}
@@ -206,11 +243,14 @@ function ListField({ name, label: given, schema, value, onChange, parent, defs, 
         size="sm"
         className="mt-2"
         disabled={items.length >= most}
-        onClick={() => onChange([...items, sampleOf(item, defs)])}
+        onClick={() => {
+          onChange([...items, sampleOf(item, defs)]);
+          folding.only(items.length); // the new one, ready to be filled in
+        }}
       >
         {t('schema.add', { name: label })}
       </Button>
-    </fieldset>
+    </Foldable>
   );
 }
 
@@ -232,8 +272,12 @@ export function ObjectFields({ schema, value, onChange, omit = [], defs, root }:
     <div className="flex flex-wrap items-end gap-x-4 gap-y-4">
       {properties.map(([name, property]) => {
         const shape = shapeOf(property, defs);
+        const hidden = HIDDEN_WIDGETS.has(shape.schema['x-widget'] ?? '');
         return (
-          <div key={name} className={cn(!isCompact(shape.schema, shape.nullable) && 'basis-full')}>
+          <div
+            key={name}
+            className={cn(hidden ? 'contents' : !isCompact(shape.schema, shape.nullable) && 'basis-full')}
+          >
             <SchemaField
               name={name}
               schema={property}

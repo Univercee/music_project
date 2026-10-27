@@ -4,7 +4,6 @@
   "title": "title",
   "description": "description",
   "estimatedMinutes": 50,
-  "retired": true,
   "steps": [
     {
       "id": "flats",

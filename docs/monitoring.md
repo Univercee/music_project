@@ -25,7 +25,7 @@ docker compose -f docker-compose.prod.yml -f docker-compose.monitoring.yml --pro
 docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up -d
 ```
 
-Переменные (`.env`, образец — `.env.example`):
+Переменные (`.env` сервера, образец — `.env.production.example`):
 
 | Переменная | Зачем | По умолчанию |
 |---|---|---|

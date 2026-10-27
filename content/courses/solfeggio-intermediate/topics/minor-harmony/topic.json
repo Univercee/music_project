@@ -3,7 +3,6 @@
   "id": "minor-harmony",
   "title": "title",
   "description": "description",
-  "retired": true,
   "check": {
     "passScore": 0.75,
     "feedback": "immediate",

@@ -164,7 +164,9 @@ def test_lesson_and_topic_templates_validate_once_filled() -> None:
     offered = templates(LOCALES)
     lesson, _ = from_draft(fill({**offered["lesson"], "id": "new-lesson"}), LOCALES)
     topic, _ = from_draft(fill({**offered["topic"], "id": "new-topic"}), LOCALES)
-    assert Lesson.model_validate(lesson).retired  # new content starts hidden
+    # Nothing is hidden one by one: who sees it is said for the course.
+    assert not Lesson.model_validate(lesson).retired
+    assert not Topic.model_validate(topic).retired
     assert Topic.model_validate(topic).lessons == []
     for step in ("theoryStep", "practiceStep"):
         body, _ = from_draft(fill(offered[step]), LOCALES)
@@ -191,7 +193,7 @@ def test_draft_schema_replaces_keys_with_localized_text() -> None:
     assert components["DraftMarkdownBlock"]["properties"]["text"] == text_ref
     assert text_ref in components["DraftNotationBlock"]["properties"]["caption"]["anyOf"]
     # Fields that are not text keep their schema.
-    assert components["DraftLesson"]["properties"]["estimatedMinutes"]["type"] == "integer"
+    assert components["DraftAssessment"]["properties"]["includePractice"]["type"] == "boolean"
     assert "$schema" not in components["DraftLesson"]["properties"]
     dumped = json.dumps(components)
     assert "x-l10n" not in dumped and "#/$defs/" not in dumped

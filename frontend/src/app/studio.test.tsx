@@ -83,7 +83,10 @@ function show(path: string) {
       {
         path: '/studio/:author/:course',
         element: <CourseLayout />,
-        children: [{ index: true, element: <CoursePage /> }],
+        children: [
+          { index: true, element: <CoursePage /> },
+          { path: 'lessons/:lesson', element: <p>The lesson editor</p> },
+        ],
       },
     ],
     { initialEntries: [path] },
@@ -96,7 +99,53 @@ function show(path: string) {
   return { router, user: userEvent.setup() };
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  localStorage.clear(); // folded topics are remembered
+});
+
+/** A course of two topics: the first shown with a hidden lesson, the second hidden. */
+const TOPICS: ContentTree['topics'] = [
+  {
+    id: 'basics',
+    title: { en: 'Basics' },
+    retired: false,
+    lessons: [
+      { id: 'staff', title: { en: 'The staff' }, retired: false },
+      { id: 'clefs', title: { en: 'Clefs' }, retired: true },
+    ],
+  },
+  {
+    id: 'rhythm',
+    title: { en: 'Rhythm' },
+    retired: true,
+    lessons: [{ id: 'beat', title: { en: 'The beat' }, retired: true }],
+  },
+];
+
+function serveCourse(publication: Publication = PRIVATE, more: Parameters<typeof serve>[0] = {}) {
+  let current = publication;
+  const calls = serve({
+    'GET /authoring/teacher/c1': () => ({
+      id: 'teacher/c1',
+      publication: current,
+      contentVersion: 'v',
+      locales: fixture.locales,
+      defaultLocale: fixture.defaultLocale,
+      topics: TOPICS,
+    }),
+    'GET /authoring/templates': templates,
+    'GET /authoring/teacher/c1/course': { revision: 'r', course: fixture.course },
+    'PUT /authoring/teacher/c1/publication': (body: unknown) => {
+      current = { ...current, ...(body as Partial<Publication>) };
+      return current;
+    },
+    'GET /teaching/students': [],
+    'GET /teaching/grants/teacher/c1': { studentIds: [] },
+    ...more,
+  });
+  return () => calls.filter((call) => call.key.startsWith('PUT')).map((call) => call.body);
+}
 
 describe('the studio', () => {
   it('lists what the teacher has made, with who can see each thing', async () => {
@@ -293,6 +342,50 @@ describe('who can see it', () => {
     );
     expect(screen.getByRole('link', { name: '← Studio' })).toHaveAttribute('href', '/studio');
     expect(screen.getByRole('link', { name: 'Open the course' })).toHaveAttribute('href', '/teacher/c1');
+  });
+});
+
+describe('the tree of a course', () => {
+  const tree = () => within(screen.getByRole('navigation', { name: 'Course structure' }));
+  const toggle = (name: string) => tree().getByRole('button', { name: `Lessons of “${name}”` });
+
+  it('leads to the course settings by a link that stands out, with an icon', async () => {
+    serveCourse();
+    show('/studio/teacher/c1');
+    const settings = await waitFor(() => tree().getByRole('link', { name: 'Course settings' }));
+    expect(settings).toHaveAttribute('aria-current', 'page');
+    expect(settings).toHaveClass('bg-brand');
+    expect(settings.querySelector('[data-icon="tune"]')).not.toBeNull();
+  });
+
+  it('folds topics, says what is in a folded one, and remembers', async () => {
+    serveCourse();
+    const { user } = show('/studio/teacher/c1');
+    await waitFor(() => expect(toggle('Basics')).toHaveAttribute('aria-expanded', 'false'));
+    expect(tree().queryByRole('link', { name: 'The staff' })).not.toBeInTheDocument();
+    expect(tree().getByText('lessons: 2 · hidden: 1')).toBeVisible();
+
+    await user.click(toggle('Basics'));
+    expect(toggle('Basics')).toHaveAttribute('aria-expanded', 'true');
+    expect(tree().getByRole('link', { name: 'The staff' })).toBeVisible();
+    expect(tree().getByRole('link', { name: '+ Add a lesson' })).toBeVisible();
+
+    await user.click(tree().getByRole('button', { name: 'Unfold all' }));
+    expect(toggle('Rhythm')).toHaveAttribute('aria-expanded', 'true');
+    await user.click(tree().getByRole('button', { name: 'Fold all' }));
+    expect(toggle('Basics')).toHaveAttribute('aria-expanded', 'false');
+    await user.click(toggle('Rhythm'));
+    // The next visit finds the tree as it was left.
+    expect(JSON.parse(localStorage.getItem('studio.tree:/studio/teacher/c1')!)).toEqual(['rhythm']);
+  });
+
+  it('unfolds the topic of the lesson being edited', async () => {
+    serveCourse();
+    show('/studio/teacher/c1/lessons/clefs');
+    expect(await screen.findByText('The lesson editor')).toBeVisible();
+    expect(toggle('Basics')).toHaveAttribute('aria-expanded', 'true');
+    expect(tree().getByRole('link', { name: /^Clefs/ })).toHaveAttribute('aria-current', 'page');
+    expect(toggle('Rhythm')).toHaveAttribute('aria-expanded', 'false');
   });
 });
 

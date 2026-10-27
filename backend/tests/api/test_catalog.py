@@ -140,7 +140,7 @@ async def teacher(app: FastAPI, client: httpx.AsyncClient) -> tuple[Headers, uui
 
 
 async def test_the_hub_lists_a_course_as_one_entry(
-    client: httpx.AsyncClient, auth: Headers
+    client: httpx.AsyncClient, auth: Headers, bundle: ContentBundle
 ) -> None:
     page = await catalog(client, auth)
     assert page["nextCursor"] is None
@@ -158,9 +158,8 @@ async def test_the_hub_lists_a_course_as_one_entry(
             "official": True,
         },
         "locales": ["en", "ru", "zh"],
-        "topicCount": 1,
-        "lessonCount": 2,
-        "estimatedMinutes": None,
+        "topicCount": len(bundle.topics),
+        "lessonCount": len(bundle.lessons),
         "updatedAt": course["updatedAt"],
     }
 
@@ -201,7 +200,7 @@ async def test_the_hub_lists_public_standalone_lessons_and_nothing_private(
         ("course", own("open-course")),
     ]
     lesson = next(item for item in items if item["id"] == alone("open-lesson"))
-    assert lesson["title"] == "Open (en)" and lesson["estimatedMinutes"] == 50
+    assert lesson["title"] == "Open (en)" and "estimatedMinutes" not in lesson
     assert lesson["author"] == {
         "id": str(owner),
         "name": "Anna",
@@ -463,8 +462,8 @@ async def test_progress_is_kept_per_course(
 ) -> None:
     await add_course(app, bundle, teacher[1], "open-course", PUBLIC)
     official = (await client.get(f"{API}/progress/{COURSE}", headers=auth)).json()
-    assert set(official["lessons"]) == {LESSON_1, f"{COURSE}/rhythm-and-intervals"}
-    assert set(official["topics"]) == {f"{COURSE}/notation-basics"}
+    assert set(official["lessons"]) == {f"{COURSE}/{slug}" for slug in bundle.lessons}
+    assert set(official["topics"]) == {f"{COURSE}/{slug}" for slug in bundle.topics}
 
     other = (await client.get(f"{API}/progress/{own('open-course')}", headers=auth)).json()
     assert other == {"lessons": {}, "topics": {}}  # its only topic is hidden from learners

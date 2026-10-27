@@ -56,3 +56,18 @@ export function clone<T>(value: T): T {
 export function sameContent(first: unknown, second: unknown): boolean {
   return JSON.stringify(first) === JSON.stringify(second);
 }
+
+/**
+ * How many texts of a draft are empty in a language: what is left to write, or to
+ * translate. A text is any object with `$t`, wherever it is in the draft.
+ */
+export function missingTexts(draft: unknown, locale: string): number {
+  if (Array.isArray(draft)) return draft.reduce((sum: number, item) => sum + missingTexts(item, locale), 0);
+  if (typeof draft !== 'object' || draft === null) return 0;
+  const texts = (draft as { $t?: unknown }).$t;
+  if (typeof texts === 'object' && texts !== null) {
+    const text = (texts as Record<string, unknown>)[locale];
+    return typeof text === 'string' && text.trim() !== '' ? 0 : 1;
+  }
+  return Object.values(draft).reduce((sum: number, item) => sum + missingTexts(item, locale), 0);
+}

@@ -114,12 +114,50 @@ def test_the_server_never_builds() -> None:
     assert "docker compose build" not in release
 
 
+def _settings(path: Path) -> dict[str, str]:
+    """The settings an example file sets (not those commented out), with their values."""
+    found = re.findall(r"^([A-Z][A-Z0-9_]*)=(\S*)", path.read_text("utf-8"), re.MULTILINE)
+    return dict(found)
+
+
 def test_the_example_settings_name_the_files_of_an_installation() -> None:
-    example = (ROOT / ".env.example").read_text("utf-8")
+    example = (ROOT / ".env.production.example").read_text("utf-8")
     files = re.search(r"^#?COMPOSE_FILE=(\S+)$", example, re.MULTILINE)
-    assert files, "COMPOSE_FILE is missing from .env.example"
+    assert files, "COMPOSE_FILE is missing from .env.production.example"
     for name in files[1].split(":"):
         assert (ROOT / name).is_file(), name
+
+
+def test_the_development_example_sets_only_what_the_development_stack_reads() -> None:
+    # A setting the stack does not read is one somebody changes and nothing happens.
+    stack = (ROOT / "docker-compose.yml").read_text("utf-8")
+    read = set(re.findall(r"\$\{([A-Z][A-Z0-9_]*)", stack))
+    settings = _settings(ROOT / ".env.example")
+    assert settings
+    assert sorted(set(settings) - read) == []
+    # Compose on Windows splits COMPOSE_FILE at ";": a server's list would break it.
+    assert "COMPOSE_FILE" not in settings
+
+
+def test_a_server_copied_from_the_example_does_not_start_with_its_placeholder_keys() -> None:
+    from app.core.config import Settings
+
+    settings = _settings(ROOT / ".env.production.example")
+    assert settings["APP_ENVIRONMENT"] == "production"
+    real = {"secret_key": "a-real-secret", "second_factor_key": "a-real-key"}
+    for key in ("APP_SECRET_KEY", "APP_SECOND_FACTOR_KEY"):
+        field = key.removeprefix("APP_").lower()
+        try:
+            Settings(
+                _env_file=None,
+                environment="production",
+                smtp_host="mail",
+                **{**real, field: settings[key]},
+            )
+        except ValueError as refused:
+            assert key in str(refused)
+        else:
+            raise AssertionError(f"production accepts the {key} of .env.production.example")
 
 
 def test_what_the_images_run_at_start_is_executable_in_the_repository() -> None:

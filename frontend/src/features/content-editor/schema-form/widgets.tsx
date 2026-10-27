@@ -6,7 +6,7 @@
  * or `LIST_WIDGETS` (for a list whose items carry the mark). A name that is not
  * here is not an error: the form falls back to the field's plain type.
  */
-import type { ComponentType } from 'react';
+import { useEffect, useId, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { NoteListPicker, NotePicker } from '@/music/editor/NotePicker';
@@ -17,8 +17,11 @@ import { useMusicFormatter } from '@/music/i18n/MusicI18n';
 import { KEY_SIGNATURES } from '@/music/theory/keys';
 import type { RhythmValue, Score } from '@/shared/api/types';
 import { Button } from '@/shared/ui/Button';
+import { cn } from '@/shared/lib/cn';
+import { Radio } from '@/shared/ui/primitives';
 
-import { Checkbox, ItemControls, Select, TextInput } from '../fields';
+import { useEditLanguage } from '../EditorContext';
+import { Checkbox, Foldable, ItemControls, Select, TextInput } from '../fields';
 
 import type { JsonSchema } from './schema';
 
@@ -107,10 +110,11 @@ function MusicTokenWidget({ label, value, onChange }: WidgetProps) {
   const options = ofKind(kind).map((term) => ({ value: term.id, label: term.name }));
   if (id && !options.some((option) => option.value === id)) options.push({ value: id, label: id });
 
+  // The field's own name is said by the switch that turns it on: no heading of its own.
+  // A note is typed, with a hint under it: then the fields line up at the top.
   return (
-    <fieldset>
-      <legend className="mb-1 text-sm font-medium">{label}</legend>
-      <div className="flex flex-wrap items-end gap-2">
+    <fieldset aria-label={label}>
+      <div className={cn('flex flex-wrap gap-2', kind === 'note' ? 'items-start' : 'items-end')}>
         <Select
           label={t('schema.tokenKind')}
           value={kind}
@@ -129,6 +133,7 @@ function MusicTokenWidget({ label, value, onChange }: WidgetProps) {
         ) : (
           <Select
             label={t('schema.tokenValue')}
+            hideLabel
             value={id}
             options={options}
             onChange={(next) => onChange(`${kind}:${next}`)}
@@ -140,24 +145,97 @@ function MusicTokenWidget({ label, value, onChange }: WidgetProps) {
   );
 }
 
-/** Which options of a question are right: chosen among the options it has. */
+interface OptionSpec {
+  id?: string;
+  text?: { $t?: Record<string, string> } | null;
+  music?: string | null;
+}
+
+const optionsOf = (root: Record<string, unknown>): OptionSpec[] =>
+  list<OptionSpec>((root.data as { options?: unknown } | undefined)?.options);
+
+/** An id no other option of the question has: a, b, c… */
+export function freshOptionId(taken: readonly string[]): string {
+  for (let index = 0; ; index += 1) {
+    const id = index < 26 ? String.fromCharCode(97 + index) : `o${index}`;
+    if (!taken.includes(id)) return id;
+  }
+}
+
+/**
+ * The id of an option of a question. Not shown: the author names options by their
+ * place. A new option gets one here, the first free letter, since the answer refers
+ * to options by id.
+ */
+function OptionIdWidget({ value, onChange, root }: WidgetProps) {
+  const missing = typeof value !== 'string' || value === '';
+  const taken = optionsOf(root)
+    .map((option) => option.id ?? '')
+    .filter(Boolean);
+  const fresh = missing ? freshOptionId(taken) : '';
+  useEffect(() => {
+    if (fresh) onChange(fresh);
+    // Once, for an option that has no id yet.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fresh]);
+  return null;
+}
+
+/**
+ * Which options of a question are right, among those it has, named by their place.
+ * Unless the question takes several answers, choosing one replaces the other: a
+ * question with one right answer cannot be saved with two.
+ */
 function OptionIdsWidget({ label, value, onChange, root }: WidgetProps) {
   const { t } = useTranslation('admin');
-  const data = (root.data ?? {}) as { options?: { id?: string }[] };
-  const ids = (data.options ?? []).map((option) => option.id ?? '').filter(Boolean);
-  const chosen = list<string>(value);
+  const formatter = useMusicFormatter();
+  const language = useEditLanguage();
+  const name = useId();
+  const options = optionsOf(root).filter((option) => option.id);
+  const ids = options.map((option) => option.id!);
+  const multiple = Boolean((root.data as { multiple?: unknown } | undefined)?.multiple);
+  const chosen = list<string>(value).filter((id) => ids.includes(id));
+  const single = multiple ? chosen : chosen.slice(0, 1);
+  const stale = single.length !== list<string>(value).length;
+  useEffect(() => {
+    // Ids that no longer exist, or a second answer left from when several were allowed.
+    if (stale) onChange(single);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stale]);
+
+  const caption = (option: OptionSpec, index: number) => {
+    const texts = option.text?.$t ?? {};
+    const shown = (language && texts[language.locale]) || Object.values(texts).find(Boolean) || '';
+    const music = option.music ? (formatter.term(option.music)?.name ?? option.music) : '';
+    const what = (shown || music).trim();
+    return what ? t('schema.optionNumbered', { number: index + 1, text: what }) : t('schema.optionNumber', { number: index + 1 });
+  };
   const toggle = (id: string, on: boolean) =>
-    onChange(on ? ids.filter((known) => known === id || chosen.includes(known)) : chosen.filter((x) => x !== id));
+    onChange(on ? ids.filter((known) => known === id || single.includes(known)) : single.filter((x) => x !== id));
   return (
-    <fieldset>
-      <legend className="mb-1 text-sm font-medium">{label}</legend>
+    <Foldable label={label}>
       {ids.length === 0 ? <p className="text-sm text-muted">{t('schema.noOptions')}</p> : null}
-      <div className="flex flex-wrap gap-x-5 gap-y-2">
-        {ids.map((id) => (
-          <Checkbox key={id} label={id} checked={chosen.includes(id)} onChange={(checked) => toggle(id, checked)} />
-        ))}
+      <div className="flex flex-col gap-y-2">
+        {options.map((option, index) =>
+          multiple ? (
+            <Checkbox
+              key={option.id}
+              label={caption(option, index)}
+              checked={single.includes(option.id!)}
+              onChange={(checked) => toggle(option.id!, checked)}
+            />
+          ) : (
+            <Radio
+              key={option.id}
+              name={name}
+              label={caption(option, index)}
+              checked={single.includes(option.id!)}
+              onChange={() => onChange([option.id!])}
+            />
+          ),
+        )}
       </div>
-    </fieldset>
+    </Foldable>
   );
 }
 
@@ -172,6 +250,7 @@ export const WIDGETS: Record<string, ComponentType<WidgetProps>> = {
   time: TimeWidget,
   score: ScoreWidget,
   'music-token': MusicTokenWidget,
+  'option-id': OptionIdWidget,
   'option-ids': OptionIdsWidget,
   'rhythm-palette': PaletteWidget,
 };
@@ -199,8 +278,7 @@ function IntervalSetWidget({ label, value, onChange }: WidgetProps) {
   const known = new Set(intervals.map((term) => term.id));
   const all = [...intervals.map((term) => ({ id: term.id, name: term.name })), ...chosen.filter((id) => !known.has(id)).map((id) => ({ id, name: id }))];
   return (
-    <fieldset>
-      <legend className="mb-1 text-sm font-medium">{label}</legend>
+    <Foldable label={label}>
       <div className="grid gap-x-5 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
         {all.map((interval) => (
           <Checkbox
@@ -217,7 +295,7 @@ function IntervalSetWidget({ label, value, onChange }: WidgetProps) {
           />
         ))}
       </div>
-    </fieldset>
+    </Foldable>
   );
 }
 
@@ -232,8 +310,7 @@ function CellListWidget({ label, value, onChange, schema }: WidgetProps) {
   const cells = list<string>(value);
   const least = schema.minItems ?? 0;
   return (
-    <fieldset>
-      <legend className="mb-1 text-sm font-medium">{label}</legend>
+    <Foldable label={label}>
       <p className="mb-2 text-xs text-muted">{t('schema.cellsHint')}</p>
       <ol className="space-y-3">
         {cells.map((cell, index) => {
@@ -271,7 +348,7 @@ function CellListWidget({ label, value, onChange, schema }: WidgetProps) {
       <Button variant="secondary" size="sm" className="mt-2" onClick={() => onChange([...cells, 'q'])}>
         {t('schema.addCell')}
       </Button>
-    </fieldset>
+    </Foldable>
   );
 }
 
@@ -282,6 +359,9 @@ export const LIST_WIDGETS: Record<string, ComponentType<WidgetProps>> = {
   'rhythm-value': RhythmWidget,
   'rhythm-cell': CellListWidget,
 };
+
+/** Widgets that show nothing: their field is filled in by itself and takes no room. */
+export const HIDDEN_WIDGETS: ReadonlySet<string> = new Set(['option-id']);
 
 /** Every widget name this editor has something for. */
 export const KNOWN_WIDGETS: ReadonlySet<string> = new Set([

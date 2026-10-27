@@ -1,6 +1,7 @@
 /** The forms of the content editor: a lesson with its steps, a topic, the course. */
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 
 import type {
   DraftBlock,
@@ -11,17 +12,17 @@ import type {
   DraftTopic,
 } from '@/shared/api/types';
 import { useContentLocale } from '@/shared/lib/locale';
-import { Button } from '@/shared/ui/Button';
+import { linkButton } from '@/shared/ui/Button';
 import { Card } from '@/shared/ui/primitives';
 
 import { BlockEditor } from './BlockEditor';
 import { clone, freshId, moved, replaced, SLUG, textIn, without } from './draft';
 import { useEditorEnv } from './EditorContext';
 import {
-  Checkbox,
+  AddCards,
   ItemControls,
   LocalizedField,
-  NumberInput,
+  MoreSettings,
   Select,
   TextInput,
 } from './fields';
@@ -37,13 +38,13 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /**
- * Where a course, topic or lesson will be found. Nobody types it: it is made from
- * the title when the thing is first saved, and is the same ever after, since
- * learners' progress and every link refer to it.
+ * Where a new topic or lesson will be found. Nobody types it: it is made from the
+ * title when the thing is first saved, and is the same ever after, since learners'
+ * progress and every link refer to it. Said before the first save only.
  */
 function AddressNote({ isNew }: { isNew: boolean }) {
   const { t } = useTranslation('admin');
-  return <p className="text-sm text-muted">{t(isNew ? 'fields.addressNew' : 'fields.addressFixed')}</p>;
+  return isNew ? <p className="text-sm text-muted">{t('fields.addressNew')}</p> : null;
 }
 
 // ------------------------------------------------------------------------- steps
@@ -88,35 +89,24 @@ function TheoryBlocks({
           </div>
         );
       })}
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm text-muted">{t('blocks.add')}</span>
-        {Object.keys(templates.blocks).map((type) => (
-          <Button
-            key={type}
-            variant="secondary"
-            size="sm"
-            onClick={() => setBlocks([...blocks, clone(templates.blocks[type]) as DraftBlock])}
-          >
-            {t(`blocks.${type}`)}
-          </Button>
-        ))}
-      </div>
+      <AddCards
+        label={t('blocks.add')}
+        actions={Object.keys(templates.blocks).map((type) => ({
+          key: type,
+          label: t(`blocks.${type}`),
+          hint: t(`blocks.hints.${type}`, { defaultValue: '' }) || undefined,
+          onClick: () => setBlocks([...blocks, clone(templates.blocks[type]) as DraftBlock]),
+        }))}
+      />
     </div>
   );
 }
 
 function StepEditor({ step, onChange }: StepEditorProps) {
   const { t } = useTranslation('admin');
+  const validId = SLUG.test(step.id);
   return (
     <div className="space-y-4">
-      <TextInput
-        label={t('fields.stepId')}
-        hint={t('fields.stepIdHint')}
-        value={step.id}
-        invalid={!SLUG.test(step.id)}
-        onChange={(id) => onChange({ ...step, id: id.trim().toLowerCase() })}
-        className="max-w-sm"
-      />
       <LocalizedField
         label={t('fields.title')}
         value={step.title}
@@ -127,6 +117,17 @@ function StepEditor({ step, onChange }: StepEditorProps) {
       ) : (
         <ItemEditor item={step} onChange={onChange} />
       )}
+      {/* A wrong id is the one thing here that needs the author: then it is shown. */}
+      <MoreSettings summary={t('more.stepId', { id: step.id })} open={!validId}>
+        <TextInput
+          label={t('fields.stepId')}
+          hint={t('fields.stepIdHint')}
+          value={step.id}
+          invalid={!validId}
+          onChange={(id) => onChange({ ...step, id: id.trim().toLowerCase() })}
+          className="max-w-sm"
+        />
+      </MoreSettings>
     </div>
   );
 }
@@ -139,15 +140,7 @@ interface FormProps<Draft> {
   isNew: boolean;
 }
 
-export function LessonForm({
-  draft,
-  onChange,
-  isNew,
-  standalone = false,
-}: FormProps<DraftLesson> & {
-  /** Outside a course: who sees it is set for the lesson as a whole, not by hiding it. */
-  standalone?: boolean;
-}) {
+export function LessonForm({ draft, onChange, isNew }: FormProps<DraftLesson>) {
   const { t } = useTranslation('admin');
   const { templates } = useEditorEnv();
   const locale = useContentLocale();
@@ -189,22 +182,6 @@ export function LessonForm({
           value={draft.description}
           onChange={(description) => onChange({ ...draft, description })}
         />
-        <NumberInput
-          label={t('fields.minutes')}
-          value={draft.estimatedMinutes ?? 50}
-          min={1}
-          max={240}
-          onChange={(estimatedMinutes) => onChange({ ...draft, estimatedMinutes })}
-          className="w-40"
-        />
-        {standalone ? null : (
-          <Checkbox
-            label={t('fields.hidden')}
-            hint={t('fields.hiddenHint')}
-            checked={draft.retired ?? false}
-            onChange={(retired) => onChange({ ...draft, retired })}
-          />
-        )}
       </Section>
 
       <Section title={t('sections.steps')}>
@@ -247,20 +224,21 @@ export function LessonForm({
             </div>
           );
         })}
-        <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" size="sm" onClick={() => addStep('theory')}>
-            {t('steps.addTheory')}
-          </Button>
-          <Button variant="secondary" size="sm" onClick={() => addStep('practice')}>
-            {t('steps.addPractice')}
-          </Button>
-        </div>
+        <AddCards
+          label={t('steps.add')}
+          actions={[
+            { key: 'theory', label: t('steps.addTheory'), hint: t('steps.theoryHint'), onClick: () => addStep('theory') },
+            { key: 'practice', label: t('steps.addPractice'), hint: t('steps.practiceHint'), onClick: () => addStep('practice') },
+          ]}
+        />
       </Section>
 
       <Section title={t('sections.test')}>
         <AssessmentEditor
           assessment={draft.test}
           onChange={(test) => onChange({ ...draft, test })}
+          includeLabel={t('fields.includeLessonPractice')}
+          includeHint={t('fields.includeLessonPracticeHint')}
         />
       </Section>
     </div>
@@ -310,7 +288,12 @@ export function TopicForm({
   onChange,
   isNew,
   lessonTitles,
-}: FormProps<DraftTopic> & { lessonTitles: Record<string, string> }) {
+  addLesson,
+}: FormProps<DraftTopic> & {
+  lessonTitles: Record<string, string>;
+  /** Where a new lesson of this topic is written. Absent: the topic is not saved yet. */
+  addLesson?: string;
+}) {
   const { t } = useTranslation('admin');
   return (
     <div className="space-y-6">
@@ -326,12 +309,6 @@ export function TopicForm({
           value={draft.description}
           onChange={(description) => onChange({ ...draft, description })}
         />
-        <Checkbox
-          label={t('fields.hidden')}
-          hint={t('fields.hiddenTopicHint')}
-          checked={draft.retired ?? false}
-          onChange={(retired) => onChange({ ...draft, retired })}
-        />
       </Section>
 
       <Section title={t('sections.lessonOrder')}>
@@ -341,12 +318,19 @@ export function TopicForm({
           empty={t('tree.noLessons')}
           onChange={(lessons) => onChange({ ...draft, lessons })}
         />
+        {addLesson ? (
+          <Link to={addLesson} className={linkButton('secondary', 'sm')}>
+            {t('tree.addLesson')}
+          </Link>
+        ) : null}
       </Section>
 
       <Section title={t('sections.check')}>
         <AssessmentEditor
           assessment={draft.check}
           onChange={(check) => onChange({ ...draft, check })}
+          includeLabel={t('fields.includeTopicPractice')}
+          includeHint={t('fields.includeTopicPracticeHint')}
         />
       </Section>
     </div>

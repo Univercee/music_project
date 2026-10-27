@@ -4,6 +4,7 @@ import {
   clone,
   emptyText,
   freshId,
+  missingTexts,
   moved,
   replaced,
   sameContent,
@@ -75,5 +76,27 @@ describe('drafts', () => {
   it('compares by content', () => {
     expect(sameContent({ a: [1, { b: 2 }] }, { a: [1, { b: 2 }] })).toBe(true);
     expect(sameContent({ a: 1 }, { a: 2 })).toBe(false);
+  });
+});
+
+describe('texts left to write', () => {
+  const draft = {
+    title: { $key: 'title', $t: { en: 'Staff', ru: '' } },
+    steps: [
+      { title: { $t: { en: 'One', ru: 'Один' } } },
+      { title: { $t: { en: '  ' } }, blocks: [{ text: { $t: { en: 'Text', ru: 'Текст' } } }] },
+    ],
+    minutes: 40,
+  };
+
+  it('counts the empty texts of a language, wherever they are in the draft', () => {
+    expect(missingTexts(draft, 'en')).toBe(1); // blank is empty
+    expect(missingTexts(draft, 'ru')).toBe(2); // so is a language a text lacks
+    expect(missingTexts(draft, 'zh')).toBe(4);
+  });
+
+  it('finds nothing to write where there are no texts', () => {
+    expect(missingTexts({ steps: [], minutes: 40 }, 'en')).toBe(0);
+    expect(missingTexts(null, 'en')).toBe(0);
   });
 });

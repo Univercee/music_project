@@ -123,7 +123,6 @@ def _lesson_item(row: Any, locale: str) -> CatalogItemOut:
         description=pick(summary.get("description"), locale, default_locale),
         author=_author(owner_id, name, handle),
         locales=list(locales or []),
-        estimated_minutes=summary.get("estimatedMinutes"),
         updated_at=updated_at,
     )
 

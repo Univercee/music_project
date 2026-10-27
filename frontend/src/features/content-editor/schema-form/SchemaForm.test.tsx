@@ -355,21 +355,25 @@ describe('a question with options', () => {
   const show = () => showForm(types['theory-choice']!.exercise, question(), ['type', 'prompt']);
 
   it('writes each option in every language of the content', async () => {
+    // Texts are written one language at a time; this author writes in Russian.
+    localStorage.setItem('studio.editLanguage', JSON.stringify('ru'));
     const { last, user } = show();
     const options = within(screen.getByRole('group', { name: 'Options to choose from' }));
     await user.type(options.getAllByRole('textbox', { name: 'Text (RU)' })[0]!, 'Первый');
     const data = last().data as { options: { text: { $t: Json } }[] };
     expect(data.options[0]!.text.$t).toEqual({ en: 'First', ru: 'Первый' });
+    localStorage.clear();
   });
 
   it('adds, moves and removes options, never below the two a question needs', async () => {
     const { last, user } = show();
     const options = within(screen.getByRole('group', { name: 'Options to choose from' }));
     expect(options.queryByRole('button', { name: /^Remove:/ })).not.toBeInTheDocument();
+    // Options are named by their place: nobody types an id, a new one is given the next letter.
+    expect(options.queryByRole('textbox', { name: 'Id' })).not.toBeInTheDocument();
     await user.click(options.getByRole('button', { name: '+ Add: Options to choose from' }));
     expect((last().data as { options: Json[] }).options).toHaveLength(3);
-    expect((last().data as { options: Json[] }).options[2]).toEqual({ id: '' });
-    await user.type(options.getAllByRole('textbox', { name: 'Id' })[2]!, 'c');
+    await waitFor(() => expect((last().data as { options: Json[] }).options[2]).toEqual({ id: 'c' }));
     await user.click(options.getByRole('button', { name: 'Move up: Options to choose from 3' }));
     expect((last().data as { options: { id: string }[] }).options.map((option) => option.id)).toEqual([
       'a',
@@ -383,14 +387,38 @@ describe('a question with options', () => {
     ]);
   });
 
-  it('ticks the right options among those the question has', async () => {
+  it('marks the right option by its number, one unless the question takes several', async () => {
     const { last, user } = show();
-    const right = within(screen.getByRole('group', { name: 'Right options' }));
-    expect(right.getByRole('checkbox', { name: 'a' })).toBeChecked();
-    await user.click(right.getByRole('checkbox', { name: 'b' }));
-    expect(last().solution).toEqual({ correct: ['a', 'b'] });
-    await user.click(right.getByRole('checkbox', { name: 'a' }));
+    const right = () => within(screen.getByRole('group', { name: 'Right options' }));
+    // One right answer: choosing another replaces it.
+    expect(right().getByRole('radio', { name: '1. First' })).toBeChecked();
+    await user.click(right().getByRole('radio', { name: '2. Second' }));
     expect(last().solution).toEqual({ correct: ['b'] });
+    expect(right().getByRole('radio', { name: '1. First' })).not.toBeChecked();
+
+    // Several: each is ticked on its own.
+    await user.click(screen.getByRole('checkbox', { name: 'Several right options' }));
+    await user.click(right().getByRole('checkbox', { name: '1. First' }));
+    expect(last().solution).toEqual({ correct: ['a', 'b'] });
+    await user.click(right().getByRole('checkbox', { name: '2. Second' }));
+    expect(last().solution).toEqual({ correct: ['a'] });
+
+    // Back to one: a second answer would not be saved, so it is dropped.
+    await user.click(right().getByRole('checkbox', { name: '2. Second' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Several right options' }));
+    await waitFor(() => expect(last().solution).toEqual({ correct: ['a'] }));
+  });
+
+  it('folds every option but the first, saying what a folded one holds', async () => {
+    const { user } = show();
+    const options = within(screen.getByRole('group', { name: 'Options to choose from' }));
+    const second = options.getByRole('button', { name: /^Options to choose from 2/ });
+    expect(options.getByRole('button', { name: /^Options to choose from 1/ })).toHaveAttribute('aria-expanded', 'true');
+    expect(second).toHaveAttribute('aria-expanded', 'false');
+    expect(second).toHaveTextContent('Second');
+    expect(options.getAllByRole('textbox', { name: 'Text (EN)' })).toHaveLength(1);
+    await user.click(second);
+    expect(options.getAllByRole('textbox', { name: 'Text (EN)' })).toHaveLength(2);
   });
 
   it('lets an option show a term of the glossary instead of a text', async () => {
@@ -399,11 +427,11 @@ describe('a question with options', () => {
     await user.click(options.getAllByRole('checkbox', { name: 'Set: A term instead of text' })[0]!);
     const first = () => (last().data as { options: { music?: string }[] }).options[0]!;
     expect(first().music).toBe('interval:M3');
-    await choose(user, options.getByRole('combobox', { name: 'What is named' }), 'A chord');
+    await choose(user, options.getByRole('combobox', { name: 'Category' }), 'A chord');
     expect(first().music).toBe('chord:maj');
     await choose(user, options.getByRole('combobox', { name: 'Which one' }), 'minor triad');
     expect(first().music).toBe('chord:min');
-    await choose(user, options.getByRole('combobox', { name: 'What is named' }), 'A note');
+    await choose(user, options.getByRole('combobox', { name: 'Category' }), 'A note');
     expect(first().music).toBe('note:C4');
   });
 
@@ -458,10 +486,16 @@ function showItem(initial: Json, environment: EditorEnv = env) {
 describe('an item of a lesson', () => {
   it('is edited in a form, with the same data one press away as JSON', async () => {
     const { last, user } = showItem({ exercise: exercise('note-place') });
-    expect(screen.getByRole('combobox', { name: 'Exercise type' })).toHaveTextContent('Write the note');
+    // Written by hand, it is not of a trainer's type: there is nothing to choose there.
+    expect(screen.getByRole('radio', { name: /^A question with options/ })).toBeChecked();
+    expect(screen.getByRole('button', { name: 'Which exercise' })).toBeDisabled();
+    expect(screen.queryByRole('radio', { name: /^Write the note/ })).not.toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Note' })).toBeVisible();
     expect(screen.queryByLabelText('Exercise (JSON)')).not.toBeInTheDocument();
 
+    // JSON is for those who know it: it waits under "More settings".
+    expect(screen.queryByRole('button', { name: 'JSON' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'More settings' }));
     const toggle = screen.getByRole('button', { name: 'JSON' });
     await user.click(toggle);
     expect(toggle).toHaveAttribute('aria-pressed', 'true');
@@ -482,12 +516,12 @@ describe('an item of a lesson', () => {
     expect(last()).toEqual({
       generator: { ...generator('note-identify'), params: { range: ['C4', 'C5'], accidentals: true } },
     });
-    expect(screen.getByRole('spinbutton', { name: 'How many' })).toHaveValue(4);
+    expect(screen.getByRole('spinbutton', { name: 'How many exercises' })).toHaveValue(4);
   });
 
   it('starts another type from its template, with that type’s own form', async () => {
     const { last, user } = showItem({ generator: generator('note-identify') });
-    await choose(user, screen.getByRole('combobox', { name: 'Exercise type' }), 'Chord by ear');
+    await user.click(screen.getByRole('radio', { name: /^Chord by ear/ }));
     expect(last()).toEqual({ generator: templates.generators['chord-ear'] });
     expect(screen.getByRole('group', { name: 'Chords to draw from' })).toBeVisible();
   });
@@ -628,6 +662,7 @@ describe('the music of a theory block', () => {
     const written = last() as Extract<DraftBlock, { type: 'notation' }>;
     expect(written.score.measures.flat().length).toBeGreaterThan(0);
 
+    await user.click(screen.getByRole('button', { name: 'More settings' }));
     await user.click(screen.getByRole('button', { name: 'JSON' }));
     expect(screen.getByLabelText('Score (JSON)')).toHaveValue(JSON.stringify(written.score, null, 2));
     expect(screen.queryByRole('group', { name: 'Score' })).not.toBeInTheDocument();

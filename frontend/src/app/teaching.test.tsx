@@ -382,7 +382,7 @@ describe('the hub of a student', () => {
     locales: ['en'],
     topicCount: null,
     lessonCount: null,
-    estimatedMinutes: 20,
+   
     updatedAt: '2026-01-01T00:00:00Z',
   };
 
