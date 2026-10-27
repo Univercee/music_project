@@ -102,6 +102,44 @@
       ]
     },
     {
+      "id": "major-or-minor",
+      "kind": "practice",
+      "title": "ear.title",
+      "generator": {
+        "type": "scale-ear",
+        "count": 5,
+        "params": {
+          "scales": [
+            "major",
+            "natural-minor"
+          ],
+          "rootRange": [
+            "C4",
+            "A4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "dictation-in-a-minor",
+      "kind": "practice",
+      "title": "dict.title",
+      "generator": {
+        "type": "melodic-dictation",
+        "count": 2,
+        "params": {
+          "key": "Am",
+          "measures": 1,
+          "range": [
+            "A4",
+            "E5"
+          ],
+          "maxLeap": 2,
+          "tempo": 66
+        }
+      }
+    },
+    {
       "id": "relative",
       "kind": "theory",
       "title": "rel.title",
@@ -248,25 +286,6 @@
       ]
     },
     {
-      "id": "major-or-minor",
-      "kind": "practice",
-      "title": "ear.title",
-      "generator": {
-        "type": "scale-ear",
-        "count": 5,
-        "params": {
-          "scales": [
-            "major",
-            "natural-minor"
-          ],
-          "rootRange": [
-            "C4",
-            "A4"
-          ]
-        }
-      }
-    },
-    {
       "id": "relative-of-c",
       "kind": "practice",
       "title": "q1.title",
@@ -365,25 +384,6 @@
           "correct": [
             "Dm"
           ]
-        }
-      }
-    },
-    {
-      "id": "dictation-in-a-minor",
-      "kind": "practice",
-      "title": "dict.title",
-      "generator": {
-        "type": "melodic-dictation",
-        "count": 2,
-        "params": {
-          "key": "Am",
-          "measures": 1,
-          "range": [
-            "A4",
-            "E5"
-          ],
-          "maxLeap": 2,
-          "tempo": 66
         }
       }
     }

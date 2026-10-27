@@ -155,47 +155,6 @@
       ]
     },
     {
-      "id": "hear-the-change",
-      "kind": "theory",
-      "title": "hear.title",
-      "blocks": [
-        {
-          "type": "markdown",
-          "text": "hear.intro"
-        },
-        {
-          "type": "notation",
-          "playable": true,
-          "tempo": 60,
-          "caption": "hear.chords",
-          "score": {
-            "clef": "treble",
-            "time": "4/4",
-            "measures": [
-              [
-                {
-                  "keys": [
-                    "C4",
-                    "E4",
-                    "G4"
-                  ],
-                  "dur": "h"
-                },
-                {
-                  "keys": [
-                    "C4",
-                    "Eb4",
-                    "G4"
-                  ],
-                  "dur": "h"
-                }
-              ]
-            ]
-          }
-        }
-      ]
-    },
-    {
       "id": "parallel-of-a",
       "kind": "practice",
       "title": "q1.title",
@@ -261,6 +220,47 @@
           ]
         }
       }
+    },
+    {
+      "id": "hear-the-change",
+      "kind": "theory",
+      "title": "hear.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "hear.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 60,
+          "caption": "hear.chords",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "E4",
+                    "G4"
+                  ],
+                  "dur": "h"
+                },
+                {
+                  "keys": [
+                    "C4",
+                    "Eb4",
+                    "G4"
+                  ],
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
+        }
+      ]
     },
     {
       "id": "tonic-chord",

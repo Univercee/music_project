@@ -79,84 +79,6 @@
       ]
     },
     {
-      "id": "plagal-and-deceptive",
-      "kind": "theory",
-      "title": "other.title",
-      "blocks": [
-        {
-          "type": "markdown",
-          "text": "other.intro"
-        },
-        {
-          "type": "audio",
-          "tempo": 50,
-          "caption": "other.plagal",
-          "sequence": [
-            [
-              "C3",
-              "E4",
-              "G4",
-              "C5"
-            ],
-            [
-              "G2",
-              "D4",
-              "G4",
-              "B4"
-            ],
-            [
-              "F3",
-              "F4",
-              "A4",
-              "C5"
-            ],
-            [
-              "C3",
-              "E4",
-              "G4",
-              "C5"
-            ]
-          ]
-        },
-        {
-          "type": "audio",
-          "tempo": 50,
-          "caption": "other.deceptive",
-          "sequence": [
-            [
-              "C3",
-              "E4",
-              "G4",
-              "C5"
-            ],
-            [
-              "F3",
-              "F4",
-              "A4",
-              "C5"
-            ],
-            [
-              "G2",
-              "D4",
-              "G4",
-              "B4"
-            ],
-            [
-              "A2",
-              "E4",
-              "A4",
-              "C5"
-            ]
-          ]
-        },
-        {
-          "type": "callout",
-          "variant": "tip",
-          "text": "other.tip"
-        }
-      ]
-    },
-    {
       "id": "cadence-1",
       "kind": "practice",
       "title": "ex1.title",
@@ -283,6 +205,147 @@
       }
     },
     {
+      "id": "cadence-5",
+      "kind": "practice",
+      "title": "ex5.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "ex.prompt.5",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "G2",
+                "D4",
+                "G4",
+                "B4"
+              ],
+              [
+                "C3",
+                "E4",
+                "G4",
+                "C5"
+              ],
+              [
+                "D3",
+                "D4",
+                "F#4",
+                "A4"
+              ],
+              [
+                "G2",
+                "D4",
+                "G4",
+                "B4"
+              ]
+            ]
+          },
+          "options": [
+            {
+              "id": "authentic",
+              "text": "cad.authentic.5"
+            },
+            {
+              "id": "half",
+              "text": "cad.half.5"
+            },
+            {
+              "id": "plagal",
+              "text": "cad.plagal.5"
+            },
+            {
+              "id": "deceptive",
+              "text": "cad.deceptive.5"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "authentic"
+          ]
+        }
+      }
+    },
+    {
+      "id": "plagal-and-deceptive",
+      "kind": "theory",
+      "title": "other.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "other.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 50,
+          "caption": "other.plagal",
+          "sequence": [
+            [
+              "C3",
+              "E4",
+              "G4",
+              "C5"
+            ],
+            [
+              "G2",
+              "D4",
+              "G4",
+              "B4"
+            ],
+            [
+              "F3",
+              "F4",
+              "A4",
+              "C5"
+            ],
+            [
+              "C3",
+              "E4",
+              "G4",
+              "C5"
+            ]
+          ]
+        },
+        {
+          "type": "audio",
+          "tempo": 50,
+          "caption": "other.deceptive",
+          "sequence": [
+            [
+              "C3",
+              "E4",
+              "G4",
+              "C5"
+            ],
+            [
+              "F3",
+              "F4",
+              "A4",
+              "C5"
+            ],
+            [
+              "G2",
+              "D4",
+              "G4",
+              "B4"
+            ],
+            [
+              "A2",
+              "E4",
+              "A4",
+              "C5"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "other.tip"
+        }
+      ]
+    },
+    {
       "id": "cadence-3",
       "kind": "practice",
       "title": "ex3.title",
@@ -404,69 +467,6 @@
         "solution": {
           "correct": [
             "deceptive"
-          ]
-        }
-      }
-    },
-    {
-      "id": "cadence-5",
-      "kind": "practice",
-      "title": "ex5.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "ex.prompt.5",
-        "data": {
-          "stimulus": {
-            "kind": "audio",
-            "sequence": [
-              [
-                "G2",
-                "D4",
-                "G4",
-                "B4"
-              ],
-              [
-                "C3",
-                "E4",
-                "G4",
-                "C5"
-              ],
-              [
-                "D3",
-                "D4",
-                "F#4",
-                "A4"
-              ],
-              [
-                "G2",
-                "D4",
-                "G4",
-                "B4"
-              ]
-            ]
-          },
-          "options": [
-            {
-              "id": "authentic",
-              "text": "cad.authentic.5"
-            },
-            {
-              "id": "half",
-              "text": "cad.half.5"
-            },
-            {
-              "id": "plagal",
-              "text": "cad.plagal.5"
-            },
-            {
-              "id": "deceptive",
-              "text": "cad.deceptive.5"
-            }
-          ]
-        },
-        "solution": {
-          "correct": [
-            "authentic"
           ]
         }
       }

@@ -925,6 +925,71 @@
         ]
       },
       {
+        "id": "staff-lines",
+        "kind": "practice",
+        "title": {
+          "$key": "staff-lines.title",
+          "$t": {
+            "en": "The lines of the staff",
+            "ru": "Линейки нотного стана",
+            "zh": "五线谱的线"
+          }
+        },
+        "exercise": {
+          "type": "theory-choice",
+          "prompt": {
+            "$key": "staff-lines.prompt",
+            "$t": {
+              "en": "How many lines does a staff have?",
+              "ru": "Сколько линеек в нотном стане?",
+              "zh": "五线谱有几条线？"
+            }
+          },
+          "data": {
+            "options": [
+              {
+                "id": "four",
+                "text": {
+                  "$key": "staff-lines.four",
+                  "$t": {
+                    "en": "Four",
+                    "ru": "Четыре",
+                    "zh": "四条"
+                  }
+                }
+              },
+              {
+                "id": "five",
+                "text": {
+                  "$key": "staff-lines.five",
+                  "$t": {
+                    "en": "Five",
+                    "ru": "Пять",
+                    "zh": "五条"
+                  }
+                }
+              },
+              {
+                "id": "six",
+                "text": {
+                  "$key": "staff-lines.six",
+                  "$t": {
+                    "en": "Six",
+                    "ru": "Шесть",
+                    "zh": "六条"
+                  }
+                }
+              }
+            ]
+          },
+          "solution": {
+            "correct": [
+              "five"
+            ]
+          }
+        }
+      },
+      {
         "id": "treble-clef",
         "kind": "theory",
         "title": {
@@ -1078,76 +1143,6 @@
         ]
       },
       {
-        "id": "read-notes",
-        "kind": "practice",
-        "title": {
-          "$key": "read.title",
-          "$t": {
-            "en": "Read the notes",
-            "ru": "Прочитайте ноты",
-            "zh": "认读音符"
-          }
-        },
-        "generator": {
-          "type": "note-identify",
-          "count": 6,
-          "params": {
-            "clef": "treble",
-            "range": [
-              "C4",
-              "C5"
-            ]
-          }
-        }
-      },
-      {
-        "id": "find-on-keyboard",
-        "kind": "practice",
-        "title": {
-          "$key": "keyboard.title",
-          "$t": {
-            "en": "Find the note on the keyboard",
-            "ru": "Найдите ноту на клавиатуре",
-            "zh": "在键盘上找到这个音"
-          }
-        },
-        "generator": {
-          "type": "note-identify",
-          "count": 4,
-          "params": {
-            "clef": "treble",
-            "range": [
-              "C4",
-              "C5"
-            ],
-            "input": "keyboard"
-          }
-        }
-      },
-      {
-        "id": "write-notes",
-        "kind": "practice",
-        "title": {
-          "$key": "write.title",
-          "$t": {
-            "en": "Write the notes",
-            "ru": "Запишите ноты",
-            "zh": "写出音符"
-          }
-        },
-        "generator": {
-          "type": "note-place",
-          "count": 5,
-          "params": {
-            "clef": "treble",
-            "range": [
-              "C4",
-              "C5"
-            ]
-          }
-        }
-      },
-      {
         "id": "g-line-question",
         "kind": "practice",
         "title": {
@@ -1219,6 +1214,76 @@
           "solution": {
             "correct": [
               "second"
+            ]
+          }
+        }
+      },
+      {
+        "id": "read-notes",
+        "kind": "practice",
+        "title": {
+          "$key": "read.title",
+          "$t": {
+            "en": "Read the notes",
+            "ru": "Прочитайте ноты",
+            "zh": "认读音符"
+          }
+        },
+        "generator": {
+          "type": "note-identify",
+          "count": 6,
+          "params": {
+            "clef": "treble",
+            "range": [
+              "C4",
+              "C5"
+            ]
+          }
+        }
+      },
+      {
+        "id": "find-on-keyboard",
+        "kind": "practice",
+        "title": {
+          "$key": "keyboard.title",
+          "$t": {
+            "en": "Find the note on the keyboard",
+            "ru": "Найдите ноту на клавиатуре",
+            "zh": "在键盘上找到这个音"
+          }
+        },
+        "generator": {
+          "type": "note-identify",
+          "count": 4,
+          "params": {
+            "clef": "treble",
+            "range": [
+              "C4",
+              "C5"
+            ],
+            "input": "keyboard"
+          }
+        }
+      },
+      {
+        "id": "write-notes",
+        "kind": "practice",
+        "title": {
+          "$key": "write.title",
+          "$t": {
+            "en": "Write the notes",
+            "ru": "Запишите ноты",
+            "zh": "写出音符"
+          }
+        },
+        "generator": {
+          "type": "note-place",
+          "count": 5,
+          "params": {
+            "clef": "treble",
+            "range": [
+              "C4",
+              "C5"
             ]
           }
         }

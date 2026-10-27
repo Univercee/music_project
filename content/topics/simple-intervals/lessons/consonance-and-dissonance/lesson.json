@@ -55,6 +55,41 @@
       ]
     },
     {
+      "id": "hear-tension",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q2.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "E4",
+                "F4"
+              ]
+            ]
+          },
+          "options": [
+            {
+              "id": "cons",
+              "text": "q2.cons"
+            },
+            {
+              "id": "diss",
+              "text": "q2.diss"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "diss"
+          ]
+        }
+      }
+    },
+    {
       "id": "groups",
       "kind": "theory",
       "title": "groups.title",
@@ -102,41 +137,6 @@
           "correct": [
             "P5",
             "M3"
-          ]
-        }
-      }
-    },
-    {
-      "id": "hear-tension",
-      "kind": "practice",
-      "title": "q2.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "q2.prompt",
-        "data": {
-          "stimulus": {
-            "kind": "audio",
-            "sequence": [
-              [
-                "E4",
-                "F4"
-              ]
-            ]
-          },
-          "options": [
-            {
-              "id": "cons",
-              "text": "q2.cons"
-            },
-            {
-              "id": "diss",
-              "text": "q2.diss"
-            }
-          ]
-        },
-        "solution": {
-          "correct": [
-            "diss"
           ]
         }
       }

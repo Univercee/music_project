@@ -69,6 +69,29 @@
       ]
     },
     {
+      "id": "a-minor",
+      "kind": "practice",
+      "title": "dict1.title",
+      "generator": {
+        "type": "melodic-dictation",
+        "count": 3,
+        "params": {
+          "key": "Am",
+          "range": [
+            "E4",
+            "E5"
+          ],
+          "maxLeap": 2,
+          "measures": 2,
+          "cells": [
+            "q",
+            "h"
+          ],
+          "tempo": 72
+        }
+      }
+    },
+    {
       "id": "rhythm-first",
       "kind": "theory",
       "title": "rhythm.title",
@@ -136,29 +159,6 @@
           "text": "rhythm.tip"
         }
       ]
-    },
-    {
-      "id": "a-minor",
-      "kind": "practice",
-      "title": "dict1.title",
-      "generator": {
-        "type": "melodic-dictation",
-        "count": 3,
-        "params": {
-          "key": "Am",
-          "range": [
-            "E4",
-            "E5"
-          ],
-          "maxLeap": 2,
-          "measures": 2,
-          "cells": [
-            "q",
-            "h"
-          ],
-          "tempo": 72
-        }
-      }
     },
     {
       "id": "with-eighths",

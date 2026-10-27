@@ -7,6 +7,7 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
+from app.content.repository import ContentBundle
 from tests.conftest import COURSE, register, solution_for
 
 pytestmark = pytest.mark.db
@@ -307,7 +308,9 @@ async def test_prompts_follow_the_requested_language(
 # ---------------------------------------------------------------------- position
 
 
-async def test_position_only_moves_forward(client: httpx.AsyncClient, auth: Headers) -> None:
+async def test_position_only_moves_forward(
+    client: httpx.AsyncClient, auth: Headers, bundle: ContentBundle
+) -> None:
     url = f"{API}/progress/{LESSON_1}/position"
     for step in (3, 1, 2):
         response = await client.put(url, headers=auth, json={"stepIndex": step})
@@ -318,7 +321,9 @@ async def test_position_only_moves_forward(client: httpx.AsyncClient, auth: Head
 
     beyond = await client.put(url, headers=auth, json={"stepIndex": 400})
     assert beyond.status_code == 204
-    assert (await progress(client, auth))["lessons"][LESSON_1]["lastStep"] == 7
+    # Held at the last step of the lesson.
+    last = len(bundle.lessons["notes-on-the-staff"].steps) - 1
+    assert (await progress(client, auth))["lessons"][LESSON_1]["lastStep"] == last
 
     locked = await client.put(
         f"{API}/progress/{LESSON_2}/position", headers=auth, json={"stepIndex": 1}

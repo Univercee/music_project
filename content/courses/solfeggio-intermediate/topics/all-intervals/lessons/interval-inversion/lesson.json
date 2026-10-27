@@ -64,22 +64,6 @@
       ]
     },
     {
-      "id": "rule-of-nine",
-      "kind": "theory",
-      "title": "nine.title",
-      "blocks": [
-        {
-          "type": "markdown",
-          "text": "nine.intro"
-        },
-        {
-          "type": "callout",
-          "variant": "tip",
-          "text": "nine.tip"
-        }
-      ]
-    },
-    {
       "id": "invert-1",
       "kind": "practice",
       "title": "q1.title",
@@ -180,6 +164,22 @@
           ]
         }
       }
+    },
+    {
+      "id": "rule-of-nine",
+      "kind": "theory",
+      "title": "nine.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "nine.intro"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "nine.tip"
+        }
+      ]
     },
     {
       "id": "invert-3",

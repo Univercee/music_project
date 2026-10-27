@@ -145,6 +145,131 @@
       ]
     },
     {
+      "id": "name-1",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "time": "4/4",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "D4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "E4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "F#4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "G#4"
+                    ],
+                    "dur": "q"
+                  }
+                ],
+                [
+                  {
+                    "keys": [
+                      "A4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "C#5"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "D5"
+                    ],
+                    "dur": "q"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "major",
+              "music": "scale:major"
+            },
+            {
+              "id": "lydian",
+              "music": "scale:lydian"
+            },
+            {
+              "id": "mixolydian",
+              "music": "scale:mixolydian"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "lydian"
+          ]
+        }
+      }
+    },
+    {
+      "id": "which-note",
+      "kind": "practice",
+      "title": "q4.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "note.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "fs4",
+              "music": "note:F#4"
+            },
+            {
+              "id": "bb4",
+              "music": "note:Bb4"
+            },
+            {
+              "id": "cs4",
+              "music": "note:C#4"
+            },
+            {
+              "id": "eb4",
+              "music": "note:Eb4"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "fs4"
+          ]
+        }
+      }
+    },
+    {
       "id": "mixolydian",
       "kind": "theory",
       "title": "mix.title",
@@ -287,97 +412,6 @@
           "text": "mix.tip"
         }
       ]
-    },
-    {
-      "id": "name-1",
-      "kind": "practice",
-      "title": "q1.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "q.prompt",
-        "data": {
-          "stimulus": {
-            "kind": "notation",
-            "score": {
-              "clef": "treble",
-              "time": "4/4",
-              "measures": [
-                [
-                  {
-                    "keys": [
-                      "D4"
-                    ],
-                    "dur": "q"
-                  },
-                  {
-                    "keys": [
-                      "E4"
-                    ],
-                    "dur": "q"
-                  },
-                  {
-                    "keys": [
-                      "F#4"
-                    ],
-                    "dur": "q"
-                  },
-                  {
-                    "keys": [
-                      "G#4"
-                    ],
-                    "dur": "q"
-                  }
-                ],
-                [
-                  {
-                    "keys": [
-                      "A4"
-                    ],
-                    "dur": "q"
-                  },
-                  {
-                    "keys": [
-                      "B4"
-                    ],
-                    "dur": "q"
-                  },
-                  {
-                    "keys": [
-                      "C#5"
-                    ],
-                    "dur": "q"
-                  },
-                  {
-                    "keys": [
-                      "D5"
-                    ],
-                    "dur": "q"
-                  }
-                ]
-              ]
-            }
-          },
-          "options": [
-            {
-              "id": "major",
-              "music": "scale:major"
-            },
-            {
-              "id": "lydian",
-              "music": "scale:lydian"
-            },
-            {
-              "id": "mixolydian",
-              "music": "scale:mixolydian"
-            }
-          ]
-        },
-        "solution": {
-          "correct": [
-            "lydian"
-          ]
-        }
-      }
     },
     {
       "id": "name-2",
@@ -557,40 +591,6 @@
         "solution": {
           "correct": [
             "major"
-          ]
-        }
-      }
-    },
-    {
-      "id": "which-note",
-      "kind": "practice",
-      "title": "q4.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "note.prompt",
-        "data": {
-          "options": [
-            {
-              "id": "fs4",
-              "music": "note:F#4"
-            },
-            {
-              "id": "bb4",
-              "music": "note:Bb4"
-            },
-            {
-              "id": "cs4",
-              "music": "note:C#4"
-            },
-            {
-              "id": "eb4",
-              "music": "note:Eb4"
-            }
-          ]
-        },
-        "solution": {
-          "correct": [
-            "fs4"
           ]
         }
       }

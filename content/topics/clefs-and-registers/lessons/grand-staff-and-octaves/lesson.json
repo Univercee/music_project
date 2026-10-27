@@ -96,6 +96,72 @@
       ]
     },
     {
+      "id": "read-treble",
+      "kind": "practice",
+      "title": "readtreble.title",
+      "generator": {
+        "type": "note-identify",
+        "count": 5,
+        "params": {
+          "clef": "treble",
+          "range": [
+            "C4",
+            "C6"
+          ]
+        }
+      }
+    },
+    {
+      "id": "read-bass",
+      "kind": "practice",
+      "title": "readbass.title",
+      "generator": {
+        "type": "note-identify",
+        "count": 5,
+        "params": {
+          "clef": "bass",
+          "range": [
+            "C2",
+            "C4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "same-pitch",
+      "kind": "practice",
+      "title": "samequiz.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "samequiz.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "C4",
+              "music": "note:C4"
+            },
+            {
+              "id": "C3",
+              "music": "note:C3"
+            },
+            {
+              "id": "C5",
+              "music": "note:C5"
+            },
+            {
+              "id": "A3",
+              "music": "note:A3"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "C4"
+          ]
+        }
+      }
+    },
+    {
       "id": "octaves",
       "kind": "theory",
       "title": "oct.title",
@@ -195,38 +261,6 @@
       ]
     },
     {
-      "id": "read-treble",
-      "kind": "practice",
-      "title": "readtreble.title",
-      "generator": {
-        "type": "note-identify",
-        "count": 5,
-        "params": {
-          "clef": "treble",
-          "range": [
-            "C4",
-            "C6"
-          ]
-        }
-      }
-    },
-    {
-      "id": "read-bass",
-      "kind": "practice",
-      "title": "readbass.title",
-      "generator": {
-        "type": "note-identify",
-        "count": 5,
-        "params": {
-          "clef": "bass",
-          "range": [
-            "C2",
-            "C4"
-          ]
-        }
-      }
-    },
-    {
       "id": "octave-of-a-note",
       "kind": "practice",
       "title": "octquiz.title",
@@ -272,40 +306,6 @@
         "solution": {
           "correct": [
             "E3"
-          ]
-        }
-      }
-    },
-    {
-      "id": "same-pitch",
-      "kind": "practice",
-      "title": "samequiz.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "samequiz.prompt",
-        "data": {
-          "options": [
-            {
-              "id": "C4",
-              "music": "note:C4"
-            },
-            {
-              "id": "C3",
-              "music": "note:C3"
-            },
-            {
-              "id": "C5",
-              "music": "note:C5"
-            },
-            {
-              "id": "A3",
-              "music": "note:A3"
-            }
-          ]
-        },
-        "solution": {
-          "correct": [
-            "C4"
           ]
         }
       }

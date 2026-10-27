@@ -79,84 +79,6 @@
       ]
     },
     {
-      "id": "open-endings",
-      "kind": "theory",
-      "title": "open.title",
-      "blocks": [
-        {
-          "type": "markdown",
-          "text": "open.intro"
-        },
-        {
-          "type": "notation",
-          "playable": true,
-          "tempo": 50,
-          "caption": "open.half",
-          "score": {
-            "clef": "treble",
-            "measures": [
-              [
-                {
-                  "keys": [
-                    "C4",
-                    "E4",
-                    "G4"
-                  ],
-                  "dur": "w"
-                }
-              ],
-              [
-                {
-                  "keys": [
-                    "B3",
-                    "D4",
-                    "G4"
-                  ],
-                  "dur": "w"
-                }
-              ]
-            ]
-          }
-        },
-        {
-          "type": "notation",
-          "playable": true,
-          "tempo": 50,
-          "caption": "open.deceptive",
-          "score": {
-            "clef": "treble",
-            "measures": [
-              [
-                {
-                  "keys": [
-                    "B3",
-                    "D4",
-                    "G4"
-                  ],
-                  "dur": "w"
-                }
-              ],
-              [
-                {
-                  "keys": [
-                    "C4",
-                    "E4",
-                    "A4"
-                  ],
-                  "dur": "w"
-                }
-              ]
-            ]
-          }
-        },
-        {
-          "type": "callout",
-          "variant": "tip",
-          "text": "open.tip"
-        }
-      ]
-    },
-    {
       "id": "cad-1",
       "kind": "practice",
       "title": "q1.title",
@@ -281,6 +203,84 @@
           ]
         }
       }
+    },
+    {
+      "id": "open-endings",
+      "kind": "theory",
+      "title": "open.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "open.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 50,
+          "caption": "open.half",
+          "score": {
+            "clef": "treble",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "E4",
+                    "G4"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B3",
+                    "D4",
+                    "G4"
+                  ],
+                  "dur": "w"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 50,
+          "caption": "open.deceptive",
+          "score": {
+            "clef": "treble",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "B3",
+                    "D4",
+                    "G4"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "E4",
+                    "A4"
+                  ],
+                  "dur": "w"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "open.tip"
+        }
+      ]
     },
     {
       "id": "cad-3",

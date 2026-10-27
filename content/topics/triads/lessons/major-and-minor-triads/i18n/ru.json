@@ -20,5 +20,10 @@
   "test.build.a": "Большая, затем малая",
   "test.build.b": "Малая, затем большая",
   "test.build.c": "Две большие",
-  "test.g.prompt": "Какое трезвучие записано?"
+  "test.g.prompt": "Какое трезвучие записано?",
+  "stacked-thirds.title": "Трезвучие по терциям",
+  "stacked-thirds.prompt": "Какие три звука образуют трезвучие от {{note:C4}}?",
+  "stacked-thirds.ceg": "До — ми — соль",
+  "stacked-thirds.cde": "До — ре — ми",
+  "stacked-thirds.cfa": "До — фа — ля"
 }

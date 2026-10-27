@@ -8,6 +8,12 @@
   "staff.spaces": "四个间里的音",
   "staff.tip": "线和间交替排列。从一条线移到相邻的间，或者从一个间移到相邻的线，就是移到相邻的音。",
 
+  "staff-lines.title": "五线谱的线",
+  "staff-lines.prompt": "五线谱有几条线？",
+  "staff-lines.four": "四条",
+  "staff-lines.five": "五条",
+  "staff-lines.six": "六条",
+
   "clef.title": "高音谱号",
   "clef.intro": "五线谱开头的**谱号**说明各条线代表哪些音。高音谱号又叫 G 谱号：它的螺旋围绕着第二线，记在这条线上的音就是 {{note:G4}}。",
   "clef.g": "第二线上是 {{note:G}}",

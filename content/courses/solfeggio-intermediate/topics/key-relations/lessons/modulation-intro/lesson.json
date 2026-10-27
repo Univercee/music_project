@@ -60,6 +60,127 @@
       ]
     },
     {
+      "id": "where-1",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "where.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "C3",
+                "E4",
+                "G4",
+                "C5"
+              ],
+              [
+                "A2",
+                "E4",
+                "A4",
+                "C5"
+              ],
+              [
+                "D3",
+                "F#4",
+                "A4",
+                "C5"
+              ],
+              [
+                "G2",
+                "G4",
+                "B4",
+                "D5"
+              ],
+              [
+                "D3",
+                "F#4",
+                "A4",
+                "D5"
+              ],
+              [
+                "G2",
+                "G4",
+                "B4",
+                "D5"
+              ]
+            ]
+          },
+          "options": [
+            {
+              "id": "g",
+              "text": "key.g"
+            },
+            {
+              "id": "f",
+              "text": "key.f"
+            },
+            {
+              "id": "am",
+              "text": "key.am"
+            },
+            {
+              "id": "dm",
+              "text": "key.dm"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "g"
+          ]
+        }
+      }
+    },
+    {
+      "id": "related-keys",
+      "kind": "practice",
+      "title": "q5.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "related.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "g",
+              "text": "key.g.3"
+            },
+            {
+              "id": "d",
+              "text": "key.d"
+            },
+            {
+              "id": "am",
+              "text": "key.am.3"
+            },
+            {
+              "id": "em",
+              "text": "key.em"
+            },
+            {
+              "id": "eb",
+              "text": "key.eb"
+            },
+            {
+              "id": "dm",
+              "text": "key.dm.3"
+            }
+          ],
+          "multiple": true
+        },
+        "solution": {
+          "correct": [
+            "g",
+            "am",
+            "em",
+            "dm"
+          ]
+        }
+      }
+    },
+    {
       "id": "pivot",
       "kind": "theory",
       "title": "pivot.title",
@@ -160,81 +281,6 @@
           "text": "pivot.tip"
         }
       ]
-    },
-    {
-      "id": "where-1",
-      "kind": "practice",
-      "title": "q1.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "where.prompt",
-        "data": {
-          "stimulus": {
-            "kind": "audio",
-            "sequence": [
-              [
-                "C3",
-                "E4",
-                "G4",
-                "C5"
-              ],
-              [
-                "A2",
-                "E4",
-                "A4",
-                "C5"
-              ],
-              [
-                "D3",
-                "F#4",
-                "A4",
-                "C5"
-              ],
-              [
-                "G2",
-                "G4",
-                "B4",
-                "D5"
-              ],
-              [
-                "D3",
-                "F#4",
-                "A4",
-                "D5"
-              ],
-              [
-                "G2",
-                "G4",
-                "B4",
-                "D5"
-              ]
-            ]
-          },
-          "options": [
-            {
-              "id": "g",
-              "text": "key.g"
-            },
-            {
-              "id": "f",
-              "text": "key.f"
-            },
-            {
-              "id": "am",
-              "text": "key.am"
-            },
-            {
-              "id": "dm",
-              "text": "key.dm"
-            }
-          ]
-        },
-        "solution": {
-          "correct": [
-            "g"
-          ]
-        }
-      }
     },
     {
       "id": "where-2",
@@ -377,52 +423,6 @@
           "correct": [
             "am",
             "em"
-          ]
-        }
-      }
-    },
-    {
-      "id": "related-keys",
-      "kind": "practice",
-      "title": "q5.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "related.prompt",
-        "data": {
-          "options": [
-            {
-              "id": "g",
-              "text": "key.g.3"
-            },
-            {
-              "id": "d",
-              "text": "key.d"
-            },
-            {
-              "id": "am",
-              "text": "key.am.3"
-            },
-            {
-              "id": "em",
-              "text": "key.em"
-            },
-            {
-              "id": "eb",
-              "text": "key.eb"
-            },
-            {
-              "id": "dm",
-              "text": "key.dm.3"
-            }
-          ],
-          "multiple": true
-        },
-        "solution": {
-          "correct": [
-            "g",
-            "am",
-            "em",
-            "dm"
           ]
         }
       }

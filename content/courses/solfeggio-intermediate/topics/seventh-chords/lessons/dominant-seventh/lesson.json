@@ -49,6 +49,81 @@
       ]
     },
     {
+      "id": "build-d7",
+      "kind": "practice",
+      "title": "build1.title",
+      "generator": {
+        "type": "chord-build",
+        "count": 5,
+        "params": {
+          "qualities": [
+            "dom7"
+          ],
+          "rootRange": [
+            "C4",
+            "A4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "is-it-d7",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q2.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "F4",
+                      "A4",
+                      "C5",
+                      "Eb5"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "dom7",
+              "music": "chord:dom7"
+            },
+            {
+              "id": "maj7",
+              "music": "chord:maj7"
+            },
+            {
+              "id": "min7",
+              "music": "chord:min7"
+            },
+            {
+              "id": "hdim7",
+              "music": "chord:hdim7"
+            },
+            {
+              "id": "dim7",
+              "music": "chord:dim7"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "dom7"
+          ]
+        }
+      }
+    },
+    {
       "id": "pull-to-tonic",
       "kind": "theory",
       "title": "pull.title",
@@ -117,43 +192,6 @@
       ]
     },
     {
-      "id": "build-d7",
-      "kind": "practice",
-      "title": "build1.title",
-      "generator": {
-        "type": "chord-build",
-        "count": 5,
-        "params": {
-          "qualities": [
-            "dom7"
-          ],
-          "rootRange": [
-            "C4",
-            "A4"
-          ]
-        }
-      }
-    },
-    {
-      "id": "hear-d7",
-      "kind": "practice",
-      "title": "ear1.title",
-      "generator": {
-        "type": "chord-ear",
-        "count": 6,
-        "params": {
-          "qualities": [
-            "maj",
-            "dom7"
-          ],
-          "rootRange": [
-            "C4",
-            "G4"
-          ]
-        }
-      }
-    },
-    {
       "id": "which-key",
       "kind": "practice",
       "title": "q1.title",
@@ -207,58 +245,20 @@
       }
     },
     {
-      "id": "is-it-d7",
+      "id": "hear-d7",
       "kind": "practice",
-      "title": "q2.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "q2.prompt",
-        "data": {
-          "stimulus": {
-            "kind": "notation",
-            "score": {
-              "clef": "treble",
-              "measures": [
-                [
-                  {
-                    "keys": [
-                      "F4",
-                      "A4",
-                      "C5",
-                      "Eb5"
-                    ],
-                    "dur": "w"
-                  }
-                ]
-              ]
-            }
-          },
-          "options": [
-            {
-              "id": "dom7",
-              "music": "chord:dom7"
-            },
-            {
-              "id": "maj7",
-              "music": "chord:maj7"
-            },
-            {
-              "id": "min7",
-              "music": "chord:min7"
-            },
-            {
-              "id": "hdim7",
-              "music": "chord:hdim7"
-            },
-            {
-              "id": "dim7",
-              "music": "chord:dim7"
-            }
-          ]
-        },
-        "solution": {
-          "correct": [
+      "title": "ear1.title",
+      "generator": {
+        "type": "chord-ear",
+        "count": 6,
+        "params": {
+          "qualities": [
+            "maj",
             "dom7"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
           ]
         }
       }

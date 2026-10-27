@@ -216,22 +216,6 @@
       ]
     },
     {
-      "id": "circle",
-      "kind": "theory",
-      "title": "circle.title",
-      "blocks": [
-        {
-          "type": "markdown",
-          "text": "circle.intro"
-        },
-        {
-          "type": "callout",
-          "variant": "tip",
-          "text": "circle.tip"
-        }
-      ]
-    },
-    {
       "id": "one-flat",
       "kind": "practice",
       "title": "q1.title",
@@ -294,6 +278,41 @@
           ]
         }
       }
+    },
+    {
+      "id": "dictation-in-f",
+      "kind": "practice",
+      "title": "dict.title",
+      "generator": {
+        "type": "melodic-dictation",
+        "count": 2,
+        "params": {
+          "key": "F",
+          "measures": 1,
+          "range": [
+            "F4",
+            "C5"
+          ],
+          "maxLeap": 2,
+          "tempo": 66
+        }
+      }
+    },
+    {
+      "id": "circle",
+      "kind": "theory",
+      "title": "circle.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "circle.intro"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "circle.tip"
+        }
+      ]
     },
     {
       "id": "next-on-circle",
@@ -392,25 +411,6 @@
           "correct": [
             "Bb"
           ]
-        }
-      }
-    },
-    {
-      "id": "dictation-in-f",
-      "kind": "practice",
-      "title": "dict.title",
-      "generator": {
-        "type": "melodic-dictation",
-        "count": 2,
-        "params": {
-          "key": "F",
-          "measures": 1,
-          "range": [
-            "F4",
-            "C5"
-          ],
-          "maxLeap": 2,
-          "tempo": 66
         }
       }
     }

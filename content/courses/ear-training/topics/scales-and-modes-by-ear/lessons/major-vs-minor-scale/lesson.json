@@ -79,6 +79,25 @@
       ]
     },
     {
+      "id": "major-or-minor",
+      "kind": "practice",
+      "title": "ear1.title",
+      "generator": {
+        "type": "scale-ear",
+        "count": 6,
+        "params": {
+          "scales": [
+            "major",
+            "natural-minor"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ]
+        }
+      }
+    },
+    {
       "id": "listen-for-third",
       "kind": "theory",
       "title": "third.title",
@@ -118,25 +137,6 @@
           "text": "third.tip"
         }
       ]
-    },
-    {
-      "id": "major-or-minor",
-      "kind": "practice",
-      "title": "ear1.title",
-      "generator": {
-        "type": "scale-ear",
-        "count": 6,
-        "params": {
-          "scales": [
-            "major",
-            "natural-minor"
-          ],
-          "rootRange": [
-            "C4",
-            "G4"
-          ]
-        }
-      }
     },
     {
       "id": "major-or-minor-more",

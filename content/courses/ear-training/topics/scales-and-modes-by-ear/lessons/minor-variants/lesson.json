@@ -110,6 +110,75 @@
       ]
     },
     {
+      "id": "natural-or-harmonic",
+      "kind": "practice",
+      "title": "ear1.title",
+      "generator": {
+        "type": "scale-ear",
+        "count": 6,
+        "params": {
+          "scales": [
+            "natural-minor",
+            "harmonic-minor"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "augmented-second",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "E5"
+              ],
+              [
+                "D#5"
+              ],
+              [
+                "C5"
+              ],
+              [
+                "B4"
+              ],
+              [
+                "A4"
+              ]
+            ]
+          },
+          "options": [
+            {
+              "id": "natural-minor",
+              "music": "scale:natural-minor"
+            },
+            {
+              "id": "harmonic-minor",
+              "music": "scale:harmonic-minor"
+            },
+            {
+              "id": "melodic-minor",
+              "music": "scale:melodic-minor"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "harmonic-minor"
+          ]
+        }
+      }
+    },
+    {
       "id": "top-of-scale",
       "kind": "theory",
       "title": "top.title",
@@ -169,25 +238,6 @@
       ]
     },
     {
-      "id": "natural-or-harmonic",
-      "kind": "practice",
-      "title": "ear1.title",
-      "generator": {
-        "type": "scale-ear",
-        "count": 6,
-        "params": {
-          "scales": [
-            "natural-minor",
-            "harmonic-minor"
-          ],
-          "rootRange": [
-            "C4",
-            "G4"
-          ]
-        }
-      }
-    },
-    {
       "id": "all-three-minors",
       "kind": "practice",
       "title": "ear2.title",
@@ -203,56 +253,6 @@
           "rootRange": [
             "C4",
             "G4"
-          ]
-        }
-      }
-    },
-    {
-      "id": "augmented-second",
-      "kind": "practice",
-      "title": "q1.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "q1.prompt",
-        "data": {
-          "stimulus": {
-            "kind": "audio",
-            "sequence": [
-              [
-                "E5"
-              ],
-              [
-                "D#5"
-              ],
-              [
-                "C5"
-              ],
-              [
-                "B4"
-              ],
-              [
-                "A4"
-              ]
-            ]
-          },
-          "options": [
-            {
-              "id": "natural-minor",
-              "music": "scale:natural-minor"
-            },
-            {
-              "id": "harmonic-minor",
-              "music": "scale:harmonic-minor"
-            },
-            {
-              "id": "melodic-minor",
-              "music": "scale:melodic-minor"
-            }
-          ]
-        },
-        "solution": {
-          "correct": [
-            "harmonic-minor"
           ]
         }
       }

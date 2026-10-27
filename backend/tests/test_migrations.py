@@ -291,7 +291,8 @@ async def test_the_course_moves_into_the_catalog_and_to_the_official_account(
         assert lesson is not None
         assert (lesson.course_id, lesson.topic_id) == ("solfeggio-basics", "notation-basics")
         assert lesson.summary["title"]["en"] == "Notes on the staff"
-        assert lesson.summary["stepCount"] == 8 and str(lesson.owner_id) == OFFICIAL
+        steps = len(bundle.lessons["notes-on-the-staff"].steps)
+        assert lesson.summary["stepCount"] == steps and str(lesson.owner_id) == OFFICIAL
         # The migrated rows load like any stored course.
         documents = {**expected, **glossary_documents(bundle.documents)}
         assert load_bundle(MemoryDocuments(documents)).version == bundle.version

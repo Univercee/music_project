@@ -35,6 +35,43 @@
       ]
     },
     {
+      "id": "triad-or-seventh",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "D4",
+                "F#4",
+                "A4",
+                "C5"
+              ]
+            ]
+          },
+          "options": [
+            {
+              "id": "triad",
+              "text": "q1.triad"
+            },
+            {
+              "id": "seventh",
+              "text": "q1.seventh"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "seventh"
+          ]
+        }
+      }
+    },
+    {
       "id": "others",
       "kind": "theory",
       "title": "oth.title",
@@ -167,43 +204,6 @@
           "mode": [
             "harmonic",
             "arpeggio"
-          ]
-        }
-      }
-    },
-    {
-      "id": "triad-or-seventh",
-      "kind": "practice",
-      "title": "q1.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "q1.prompt",
-        "data": {
-          "stimulus": {
-            "kind": "audio",
-            "sequence": [
-              [
-                "D4",
-                "F#4",
-                "A4",
-                "C5"
-              ]
-            ]
-          },
-          "options": [
-            {
-              "id": "triad",
-              "text": "q1.triad"
-            },
-            {
-              "id": "seventh",
-              "text": "q1.seventh"
-            }
-          ]
-        },
-        "solution": {
-          "correct": [
-            "seventh"
           ]
         }
       }

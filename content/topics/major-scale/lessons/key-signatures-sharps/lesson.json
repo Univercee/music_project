@@ -87,6 +87,95 @@
       ]
     },
     {
+      "id": "which-key",
+      "kind": "practice",
+      "title": "q3.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q3.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "key": "E",
+              "time": "4/4",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "E4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "G#4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "E5"
+                    ],
+                    "dur": "q"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "G",
+              "text": "q1.g.2"
+            },
+            {
+              "id": "D",
+              "text": "q1.d.2"
+            },
+            {
+              "id": "A",
+              "text": "q1.a.2"
+            },
+            {
+              "id": "E",
+              "text": "q1.e.2"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "E"
+          ]
+        }
+      }
+    },
+    {
+      "id": "read-in-a-key",
+      "kind": "practice",
+      "title": "read.title",
+      "generator": {
+        "type": "melodic-dictation",
+        "count": 2,
+        "params": {
+          "key": "G",
+          "measures": 1,
+          "range": [
+            "G4",
+            "D5"
+          ],
+          "maxLeap": 2,
+          "tempo": 66
+        }
+      }
+    },
+    {
       "id": "order",
       "kind": "theory",
       "title": "order.title",
@@ -357,95 +446,6 @@
           "correct": [
             "A"
           ]
-        }
-      }
-    },
-    {
-      "id": "which-key",
-      "kind": "practice",
-      "title": "q3.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "q3.prompt",
-        "data": {
-          "stimulus": {
-            "kind": "notation",
-            "score": {
-              "clef": "treble",
-              "key": "E",
-              "time": "4/4",
-              "measures": [
-                [
-                  {
-                    "keys": [
-                      "E4"
-                    ],
-                    "dur": "q"
-                  },
-                  {
-                    "keys": [
-                      "G#4"
-                    ],
-                    "dur": "q"
-                  },
-                  {
-                    "keys": [
-                      "B4"
-                    ],
-                    "dur": "q"
-                  },
-                  {
-                    "keys": [
-                      "E5"
-                    ],
-                    "dur": "q"
-                  }
-                ]
-              ]
-            }
-          },
-          "options": [
-            {
-              "id": "G",
-              "text": "q1.g.2"
-            },
-            {
-              "id": "D",
-              "text": "q1.d.2"
-            },
-            {
-              "id": "A",
-              "text": "q1.a.2"
-            },
-            {
-              "id": "E",
-              "text": "q1.e.2"
-            }
-          ]
-        },
-        "solution": {
-          "correct": [
-            "E"
-          ]
-        }
-      }
-    },
-    {
-      "id": "read-in-a-key",
-      "kind": "practice",
-      "title": "read.title",
-      "generator": {
-        "type": "melodic-dictation",
-        "count": 2,
-        "params": {
-          "key": "G",
-          "measures": 1,
-          "range": [
-            "G4",
-            "D5"
-          ],
-          "maxLeap": 2,
-          "tempo": 66
         }
       }
     },

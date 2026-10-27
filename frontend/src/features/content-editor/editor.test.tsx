@@ -335,7 +335,9 @@ describe('the steps of a lesson', () => {
     const { user } = editLesson();
     expect(steps()).toHaveLength(lesson.steps.length);
     expect(steps()[0]).toHaveTextContent('Step 1. The staff (theory)');
-    expect(steps()[2]).toHaveTextContent('Step 3. Read the notes (practice)');
+    // A theory step, then the practice on it.
+    expect(steps()[1]).toHaveTextContent('Step 2. The lines of the staff (practice)');
+    expect(steps()[4]).toHaveTextContent('Step 5. Read the notes (practice)');
     expect(screen.queryByLabelText('Step id')).not.toBeInTheDocument();
 
     const first = await openStep(user, 1);
@@ -354,11 +356,11 @@ describe('the steps of a lesson', () => {
     const fresh = within(steps().at(-1)!);
     expect(fresh.getByLabelText('Text (EN)')).toBeVisible();
     await more(user, fresh);
-    expect(fresh.getByLabelText('Step id')).toHaveValue('step-9');
+    expect(fresh.getByLabelText('Step id')).toHaveValue('step-10');
 
     await user.click(saveButton());
     const added = sent().steps.at(-1)!;
-    expect(added).toMatchObject({ id: 'step-9', kind: 'theory' });
+    expect(added).toMatchObject({ id: 'step-10', kind: 'theory' });
     expect(added.kind === 'theory' && added.blocks).toEqual([
       { type: 'markdown', text: { $t: { en: '', ru: '', zh: '' } } },
     ]);
@@ -366,7 +368,7 @@ describe('the steps of a lesson', () => {
     // A second one must not share anything with the first, not even its id.
     await user.click(screen.getByRole('button', { name: 'Practice' }));
     await user.click(saveButton());
-    expect(sent().steps.at(-1)).toMatchObject({ id: 'step-10', kind: 'practice' });
+    expect(sent().steps.at(-1)).toMatchObject({ id: 'step-11', kind: 'practice' });
   });
 
   it('reorders and removes steps', async () => {
@@ -410,14 +412,14 @@ describe('the steps of a lesson', () => {
 
   it('switches what a practice step gives, starting from a valid template', async () => {
     const { user, sent } = editLesson();
-    const practice = await openStep(user, 3); // "Read the notes": a note-identify generator
+    const practice = await openStep(user, 5); // "Read the notes": a note-identify generator
     expect(practice.getByRole('radio', { name: /^Trainer/ })).toBeChecked();
     expect(practice.getByRole('radio', { name: /^Name the note/ })).toBeChecked();
     expect(practice.getByLabelText('How many exercises')).toHaveValue(6);
 
     await user.click(practice.getByRole('radio', { name: /^Interval by ear/ }));
     await user.click(saveButton());
-    let step = sent().steps[2]!;
+    let step = sent().steps[4]!;
     expect(step).toMatchObject({ id: 'read-notes', kind: 'practice' }); // the step itself is kept
     expect(step.kind === 'practice' && step.generator).toEqual(env.templates.generators['interval-ear']);
 
@@ -432,7 +434,7 @@ describe('the steps of a lesson', () => {
     await user.clear(question);
     await user.type(question, 'Which interval?');
     await user.click(saveButton());
-    step = sent().steps[2]!;
+    step = sent().steps[4]!;
     if (step.kind !== 'practice') throw new Error('expected a practice step');
     expect(step.generator).toBeUndefined();
     expect(step.exercise).toMatchObject({
@@ -443,7 +445,7 @@ describe('the steps of a lesson', () => {
 
   it('holds back saving while a JSON field does not parse', async () => {
     const { user, save } = editLesson();
-    const practice = await openStep(user, 3);
+    const practice = await openStep(user, 5);
     const settings = practice.getByLabelText('Generator settings (JSON)');
 
     fireEvent.change(settings, { target: { value: '{"range": ["C4", ' } });
@@ -453,7 +455,7 @@ describe('the steps of a lesson', () => {
 
     fireEvent.change(settings, { target: { value: '{"range": ["C4", "G5"]}' } });
     await user.click(saveButton());
-    const step = save.mock.lastCall![0].steps[2]!;
+    const step = save.mock.lastCall![0].steps[4]!;
     expect(step.kind === 'practice' && step.generator).toMatchObject({
       type: 'note-identify',
       params: { range: ['C4', 'G5'] },

@@ -20,5 +20,10 @@
   "test.build.a": "Major, then minor",
   "test.build.b": "Minor, then major",
   "test.build.c": "Two major thirds",
-  "test.g.prompt": "Which triad is written here?"
+  "test.g.prompt": "Which triad is written here?",
+  "stacked-thirds.title": "A triad in thirds",
+  "stacked-thirds.prompt": "Which three notes make the triad on {{note:C4}}?",
+  "stacked-thirds.ceg": "C – E – G",
+  "stacked-thirds.cde": "C – D – E",
+  "stacked-thirds.cfa": "C – F – A"
 }

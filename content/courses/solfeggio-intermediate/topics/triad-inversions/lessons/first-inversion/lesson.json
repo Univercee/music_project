@@ -48,40 +48,6 @@
       ]
     },
     {
-      "id": "why-sixth",
-      "kind": "theory",
-      "title": "why.title",
-      "blocks": [
-        {
-          "type": "markdown",
-          "text": "why.intro"
-        },
-        {
-          "type": "audio",
-          "tempo": 50,
-          "caption": "why.sound",
-          "sequence": [
-            [
-              "C3",
-              "E4",
-              "G4",
-              "C5"
-            ],
-            [
-              "E3",
-              "G4",
-              "C5"
-            ]
-          ]
-        },
-        {
-          "type": "callout",
-          "variant": "tip",
-          "text": "why.tip"
-        }
-      ]
-    },
-    {
       "id": "position-1",
       "kind": "practice",
       "title": "q1.title",
@@ -168,6 +134,59 @@
           ]
         }
       }
+    },
+    {
+      "id": "build-triads",
+      "kind": "practice",
+      "title": "build1.title",
+      "generator": {
+        "type": "chord-build",
+        "count": 4,
+        "params": {
+          "qualities": [
+            "maj",
+            "min"
+          ],
+          "rootRange": [
+            "C4",
+            "A4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "why-sixth",
+      "kind": "theory",
+      "title": "why.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "why.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 50,
+          "caption": "why.sound",
+          "sequence": [
+            [
+              "C3",
+              "E4",
+              "G4",
+              "C5"
+            ],
+            [
+              "E3",
+              "G4",
+              "C5"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "why.tip"
+        }
+      ]
     },
     {
       "id": "position-3",
@@ -257,25 +276,6 @@
         "solution": {
           "correct": [
             "f5"
-          ]
-        }
-      }
-    },
-    {
-      "id": "build-triads",
-      "kind": "practice",
-      "title": "build1.title",
-      "generator": {
-        "type": "chord-build",
-        "count": 4,
-        "params": {
-          "qualities": [
-            "maj",
-            "min"
-          ],
-          "rootRange": [
-            "C4",
-            "A4"
           ]
         }
       }

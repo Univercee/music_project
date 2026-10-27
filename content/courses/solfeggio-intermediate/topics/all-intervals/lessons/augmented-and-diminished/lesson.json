@@ -107,6 +107,129 @@
       ]
     },
     {
+      "id": "name-it-2",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q2.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "F4",
+                      "G#4"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "M2",
+              "music": "interval:M2"
+            },
+            {
+              "id": "A2",
+              "music": "interval:A2"
+            },
+            {
+              "id": "m3",
+              "music": "interval:m3"
+            },
+            {
+              "id": "d3",
+              "music": "interval:d3"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "A2"
+          ]
+        }
+      }
+    },
+    {
+      "id": "name-it-3",
+      "kind": "practice",
+      "title": "q3.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q3.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "G#4",
+                      "F5"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "M6",
+              "music": "interval:M6"
+            },
+            {
+              "id": "m7",
+              "music": "interval:m7"
+            },
+            {
+              "id": "d7",
+              "music": "interval:d7"
+            },
+            {
+              "id": "A6",
+              "music": "interval:A6"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "d7"
+          ]
+        }
+      }
+    },
+    {
+      "id": "build-altered",
+      "kind": "practice",
+      "title": "build2.title",
+      "generator": {
+        "type": "interval-build",
+        "count": 5,
+        "params": {
+          "intervals": [
+            "A2",
+            "A5",
+            "d4",
+            "d7"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ]
+        }
+      }
+    },
+    {
       "id": "same-sound",
       "kind": "theory",
       "title": "same.title",
@@ -227,108 +350,6 @@
       }
     },
     {
-      "id": "name-it-2",
-      "kind": "practice",
-      "title": "q2.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "q2.prompt",
-        "data": {
-          "stimulus": {
-            "kind": "notation",
-            "score": {
-              "clef": "treble",
-              "measures": [
-                [
-                  {
-                    "keys": [
-                      "F4",
-                      "G#4"
-                    ],
-                    "dur": "w"
-                  }
-                ]
-              ]
-            }
-          },
-          "options": [
-            {
-              "id": "M2",
-              "music": "interval:M2"
-            },
-            {
-              "id": "A2",
-              "music": "interval:A2"
-            },
-            {
-              "id": "m3",
-              "music": "interval:m3"
-            },
-            {
-              "id": "d3",
-              "music": "interval:d3"
-            }
-          ]
-        },
-        "solution": {
-          "correct": [
-            "A2"
-          ]
-        }
-      }
-    },
-    {
-      "id": "name-it-3",
-      "kind": "practice",
-      "title": "q3.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "q3.prompt",
-        "data": {
-          "stimulus": {
-            "kind": "notation",
-            "score": {
-              "clef": "treble",
-              "measures": [
-                [
-                  {
-                    "keys": [
-                      "G#4",
-                      "F5"
-                    ],
-                    "dur": "w"
-                  }
-                ]
-              ]
-            }
-          },
-          "options": [
-            {
-              "id": "M6",
-              "music": "interval:M6"
-            },
-            {
-              "id": "m7",
-              "music": "interval:m7"
-            },
-            {
-              "id": "d7",
-              "music": "interval:d7"
-            },
-            {
-              "id": "A6",
-              "music": "interval:A6"
-            }
-          ]
-        },
-        "solution": {
-          "correct": [
-            "d7"
-          ]
-        }
-      }
-    },
-    {
       "id": "build-tritones",
       "kind": "practice",
       "title": "build1.title",
@@ -339,27 +360,6 @@
           "intervals": [
             "A4",
             "d5"
-          ],
-          "rootRange": [
-            "C4",
-            "G4"
-          ]
-        }
-      }
-    },
-    {
-      "id": "build-altered",
-      "kind": "practice",
-      "title": "build2.title",
-      "generator": {
-        "type": "interval-build",
-        "count": 5,
-        "params": {
-          "intervals": [
-            "A2",
-            "A5",
-            "d4",
-            "d7"
           ],
           "rootRange": [
             "C4",

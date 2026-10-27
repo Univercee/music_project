@@ -143,98 +143,6 @@
       ]
     },
     {
-      "id": "keep-the-pulse",
-      "kind": "theory",
-      "title": "pulse.title",
-      "blocks": [
-        {
-          "type": "markdown",
-          "text": "pulse.intro"
-        },
-        {
-          "type": "notation",
-          "playable": true,
-          "tempo": 72,
-          "caption": "pulse.example",
-          "score": {
-            "clef": "percussion",
-            "time": "4/4",
-            "measures": [
-              [
-                {
-                  "keys": [
-                    "B4"
-                  ],
-                  "dur": "8"
-                },
-                {
-                  "keys": [
-                    "B4"
-                  ],
-                  "dur": "8"
-                },
-                {
-                  "keys": [
-                    "B4"
-                  ],
-                  "dur": "8"
-                },
-                {
-                  "keys": [
-                    "B4"
-                  ],
-                  "dur": "q"
-                },
-                {
-                  "keys": [
-                    "B4"
-                  ],
-                  "dur": "8"
-                },
-                {
-                  "keys": [
-                    "B4"
-                  ],
-                  "dur": "q"
-                }
-              ],
-              [
-                {
-                  "keys": [
-                    "B4"
-                  ],
-                  "dur": "8"
-                },
-                {
-                  "keys": [
-                    "B4"
-                  ],
-                  "dur": "q"
-                },
-                {
-                  "keys": [
-                    "B4"
-                  ],
-                  "dur": "8"
-                },
-                {
-                  "keys": [
-                    "B4"
-                  ],
-                  "dur": "h"
-                }
-              ]
-            ]
-          }
-        },
-        {
-          "type": "callout",
-          "variant": "tip",
-          "text": "pulse.tip"
-        }
-      ]
-    },
-    {
       "id": "find-it",
       "kind": "practice",
       "title": "q1.title",
@@ -351,6 +259,98 @@
           ]
         }
       }
+    },
+    {
+      "id": "keep-the-pulse",
+      "kind": "theory",
+      "title": "pulse.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "pulse.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 72,
+          "caption": "pulse.example",
+          "score": {
+            "clef": "percussion",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "pulse.tip"
+        }
+      ]
     },
     {
       "id": "tap-syncopes",

@@ -51,6 +51,29 @@
       ]
     },
     {
+      "id": "major-or-minor-third",
+      "kind": "practice",
+      "title": "ear1.title",
+      "generator": {
+        "type": "interval-ear",
+        "count": 6,
+        "params": {
+          "intervals": [
+            "m3",
+            "M3"
+          ],
+          "rootRange": [
+            "C4",
+            "A4"
+          ],
+          "mode": [
+            "melodic-asc",
+            "harmonic"
+          ]
+        }
+      }
+    },
+    {
       "id": "sixths",
       "kind": "theory",
       "title": "sixths.title",
@@ -99,29 +122,6 @@
           "text": "sixths.tip"
         }
       ]
-    },
-    {
-      "id": "major-or-minor-third",
-      "kind": "practice",
-      "title": "ear1.title",
-      "generator": {
-        "type": "interval-ear",
-        "count": 6,
-        "params": {
-          "intervals": [
-            "m3",
-            "M3"
-          ],
-          "rootRange": [
-            "C4",
-            "A4"
-          ],
-          "mode": [
-            "melodic-asc",
-            "harmonic"
-          ]
-        }
-      }
     },
     {
       "id": "major-or-minor-sixth",

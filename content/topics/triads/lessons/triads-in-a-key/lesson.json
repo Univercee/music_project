@@ -101,68 +101,6 @@
       ]
     },
     {
-      "id": "numerals",
-      "kind": "theory",
-      "title": "num.title",
-      "blocks": [
-        {
-          "type": "markdown",
-          "text": "num.intro"
-        },
-        {
-          "type": "notation",
-          "playable": true,
-          "tempo": 60,
-          "caption": "num.main",
-          "score": {
-            "clef": "treble",
-            "time": "4/4",
-            "measures": [
-              [
-                {
-                  "keys": [
-                    "C4",
-                    "E4",
-                    "G4"
-                  ],
-                  "dur": "q"
-                },
-                {
-                  "keys": [
-                    "F4",
-                    "A4",
-                    "C5"
-                  ],
-                  "dur": "q"
-                },
-                {
-                  "keys": [
-                    "G4",
-                    "B4",
-                    "D5"
-                  ],
-                  "dur": "q"
-                },
-                {
-                  "keys": [
-                    "C4",
-                    "E4",
-                    "G4"
-                  ],
-                  "dur": "q"
-                }
-              ]
-            ]
-          }
-        },
-        {
-          "type": "callout",
-          "variant": "tip",
-          "text": "num.tip"
-        }
-      ]
-    },
-    {
       "id": "quality-of-ii",
       "kind": "practice",
       "title": "q1.title",
@@ -264,6 +202,88 @@
       }
     },
     {
+      "id": "build-in-a-key",
+      "kind": "practice",
+      "title": "build.title",
+      "generator": {
+        "type": "chord-build",
+        "count": 4,
+        "params": {
+          "qualities": [
+            "maj",
+            "min",
+            "dim"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "numerals",
+      "kind": "theory",
+      "title": "num.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "num.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 60,
+          "caption": "num.main",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "E4",
+                    "G4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "F4",
+                    "A4",
+                    "C5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "G4",
+                    "B4",
+                    "D5"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "C4",
+                    "E4",
+                    "G4"
+                  ],
+                  "dur": "q"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "num.tip"
+        }
+      ]
+    },
+    {
       "id": "numeral-of-chord",
       "kind": "practice",
       "title": "q4.title",
@@ -308,26 +328,6 @@
         "solution": {
           "correct": [
             "V"
-          ]
-        }
-      }
-    },
-    {
-      "id": "build-in-a-key",
-      "kind": "practice",
-      "title": "build.title",
-      "generator": {
-        "type": "chord-build",
-        "count": 4,
-        "params": {
-          "qualities": [
-            "maj",
-            "min",
-            "dim"
-          ],
-          "rootRange": [
-            "C4",
-            "G4"
           ]
         }
       }

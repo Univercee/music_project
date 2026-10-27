@@ -36,6 +36,42 @@
       ]
     },
     {
+      "id": "which-pairs",
+      "kind": "practice",
+      "title": "q3.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q3.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "ef",
+              "text": "q3.ef"
+            },
+            {
+              "id": "bc",
+              "text": "q3.bc"
+            },
+            {
+              "id": "cd",
+              "text": "q3.cd"
+            },
+            {
+              "id": "fg",
+              "text": "q3.fg"
+            }
+          ],
+          "multiple": true
+        },
+        "solution": {
+          "correct": [
+            "ef",
+            "bc"
+          ]
+        }
+      }
+    },
+    {
       "id": "semitone",
       "kind": "theory",
       "title": "semi.title",
@@ -74,6 +110,56 @@
           ]
         }
       ]
+    },
+    {
+      "id": "e-to-f",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "semi",
+              "text": "q.semi"
+            },
+            {
+              "id": "tone",
+              "text": "q.tone"
+            },
+            {
+              "id": "two",
+              "text": "q.two"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "semi"
+          ]
+        }
+      }
+    },
+    {
+      "id": "hear-steps",
+      "kind": "practice",
+      "title": "hear.title",
+      "generator": {
+        "type": "interval-ear",
+        "count": 6,
+        "params": {
+          "intervals": [
+            "m2",
+            "M2"
+          ],
+          "rootRange": [
+            "C4",
+            "A4"
+          ],
+          "mode": "melodic-asc"
+        }
+      }
     },
     {
       "id": "whole-tone",
@@ -119,36 +205,6 @@
       ]
     },
     {
-      "id": "e-to-f",
-      "kind": "practice",
-      "title": "q1.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "q1.prompt",
-        "data": {
-          "options": [
-            {
-              "id": "semi",
-              "text": "q.semi"
-            },
-            {
-              "id": "tone",
-              "text": "q.tone"
-            },
-            {
-              "id": "two",
-              "text": "q.two"
-            }
-          ]
-        },
-        "solution": {
-          "correct": [
-            "semi"
-          ]
-        }
-      }
-    },
-    {
       "id": "c-to-d",
       "kind": "practice",
       "title": "q2.title",
@@ -175,62 +231,6 @@
           "correct": [
             "tone"
           ]
-        }
-      }
-    },
-    {
-      "id": "which-pairs",
-      "kind": "practice",
-      "title": "q3.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "q3.prompt",
-        "data": {
-          "options": [
-            {
-              "id": "ef",
-              "text": "q3.ef"
-            },
-            {
-              "id": "bc",
-              "text": "q3.bc"
-            },
-            {
-              "id": "cd",
-              "text": "q3.cd"
-            },
-            {
-              "id": "fg",
-              "text": "q3.fg"
-            }
-          ],
-          "multiple": true
-        },
-        "solution": {
-          "correct": [
-            "ef",
-            "bc"
-          ]
-        }
-      }
-    },
-    {
-      "id": "hear-steps",
-      "kind": "practice",
-      "title": "hear.title",
-      "generator": {
-        "type": "interval-ear",
-        "count": 6,
-        "params": {
-          "intervals": [
-            "m2",
-            "M2"
-          ],
-          "rootRange": [
-            "C4",
-            "A4"
-          ],
-          "mode": "melodic-asc"
         }
       }
     },

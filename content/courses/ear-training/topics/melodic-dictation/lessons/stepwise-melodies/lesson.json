@@ -80,6 +80,28 @@
       ]
     },
     {
+      "id": "one-bar",
+      "kind": "practice",
+      "title": "dict1.title",
+      "generator": {
+        "type": "melodic-dictation",
+        "count": 3,
+        "params": {
+          "key": "C",
+          "range": [
+            "C4",
+            "G4"
+          ],
+          "maxLeap": 1,
+          "measures": 1,
+          "cells": [
+            "q"
+          ],
+          "tempo": 72
+        }
+      }
+    },
+    {
       "id": "contour",
       "kind": "theory",
       "title": "shape.title",
@@ -208,28 +230,6 @@
           "correct": [
             "arch"
           ]
-        }
-      }
-    },
-    {
-      "id": "one-bar",
-      "kind": "practice",
-      "title": "dict1.title",
-      "generator": {
-        "type": "melodic-dictation",
-        "count": 3,
-        "params": {
-          "key": "C",
-          "range": [
-            "C4",
-            "G4"
-          ],
-          "maxLeap": 1,
-          "measures": 1,
-          "cells": [
-            "q"
-          ],
-          "tempo": 72
         }
       }
     },

@@ -54,6 +54,36 @@
       ]
     },
     {
+      "id": "tie-sum",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "h",
+              "music": "duration:h"
+            },
+            {
+              "id": "w",
+              "music": "duration:w"
+            },
+            {
+              "id": "q",
+              "music": "duration:q"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "h"
+          ]
+        }
+      }
+    },
+    {
       "id": "sixteenths",
       "kind": "theory",
       "title": "six.title",
@@ -229,36 +259,6 @@
           "text": "six.count"
         }
       ]
-    },
-    {
-      "id": "tie-sum",
-      "kind": "practice",
-      "title": "q1.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "q1.prompt",
-        "data": {
-          "options": [
-            {
-              "id": "h",
-              "music": "duration:h"
-            },
-            {
-              "id": "w",
-              "music": "duration:w"
-            },
-            {
-              "id": "q",
-              "music": "duration:q"
-            }
-          ]
-        },
-        "solution": {
-          "correct": [
-            "h"
-          ]
-        }
-      }
     },
     {
       "id": "four-sixteenths",

@@ -68,62 +68,6 @@
       ]
     },
     {
-      "id": "whole-scale",
-      "kind": "theory",
-      "title": "scale.title",
-      "blocks": [
-        {
-          "type": "markdown",
-          "text": "scale.intro"
-        },
-        {
-          "type": "notation",
-          "playable": false,
-          "caption": "scale.example",
-          "score": {
-            "clef": "treble",
-            "measures": [
-              [
-                {
-                  "keys": [
-                    "C4",
-                    "E4",
-                    "G4"
-                  ],
-                  "dur": "w"
-                }
-              ],
-              [
-                {
-                  "keys": [
-                    "F4",
-                    "A4",
-                    "C5"
-                  ],
-                  "dur": "w"
-                }
-              ],
-              [
-                {
-                  "keys": [
-                    "G4",
-                    "B4",
-                    "D5"
-                  ],
-                  "dur": "w"
-                }
-              ]
-            ]
-          }
-        },
-        {
-          "type": "callout",
-          "variant": "tip",
-          "text": "scale.tip"
-        }
-      ]
-    },
-    {
       "id": "function-1",
       "kind": "practice",
       "title": "q1.title",
@@ -269,6 +213,62 @@
           ]
         }
       }
+    },
+    {
+      "id": "whole-scale",
+      "kind": "theory",
+      "title": "scale.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "scale.intro"
+        },
+        {
+          "type": "notation",
+          "playable": false,
+          "caption": "scale.example",
+          "score": {
+            "clef": "treble",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "E4",
+                    "G4"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "F4",
+                    "A4",
+                    "C5"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "G4",
+                    "B4",
+                    "D5"
+                  ],
+                  "dur": "w"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "scale.tip"
+        }
+      ]
     },
     {
       "id": "note-in-chord",

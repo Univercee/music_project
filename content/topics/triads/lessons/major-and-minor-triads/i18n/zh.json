@@ -20,5 +20,10 @@
   "test.build.a": "先大三度，后小三度",
   "test.build.b": "先小三度，后大三度",
   "test.build.c": "两个大三度",
-  "test.g.prompt": "这里写的是什么三和弦？"
+  "test.g.prompt": "这里写的是什么三和弦？",
+  "stacked-thirds.title": "按三度叠置的三和弦",
+  "stacked-thirds.prompt": "以 {{note:C4}} 为根音的三和弦由哪三个音组成？",
+  "stacked-thirds.ceg": "C — E — G",
+  "stacked-thirds.cde": "C — D — E",
+  "stacked-thirds.cfa": "C — F — A"
 }

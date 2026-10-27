@@ -49,6 +49,87 @@
       ]
     },
     {
+      "id": "together",
+      "kind": "practice",
+      "title": "ear1.title",
+      "generator": {
+        "type": "chord-ear",
+        "count": 6,
+        "params": {
+          "qualities": [
+            "maj",
+            "min"
+          ],
+          "rootRange": [
+            "C4",
+            "A4"
+          ],
+          "mode": "harmonic"
+        }
+      }
+    },
+    {
+      "id": "broken",
+      "kind": "practice",
+      "title": "ear2.title",
+      "generator": {
+        "type": "chord-ear",
+        "count": 6,
+        "params": {
+          "qualities": [
+            "maj",
+            "min"
+          ],
+          "rootRange": [
+            "C4",
+            "A4"
+          ],
+          "mode": "arpeggio"
+        }
+      }
+    },
+    {
+      "id": "which-is-major",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "audio",
+            "sequence": [
+              [
+                "D4",
+                "F4",
+                "A4"
+              ],
+              [
+                "D4",
+                "F#4",
+                "A4"
+              ]
+            ]
+          },
+          "options": [
+            {
+              "id": "first",
+              "text": "q1.first"
+            },
+            {
+              "id": "second",
+              "text": "q1.second"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "second"
+          ]
+        }
+      }
+    },
+    {
       "id": "registers",
       "kind": "theory",
       "title": "reg.title",
@@ -94,46 +175,6 @@
       ]
     },
     {
-      "id": "together",
-      "kind": "practice",
-      "title": "ear1.title",
-      "generator": {
-        "type": "chord-ear",
-        "count": 6,
-        "params": {
-          "qualities": [
-            "maj",
-            "min"
-          ],
-          "rootRange": [
-            "C4",
-            "A4"
-          ],
-          "mode": "harmonic"
-        }
-      }
-    },
-    {
-      "id": "broken",
-      "kind": "practice",
-      "title": "ear2.title",
-      "generator": {
-        "type": "chord-ear",
-        "count": 6,
-        "params": {
-          "qualities": [
-            "maj",
-            "min"
-          ],
-          "rootRange": [
-            "C4",
-            "A4"
-          ],
-          "mode": "arpeggio"
-        }
-      }
-    },
-    {
       "id": "low-and-high",
       "kind": "practice",
       "title": "ear3.title",
@@ -152,47 +193,6 @@
           "mode": [
             "harmonic",
             "arpeggio"
-          ]
-        }
-      }
-    },
-    {
-      "id": "which-is-major",
-      "kind": "practice",
-      "title": "q1.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "q1.prompt",
-        "data": {
-          "stimulus": {
-            "kind": "audio",
-            "sequence": [
-              [
-                "D4",
-                "F4",
-                "A4"
-              ],
-              [
-                "D4",
-                "F#4",
-                "A4"
-              ]
-            ]
-          },
-          "options": [
-            {
-              "id": "first",
-              "text": "q1.first"
-            },
-            {
-              "id": "second",
-              "text": "q1.second"
-            }
-          ]
-        },
-        "solution": {
-          "correct": [
-            "second"
           ]
         }
       }

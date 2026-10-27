@@ -133,22 +133,6 @@
       ]
     },
     {
-      "id": "good-order",
-      "kind": "theory",
-      "title": "order.title",
-      "blocks": [
-        {
-          "type": "markdown",
-          "text": "order.intro"
-        },
-        {
-          "type": "callout",
-          "variant": "tip",
-          "text": "order.tip"
-        }
-      ]
-    },
-    {
       "id": "chord-for-note",
       "kind": "practice",
       "title": "q1.title",
@@ -243,6 +227,22 @@
           ]
         }
       }
+    },
+    {
+      "id": "good-order",
+      "kind": "theory",
+      "title": "order.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "order.intro"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "order.tip"
+        }
+      ]
     },
     {
       "id": "read-progression",

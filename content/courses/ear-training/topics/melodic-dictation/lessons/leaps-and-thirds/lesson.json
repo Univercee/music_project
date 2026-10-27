@@ -81,6 +81,52 @@
       ]
     },
     {
+      "id": "thirds-in-c",
+      "kind": "practice",
+      "title": "dict1.title",
+      "generator": {
+        "type": "melodic-dictation",
+        "count": 3,
+        "params": {
+          "key": "C",
+          "range": [
+            "C4",
+            "C5"
+          ],
+          "maxLeap": 2,
+          "measures": 2,
+          "cells": [
+            "q",
+            "h"
+          ],
+          "tempo": 72
+        }
+      }
+    },
+    {
+      "id": "thirds-in-f",
+      "kind": "practice",
+      "title": "dict2.title",
+      "generator": {
+        "type": "melodic-dictation",
+        "count": 3,
+        "params": {
+          "key": "F",
+          "range": [
+            "F4",
+            "C5"
+          ],
+          "maxLeap": 2,
+          "measures": 2,
+          "cells": [
+            "q",
+            "h"
+          ],
+          "tempo": 72
+        }
+      }
+    },
+    {
       "id": "triad-leaps",
       "kind": "theory",
       "title": "triad.title",
@@ -155,75 +201,6 @@
       ]
     },
     {
-      "id": "thirds-in-c",
-      "kind": "practice",
-      "title": "dict1.title",
-      "generator": {
-        "type": "melodic-dictation",
-        "count": 3,
-        "params": {
-          "key": "C",
-          "range": [
-            "C4",
-            "C5"
-          ],
-          "maxLeap": 2,
-          "measures": 2,
-          "cells": [
-            "q",
-            "h"
-          ],
-          "tempo": 72
-        }
-      }
-    },
-    {
-      "id": "thirds-in-f",
-      "kind": "practice",
-      "title": "dict2.title",
-      "generator": {
-        "type": "melodic-dictation",
-        "count": 3,
-        "params": {
-          "key": "F",
-          "range": [
-            "F4",
-            "C5"
-          ],
-          "maxLeap": 2,
-          "measures": 2,
-          "cells": [
-            "q",
-            "h"
-          ],
-          "tempo": 72
-        }
-      }
-    },
-    {
-      "id": "wider-leaps",
-      "kind": "practice",
-      "title": "dict3.title",
-      "generator": {
-        "type": "melodic-dictation",
-        "count": 3,
-        "params": {
-          "key": "C",
-          "range": [
-            "C4",
-            "C5"
-          ],
-          "maxLeap": 4,
-          "measures": 2,
-          "cells": [
-            "q",
-            "h"
-          ],
-          "tempo": 66
-        }
-      }
-    },
-    {
       "id": "step-or-leap",
       "kind": "practice",
       "title": "q1.title",
@@ -266,6 +243,29 @@
           "correct": [
             "leaps"
           ]
+        }
+      }
+    },
+    {
+      "id": "wider-leaps",
+      "kind": "practice",
+      "title": "dict3.title",
+      "generator": {
+        "type": "melodic-dictation",
+        "count": 3,
+        "params": {
+          "key": "C",
+          "range": [
+            "C4",
+            "C5"
+          ],
+          "maxLeap": 4,
+          "measures": 2,
+          "cells": [
+            "q",
+            "h"
+          ],
+          "tempo": 66
         }
       }
     }

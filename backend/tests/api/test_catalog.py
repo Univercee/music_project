@@ -335,7 +335,8 @@ async def test_a_standalone_lesson_is_served_and_open_at_once(
     await add_lesson(app, bundle, teacher[1], "open-lesson", title="Open")
     lesson = (await client.get(f"{API}/content/{alone('open-lesson')}", headers=auth)).json()
     assert (lesson["courseId"], lesson["topicId"]) == (None, None)
-    assert lesson["title"] == "Open (en)" and len(lesson["steps"]) == 8
+    steps = len(bundle.lessons["notes-on-the-staff"].steps)
+    assert lesson["title"] == "Open (en)" and len(lesson["steps"]) == steps
     russian = await client.get(
         f"{API}/content/{alone('open-lesson')}", headers=auth, params={"lang": "ru"}
     )

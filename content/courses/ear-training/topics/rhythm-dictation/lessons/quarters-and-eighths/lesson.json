@@ -93,22 +93,6 @@
       ]
     },
     {
-      "id": "syllables",
-      "kind": "theory",
-      "title": "syl.title",
-      "blocks": [
-        {
-          "type": "markdown",
-          "text": "syl.intro"
-        },
-        {
-          "type": "callout",
-          "variant": "tip",
-          "text": "syl.tip"
-        }
-      ]
-    },
-    {
       "id": "count-notes",
       "kind": "practice",
       "title": "q1.title",
@@ -196,6 +180,22 @@
           ]
         }
       }
+    },
+    {
+      "id": "syllables",
+      "kind": "theory",
+      "title": "syl.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "syl.intro"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "syl.tip"
+        }
+      ]
     },
     {
       "id": "in-two",

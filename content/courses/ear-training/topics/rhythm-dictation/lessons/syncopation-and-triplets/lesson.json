@@ -91,6 +91,103 @@
       ]
     },
     {
+      "id": "find-syncopation",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "percussion",
+              "time": "2/4",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "8"
+                  },
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "q"
+                  },
+                  {
+                    "keys": [
+                      "B4"
+                    ],
+                    "dur": "8"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "first",
+              "text": "q1.first"
+            },
+            {
+              "id": "second",
+              "text": "q1.second"
+            },
+            {
+              "id": "third",
+              "text": "q1.third"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "second"
+          ]
+        }
+      }
+    },
+    {
+      "id": "syncopes",
+      "kind": "practice",
+      "title": "dict1.title",
+      "generator": {
+        "type": "rhythm-dictation",
+        "count": 3,
+        "params": {
+          "time": "2/4",
+          "tempo": 72,
+          "measures": 2,
+          "cells": [
+            "q",
+            "8-8",
+            "8-q-8"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tap-syncopes",
+      "kind": "practice",
+      "title": "tap.title",
+      "generator": {
+        "type": "rhythm-tap",
+        "count": 2,
+        "params": {
+          "time": "2/4",
+          "tempo": 72,
+          "measures": 2,
+          "cells": [
+            "q",
+            "8-8",
+            "8-q-8"
+          ]
+        }
+      }
+    },
+    {
       "id": "sixteenths",
       "kind": "theory",
       "title": "six.title",
@@ -189,84 +286,6 @@
       ]
     },
     {
-      "id": "find-syncopation",
-      "kind": "practice",
-      "title": "q1.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "q1.prompt",
-        "data": {
-          "stimulus": {
-            "kind": "notation",
-            "score": {
-              "clef": "percussion",
-              "time": "2/4",
-              "measures": [
-                [
-                  {
-                    "keys": [
-                      "B4"
-                    ],
-                    "dur": "8"
-                  },
-                  {
-                    "keys": [
-                      "B4"
-                    ],
-                    "dur": "q"
-                  },
-                  {
-                    "keys": [
-                      "B4"
-                    ],
-                    "dur": "8"
-                  }
-                ]
-              ]
-            }
-          },
-          "options": [
-            {
-              "id": "first",
-              "text": "q1.first"
-            },
-            {
-              "id": "second",
-              "text": "q1.second"
-            },
-            {
-              "id": "third",
-              "text": "q1.third"
-            }
-          ]
-        },
-        "solution": {
-          "correct": [
-            "second"
-          ]
-        }
-      }
-    },
-    {
-      "id": "syncopes",
-      "kind": "practice",
-      "title": "dict1.title",
-      "generator": {
-        "type": "rhythm-dictation",
-        "count": 3,
-        "params": {
-          "time": "2/4",
-          "tempo": 72,
-          "measures": 2,
-          "cells": [
-            "q",
-            "8-8",
-            "8-q-8"
-          ]
-        }
-      }
-    },
-    {
       "id": "write-sixteenths",
       "kind": "practice",
       "title": "dict2.title",
@@ -304,25 +323,6 @@
             "8-q-8",
             "16-16-16-16",
             "q.-8"
-          ]
-        }
-      }
-    },
-    {
-      "id": "tap-syncopes",
-      "kind": "practice",
-      "title": "tap.title",
-      "generator": {
-        "type": "rhythm-tap",
-        "count": 2,
-        "params": {
-          "time": "2/4",
-          "tempo": 72,
-          "measures": 2,
-          "cells": [
-            "q",
-            "8-8",
-            "8-q-8"
           ]
         }
       }

@@ -98,6 +98,26 @@
       ]
     },
     {
+      "id": "build-in-keys",
+      "kind": "practice",
+      "title": "build1.title",
+      "generator": {
+        "type": "chord-build",
+        "count": 5,
+        "params": {
+          "qualities": [
+            "maj",
+            "min",
+            "dim"
+          ],
+          "rootRange": [
+            "C4",
+            "B4"
+          ]
+        }
+      }
+    },
+    {
       "id": "signature",
       "kind": "theory",
       "title": "sig.title",
@@ -421,26 +441,6 @@
         "solution": {
           "correct": [
             "vii"
-          ]
-        }
-      }
-    },
-    {
-      "id": "build-in-keys",
-      "kind": "practice",
-      "title": "build1.title",
-      "generator": {
-        "type": "chord-build",
-        "count": 5,
-        "params": {
-          "qualities": [
-            "maj",
-            "min",
-            "dim"
-          ],
-          "rootRange": [
-            "C4",
-            "B4"
           ]
         }
       }

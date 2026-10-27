@@ -93,59 +93,6 @@
       ]
     },
     {
-      "id": "on-the-staff",
-      "kind": "theory",
-      "title": "staff.title",
-      "blocks": [
-        {
-          "type": "markdown",
-          "text": "staff.intro"
-        },
-        {
-          "type": "notation",
-          "playable": true,
-          "tempo": 60,
-          "caption": "staff.odd",
-          "score": {
-            "clef": "treble",
-            "time": "4/4",
-            "measures": [
-              [
-                {
-                  "keys": [
-                    "E4",
-                    "G4"
-                  ],
-                  "dur": "h"
-                },
-                {
-                  "keys": [
-                    "E4",
-                    "B4"
-                  ],
-                  "dur": "h"
-                }
-              ],
-              [
-                {
-                  "keys": [
-                    "G4",
-                    "D5"
-                  ],
-                  "dur": "w"
-                }
-              ]
-            ]
-          }
-        },
-        {
-          "type": "callout",
-          "variant": "tip",
-          "text": "staff.tip"
-        }
-      ]
-    },
-    {
       "id": "name-the-number",
       "kind": "practice",
       "title": "q1.title",
@@ -231,6 +178,82 @@
       }
     },
     {
+      "id": "build-by-count",
+      "kind": "practice",
+      "title": "build.title",
+      "generator": {
+        "type": "interval-build",
+        "count": 5,
+        "params": {
+          "intervals": [
+            "M2",
+            "M3",
+            "P4",
+            "P5",
+            "M6",
+            "P8"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "on-the-staff",
+      "kind": "theory",
+      "title": "staff.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "staff.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 60,
+          "caption": "staff.odd",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "E4",
+                    "G4"
+                  ],
+                  "dur": "h"
+                },
+                {
+                  "keys": [
+                    "E4",
+                    "B4"
+                  ],
+                  "dur": "h"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "G4",
+                    "D5"
+                  ],
+                  "dur": "w"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "staff.tip"
+        }
+      ]
+    },
+    {
       "id": "same-shape",
       "kind": "practice",
       "title": "q3.title",
@@ -277,29 +300,6 @@
         "solution": {
           "correct": [
             "4"
-          ]
-        }
-      }
-    },
-    {
-      "id": "build-by-count",
-      "kind": "practice",
-      "title": "build.title",
-      "generator": {
-        "type": "interval-build",
-        "count": 5,
-        "params": {
-          "intervals": [
-            "M2",
-            "M3",
-            "P4",
-            "P5",
-            "M6",
-            "P8"
-          ],
-          "rootRange": [
-            "C4",
-            "G4"
           ]
         }
       }

@@ -81,6 +81,57 @@
       ]
     },
     {
+      "id": "which-raised",
+      "kind": "practice",
+      "title": "q4.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q4.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "key": "Em",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "E4"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "d",
+              "music": "note:D5"
+            },
+            {
+              "id": "c",
+              "music": "note:C5"
+            },
+            {
+              "id": "f",
+              "music": "note:F4"
+            },
+            {
+              "id": "b",
+              "music": "note:B4"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "d"
+          ]
+        }
+      }
+    },
+    {
       "id": "triads",
       "kind": "theory",
       "title": "tri.title",
@@ -384,57 +435,6 @@
         "solution": {
           "correct": [
             "aug"
-          ]
-        }
-      }
-    },
-    {
-      "id": "which-raised",
-      "kind": "practice",
-      "title": "q4.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "q4.prompt",
-        "data": {
-          "stimulus": {
-            "kind": "notation",
-            "score": {
-              "clef": "treble",
-              "key": "Em",
-              "measures": [
-                [
-                  {
-                    "keys": [
-                      "E4"
-                    ],
-                    "dur": "w"
-                  }
-                ]
-              ]
-            }
-          },
-          "options": [
-            {
-              "id": "d",
-              "music": "note:D5"
-            },
-            {
-              "id": "c",
-              "music": "note:C5"
-            },
-            {
-              "id": "f",
-              "music": "note:F4"
-            },
-            {
-              "id": "b",
-              "music": "note:B4"
-            }
-          ]
-        },
-        "solution": {
-          "correct": [
-            "d"
           ]
         }
       }

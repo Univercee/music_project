@@ -8,6 +8,12 @@
   "staff.spaces": "Notes in the four spaces",
   "staff.tip": "Lines and spaces alternate. Moving from a line to the next space, or from a space to the next line, takes you to the neighbouring note.",
 
+  "staff-lines.title": "The lines of the staff",
+  "staff-lines.prompt": "How many lines does a staff have?",
+  "staff-lines.four": "Four",
+  "staff-lines.five": "Five",
+  "staff-lines.six": "Six",
+
   "clef.title": "The treble clef",
   "clef.intro": "A **clef** at the start of the staff tells which notes the lines stand for. The treble clef is also called the G clef: its curl wraps around the second line, and a note on that line is {{note:G4}}.",
   "clef.g": "The second line holds {{note:G}}",

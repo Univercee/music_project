@@ -141,22 +141,6 @@
       ]
     },
     {
-      "id": "characteristic",
-      "kind": "theory",
-      "title": "char.title",
-      "blocks": [
-        {
-          "type": "markdown",
-          "text": "char.intro"
-        },
-        {
-          "type": "callout",
-          "variant": "tip",
-          "text": "char.tip"
-        }
-      ]
-    },
-    {
       "id": "minor-like",
       "kind": "practice",
       "title": "ear1.title",
@@ -195,6 +179,22 @@
           ]
         }
       }
+    },
+    {
+      "id": "characteristic",
+      "kind": "theory",
+      "title": "char.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "char.intro"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "char.tip"
+        }
+      ]
     },
     {
       "id": "four-modes",

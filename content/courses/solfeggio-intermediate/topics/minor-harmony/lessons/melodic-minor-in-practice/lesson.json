@@ -133,60 +133,6 @@
       ]
     },
     {
-      "id": "why-raise",
-      "kind": "theory",
-      "title": "why.title",
-      "blocks": [
-        {
-          "type": "markdown",
-          "text": "why.intro"
-        },
-        {
-          "type": "audio",
-          "tempo": 70,
-          "caption": "why.harmonic",
-          "sequence": [
-            [
-              "E4"
-            ],
-            [
-              "F4"
-            ],
-            [
-              "G#4"
-            ],
-            [
-              "A4"
-            ]
-          ]
-        },
-        {
-          "type": "audio",
-          "tempo": 70,
-          "caption": "why.melodic",
-          "sequence": [
-            [
-              "E4"
-            ],
-            [
-              "F#4"
-            ],
-            [
-              "G#4"
-            ],
-            [
-              "A4"
-            ]
-          ]
-        },
-        {
-          "type": "callout",
-          "variant": "tip",
-          "text": "why.tip"
-        }
-      ]
-    },
-    {
       "id": "which-minor-1",
       "kind": "practice",
       "title": "q1.title",
@@ -251,6 +197,96 @@
           ]
         }
       }
+    },
+    {
+      "id": "what-changes",
+      "kind": "practice",
+      "title": "q4.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "change.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "ii",
+              "text": "deg.ii"
+            },
+            {
+              "id": "iii",
+              "text": "deg.iii"
+            },
+            {
+              "id": "vi",
+              "text": "deg.vi"
+            },
+            {
+              "id": "vii",
+              "text": "deg.vii"
+            }
+          ],
+          "multiple": true
+        },
+        "solution": {
+          "correct": [
+            "vi",
+            "vii"
+          ]
+        }
+      }
+    },
+    {
+      "id": "why-raise",
+      "kind": "theory",
+      "title": "why.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "why.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 70,
+          "caption": "why.harmonic",
+          "sequence": [
+            [
+              "E4"
+            ],
+            [
+              "F4"
+            ],
+            [
+              "G#4"
+            ],
+            [
+              "A4"
+            ]
+          ]
+        },
+        {
+          "type": "audio",
+          "tempo": 70,
+          "caption": "why.melodic",
+          "sequence": [
+            [
+              "E4"
+            ],
+            [
+              "F#4"
+            ],
+            [
+              "G#4"
+            ],
+            [
+              "A4"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "why.tip"
+        }
+      ]
     },
     {
       "id": "which-minor-2",
@@ -380,42 +416,6 @@
         "solution": {
           "correct": [
             "melodic-minor"
-          ]
-        }
-      }
-    },
-    {
-      "id": "what-changes",
-      "kind": "practice",
-      "title": "q4.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "change.prompt",
-        "data": {
-          "options": [
-            {
-              "id": "ii",
-              "text": "deg.ii"
-            },
-            {
-              "id": "iii",
-              "text": "deg.iii"
-            },
-            {
-              "id": "vi",
-              "text": "deg.vi"
-            },
-            {
-              "id": "vii",
-              "text": "deg.vii"
-            }
-          ],
-          "multiple": true
-        },
-        "solution": {
-          "correct": [
-            "vi",
-            "vii"
           ]
         }
       }

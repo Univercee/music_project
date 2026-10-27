@@ -50,6 +50,23 @@
       ]
     },
     {
+      "id": "staff-lines",
+      "kind": "practice",
+      "title": "staff-lines.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "staff-lines.prompt",
+        "data": {
+          "options": [
+            { "id": "four", "text": "staff-lines.four" },
+            { "id": "five", "text": "staff-lines.five" },
+            { "id": "six", "text": "staff-lines.six" }
+          ]
+        },
+        "solution": { "correct": ["five"] }
+      }
+    },
+    {
       "id": "treble-clef",
       "kind": "theory",
       "title": "clef.title",
@@ -94,6 +111,24 @@
       ]
     },
     {
+      "id": "g-line-question",
+      "kind": "practice",
+      "title": "quiz.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "quiz.prompt",
+        "data": {
+          "options": [
+            { "id": "first", "text": "quiz.first" },
+            { "id": "second", "text": "quiz.second" },
+            { "id": "third", "text": "quiz.third" },
+            { "id": "fourth", "text": "quiz.fourth" }
+          ]
+        },
+        "solution": { "correct": ["second"] }
+      }
+    },
+    {
       "id": "read-notes",
       "kind": "practice",
       "title": "read.title",
@@ -121,24 +156,6 @@
         "type": "note-place",
         "count": 5,
         "params": { "clef": "treble", "range": ["C4", "C5"] }
-      }
-    },
-    {
-      "id": "g-line-question",
-      "kind": "practice",
-      "title": "quiz.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "quiz.prompt",
-        "data": {
-          "options": [
-            { "id": "first", "text": "quiz.first" },
-            { "id": "second", "text": "quiz.second" },
-            { "id": "third", "text": "quiz.third" },
-            { "id": "fourth", "text": "quiz.fourth" }
-          ]
-        },
-        "solution": { "correct": ["second"] }
       }
     },
     {

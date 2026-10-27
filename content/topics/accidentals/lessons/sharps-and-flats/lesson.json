@@ -78,6 +78,58 @@
       ]
     },
     {
+      "id": "read-with-signs",
+      "kind": "practice",
+      "title": "read.title",
+      "generator": {
+        "type": "note-identify",
+        "count": 6,
+        "params": {
+          "clef": "treble",
+          "range": [
+            "C4",
+            "C5"
+          ],
+          "accidentals": true
+        }
+      }
+    },
+    {
+      "id": "write-with-signs",
+      "kind": "practice",
+      "title": "write.title",
+      "generator": {
+        "type": "note-place",
+        "count": 5,
+        "params": {
+          "clef": "treble",
+          "range": [
+            "C4",
+            "C5"
+          ],
+          "accidentals": true
+        }
+      }
+    },
+    {
+      "id": "on-the-keyboard",
+      "kind": "practice",
+      "title": "keys.title",
+      "generator": {
+        "type": "note-identify",
+        "count": 4,
+        "params": {
+          "clef": "treble",
+          "range": [
+            "C4",
+            "C5"
+          ],
+          "accidentals": true,
+          "input": "keyboard"
+        }
+      }
+    },
+    {
       "id": "how-long",
       "kind": "theory",
       "title": "long.title",
@@ -198,58 +250,6 @@
           "text": "long.tip"
         }
       ]
-    },
-    {
-      "id": "read-with-signs",
-      "kind": "practice",
-      "title": "read.title",
-      "generator": {
-        "type": "note-identify",
-        "count": 6,
-        "params": {
-          "clef": "treble",
-          "range": [
-            "C4",
-            "C5"
-          ],
-          "accidentals": true
-        }
-      }
-    },
-    {
-      "id": "write-with-signs",
-      "kind": "practice",
-      "title": "write.title",
-      "generator": {
-        "type": "note-place",
-        "count": 5,
-        "params": {
-          "clef": "treble",
-          "range": [
-            "C4",
-            "C5"
-          ],
-          "accidentals": true
-        }
-      }
-    },
-    {
-      "id": "on-the-keyboard",
-      "kind": "practice",
-      "title": "keys.title",
-      "generator": {
-        "type": "note-identify",
-        "count": 4,
-        "params": {
-          "clef": "treble",
-          "range": [
-            "C4",
-            "C5"
-          ],
-          "accidentals": true,
-          "input": "keyboard"
-        }
-      }
     },
     {
       "id": "which-sign",

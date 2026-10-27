@@ -61,59 +61,6 @@
       ]
     },
     {
-      "id": "perfect",
-      "kind": "theory",
-      "title": "perf.title",
-      "blocks": [
-        {
-          "type": "markdown",
-          "text": "perf.intro"
-        },
-        {
-          "type": "notation",
-          "playable": true,
-          "tempo": 60,
-          "caption": "perf.caption",
-          "score": {
-            "clef": "treble",
-            "time": "4/4",
-            "measures": [
-              [
-                {
-                  "keys": [
-                    "C4",
-                    "F4"
-                  ],
-                  "dur": "h"
-                },
-                {
-                  "keys": [
-                    "C4",
-                    "G4"
-                  ],
-                  "dur": "h"
-                }
-              ],
-              [
-                {
-                  "keys": [
-                    "C4",
-                    "C5"
-                  ],
-                  "dur": "w"
-                }
-              ]
-            ]
-          }
-        },
-        {
-          "type": "callout",
-          "variant": "info",
-          "text": "perf.tip"
-        }
-      ]
-    },
-    {
       "id": "build-seconds-thirds",
       "kind": "practice",
       "title": "build1.title",
@@ -130,34 +77,6 @@
           "rootRange": [
             "C4",
             "A4"
-          ]
-        }
-      }
-    },
-    {
-      "id": "build-all",
-      "kind": "practice",
-      "title": "build2.title",
-      "generator": {
-        "type": "interval-build",
-        "count": 6,
-        "params": {
-          "intervals": [
-            "m2",
-            "M2",
-            "m3",
-            "M3",
-            "P4",
-            "P5",
-            "m6",
-            "M6",
-            "m7",
-            "M7",
-            "P8"
-          ],
-          "rootRange": [
-            "C4",
-            "G4"
           ]
         }
       }
@@ -215,6 +134,87 @@
           "mode": [
             "melodic-asc",
             "harmonic"
+          ]
+        }
+      }
+    },
+    {
+      "id": "perfect",
+      "kind": "theory",
+      "title": "perf.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "perf.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 60,
+          "caption": "perf.caption",
+          "score": {
+            "clef": "treble",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "F4"
+                  ],
+                  "dur": "h"
+                },
+                {
+                  "keys": [
+                    "C4",
+                    "G4"
+                  ],
+                  "dur": "h"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "C5"
+                  ],
+                  "dur": "w"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "text": "perf.tip"
+        }
+      ]
+    },
+    {
+      "id": "build-all",
+      "kind": "practice",
+      "title": "build2.title",
+      "generator": {
+        "type": "interval-build",
+        "count": 6,
+        "params": {
+          "intervals": [
+            "m2",
+            "M2",
+            "m3",
+            "M3",
+            "P4",
+            "P5",
+            "m6",
+            "M6",
+            "m7",
+            "M7",
+            "P8"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
           ]
         }
       }

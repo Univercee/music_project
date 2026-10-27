@@ -102,6 +102,38 @@
       ]
     },
     {
+      "id": "read-high-and-low",
+      "kind": "practice",
+      "title": "read.title",
+      "generator": {
+        "type": "note-identify",
+        "count": 8,
+        "params": {
+          "clef": "treble",
+          "range": [
+            "A3",
+            "C6"
+          ]
+        }
+      }
+    },
+    {
+      "id": "write-high-and-low",
+      "kind": "practice",
+      "title": "write.title",
+      "generator": {
+        "type": "note-place",
+        "count": 6,
+        "params": {
+          "clef": "treble",
+          "range": [
+            "A3",
+            "C6"
+          ]
+        }
+      }
+    },
+    {
       "id": "landmarks",
       "kind": "theory",
       "title": "landmarks.title",
@@ -170,55 +202,6 @@
       ]
     },
     {
-      "id": "read-high-and-low",
-      "kind": "practice",
-      "title": "read.title",
-      "generator": {
-        "type": "note-identify",
-        "count": 8,
-        "params": {
-          "clef": "treble",
-          "range": [
-            "A3",
-            "C6"
-          ]
-        }
-      }
-    },
-    {
-      "id": "write-high-and-low",
-      "kind": "practice",
-      "title": "write.title",
-      "generator": {
-        "type": "note-place",
-        "count": 6,
-        "params": {
-          "clef": "treble",
-          "range": [
-            "A3",
-            "C6"
-          ]
-        }
-      }
-    },
-    {
-      "id": "on-the-keyboard",
-      "kind": "practice",
-      "title": "keys.title",
-      "generator": {
-        "type": "note-identify",
-        "count": 4,
-        "params": {
-          "clef": "treble",
-          "range": [
-            "C4",
-            "C6"
-          ],
-          "input": "keyboard"
-        }
-      }
-    },
-    {
       "id": "first-ledger-above",
       "kind": "practice",
       "title": "quiz.title",
@@ -265,6 +248,23 @@
           "correct": [
             "A5"
           ]
+        }
+      }
+    },
+    {
+      "id": "on-the-keyboard",
+      "kind": "practice",
+      "title": "keys.title",
+      "generator": {
+        "type": "note-identify",
+        "count": 4,
+        "params": {
+          "clef": "treble",
+          "range": [
+            "C4",
+            "C6"
+          ],
+          "input": "keyboard"
         }
       }
     }

@@ -71,6 +71,36 @@
       ]
     },
     {
+      "id": "stacked-thirds",
+      "kind": "practice",
+      "title": "stacked-thirds.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "stacked-thirds.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "ceg",
+              "text": "stacked-thirds.ceg"
+            },
+            {
+              "id": "cde",
+              "text": "stacked-thirds.cde"
+            },
+            {
+              "id": "cfa",
+              "text": "stacked-thirds.cfa"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "ceg"
+          ]
+        }
+      }
+    },
+    {
       "id": "two-kinds",
       "kind": "theory",
       "title": "kinds.title",

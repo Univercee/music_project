@@ -133,53 +133,6 @@
       ]
     },
     {
-      "id": "parallel",
-      "kind": "theory",
-      "title": "par.title",
-      "blocks": [
-        {
-          "type": "markdown",
-          "text": "par.intro"
-        },
-        {
-          "type": "notation",
-          "playable": true,
-          "tempo": 60,
-          "caption": "par.example",
-          "score": {
-            "clef": "treble",
-            "measures": [
-              [
-                {
-                  "keys": [
-                    "C4",
-                    "E4",
-                    "G4"
-                  ],
-                  "dur": "w"
-                }
-              ],
-              [
-                {
-                  "keys": [
-                    "C4",
-                    "Eb4",
-                    "G4"
-                  ],
-                  "dur": "w"
-                }
-              ]
-            ]
-          }
-        },
-        {
-          "type": "callout",
-          "variant": "tip",
-          "text": "par.tip"
-        }
-      ]
-    },
-    {
       "id": "relative-1",
       "kind": "practice",
       "title": "q1.title",
@@ -248,40 +201,6 @@
       }
     },
     {
-      "id": "parallel-1",
-      "kind": "practice",
-      "title": "q3.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "q3.prompt",
-        "data": {
-          "options": [
-            {
-              "id": "am",
-              "text": "key.am"
-            },
-            {
-              "id": "dm",
-              "text": "key.dm.2"
-            },
-            {
-              "id": "em",
-              "text": "key.em.2"
-            },
-            {
-              "id": "fsm",
-              "text": "key.fsm"
-            }
-          ]
-        },
-        "solution": {
-          "correct": [
-            "dm"
-          ]
-        }
-      }
-    },
-    {
       "id": "signature-two",
       "kind": "practice",
       "title": "q4.title",
@@ -328,6 +247,87 @@
           "correct": [
             "eb",
             "cm"
+          ]
+        }
+      }
+    },
+    {
+      "id": "parallel",
+      "kind": "theory",
+      "title": "par.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "par.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 60,
+          "caption": "par.example",
+          "score": {
+            "clef": "treble",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "E4",
+                    "G4"
+                  ],
+                  "dur": "w"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "C4",
+                    "Eb4",
+                    "G4"
+                  ],
+                  "dur": "w"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "par.tip"
+        }
+      ]
+    },
+    {
+      "id": "parallel-1",
+      "kind": "practice",
+      "title": "q3.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q3.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "am",
+              "text": "key.am"
+            },
+            {
+              "id": "dm",
+              "text": "key.dm.2"
+            },
+            {
+              "id": "em",
+              "text": "key.em.2"
+            },
+            {
+              "id": "fsm",
+              "text": "key.fsm"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "dm"
           ]
         }
       }

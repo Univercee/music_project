@@ -51,6 +51,44 @@
       ]
     },
     {
+      "id": "dim-or-min",
+      "kind": "practice",
+      "title": "ear1.title",
+      "generator": {
+        "type": "chord-ear",
+        "count": 6,
+        "params": {
+          "qualities": [
+            "min",
+            "dim"
+          ],
+          "rootRange": [
+            "C4",
+            "A4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "aug-or-maj",
+      "kind": "practice",
+      "title": "ear2.title",
+      "generator": {
+        "type": "chord-ear",
+        "count": 6,
+        "params": {
+          "qualities": [
+            "maj",
+            "aug"
+          ],
+          "rootRange": [
+            "C4",
+            "A4"
+          ]
+        }
+      }
+    },
+    {
       "id": "four",
       "kind": "theory",
       "title": "four.title",
@@ -92,44 +130,6 @@
           "text": "four.tip"
         }
       ]
-    },
-    {
-      "id": "dim-or-min",
-      "kind": "practice",
-      "title": "ear1.title",
-      "generator": {
-        "type": "chord-ear",
-        "count": 6,
-        "params": {
-          "qualities": [
-            "min",
-            "dim"
-          ],
-          "rootRange": [
-            "C4",
-            "A4"
-          ]
-        }
-      }
-    },
-    {
-      "id": "aug-or-maj",
-      "kind": "practice",
-      "title": "ear2.title",
-      "generator": {
-        "type": "chord-ear",
-        "count": 6,
-        "params": {
-          "qualities": [
-            "maj",
-            "aug"
-          ],
-          "rootRange": [
-            "C4",
-            "A4"
-          ]
-        }
-      }
     },
     {
       "id": "all-four",

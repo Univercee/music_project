@@ -153,6 +153,26 @@
       ]
     },
     {
+      "id": "tap-rests",
+      "kind": "practice",
+      "title": "taprest.title",
+      "generator": {
+        "type": "rhythm-tap",
+        "count": 3,
+        "params": {
+          "time": "4/4",
+          "tempo": 76,
+          "measures": 1,
+          "cells": [
+            "q",
+            "qr",
+            "8-8",
+            "h"
+          ]
+        }
+      }
+    },
+    {
       "id": "dots",
       "kind": "theory",
       "title": "dots.title",
@@ -356,26 +376,6 @@
         "solution": {
           "correct": [
             "e"
-          ]
-        }
-      }
-    },
-    {
-      "id": "tap-rests",
-      "kind": "practice",
-      "title": "taprest.title",
-      "generator": {
-        "type": "rhythm-tap",
-        "count": 3,
-        "params": {
-          "time": "4/4",
-          "tempo": 76,
-          "measures": 1,
-          "cells": [
-            "q",
-            "qr",
-            "8-8",
-            "h"
           ]
         }
       }

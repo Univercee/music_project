@@ -71,86 +71,6 @@
       ]
     },
     {
-      "id": "rests",
-      "kind": "theory",
-      "title": "rest.title",
-      "blocks": [
-        {
-          "type": "markdown",
-          "text": "rest.intro"
-        },
-        {
-          "type": "notation",
-          "playable": true,
-          "tempo": 76,
-          "caption": "rest.example",
-          "score": {
-            "clef": "percussion",
-            "time": "4/4",
-            "measures": [
-              [
-                {
-                  "keys": [
-                    "B4"
-                  ],
-                  "dur": "q"
-                },
-                {
-                  "rest": true,
-                  "dur": "q"
-                },
-                {
-                  "keys": [
-                    "B4"
-                  ],
-                  "dur": "8"
-                },
-                {
-                  "keys": [
-                    "B4"
-                  ],
-                  "dur": "8"
-                },
-                {
-                  "keys": [
-                    "B4"
-                  ],
-                  "dur": "q"
-                }
-              ],
-              [
-                {
-                  "rest": true,
-                  "dur": "8"
-                },
-                {
-                  "keys": [
-                    "B4"
-                  ],
-                  "dur": "8"
-                },
-                {
-                  "keys": [
-                    "B4"
-                  ],
-                  "dur": "q"
-                },
-                {
-                  "rest": true,
-                  "dur": "h"
-                }
-              ]
-            ]
-          }
-        },
-        {
-          "type": "callout",
-          "variant": "tip",
-          "text": "rest.tip"
-        }
-      ]
-    },
-    {
       "id": "dot-length",
       "kind": "practice",
       "title": "q1.title",
@@ -231,6 +151,105 @@
       }
     },
     {
+      "id": "tap-dotted",
+      "kind": "practice",
+      "title": "tap.title",
+      "generator": {
+        "type": "rhythm-tap",
+        "count": 2,
+        "params": {
+          "time": "4/4",
+          "tempo": 72,
+          "measures": 1,
+          "cells": [
+            "q",
+            "8-8",
+            "q.-8"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rests",
+      "kind": "theory",
+      "title": "rest.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "rest.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 76,
+          "caption": "rest.example",
+          "score": {
+            "clef": "percussion",
+            "time": "4/4",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "rest": true,
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                }
+              ],
+              [
+                {
+                  "rest": true,
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "rest": true,
+                  "dur": "h"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "rest.tip"
+        }
+      ]
+    },
+    {
       "id": "with-rests",
       "kind": "practice",
       "title": "dict2.title",
@@ -267,25 +286,6 @@
             "8-8",
             "h.",
             "qr"
-          ]
-        }
-      }
-    },
-    {
-      "id": "tap-dotted",
-      "kind": "practice",
-      "title": "tap.title",
-      "generator": {
-        "type": "rhythm-tap",
-        "count": 2,
-        "params": {
-          "time": "4/4",
-          "tempo": 72,
-          "measures": 1,
-          "cells": [
-            "q",
-            "8-8",
-            "q.-8"
           ]
         }
       }

@@ -72,77 +72,6 @@
       ]
     },
     {
-      "id": "resolutions",
-      "kind": "theory",
-      "title": "res.title",
-      "blocks": [
-        {
-          "type": "markdown",
-          "text": "res.intro"
-        },
-        {
-          "type": "audio",
-          "tempo": 50,
-          "caption": "res.six-five",
-          "sequence": [
-            [
-              "B3",
-              "D4",
-              "F4",
-              "G4"
-            ],
-            [
-              "C4",
-              "E4",
-              "G4"
-            ]
-          ]
-        },
-        {
-          "type": "audio",
-          "tempo": 50,
-          "caption": "res.four-three",
-          "sequence": [
-            [
-              "D4",
-              "F4",
-              "G4",
-              "B4"
-            ],
-            [
-              "C4",
-              "E4",
-              "G4",
-              "C5"
-            ]
-          ]
-        },
-        {
-          "type": "audio",
-          "tempo": 50,
-          "caption": "res.two",
-          "sequence": [
-            [
-              "F3",
-              "G3",
-              "B3",
-              "D4"
-            ],
-            [
-              "E3",
-              "G3",
-              "C4"
-            ]
-          ]
-        },
-        {
-          "type": "callout",
-          "variant": "tip",
-          "text": "res.tip"
-        }
-      ]
-    },
-    {
       "id": "inv-1",
       "kind": "practice",
       "title": "q1.title",
@@ -249,6 +178,130 @@
       }
     },
     {
+      "id": "root-of-inv",
+      "kind": "practice",
+      "title": "q5.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "root.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "E4",
+                      "G4",
+                      "Bb4",
+                      "C5"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "e4",
+              "music": "note:E4"
+            },
+            {
+              "id": "g4",
+              "music": "note:G4"
+            },
+            {
+              "id": "bb4",
+              "music": "note:Bb4"
+            },
+            {
+              "id": "c5",
+              "music": "note:C5"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "c5"
+          ]
+        }
+      }
+    },
+    {
+      "id": "resolutions",
+      "kind": "theory",
+      "title": "res.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "res.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 50,
+          "caption": "res.six-five",
+          "sequence": [
+            [
+              "B3",
+              "D4",
+              "F4",
+              "G4"
+            ],
+            [
+              "C4",
+              "E4",
+              "G4"
+            ]
+          ]
+        },
+        {
+          "type": "audio",
+          "tempo": 50,
+          "caption": "res.four-three",
+          "sequence": [
+            [
+              "D4",
+              "F4",
+              "G4",
+              "B4"
+            ],
+            [
+              "C4",
+              "E4",
+              "G4",
+              "C5"
+            ]
+          ]
+        },
+        {
+          "type": "audio",
+          "tempo": 50,
+          "caption": "res.two",
+          "sequence": [
+            [
+              "F3",
+              "G3",
+              "B3",
+              "D4"
+            ],
+            [
+              "E3",
+              "G3",
+              "C4"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "res.tip"
+        }
+      ]
+    },
+    {
       "id": "inv-3",
       "kind": "practice",
       "title": "q3.title",
@@ -350,59 +403,6 @@
         "solution": {
           "correct": [
             "seven"
-          ]
-        }
-      }
-    },
-    {
-      "id": "root-of-inv",
-      "kind": "practice",
-      "title": "q5.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "root.prompt",
-        "data": {
-          "stimulus": {
-            "kind": "notation",
-            "score": {
-              "clef": "treble",
-              "measures": [
-                [
-                  {
-                    "keys": [
-                      "E4",
-                      "G4",
-                      "Bb4",
-                      "C5"
-                    ],
-                    "dur": "w"
-                  }
-                ]
-              ]
-            }
-          },
-          "options": [
-            {
-              "id": "e4",
-              "music": "note:E4"
-            },
-            {
-              "id": "g4",
-              "music": "note:G4"
-            },
-            {
-              "id": "bb4",
-              "music": "note:Bb4"
-            },
-            {
-              "id": "c5",
-              "music": "note:C5"
-            }
-          ]
-        },
-        "solution": {
-          "correct": [
-            "c5"
           ]
         }
       }

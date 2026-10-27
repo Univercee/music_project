@@ -204,6 +204,44 @@
       ]
     },
     {
+      "id": "tap-six-eight",
+      "kind": "practice",
+      "title": "tap.title",
+      "generator": {
+        "type": "rhythm-tap",
+        "count": 2,
+        "params": {
+          "time": "6/8",
+          "tempo": 60,
+          "measures": 2,
+          "cells": [
+            "8-8-8",
+            "q-8",
+            "q."
+          ]
+        }
+      }
+    },
+    {
+      "id": "write-six-eight",
+      "kind": "practice",
+      "title": "dict1.title",
+      "generator": {
+        "type": "rhythm-dictation",
+        "count": 3,
+        "params": {
+          "time": "6/8",
+          "tempo": 56,
+          "measures": 2,
+          "cells": [
+            "8-8-8",
+            "q-8",
+            "q."
+          ]
+        }
+      }
+    },
+    {
       "id": "not-three-four",
       "kind": "theory",
       "title": "vs.title",
@@ -627,44 +665,6 @@
         "solution": {
           "correct": [
             "three-four"
-          ]
-        }
-      }
-    },
-    {
-      "id": "tap-six-eight",
-      "kind": "practice",
-      "title": "tap.title",
-      "generator": {
-        "type": "rhythm-tap",
-        "count": 2,
-        "params": {
-          "time": "6/8",
-          "tempo": 60,
-          "measures": 2,
-          "cells": [
-            "8-8-8",
-            "q-8",
-            "q."
-          ]
-        }
-      }
-    },
-    {
-      "id": "write-six-eight",
-      "kind": "practice",
-      "title": "dict1.title",
-      "generator": {
-        "type": "rhythm-dictation",
-        "count": 3,
-        "params": {
-          "time": "6/8",
-          "tempo": 56,
-          "measures": 2,
-          "cells": [
-            "8-8-8",
-            "q-8",
-            "q."
           ]
         }
       }

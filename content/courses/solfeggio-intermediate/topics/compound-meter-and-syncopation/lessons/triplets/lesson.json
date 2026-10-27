@@ -121,93 +121,6 @@
       ]
     },
     {
-      "id": "like-six-eight",
-      "kind": "theory",
-      "title": "like.title",
-      "blocks": [
-        {
-          "type": "markdown",
-          "text": "like.intro"
-        },
-        {
-          "type": "notation",
-          "playable": true,
-          "tempo": 60,
-          "caption": "like.example",
-          "score": {
-            "clef": "percussion",
-            "time": "6/8",
-            "measures": [
-              [
-                {
-                  "keys": [
-                    "B4"
-                  ],
-                  "dur": "8"
-                },
-                {
-                  "keys": [
-                    "B4"
-                  ],
-                  "dur": "8"
-                },
-                {
-                  "keys": [
-                    "B4"
-                  ],
-                  "dur": "8"
-                },
-                {
-                  "keys": [
-                    "B4"
-                  ],
-                  "dur": "8"
-                },
-                {
-                  "keys": [
-                    "B4"
-                  ],
-                  "dur": "8"
-                },
-                {
-                  "keys": [
-                    "B4"
-                  ],
-                  "dur": "8"
-                }
-              ],
-              [
-                {
-                  "keys": [
-                    "B4"
-                  ],
-                  "dur": "q"
-                },
-                {
-                  "keys": [
-                    "B4"
-                  ],
-                  "dur": "8"
-                },
-                {
-                  "keys": [
-                    "B4"
-                  ],
-                  "dur": "q",
-                  "dots": 1
-                }
-              ]
-            ]
-          }
-        },
-        {
-          "type": "callout",
-          "variant": "tip",
-          "text": "like.tip"
-        }
-      ]
-    },
-    {
       "id": "two-or-three-1",
       "kind": "practice",
       "title": "q1.title",
@@ -458,6 +371,93 @@
           ]
         }
       }
+    },
+    {
+      "id": "like-six-eight",
+      "kind": "theory",
+      "title": "like.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "like.intro"
+        },
+        {
+          "type": "notation",
+          "playable": true,
+          "tempo": 60,
+          "caption": "like.example",
+          "score": {
+            "clef": "percussion",
+            "time": "6/8",
+            "measures": [
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                }
+              ],
+              [
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "8"
+                },
+                {
+                  "keys": [
+                    "B4"
+                  ],
+                  "dur": "q",
+                  "dots": 1
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "like.tip"
+        }
+      ]
     },
     {
       "id": "tap-threes",

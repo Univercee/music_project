@@ -100,6 +100,70 @@
       ]
     },
     {
+      "id": "which-dominant",
+      "kind": "practice",
+      "title": "q5.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "dom.prompt",
+        "data": {
+          "stimulus": {
+            "kind": "notation",
+            "score": {
+              "clef": "treble",
+              "key": "Am",
+              "measures": [
+                [
+                  {
+                    "keys": [
+                      "B3",
+                      "E4",
+                      "G4"
+                    ],
+                    "dur": "w"
+                  }
+                ]
+              ]
+            }
+          },
+          "options": [
+            {
+              "id": "maj",
+              "music": "chord:maj"
+            },
+            {
+              "id": "min",
+              "music": "chord:min"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "min"
+          ]
+        }
+      }
+    },
+    {
+      "id": "hear-minor-triads",
+      "kind": "practice",
+      "title": "ear1.title",
+      "generator": {
+        "type": "chord-ear",
+        "count": 6,
+        "params": {
+          "qualities": [
+            "maj",
+            "min"
+          ],
+          "rootRange": [
+            "C4",
+            "A4"
+          ]
+        }
+      }
+    },
+    {
       "id": "four-cadences",
       "kind": "theory",
       "title": "four.title",
@@ -435,70 +499,6 @@
         "solution": {
           "correct": [
             "plagal"
-          ]
-        }
-      }
-    },
-    {
-      "id": "which-dominant",
-      "kind": "practice",
-      "title": "q5.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "dom.prompt",
-        "data": {
-          "stimulus": {
-            "kind": "notation",
-            "score": {
-              "clef": "treble",
-              "key": "Am",
-              "measures": [
-                [
-                  {
-                    "keys": [
-                      "B3",
-                      "E4",
-                      "G4"
-                    ],
-                    "dur": "w"
-                  }
-                ]
-              ]
-            }
-          },
-          "options": [
-            {
-              "id": "maj",
-              "music": "chord:maj"
-            },
-            {
-              "id": "min",
-              "music": "chord:min"
-            }
-          ]
-        },
-        "solution": {
-          "correct": [
-            "min"
-          ]
-        }
-      }
-    },
-    {
-      "id": "hear-minor-triads",
-      "kind": "practice",
-      "title": "ear1.title",
-      "generator": {
-        "type": "chord-ear",
-        "count": 6,
-        "params": {
-          "qualities": [
-            "maj",
-            "min"
-          ],
-          "rootRange": [
-            "C4",
-            "A4"
           ]
         }
       }

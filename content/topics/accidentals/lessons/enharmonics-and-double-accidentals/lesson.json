@@ -75,6 +75,40 @@
       ]
     },
     {
+      "id": "c-sharp-is",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "Db4",
+              "music": "note:Db4"
+            },
+            {
+              "id": "D#4",
+              "music": "note:D#4"
+            },
+            {
+              "id": "Cb4",
+              "music": "note:Cb4"
+            },
+            {
+              "id": "B#3",
+              "music": "note:B#3"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "Db4"
+          ]
+        }
+      }
+    },
+    {
       "id": "white-keys-too",
       "kind": "theory",
       "title": "white.title",
@@ -97,6 +131,57 @@
           "caption": "white.keyboard"
         }
       ]
+    },
+    {
+      "id": "e-sharp-is",
+      "kind": "practice",
+      "title": "q2.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q2.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "F4",
+              "music": "note:F4"
+            },
+            {
+              "id": "E4",
+              "music": "note:E4"
+            },
+            {
+              "id": "F#4",
+              "music": "note:F#4"
+            },
+            {
+              "id": "Eb4",
+              "music": "note:Eb4"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "F4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "read-signs",
+      "kind": "practice",
+      "title": "read.title",
+      "generator": {
+        "type": "note-identify",
+        "count": 6,
+        "params": {
+          "clef": "treble",
+          "range": [
+            "C4",
+            "C5"
+          ],
+          "accidentals": true
+        }
+      }
     },
     {
       "id": "double",
@@ -149,74 +234,6 @@
       ]
     },
     {
-      "id": "c-sharp-is",
-      "kind": "practice",
-      "title": "q1.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "q1.prompt",
-        "data": {
-          "options": [
-            {
-              "id": "Db4",
-              "music": "note:Db4"
-            },
-            {
-              "id": "D#4",
-              "music": "note:D#4"
-            },
-            {
-              "id": "Cb4",
-              "music": "note:Cb4"
-            },
-            {
-              "id": "B#3",
-              "music": "note:B#3"
-            }
-          ]
-        },
-        "solution": {
-          "correct": [
-            "Db4"
-          ]
-        }
-      }
-    },
-    {
-      "id": "e-sharp-is",
-      "kind": "practice",
-      "title": "q2.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "q2.prompt",
-        "data": {
-          "options": [
-            {
-              "id": "F4",
-              "music": "note:F4"
-            },
-            {
-              "id": "E4",
-              "music": "note:E4"
-            },
-            {
-              "id": "F#4",
-              "music": "note:F#4"
-            },
-            {
-              "id": "Eb4",
-              "music": "note:Eb4"
-            }
-          ]
-        },
-        "solution": {
-          "correct": [
-            "F4"
-          ]
-        }
-      }
-    },
-    {
       "id": "double-sharp-is",
       "kind": "practice",
       "title": "q3.title",
@@ -247,23 +264,6 @@
           "correct": [
             "G4"
           ]
-        }
-      }
-    },
-    {
-      "id": "read-signs",
-      "kind": "practice",
-      "title": "read.title",
-      "generator": {
-        "type": "note-identify",
-        "count": 6,
-        "params": {
-          "clef": "treble",
-          "range": [
-            "C4",
-            "C5"
-          ],
-          "accidentals": true
         }
       }
     },

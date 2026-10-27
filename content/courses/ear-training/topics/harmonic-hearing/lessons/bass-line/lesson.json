@@ -67,22 +67,6 @@
       ]
     },
     {
-      "id": "bass-moves",
-      "kind": "theory",
-      "title": "moves.title",
-      "blocks": [
-        {
-          "type": "markdown",
-          "text": "moves.intro"
-        },
-        {
-          "type": "callout",
-          "variant": "tip",
-          "text": "moves.tip"
-        }
-      ]
-    },
-    {
       "id": "bass-degree",
       "kind": "practice",
       "title": "q1.title",
@@ -162,6 +146,22 @@
           "tempo": 66
         }
       }
+    },
+    {
+      "id": "bass-moves",
+      "kind": "theory",
+      "title": "moves.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "moves.intro"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "moves.tip"
+        }
+      ]
     },
     {
       "id": "bass-leaps",

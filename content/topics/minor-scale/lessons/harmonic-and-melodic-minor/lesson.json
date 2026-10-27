@@ -103,6 +103,66 @@
       ]
     },
     {
+      "id": "which-degree",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "7",
+              "text": "q.vii"
+            },
+            {
+              "id": "6",
+              "text": "q.vi"
+            },
+            {
+              "id": "3",
+              "text": "q.iii"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "7"
+          ]
+        }
+      }
+    },
+    {
+      "id": "augmented-second",
+      "kind": "practice",
+      "title": "sec.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "sec.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "3",
+              "text": "sec.3"
+            },
+            {
+              "id": "2",
+              "text": "sec.2"
+            },
+            {
+              "id": "1",
+              "text": "sec.1"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "3"
+          ]
+        }
+      }
+    },
+    {
       "id": "melodic",
       "kind": "theory",
       "title": "mel.title",
@@ -242,36 +302,6 @@
       ]
     },
     {
-      "id": "which-degree",
-      "kind": "practice",
-      "title": "q1.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "q1.prompt",
-        "data": {
-          "options": [
-            {
-              "id": "7",
-              "text": "q.vii"
-            },
-            {
-              "id": "6",
-              "text": "q.vi"
-            },
-            {
-              "id": "3",
-              "text": "q.iii"
-            }
-          ]
-        },
-        "solution": {
-          "correct": [
-            "7"
-          ]
-        }
-      }
-    },
-    {
       "id": "g-sharp",
       "kind": "practice",
       "title": "q2.title",
@@ -378,36 +408,6 @@
           "rootRange": [
             "C4",
             "A4"
-          ]
-        }
-      }
-    },
-    {
-      "id": "augmented-second",
-      "kind": "practice",
-      "title": "sec.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "sec.prompt",
-        "data": {
-          "options": [
-            {
-              "id": "3",
-              "text": "sec.3"
-            },
-            {
-              "id": "2",
-              "text": "sec.2"
-            },
-            {
-              "id": "1",
-              "text": "sec.1"
-            }
-          ]
-        },
-        "solution": {
-          "correct": [
-            "3"
           ]
         }
       }

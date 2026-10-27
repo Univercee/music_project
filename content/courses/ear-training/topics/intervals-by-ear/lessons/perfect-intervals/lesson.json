@@ -68,22 +68,6 @@
       ]
     },
     {
-      "id": "songs",
-      "kind": "theory",
-      "title": "songs.title",
-      "blocks": [
-        {
-          "type": "markdown",
-          "text": "songs.intro"
-        },
-        {
-          "type": "callout",
-          "variant": "tip",
-          "text": "songs.tip"
-        }
-      ]
-    },
-    {
       "id": "octave-or-fifth",
       "kind": "practice",
       "title": "ear1.title",
@@ -122,6 +106,22 @@
           "mode": "melodic-asc"
         }
       }
+    },
+    {
+      "id": "songs",
+      "kind": "theory",
+      "title": "songs.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "songs.intro"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "songs.tip"
+        }
+      ]
     },
     {
       "id": "three-together",

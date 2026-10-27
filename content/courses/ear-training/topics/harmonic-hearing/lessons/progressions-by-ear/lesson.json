@@ -48,115 +48,6 @@
       ]
     },
     {
-      "id": "popular",
-      "kind": "theory",
-      "title": "pop.title",
-      "blocks": [
-        {
-          "type": "markdown",
-          "text": "pop.intro"
-        },
-        {
-          "type": "audio",
-          "tempo": 60,
-          "caption": "pop.fifties",
-          "sequence": [
-            [
-              "C3",
-              "E4",
-              "G4",
-              "C5"
-            ],
-            [
-              "A2",
-              "E4",
-              "A4",
-              "C5"
-            ],
-            [
-              "F3",
-              "F4",
-              "A4",
-              "C5"
-            ],
-            [
-              "G2",
-              "D4",
-              "G4",
-              "B4"
-            ]
-          ]
-        },
-        {
-          "type": "audio",
-          "tempo": 60,
-          "caption": "pop.axis",
-          "sequence": [
-            [
-              "C3",
-              "E4",
-              "G4",
-              "C5"
-            ],
-            [
-              "G2",
-              "D4",
-              "G4",
-              "B4"
-            ],
-            [
-              "A2",
-              "E4",
-              "A4",
-              "C5"
-            ],
-            [
-              "F3",
-              "F4",
-              "A4",
-              "C5"
-            ]
-          ]
-        },
-        {
-          "type": "audio",
-          "tempo": 60,
-          "caption": "pop.jazz",
-          "sequence": [
-            [
-              "C3",
-              "E4",
-              "G4",
-              "C5"
-            ],
-            [
-              "D3",
-              "F4",
-              "A4",
-              "D5"
-            ],
-            [
-              "G2",
-              "D4",
-              "G4",
-              "B4"
-            ],
-            [
-              "C3",
-              "E4",
-              "G4",
-              "C5"
-            ]
-          ]
-        },
-        {
-          "type": "callout",
-          "variant": "tip",
-          "text": "pop.tip"
-        }
-      ]
-    },
-    {
       "id": "which-function",
       "kind": "practice",
       "title": "q1.title",
@@ -267,6 +158,115 @@
           ]
         }
       }
+    },
+    {
+      "id": "popular",
+      "kind": "theory",
+      "title": "pop.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "pop.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 60,
+          "caption": "pop.fifties",
+          "sequence": [
+            [
+              "C3",
+              "E4",
+              "G4",
+              "C5"
+            ],
+            [
+              "A2",
+              "E4",
+              "A4",
+              "C5"
+            ],
+            [
+              "F3",
+              "F4",
+              "A4",
+              "C5"
+            ],
+            [
+              "G2",
+              "D4",
+              "G4",
+              "B4"
+            ]
+          ]
+        },
+        {
+          "type": "audio",
+          "tempo": 60,
+          "caption": "pop.axis",
+          "sequence": [
+            [
+              "C3",
+              "E4",
+              "G4",
+              "C5"
+            ],
+            [
+              "G2",
+              "D4",
+              "G4",
+              "B4"
+            ],
+            [
+              "A2",
+              "E4",
+              "A4",
+              "C5"
+            ],
+            [
+              "F3",
+              "F4",
+              "A4",
+              "C5"
+            ]
+          ]
+        },
+        {
+          "type": "audio",
+          "tempo": 60,
+          "caption": "pop.jazz",
+          "sequence": [
+            [
+              "C3",
+              "E4",
+              "G4",
+              "C5"
+            ],
+            [
+              "D3",
+              "F4",
+              "A4",
+              "D5"
+            ],
+            [
+              "G2",
+              "D4",
+              "G4",
+              "B4"
+            ],
+            [
+              "C3",
+              "E4",
+              "G4",
+              "C5"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "pop.tip"
+        }
+      ]
     },
     {
       "id": "progression-1",

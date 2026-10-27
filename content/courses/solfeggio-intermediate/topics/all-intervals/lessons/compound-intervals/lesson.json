@@ -64,37 +64,6 @@
       ]
     },
     {
-      "id": "reduce",
-      "kind": "theory",
-      "title": "reduce.title",
-      "blocks": [
-        {
-          "type": "markdown",
-          "text": "reduce.intro"
-        },
-        {
-          "type": "audio",
-          "tempo": 50,
-          "caption": "reduce.third",
-          "sequence": [
-            [
-              "C4",
-              "E4"
-            ],
-            [
-              "C4",
-              "E5"
-            ]
-          ]
-        },
-        {
-          "type": "callout",
-          "variant": "tip",
-          "text": "reduce.tip"
-        }
-      ]
-    },
-    {
       "id": "name-ninth",
       "kind": "practice",
       "title": "q1.title",
@@ -195,6 +164,37 @@
           ]
         }
       }
+    },
+    {
+      "id": "reduce",
+      "kind": "theory",
+      "title": "reduce.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "reduce.intro"
+        },
+        {
+          "type": "audio",
+          "tempo": 50,
+          "caption": "reduce.third",
+          "sequence": [
+            [
+              "C4",
+              "E4"
+            ],
+            [
+              "C4",
+              "E5"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "reduce.tip"
+        }
+      ]
     },
     {
       "id": "build-compound",

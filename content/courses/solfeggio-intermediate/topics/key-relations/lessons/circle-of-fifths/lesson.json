@@ -34,39 +34,6 @@
       ]
     },
     {
-      "id": "flats",
-      "kind": "theory",
-      "title": "flat.title",
-      "blocks": [
-        {
-          "type": "markdown",
-          "text": "flat.intro"
-        },
-        {
-          "type": "notation",
-          "playable": false,
-          "caption": "flat.example",
-          "score": {
-            "clef": "treble",
-            "key": "Eb",
-            "measures": [
-              [
-                {
-                  "rest": true,
-                  "dur": "w"
-                }
-              ]
-            ]
-          }
-        },
-        {
-          "type": "callout",
-          "variant": "tip",
-          "text": "flat.tip"
-        }
-      ]
-    },
-    {
       "id": "count-sharps",
       "kind": "practice",
       "title": "q1.title",
@@ -99,6 +66,39 @@
           ]
         }
       }
+    },
+    {
+      "id": "flats",
+      "kind": "theory",
+      "title": "flat.title",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "flat.intro"
+        },
+        {
+          "type": "notation",
+          "playable": false,
+          "caption": "flat.example",
+          "score": {
+            "clef": "treble",
+            "key": "Eb",
+            "measures": [
+              [
+                {
+                  "rest": true,
+                  "dur": "w"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "flat.tip"
+        }
+      ]
     },
     {
       "id": "three-flats",

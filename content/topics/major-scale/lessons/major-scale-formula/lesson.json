@@ -107,6 +107,80 @@
       ]
     },
     {
+      "id": "where-are-semitones",
+      "kind": "practice",
+      "title": "q1.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "q1.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "12",
+              "text": "q1.12"
+            },
+            {
+              "id": "34",
+              "text": "q1.34"
+            },
+            {
+              "id": "56",
+              "text": "q1.56"
+            },
+            {
+              "id": "78",
+              "text": "q1.78"
+            }
+          ],
+          "multiple": true
+        },
+        "solution": {
+          "correct": [
+            "34",
+            "78"
+          ]
+        }
+      }
+    },
+    {
+      "id": "steps-of-the-scale",
+      "kind": "practice",
+      "title": "build.title",
+      "generator": {
+        "type": "interval-build",
+        "count": 4,
+        "params": {
+          "intervals": [
+            "m2",
+            "M2"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "hear-major",
+      "kind": "practice",
+      "title": "ear.title",
+      "generator": {
+        "type": "scale-ear",
+        "count": 4,
+        "params": {
+          "scales": [
+            "major",
+            "natural-minor"
+          ],
+          "rootRange": [
+            "C4",
+            "G4"
+          ]
+        }
+      }
+    },
+    {
       "id": "from-any-note",
       "kind": "theory",
       "title": "any.title",
@@ -263,42 +337,6 @@
       ]
     },
     {
-      "id": "where-are-semitones",
-      "kind": "practice",
-      "title": "q1.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "q1.prompt",
-        "data": {
-          "options": [
-            {
-              "id": "12",
-              "text": "q1.12"
-            },
-            {
-              "id": "34",
-              "text": "q1.34"
-            },
-            {
-              "id": "56",
-              "text": "q1.56"
-            },
-            {
-              "id": "78",
-              "text": "q1.78"
-            }
-          ],
-          "multiple": true
-        },
-        "solution": {
-          "correct": [
-            "34",
-            "78"
-          ]
-        }
-      }
-    },
-    {
       "id": "g-major-sign",
       "kind": "practice",
       "title": "q2.title",
@@ -415,44 +453,6 @@
         "solution": {
           "correct": [
             "no"
-          ]
-        }
-      }
-    },
-    {
-      "id": "hear-major",
-      "kind": "practice",
-      "title": "ear.title",
-      "generator": {
-        "type": "scale-ear",
-        "count": 4,
-        "params": {
-          "scales": [
-            "major",
-            "natural-minor"
-          ],
-          "rootRange": [
-            "C4",
-            "G4"
-          ]
-        }
-      }
-    },
-    {
-      "id": "steps-of-the-scale",
-      "kind": "practice",
-      "title": "build.title",
-      "generator": {
-        "type": "interval-build",
-        "count": 4,
-        "params": {
-          "intervals": [
-            "m2",
-            "M2"
-          ],
-          "rootRange": [
-            "C4",
-            "G4"
           ]
         }
       }

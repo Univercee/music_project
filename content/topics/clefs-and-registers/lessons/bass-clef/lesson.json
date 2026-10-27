@@ -121,6 +121,72 @@
       ]
     },
     {
+      "id": "which-line",
+      "kind": "practice",
+      "title": "quiz.title",
+      "exercise": {
+        "type": "theory-choice",
+        "prompt": "quiz.prompt",
+        "data": {
+          "options": [
+            {
+              "id": "second",
+              "text": "quiz.second"
+            },
+            {
+              "id": "third",
+              "text": "quiz.third"
+            },
+            {
+              "id": "fourth",
+              "text": "quiz.fourth"
+            },
+            {
+              "id": "fifth",
+              "text": "quiz.fifth"
+            }
+          ]
+        },
+        "solution": {
+          "correct": [
+            "fourth"
+          ]
+        }
+      }
+    },
+    {
+      "id": "read-bass",
+      "kind": "practice",
+      "title": "read.title",
+      "generator": {
+        "type": "note-identify",
+        "count": 8,
+        "params": {
+          "clef": "bass",
+          "range": [
+            "G2",
+            "C4"
+          ]
+        }
+      }
+    },
+    {
+      "id": "write-bass",
+      "kind": "practice",
+      "title": "write.title",
+      "generator": {
+        "type": "note-place",
+        "count": 6,
+        "params": {
+          "clef": "bass",
+          "range": [
+            "G2",
+            "C4"
+          ]
+        }
+      }
+    },
+    {
       "id": "why-bass",
       "kind": "theory",
       "title": "why.title",
@@ -210,38 +276,6 @@
       ]
     },
     {
-      "id": "read-bass",
-      "kind": "practice",
-      "title": "read.title",
-      "generator": {
-        "type": "note-identify",
-        "count": 8,
-        "params": {
-          "clef": "bass",
-          "range": [
-            "G2",
-            "C4"
-          ]
-        }
-      }
-    },
-    {
-      "id": "write-bass",
-      "kind": "practice",
-      "title": "write.title",
-      "generator": {
-        "type": "note-place",
-        "count": 6,
-        "params": {
-          "clef": "bass",
-          "range": [
-            "G2",
-            "C4"
-          ]
-        }
-      }
-    },
-    {
       "id": "bass-on-keyboard",
       "kind": "practice",
       "title": "keys.title",
@@ -255,40 +289,6 @@
             "C4"
           ],
           "input": "keyboard"
-        }
-      }
-    },
-    {
-      "id": "which-line",
-      "kind": "practice",
-      "title": "quiz.title",
-      "exercise": {
-        "type": "theory-choice",
-        "prompt": "quiz.prompt",
-        "data": {
-          "options": [
-            {
-              "id": "second",
-              "text": "quiz.second"
-            },
-            {
-              "id": "third",
-              "text": "quiz.third"
-            },
-            {
-              "id": "fourth",
-              "text": "quiz.fourth"
-            },
-            {
-              "id": "fifth",
-              "text": "quiz.fifth"
-            }
-          ]
-        },
-        "solution": {
-          "correct": [
-            "fourth"
-          ]
         }
       }
     }
