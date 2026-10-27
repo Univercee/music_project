@@ -238,7 +238,6 @@ test('a guest who signs in at the front keeps what was done at app.', async ({ p
   // As a guest: the first practice of the first lesson.
   await page.goto(`${APP}/${COURSE.id}/notes-on-the-staff`);
   const next = page.getByRole('button', { name: 'Next', exact: true });
-  await next.click();
   const attempt = nextAttempt(page);
   await next.click();
   await completePractice(page, await attempt);

@@ -22,7 +22,6 @@ test('a visitor learns without an account, and registering keeps what was done',
   await first.click();
   const next = page.getByRole('button', { name: 'Next', exact: true });
   await expect(page.getByRole('heading', { level: 1, name: 'The staff' })).toBeVisible();
-  await next.click();
 
   // The first answer makes a guest: one, before the attempt.
   const guest = page.waitForResponse((response) => new URL(response.url()).pathname === `${API}/auth/guest`);

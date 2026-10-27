@@ -46,7 +46,7 @@ test('a new learner completes the first lesson and unlocks the second', async ({
   await first.click();
   const next = page.getByRole('button', { name: 'Next', exact: true });
   await expect(page.getByRole('heading', { level: 1, name: 'The staff' })).toBeVisible();
-  await expect(page.getByText('Step 1 of 8')).toBeVisible();
+  await expect(page.getByText('Step 1 of 9')).toBeVisible();
   // Notation is engraved, and its notes are named in the reader's language.
   await expect(page.getByRole('img', { name: /Treble clef; E4, quarter note/ })).toBeVisible();
   await expect(page.locator('svg').first()).toBeVisible();
@@ -61,6 +61,13 @@ test('a new learner completes the first lesson and unlocks the second', async ({
   await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible();
   await page.getByRole('button', { name: 'Stop' }).click();
   await expect(listen).toBeVisible();
+
+  // Each theory step is followed by the practice on it.
+  const lines = nextAttempt(page);
+  await next.click();
+  await expect(page.getByRole('heading', { level: 1, name: 'The lines of the staff' })).toBeVisible();
+  await expect(next).toBeDisabled(); // practice must be done before moving on
+  await completePractice(page, await lines); // a fixed multiple-choice question
   await next.click();
 
   await expect(page.getByRole('heading', { level: 1, name: 'The treble clef' })).toBeVisible();
@@ -68,10 +75,10 @@ test('a new learner completes the first lesson and unlocks the second', async ({
   await expect(page.getByRole('group', { name: 'Piano keyboard' })).toBeVisible();
 
   for (const title of [
+    'A quick question', // a fixed multiple-choice question
     'Read the notes', // choose the name of a note shown on the staff
     'Find the note on the keyboard', // press a piano key
     'Write the notes', // place a note on the staff
-    'A quick question', // a fixed multiple-choice question
   ]) {
     const attempt = nextAttempt(page);
     await next.click();
@@ -136,14 +143,20 @@ test('language and progress survive a reload', async ({ page, request }) => {
     (response) =>
       response.url().endsWith('/position') &&
       response.ok() &&
-      (response.request().postDataJSON() as { stepIndex: number }).stepIndex === 1,
+      (response.request().postDataJSON() as { stepIndex: number }).stepIndex === 2,
   );
+  // Past the practice on the staff, answered again, to the treble clef.
+  await page.getByRole('button', { name: 'Далее', exact: true }).click();
+  await page.getByRole('radio', { name: 'Пять' }).check();
+  await page.getByRole('button', { name: 'Проверить' }).click();
+  await expect(page.getByText('Верно!')).toBeVisible();
+  await page.getByRole('button', { name: 'Завершить тренировку' }).click();
   await page.getByRole('button', { name: 'Далее', exact: true }).click();
   await expect(page.getByText('нота на этой линейке — соль первой октавы')).toBeVisible();
   await positionSaved;
 
   await page.reload();
-  // The lesson reopens on the step that was reached (the second one), not at the start.
+  // The lesson reopens on the step that was reached (the third one), not at the start.
   // The session is restored from the refresh cookie, the language from this device.
   await expect(page.getByText('нота на этой линейке — соль первой октавы')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');

@@ -100,6 +100,7 @@ function knownChoice(exercise: Exercise): string {
   const shown = exercise.stimuli.find((s) => s.kind === 'notation')?.score?.measures[0]?.[0];
   // "Which note value is this?" shows the value it asks about.
   if (shown) return shown.dur === '8' ? 'e' : shown.dur;
+  if (ids.includes('five')) return 'five'; // the lines of a staff
   if (ids.includes('second')) return 'second'; // the line that holds G
   if (ids.includes('C5')) return 'C5'; // the note in the third space
   if (ids.includes('C4')) return 'C4'; // the note on a ledger line below the staff
