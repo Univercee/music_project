@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { createErrorReporter, errorReportingDsn, withoutQuery, type Tracker } from './errorReporting';
+import { createErrorReporter, errorReportingDsn, onThisOrigin, withoutQuery, type Tracker } from './errorReporting';
 
 function tracker() {
   const captured: { error: unknown; context: unknown }[] = [];
@@ -96,6 +96,23 @@ describe('reporting errors of the browser', () => {
 });
 
 describe('the address errors go to', () => {
+  const at = (host: string) => ({ protocol: 'https:', host, hostname: host.split(':')[0]! }) as Location;
+
+  it('is moved to the origin of the page, which is all its content policy lets it reach', () => {
+    expect(onThisOrigin('http://key@localhost:8080/2', at('app.easymusic.online'))).toBe(
+      'https://key@app.easymusic.online/2',
+    );
+    expect(onThisOrigin('https://key@easymusic.online/2', at('app.easymusic.online'))).toBe(
+      'https://key@app.easymusic.online/2',
+    );
+  });
+
+  it('stays as it is on a developer machine, and when there is none', () => {
+    expect(onThisOrigin('http://key@localhost:8092/2', at('localhost:5173'))).toBe('http://key@localhost:8092/2');
+    expect(onThisOrigin(undefined, at('app.easymusic.online'))).toBeUndefined();
+    expect(onThisOrigin('not a dsn', at('app.easymusic.online'))).toBe('not a dsn');
+  });
+
   it('is the one the installation tells the page at start, so it needs no new build', () => {
     window.__EASYMUSIC__ = { errorReportingDsn: 'https://key@easymusic.test/2' };
     expect(errorReportingDsn()).toBe('https://key@easymusic.test/2');

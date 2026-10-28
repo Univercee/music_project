@@ -85,7 +85,7 @@
   есть токены. Код приглашения `/join/<код>` заменяется на `_`. Цели — `registered`,
   `lesson_passed`, `topic_passed`. На `admin.` и `dev.` счётчика нет.
 - **CSP** (`GATEWAY_CSP` в `docker-compose.prod.yml`, `infra/gateway/prod.conf`)
-  разрешает `mc.yandex.ru`, `mc.yandex.com`, `yastatic.net`. Карта кликов в режиме «поверх
+  разрешает `mc.yandex.ru`, `mc.yandex.com` (и скрипты тоже), `yastatic.net`. Карта кликов в режиме «поверх
   сайта» не работает: сайт запрещает показывать себя во фрейме (`frame-ancestors 'none'`).
   Отчёты и Вебвизор работают.
 

@@ -41,7 +41,7 @@ def _operation_id(route: APIRoute) -> str:
 
 
 # The release, as the API, the metrics and the reports of failures name it.
-RELEASE = "0.31.1"
+RELEASE = "0.31.2"
 
 
 def create_app(

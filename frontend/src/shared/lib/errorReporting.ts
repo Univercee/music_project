@@ -125,10 +125,26 @@ declare global {
 export const errorReportingDsn = (): string | undefined =>
   globalThis.window?.__EASYMUSIC__?.errorReportingDsn || import.meta.env.VITE_ERROR_REPORTING_DSN;
 
+/**
+ * The address on the origin of the page. The gateway takes reports at every host, and the
+ * content policy lets a page connect to its own origin only: a DSN made for another address
+ * (localhost, the base domain while the page is at app.) would be blocked. On a developer's
+ * machine the address stays as it is.
+ */
+export function onThisOrigin(dsn: string | undefined, origin = globalThis.window?.location): string | undefined {
+  if (!dsn || !origin || /^(localhost|127\.|\[::1\])/.test(origin.hostname)) return dsn;
+  try {
+    const url = new URL(dsn);
+    return `${origin.protocol}//${url.username}@${origin.host}${url.pathname}`;
+  } catch {
+    return dsn;
+  }
+}
+
 /** The application's reporter. Off unless the installation gives it an address. */
 export const errorReporter = createErrorReporter(
   {
-    dsn: errorReportingDsn(),
+    dsn: onThisOrigin(errorReportingDsn()),
     release: import.meta.env.VITE_BUILD_ID,
     environment: import.meta.env.MODE,
   },
