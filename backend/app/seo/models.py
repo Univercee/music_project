@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
-from typing import Any
 
 from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
@@ -15,7 +14,7 @@ THE_ROW = 1
 
 class SeoSettingsRow(Base):
     """The settings of the page "SEO". Without a row, the defaults: indexed (where the
-    environment allows it), no counter, no verification codes, the front page's own texts."""
+    environment allows it), no counter, no verification codes."""
 
     __tablename__ = "seo_settings"
     __table_args__ = (CheckConstraint(f"id = {THE_ROW}", name="one_row"),)
@@ -28,8 +27,6 @@ class SeoSettingsRow(Base):
     # The codes the search engines give to confirm the site is ours (a meta tag each).
     yandex_verification: Mapped[str | None] = mapped_column(String(128), default=None)
     google_verification: Mapped[str | None] = mapped_column(String(128), default=None)
-    # {language: {"title": ..., "description": ...}}: in place of the front page's own.
-    landing_meta: Mapped[dict[str, Any]] = mapped_column(default=dict)
     updated_at: Mapped[datetime] = mapped_column(default=utcnow)
     updated_by: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL"), default=None

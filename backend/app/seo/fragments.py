@@ -1,8 +1,8 @@
 """A page described for search engines (pages.py), written as the HTML the gateway puts into
 the page it serves (nginx SSI; index.html and site/index.html say where):
 
-- "meta": the title and the description. Empty for the front page unless the page "SEO"
-  replaces its own: the gateway then keeps the built ones (the include's stub).
+- "meta": the title and the description. Empty for the front page, which has its own in the
+  built page: the gateway keeps those (the include's stub).
 - "head": whether to index, the page's own address and its languages, the share cards,
   structured data, the verification codes, and what the counters need.
 - "body": the words of the page, inside the element the application draws into.

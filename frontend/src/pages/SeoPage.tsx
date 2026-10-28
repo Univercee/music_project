@@ -3,13 +3,10 @@ import { useTranslation } from 'react-i18next';
 
 import { useGetSeoSettingsQuery, useSaveSeoSettingsMutation } from '@/shared/api/endpoints';
 import type { SeoSettings, SeoSettingsIn } from '@/shared/api/types';
-import { LOCALE_NAMES, isLocale } from '@/shared/lib/locale';
 import { urlOf } from '@/shared/lib/site';
 import { ApiError } from '@/shared/ui/ApiError';
 import { Button } from '@/shared/ui/Button';
-import { Alert, Card, PageTitle, Spinner, TextArea, TextField, Toggle } from '@/shared/ui/primitives';
-
-type Landing = Record<string, { title: string; description: string }>;
+import { Alert, Card, PageTitle, Spinner, TextField, Toggle } from '@/shared/ui/primitives';
 
 interface Draft {
   indexingEnabled: boolean;
@@ -17,7 +14,6 @@ interface Draft {
   webvisor: boolean;
   yandexVerification: string;
   googleVerification: string;
-  landing: Landing;
 }
 
 const COUNTER = /^\d{1,12}$/;
@@ -30,35 +26,23 @@ function draftOf(settings: SeoSettings): Draft {
     webvisor: settings.webvisor ?? false,
     yandexVerification: settings.yandexVerification ?? '',
     googleVerification: settings.googleVerification ?? '',
-    landing: Object.fromEntries(
-      settings.locales.map((locale) => {
-        const meta = settings.landingMeta?.[locale];
-        return [locale, { title: meta?.title ?? '', description: meta?.description ?? '' }];
-      }),
-    ),
   };
 }
 
-/** What the form sends: only the texts of the front page that were written. */
+/** What the form sends. */
 export function bodyOf(draft: Draft): SeoSettingsIn {
-  const landingMeta = Object.fromEntries(
-    Object.entries(draft.landing)
-      .map(([locale, meta]) => [locale, { title: meta.title.trim(), description: meta.description.trim() }] as const)
-      .filter(([, meta]) => meta.title || meta.description),
-  );
   return {
     indexingEnabled: draft.indexingEnabled,
     yandexMetrikaId: draft.counter.trim() ? Number(draft.counter.trim()) : null,
     webvisor: draft.webvisor,
     yandexVerification: draft.yandexVerification.trim() || null,
     googleVerification: draft.googleVerification.trim() || null,
-    landingMeta,
   };
 }
 
 /**
  * `/seo` at admin.: what search engines may index, the counter of visits, the codes that
- * confirm the site to Yandex and Google, and the front page's title and description.
+ * confirm the site to Yandex and Google.
  * For root and the admins given `seo.manage` (docs/seo.md).
  */
 export function SeoPage() {
@@ -83,20 +67,10 @@ function SeoForm({ settings }: { settings: SeoSettings }) {
   const [draft, setDraft] = useState(() => draftOf(settings));
   const [save, saving] = useSaveSeoSettingsMutation();
   const change = (part: Partial<Draft>) => setDraft((before) => ({ ...before, ...part }));
-  const changeLanding = (locale: string, part: Partial<Landing[string]>) =>
-    setDraft((before) => ({
-      ...before,
-      landing: { ...before.landing, [locale]: { ...before.landing[locale]!, ...part } },
-    }));
 
   const counterBad = draft.counter.trim() !== '' && !COUNTER.test(draft.counter.trim());
   const codeBad = (code: string) => code.trim() !== '' && !CODE.test(code.trim());
-  // A language's texts go together: a title alone would stand beside the page's own description.
-  const halfWritten = Object.entries(draft.landing).filter(
-    ([, meta]) => !meta.title.trim() !== !meta.description.trim(),
-  );
-  const invalid =
-    counterBad || codeBad(draft.yandexVerification) || codeBad(draft.googleVerification) || halfWritten.length > 0;
+  const invalid = counterBad || codeBad(draft.yandexVerification) || codeBad(draft.googleVerification);
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -163,36 +137,6 @@ function SeoForm({ settings }: { settings: SeoSettings }) {
           value={draft.googleVerification}
           onChange={(event) => change({ googleVerification: event.target.value })}
         />
-      </Card>
-
-      <Card className="space-y-4">
-        <h2 className="text-lg font-semibold">{t('landing.title')}</h2>
-        <p className="text-sm text-muted">{t('landing.help')}</p>
-        {settings.locales.map((locale) => {
-          const meta = draft.landing[locale]!;
-          const name = isLocale(locale) ? LOCALE_NAMES[locale] : locale;
-          const half = halfWritten.some(([other]) => other === locale);
-          return (
-            <fieldset key={locale} className="space-y-2" lang={locale}>
-              <legend className="font-medium">{name}</legend>
-              <TextField
-                label={t('landing.pageTitle', { language: name })}
-                maxLength={120}
-                value={meta.title}
-                invalid={half && !meta.title.trim()}
-                onChange={(event) => changeLanding(locale, { title: event.target.value })}
-              />
-              <TextArea
-                label={t('landing.description', { language: name })}
-                maxLength={300}
-                rows={2}
-                value={meta.description}
-                onChange={(event) => changeLanding(locale, { description: event.target.value })}
-              />
-              {half ? <Alert tone="warn">{t('landing.both')}</Alert> : null}
-            </fieldset>
-          );
-        })}
       </Card>
 
       <ApiError error={saving.error} />

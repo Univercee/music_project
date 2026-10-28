@@ -9,14 +9,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{meta.title}}</title>
+    <meta name="description" content="{{meta.description}}" />
     <!--
-      The gateway puts in what the backend says of this page (docs/seo.md): the title and the
-      description written on the page "SEO", else these; the page's own address and its
-      languages in full, else these relative ones; and what search engines and counters read.
+      The gateway puts in what the backend says of this page (docs/seo.md): the page's own
+      address and its languages in full, else these relative ones; and what search engines
+      and counters read. The title and the description are only here and in i18n/<language>.json.
     -->
-    <!--# block name="meta" --><title>{{meta.title}}</title>
-    <meta name="description" content="{{meta.description}}" /><!--# endblock -->
-    <!--# include virtual="/_seo/meta" stub="meta" -->
     <!--# block name="links" --><link rel="canonical" href="/{{lang}}/" />
     {{{alternates}}}<!--# endblock -->
     <!--# include virtual="/_seo/head" stub="links" -->

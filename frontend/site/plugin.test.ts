@@ -64,11 +64,11 @@ describe('the static front page', () => {
     expect(html).toContain('<title>EasyMusic — solfeggio online</title>');
   });
 
-  it('asks the gateway for what the server says of it, and keeps its own texts if it says nothing', () => {
+  it('asks the gateway for its head, and has its title and description in its own code', () => {
     const html = page('ru');
-    expect(html).toContain('<!--# include virtual="/_seo/meta" stub="meta" -->');
     expect(html).toContain('<!--# include virtual="/_seo/head" stub="links" -->');
-    expect(html).toMatch(/<!--# block name="meta" --><title>[^<]+<\/title>/);
+    expect(html).not.toContain('/_seo/meta');
+    expect(html).toMatch(/<title>[^<]+<\/title>\s*<meta name="description" content="[^"]+" \/>/);
     expect(html).toContain('<meta property="og:locale" content="ru_RU" />');
   });
 

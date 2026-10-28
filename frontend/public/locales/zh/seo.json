@@ -29,13 +29,6 @@
     "googleHint": "google-site-verification",
     "bad": "只能使用拉丁字母、数字、“-” 和 “_”。"
   },
-  "landing": {
-    "title": "首页",
-    "help": "供搜索引擎使用的首页标题和描述。留空：使用页面自己的文字。",
-    "pageTitle": "标题（{{language}}）",
-    "description": "描述（{{language}}）",
-    "both": "请同时填写标题和描述，或两者都留空。"
-  },
   "save": "保存",
   "saved": "已保存。其他服务器将在一分钟内应用这些设置。"
 }

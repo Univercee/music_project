@@ -2959,22 +2959,6 @@ export interface components {
             /** Fixed */
             fixed?: string[];
         };
-        /**
-         * LandingMeta
-         * @description The title and the description of the front page in one language.
-         */
-        LandingMeta: {
-            /**
-             * Title
-             * @default
-             */
-            title: string;
-            /**
-             * Description
-             * @default
-             */
-            description: string;
-        };
         /** LessonDraftOut */
         LessonDraftOut: {
             /** Revision */
@@ -3723,13 +3707,6 @@ export interface components {
             yandexVerification?: string | null;
             /** Googleverification */
             googleVerification?: string | null;
-            /**
-             * Landingmeta
-             * @description The front page's title and description by language; empty: its own
-             */
-            landingMeta?: {
-                [key: string]: components["schemas"]["LandingMeta"];
-            };
         };
         /** SeoSettingsOut */
         SeoSettingsOut: {
@@ -3754,22 +3731,10 @@ export interface components {
             /** Googleverification */
             googleVerification?: string | null;
             /**
-             * Landingmeta
-             * @description The front page's title and description by language; empty: its own
-             */
-            landingMeta?: {
-                [key: string]: components["schemas"]["LandingMeta"];
-            };
-            /**
              * Indexingallowed
              * @description Whether the environment lets this installation be indexed (APP_SEO_INDEXING)
              */
             indexingAllowed: boolean;
-            /**
-             * Locales
-             * @description The languages of the front page
-             */
-            locales: string[];
             /** Updatedat */
             updatedAt: string | null;
         };

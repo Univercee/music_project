@@ -9,7 +9,7 @@ by the others when their copy runs out.
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Annotated, Any
 
 from fastapi import Depends, Request
@@ -19,10 +19,8 @@ from app.auth.audit import record
 from app.auth.models import User
 from app.core.config import Settings
 from app.core.db import SessionDep, utcnow
-from app.core.errors import UnprocessableError
 from app.seo.models import THE_ROW, SeoSettingsRow
-from app.seo.schemas import LandingMeta, SeoSettingsIn, SeoSettingsOut
-from app.seo.texts import SITE_LOCALES
+from app.seo.schemas import SeoSettingsIn, SeoSettingsOut
 
 SETTINGS_CHANGED = "seo.settings_changed"
 
@@ -36,7 +34,6 @@ class SeoSettings:
     webvisor: bool = False
     yandex_verification: str | None = None
     google_verification: str | None = None
-    landing_meta: dict[str, LandingMeta] = field(default_factory=dict)
     updated_at: Any = None
 
     @classmethod
@@ -49,10 +46,6 @@ class SeoSettings:
             webvisor=row.webvisor,
             yandex_verification=row.yandex_verification,
             google_verification=row.google_verification,
-            landing_meta={
-                locale: LandingMeta.model_validate(meta)
-                for locale, meta in (row.landing_meta or {}).items()
-            },
             updated_at=row.updated_at,
         )
 
@@ -95,25 +88,6 @@ class SeoService:
         return self._out(await self.current())
 
     async def save(self, actor: User, data: SeoSettingsIn, ip: str | None) -> SeoSettingsOut:
-        unknown = sorted(set(data.landing_meta) - set(SITE_LOCALES))
-        if unknown:
-            raise UnprocessableError(
-                "the front page has no such language",
-                code="unknown_locale",
-                details={"locales": unknown},
-            )
-        # A title alone would stand beside the page's own description, and the other way round.
-        halves = sorted(
-            locale
-            for locale, meta in data.landing_meta.items()
-            if bool(meta.title.strip()) != bool(meta.description.strip())
-        )
-        if halves:
-            raise UnprocessableError(
-                "the front page's title and description go together",
-                code="landing_meta_incomplete",
-                details={"locales": halves},
-            )
         row = await self._session.get(SeoSettingsRow, THE_ROW, with_for_update=True)
         before = _snapshot(SeoSettings.of(row))
         if row is None:
@@ -124,12 +98,6 @@ class SeoService:
         row.webvisor = data.webvisor
         row.yandex_verification = data.yandex_verification
         row.google_verification = data.google_verification
-        # Only what was written: an empty text means the page's own.
-        row.landing_meta = {
-            locale: meta.model_dump(by_alias=True)
-            for locale, meta in sorted(data.landing_meta.items())
-            if meta.title.strip() or meta.description.strip()
-        }
         row.updated_at = utcnow()
         row.updated_by = actor.id
         value = SeoSettings.of(row)
@@ -153,9 +121,7 @@ class SeoService:
             webvisor=value.webvisor,
             yandex_verification=value.yandex_verification,
             google_verification=value.google_verification,
-            landing_meta=value.landing_meta,
             indexing_allowed=self._settings.seo_indexing,
-            locales=list(SITE_LOCALES),
             updated_at=value.updated_at,
         )
 
@@ -169,9 +135,6 @@ def _snapshot(value: SeoSettings) -> dict[str, Any]:
         "webvisor": value.webvisor,
         "yandexVerification": value.yandex_verification,
         "googleVerification": value.google_verification,
-        "landingMeta": {
-            locale: meta.model_dump() for locale, meta in sorted(value.landing_meta.items())
-        },
     }
 
 

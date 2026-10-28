@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "EasyMusic API",
-    "version": "0.30.0"
+    "version": "0.31.0"
   },
   "paths": {
     "/api/v1/auth/register": {
@@ -13171,26 +13171,6 @@
         ],
         "title": "KeyboardResponse"
       },
-      "LandingMeta": {
-        "properties": {
-          "title": {
-            "type": "string",
-            "maxLength": 120,
-            "title": "Title",
-            "default": ""
-          },
-          "description": {
-            "type": "string",
-            "maxLength": 300,
-            "title": "Description",
-            "default": ""
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "title": "LandingMeta",
-        "description": "The title and the description of the front page in one language."
-      },
       "LessonDraftOut": {
         "properties": {
           "revision": {
@@ -14984,14 +14964,6 @@
               }
             ],
             "title": "Googleverification"
-          },
-          "landingMeta": {
-            "additionalProperties": {
-              "$ref": "#/components/schemas/LandingMeta"
-            },
-            "type": "object",
-            "title": "Landingmeta",
-            "description": "The front page's title and description by language; empty: its own"
           }
         },
         "additionalProperties": false,
@@ -15052,26 +15024,10 @@
             ],
             "title": "Googleverification"
           },
-          "landingMeta": {
-            "additionalProperties": {
-              "$ref": "#/components/schemas/LandingMeta"
-            },
-            "type": "object",
-            "title": "Landingmeta",
-            "description": "The front page's title and description by language; empty: its own"
-          },
           "indexingAllowed": {
             "type": "boolean",
             "title": "Indexingallowed",
             "description": "Whether the environment lets this installation be indexed (APP_SEO_INDEXING)"
-          },
-          "locales": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Locales",
-            "description": "The languages of the front page"
           },
           "updatedAt": {
             "anyOf": [
@@ -15091,7 +15047,6 @@
         "required": [
           "indexingEnabled",
           "indexingAllowed",
-          "locales",
           "updatedAt"
         ],
         "title": "SeoSettingsOut"

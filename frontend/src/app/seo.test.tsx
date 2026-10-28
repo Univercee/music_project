@@ -24,9 +24,7 @@ const SETTINGS: SeoSettings = {
   webvisor: false,
   yandexVerification: null,
   googleVerification: null,
-  landingMeta: {},
   indexingAllowed: false,
-  locales: ['en', 'ru', 'zh'],
   updatedAt: null,
 };
 
@@ -54,8 +52,6 @@ describe('the page "SEO"', () => {
 
     await user.type(screen.getByLabelText('Counter number'), '12345678');
     await user.type(screen.getByLabelText('Yandex Webmaster'), 'abc-123');
-    await user.type(screen.getByLabelText('Title (Русский)'), 'Сольфеджио');
-    await user.type(screen.getByLabelText('Description (Русский)'), 'Уроки');
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(calls.some((call) => call.key === 'PUT /seo/settings')).toBe(true));
@@ -65,7 +61,6 @@ describe('the page "SEO"', () => {
       webvisor: false,
       yandexVerification: 'abc-123',
       googleVerification: null,
-      landingMeta: { ru: { title: 'Сольфеджио', description: 'Уроки' } },
     });
     expect(await screen.findByText(/Saved\./)).toBeInTheDocument();
   });
@@ -77,8 +72,8 @@ describe('the page "SEO"', () => {
     await user.type(await screen.findByLabelText('Counter number'), '12ab');
     expect(screen.getByText('A counter number is digits only.')).toBeInTheDocument();
     await user.clear(screen.getByLabelText('Counter number'));
-    await user.type(screen.getByLabelText('Title (English)'), 'A title alone');
-    expect(screen.getByText(/Write both the title and the description/)).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Yandex Webmaster'), 'not a code!');
+    expect(screen.getByText(/Latin letters, digits/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
     expect(calls.map((call) => call.key)).toEqual(['GET /seo/settings']);
   });

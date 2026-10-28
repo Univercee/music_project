@@ -29,13 +29,6 @@
     "googleHint": "google-site-verification",
     "bad": "Latin letters, digits, “-” and “_” only."
   },
-  "landing": {
-    "title": "Front page",
-    "help": "The front page's title and description for search engines. Empty: the page's own texts.",
-    "pageTitle": "Title ({{language}})",
-    "description": "Description ({{language}})",
-    "both": "Write both the title and the description, or leave both empty."
-  },
   "save": "Save",
   "saved": "Saved. The other servers take the settings within a minute."
 }

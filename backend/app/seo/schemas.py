@@ -10,13 +10,6 @@ from app.core.schema import CamelModel
 _CODE = r"^[A-Za-z0-9_-]{1,128}$"
 
 
-class LandingMeta(CamelModel):
-    """The title and the description of the front page in one language."""
-
-    title: str = Field(default="", max_length=120)
-    description: str = Field(default="", max_length=300)
-
-
 class SeoSettingsIn(CamelModel):
     indexing_enabled: bool = Field(
         description="Whether search engines may index the site; the environment may forbid it"
@@ -27,10 +20,6 @@ class SeoSettingsIn(CamelModel):
     webvisor: bool = Field(default=False, description="Whether Metrika records sessions")
     yandex_verification: str | None = Field(default=None, pattern=_CODE)
     google_verification: str | None = Field(default=None, pattern=_CODE)
-    landing_meta: dict[str, LandingMeta] = Field(
-        default_factory=dict,
-        description="The front page's title and description by language; empty: its own",
-    )
 
     @field_validator("yandex_verification", "google_verification", mode="before")
     @classmethod
@@ -42,5 +31,4 @@ class SeoSettingsOut(SeoSettingsIn):
     indexing_allowed: bool = Field(
         description="Whether the environment lets this installation be indexed (APP_SEO_INDEXING)"
     )
-    locales: list[str] = Field(description="The languages of the front page")
     updated_at: datetime | None

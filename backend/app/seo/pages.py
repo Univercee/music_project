@@ -59,8 +59,8 @@ class Page:
     og_type: str = "website"
     structured: list[dict[str, Any]] = field(default_factory=list)
     body: list[Element] = field(default_factory=list)
-    # The front page: its title and description are in the built page, and replaced only
-    # by what the page "SEO" writes (fragments.py, "meta").
+    # The front page and its policy: their title and description are in the built page, so
+    # the gateway keeps them (fragments.py, "meta").
     landing: bool = False
 
 
@@ -115,7 +115,7 @@ class PageFinder:
         parts = asked.parts
         if place.has_front and parts and parts[0] in SITE_LOCALES:
             if len(parts) == 1:
-                return self._landing(place, parts[0], seo)
+                return self._landing(place, parts[0])
             if len(parts) == 2 and parts[1] == "privacy":
                 return self._privacy(place, parts[0])
             return Page(locale=parts[0])
@@ -131,15 +131,12 @@ class PageFinder:
     def _front_alternates(self, place: Place, tail: str) -> dict[str, str]:
         return {locale: f"{place.front_url}/{locale}/{tail}" for locale in SITE_LOCALES}
 
-    def _landing(self, place: Place, locale: str, seo: SeoSettings) -> Page:
+    def _landing(self, place: Place, locale: str) -> Page:
         alternates = self._front_alternates(place, "")
-        meta = seo.landing_meta.get(locale)
         return Page(
             locale=locale,
             index=True,
             landing=True,
-            title=meta.title if meta and meta.title else None,
-            description=meta.description if meta and meta.description else None,
             canonical=alternates[locale],
             alternates={**alternates, "x-default": f"{place.front_url}/"},
             structured=[

@@ -154,27 +154,12 @@ async def test_the_hub_glossary_and_help_are_described(client: httpx.AsyncClient
 
 
 @pytest.mark.usefixtures("hosts")
-async def test_the_front_page_keeps_its_own_texts_until_the_page_seo_writes_them(
-    client: httpx.AsyncClient, app: FastAPI
-) -> None:
+async def test_the_front_page_keeps_the_texts_of_its_own_code(client: httpx.AsyncClient) -> None:
     assert await fragment(client, "meta", "/ru/", "example.com") == ""
     head = await fragment(client, "head", "/ru/", "example.com")
     assert '<link rel="canonical" href="https://example.com/ru/" />' in head
     assert 'hreflang="x-default" href="https://example.com/"' in head
     assert '"@type":"WebSite"' in head
-
-    manager = await admin(app, "seo@example.com", MANAGE_SEO)
-    saved = await client.put(
-        f"{API}/settings",
-        headers=manager,
-        json=settings_body(
-            landingMeta={"ru": {"title": "Сольфеджио онлайн", "description": "Уроки & тесты"}}
-        ),
-    )
-    assert saved.status_code == 200, saved.text
-    meta = await fragment(client, "meta", "/ru/", "example.com")
-    assert "<title>Сольфеджио онлайн</title>" in meta
-    assert 'content="Уроки &amp; тесты"' in meta
     assert await fragment(client, "meta", "/en/", "example.com") == ""
 
 
@@ -185,7 +170,6 @@ def settings_body(**changes: Any) -> dict[str, Any]:
         "webvisor": False,
         "yandexVerification": None,
         "googleVerification": None,
-        "landingMeta": {},
         **changes,
     }
 
@@ -200,7 +184,6 @@ async def test_only_root_and_those_given_seo_manage_change_the_settings(
     read = await client.get(f"{API}/settings", headers=root)
     assert read.status_code == 200
     assert read.json()["indexingAllowed"] is False
-    assert read.json()["locales"] == ["en", "ru", "zh"]
 
     manager = await admin(app, "seo@example.com", MANAGE_SEO)
     body = settings_body(yandexMetrikaId=98765432, yandexVerification="abc123")
@@ -237,11 +220,6 @@ async def test_only_root_and_those_given_seo_manage_change_the_settings(
 @pytest.mark.parametrize(
     ("changes", "code"),
     [
-        (
-            {"landingMeta": {"ru": {"title": "Only a title", "description": ""}}},
-            "landing_meta_incomplete",
-        ),
-        ({"landingMeta": {"de": {"title": "T", "description": "D"}}}, "unknown_locale"),
         ({"yandexVerification": "<script>"}, "validation_error"),
         ({"yandexMetrikaId": 0}, "validation_error"),
     ],
