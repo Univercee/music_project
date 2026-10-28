@@ -9,6 +9,7 @@ import { useGetCatalogQuery, useGetSharedQuery } from '@/shared/api/endpoints';
 import { selectSignedIn } from '@/shared/api/sessionSlice';
 import type { CatalogItem } from '@/shared/api/types';
 import { useContentLocale } from '@/shared/lib/locale';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { Alert, Badge, PageTitle, SearchField, Spinner } from '@/shared/ui/primitives';
 import { Pager } from '@/shared/ui/Pager';
 
@@ -61,6 +62,7 @@ export function HubPage() {
   const { t } = useTranslation();
   const lang = useContentLocale();
   const [search, setSearch] = useState('');
+  usePageTitle(t('hub.title'));
   // Pages already passed: each entry is the cursor that opens the page after it.
   const [cursors, setCursors] = useState<string[]>([]);
   const query = search.trim();

@@ -34,6 +34,7 @@ export type SectionId =
   | 'access'
   | 'glossary'
   | 'help'
+  | 'seo'
   | 'tools';
 
 interface RoleInterface {
@@ -54,10 +55,10 @@ interface RoleInterface {
 export const INTERFACES: Record<RoleName, RoleInterface> = {
   student: { part: 'app', home: '/', sections: ['hub', 'history', 'glossary', 'help'], navigation: 'bar' },
   teacher: { part: 'app', home: '/studio', sections: ['studio', 'students', 'hub', 'history', 'glossary', 'help'], navigation: 'bar' },
-  admin: { part: 'admin', home: '/moderation', sections: ['moderation', 'feedback', 'hub', 'glossary', 'help', 'access'], navigation: 'side' },
+  admin: { part: 'admin', home: '/moderation', sections: ['moderation', 'feedback', 'hub', 'glossary', 'help', 'seo', 'access'], navigation: 'side' },
   developer: { part: 'dev', home: '/portal', sections: ['tools', 'access'], navigation: 'bar' },
   // Root goes everywhere with the one account it has.
-  root: { part: 'admin', home: '/access', sections: ['access', 'moderation', 'feedback', 'hub', 'help', 'tools'], navigation: 'side' },
+  root: { part: 'admin', home: '/access', sections: ['access', 'moderation', 'feedback', 'hub', 'help', 'seo', 'tools'], navigation: 'side' },
 };
 
 /**
@@ -66,6 +67,7 @@ export const INTERFACES: Record<RoleName, RoleInterface> = {
  */
 export const SECTION_PERMISSIONS: Partial<Record<SectionId, Permission>> = {
   access: 'accounts.manage',
+  seo: 'seo.manage',
 };
 
 /** Whether an account of this role holds the permission. Root holds every one. */
@@ -74,6 +76,9 @@ export const holds = (
   permissions: readonly Permission[] | undefined,
   permission: Permission,
 ): boolean => role === 'root' || (permissions?.includes(permission) ?? false);
+
+/** Those who may be given the page "SEO", besides root. */
+export const SEO_MANAGERS: readonly RoleName[] = ['admin', 'root'];
 
 /** Those who may be given the accounts to manage, besides root. */
 export const ACCOUNT_MANAGERS: readonly RoleName[] = ['admin', 'developer', 'root'];

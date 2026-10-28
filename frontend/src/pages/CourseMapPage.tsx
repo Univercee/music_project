@@ -5,11 +5,13 @@ import { checkOf, pageOf, useCourseAddress } from '@/shared/lib/address';
 import { ReportButton } from '@/features/moderation/ReportButton';
 import { RichText } from '@/music/text/RichText';
 import { GuestNotice } from '@/features/auth/GuestNotice';
+import { useMusicFormatter } from '@/music/i18n/MusicI18n';
 import { useGetCourseProgressQuery, useGetCourseQuery } from '@/shared/api/endpoints';
 import { errorStatus } from '@/shared/api/errors';
 import type { LessonProgress, LessonSummary, TopicOut, TopicProgress } from '@/shared/api/types';
 import { cn } from '@/shared/lib/cn';
 import { useContentLocale } from '@/shared/lib/locale';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { Alert, Badge, Card, PageTitle, Spinner } from '@/shared/ui/primitives';
 
 const percent = (score: number) => `${Math.round(score * 100)}%`;
@@ -152,6 +154,8 @@ export function CourseMapPage() {
   const lang = useContentLocale();
   const course = useGetCourseQuery({ id: courseId, lang });
   const progress = useGetCourseProgressQuery(courseId);
+  const formatter = useMusicFormatter();
+  usePageTitle(course.data ? formatter.text(course.data.title) : null);
 
   if (course.isError || progress.isError) {
     // A course one may not see answers exactly like one that does not exist.

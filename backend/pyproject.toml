@@ -1,6 +1,6 @@
 [project]
 name = "easymusic-backend"
-version = "0.29.1"
+version = "0.30.0"
 description = "EasyMusic: solfeggio learning platform API"
 requires-python = ">=3.13"
 dependencies = [
@@ -73,7 +73,7 @@ source_modules = ["app.music"]
 forbidden_modules = [
     "app.core", "app.content", "app.exercises", "app.attempts", "app.progress", "app.auth",
     "app.authoring", "app.moderation", "app.teaching", "app.submissions", "app.help",
-    "app.feedback", "fastapi", "sqlalchemy",
+    "app.feedback", "app.seo", "fastapi", "sqlalchemy",
 ]
 
 [[tool.importlinter.contracts]]
@@ -82,7 +82,7 @@ type = "forbidden"
 source_modules = ["app.core"]
 forbidden_modules = [
     "app.content", "app.exercises", "app.attempts", "app.progress", "app.auth", "app.authoring",
-    "app.moderation", "app.teaching", "app.submissions", "app.help", "app.feedback",
+    "app.moderation", "app.teaching", "app.submissions", "app.help", "app.feedback", "app.seo",
 ]
 
 [[tool.importlinter.contracts]]
@@ -91,7 +91,7 @@ type = "layers"
 layers = [
     "app.main",
     "app.api",
-    "app.submissions",
+    "app.submissions | app.seo",
     "app.attempts | app.authoring | app.moderation",
     "app.progress | app.teaching | app.help | app.feedback",
     "app.content",

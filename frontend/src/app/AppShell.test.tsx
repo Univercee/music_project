@@ -233,7 +233,7 @@ describe('the interface of each role', () => {
     ['student', ['Hub', 'History', 'Glossary', 'Help']],
     ['teacher', ['Studio', 'Students', 'Hub', 'History', 'Glossary', 'Help']],
     ['admin', ['Moderation', 'Feedback', 'Hub', 'Glossary', 'Help']],
-    ['root', ['Access', 'Moderation', 'Feedback', 'Hub', 'Help', 'Tools']],
+    ['root', ['Access', 'Moderation', 'Feedback', 'Hub', 'Help', 'SEO', 'Tools']],
   ])('gives a %s its own sections and nobody else\'s', (role, sections) => {
     width(1440);
     renderShell(role);
@@ -273,7 +273,7 @@ describe('the interface of those who work in tables', () => {
 
   it.each<[Role, string[]]>([
     ['admin', ['Moderation', 'Feedback', 'Hub', 'Glossary', 'Help']],
-    ['root', ['Access', 'Moderation', 'Feedback', 'Hub', 'Help', 'Tools']],
+    ['root', ['Access', 'Moderation', 'Feedback', 'Hub', 'Help', 'SEO', 'Tools']],
   ])('lists the sections of %s down the side of the page, not in the bar', (role, sections) => {
     width(1440);
     renderShell(role, '/help');
@@ -300,7 +300,7 @@ describe('the interface of those who work in tables', () => {
   it('has room for every section on a tablet too: nothing is left for a menu', () => {
     width(800);
     renderShell('root');
-    expect(side().getAllByRole('link')).toHaveLength(6);
+    expect(side().getAllByRole('link')).toHaveLength(7);
     expect(screen.queryByRole('button', { name: 'More' })).not.toBeInTheDocument();
   });
 
@@ -329,7 +329,7 @@ describe('the foot of the page', () => {
     renderShell(role, '/help');
     expect(foot().getByText(`© ${new Date().getFullYear()} ${APP_NAME}`)).toBeInTheDocument();
     const pages = within(foot().getByRole('navigation', { name: 'Footer' }));
-    expect(names(pages.getAllByRole('link'))).toEqual(['Front page']);
+    expect(names(pages.getAllByRole('link'))).toEqual(['Front page', 'Privacy']);
     expect(foot().getByRole('link', { name: 'Report a problem' })).toHaveAttribute('href', expect.stringMatching(/^\/feedback\?from=/));
   });
 

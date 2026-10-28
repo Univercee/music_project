@@ -74,6 +74,23 @@ def test_the_servers_of_the_static_site_know_every_language() -> None:
     assert set(re.findall(r'"~\*\^(\w+)"', browser[1])) == expected - {"en"}
 
 
+def test_search_engines_are_told_of_every_language() -> None:
+    """The backend writes the pages' languages for search engines (app/seo/texts.py), and
+    the build the share cards of the static site (site/plugin.ts): the same list."""
+    from app.seo.texts import _WORDS, OG_LOCALES, SITE_LOCALES
+
+    expected = set(languages())
+    assert set(SITE_LOCALES) == expected
+    assert set(OG_LOCALES) == expected
+    assert set(_WORDS) == expected
+    plugin = (ROOT / "frontend" / "site" / "plugin.ts").read_text("utf-8")
+    cards = re.search(r"OG_LOCALES: Record<Locale, string> = \{([^}]*)\}", plugin)
+    assert cards, "site/plugin.ts: the languages of the share cards were not found"
+    assert set(re.findall(r"(\w+): '", cards[1])) == expected
+    for locale in expected:
+        assert (ROOT / "frontend" / "public" / "locales" / locale / "seo.json").is_file(), locale
+
+
 def test_what_the_gateway_serves_beside_the_pages_is_reserved_too() -> None:
     assert {"api", "assets", "locales"} <= RESERVED
     for word in RESERVED:

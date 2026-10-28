@@ -14,6 +14,7 @@ import { AssessmentRunner, type BackLink } from '@/features/assessment-runner/As
 import { LessonPlayer } from '@/features/lesson-player/LessonPlayer';
 import { ReportButton } from '@/features/moderation/ReportButton';
 import { selectQueuedStep, type WithOutbox } from '@/features/outbox/outboxSlice';
+import { useMusicFormatter } from '@/music/i18n/MusicI18n';
 import { RichText } from '@/music/text/RichText';
 import {
   useGetCourseQuery,
@@ -22,6 +23,7 @@ import {
 } from '@/shared/api/endpoints';
 import { errorStatus } from '@/shared/api/errors';
 import { useContentLocale } from '@/shared/lib/locale';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { Alert, PageTitle, Spinner } from '@/shared/ui/primitives';
 import { linkButton } from '@/shared/ui/Button';
 
@@ -50,6 +52,8 @@ export function LessonPage() {
   const lang = useContentLocale();
   const lesson = useGetLessonQuery({ id: lessonId, lang });
   const progress = useGetLessonProgressQuery(lessonId);
+  const formatter = useMusicFormatter();
+  usePageTitle(lesson.data ? formatter.text(lesson.data.title) : null);
   // A step reached just before a reload may still be on its way to the server.
   const queuedStep = useSelector((state: WithOutbox) => selectQueuedStep(state, lessonId));
   const back = useBack(lesson.data?.courseId);

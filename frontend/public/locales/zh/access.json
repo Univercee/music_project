@@ -30,6 +30,7 @@
     "moderation_users_decide": "封禁和解封用户",
     "moderation_content_decide": "封禁和解封课程与课时",
     "help_edit": "编辑帮助文档",
+    "seo_manage": "设置 SEO 和统计",
     "accounts_manage": "管理账号（仅 root 可授予）",
     "tools_database": "打开数据库"
   },

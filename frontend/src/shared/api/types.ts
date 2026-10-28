@@ -123,6 +123,8 @@ export type ReviewIn = Schemas['ReviewIn'];
 // ---- the documentation inside the application
 export type HelpIndex = Schemas['HelpIndexOut'];
 export type HelpArticle = Schemas['ArticleOut'];
+export type SeoSettings = Schemas['SeoSettingsOut'];
+export type SeoSettingsIn = Schemas['SeoSettingsIn'];
 export type HelpArticleIn = Schemas['ArticleIn'];
 export type HelpAudience = HelpArticle['audience'];
 

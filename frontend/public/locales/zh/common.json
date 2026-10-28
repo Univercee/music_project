@@ -21,7 +21,8 @@
     "tools": "工具",
     "signIn": "登录",
     "frontPage": "{{app}} 首页",
-    "feedback": "反馈"
+    "feedback": "反馈",
+    "seo": "SEO"
   },
   "status": {
     "completed": "已完成",
@@ -352,10 +353,18 @@
     "label": "页脚",
     "frontPage": "首页",
     "rights": "© {{year}} {{app}}",
-    "report": "报告问题"
+    "report": "报告问题",
+    "privacy": "隐私"
   },
   "field": {
     "showPassword": "显示密码",
     "hidePassword": "隐藏密码"
+  },
+  "consent": {
+    "label": "Cookie",
+    "text": "我们使用 Yandex Metrica 统计访问量，以了解哪些课程有用。这需要使用 cookie。未经您同意，统计不会启动。",
+    "accept": "接受",
+    "necessary": "仅必要的",
+    "policy": "隐私政策"
   }
 }

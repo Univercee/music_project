@@ -22,6 +22,7 @@ from app.feedback import models as _feedback  # noqa: F401
 from app.help import models as _help  # noqa: F401
 from app.moderation import models as _moderation  # noqa: F401
 from app.progress import models as _progress  # noqa: F401
+from app.seo import models as _seo  # noqa: F401
 from app.submissions import models as _submissions  # noqa: F401
 from app.teaching import models as _teaching  # noqa: F401
 

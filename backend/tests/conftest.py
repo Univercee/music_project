@@ -36,6 +36,7 @@ from app.core.mail import MemoryMailer
 from app.core.notify import MemoryNotifier
 from app.exercises import registry
 from app.main import create_app
+from app.seo.service import SeoSettingsCache
 
 TEST_DATABASE_URL = os.environ.get("APP_TEST_DATABASE_URL")
 PASSWORD = "correct horse battery"
@@ -144,6 +145,7 @@ async def client(
     await seed_content(database.session_factory, bundle.documents, OFFICIAL_USER_ID)
     await app.state.glossaries.refresh()
     app.state.content_cache = ContentCache()
+    app.state.seo_cache = SeoSettingsCache(0)
     async with new_client(app) as http:
         yield http
 

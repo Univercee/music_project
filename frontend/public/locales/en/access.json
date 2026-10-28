@@ -30,6 +30,7 @@
     "moderation_users_decide": "Block and unblock users",
     "moderation_content_decide": "Block and unblock courses and lessons",
     "help_edit": "Edit the documentation",
+    "seo_manage": "Set up SEO and counters",
     "accounts_manage": "Manage the accounts (given by root only)",
     "tools_database": "Open the database"
   },

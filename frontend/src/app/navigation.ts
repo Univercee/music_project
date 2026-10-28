@@ -29,6 +29,7 @@ const SECTIONS: Record<SectionId, Omit<Section, 'id'>> = {
   moderation: { part: 'admin', path: '/moderation', label: 'nav.moderation', icon: 'verified' },
   feedback: { part: 'admin', path: '/feedback/inbox', label: 'nav.feedback', icon: 'message' },
   access: { part: 'admin', path: '/access', label: 'nav.access', icon: 'lock' },
+  seo: { part: 'admin', path: '/seo', label: 'nav.seo', icon: 'search' },
   glossary: { part: 'app', path: '/glossary', label: 'nav.glossary', icon: 'library' },
   help: { part: 'app', path: '/help', label: 'nav.help', icon: 'help' },
   tools: { part: 'dev', path: '/portal', label: 'nav.tools', icon: 'tune' },

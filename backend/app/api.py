@@ -22,6 +22,7 @@ from app.help.router import router as help_router
 from app.moderation.router import router as moderation_router
 from app.progress.guests import adopt_progress
 from app.progress.router import router as progress_router
+from app.seo.router import router as seo_router
 from app.submissions.router import inbox_router
 from app.submissions.router import router as submissions_router
 from app.submissions.service import send_to_author
@@ -44,6 +45,7 @@ api_router.include_router(inbox_router)
 api_router.include_router(help_router)
 api_router.include_router(feedback_router)
 api_router.include_router(feedback_inbox_router)
+api_router.include_router(seo_router)
 
 # A finished test of private content goes to its author: see submissions.service.
 on_finished(send_to_author)

@@ -15,10 +15,12 @@ import { drawCardGlyphs } from './glyphs';
 import { must, reduce } from './motion';
 import { initPage } from './page';
 import { initPiano } from './piano';
+import { askConsent } from './consent';
 import { greet, rememberLanguageChoices } from './session';
 
 greet();
 rememberLanguageChoices();
+askConsent();
 initPage();
 drawCardGlyphs();
 void document.fonts.ready.then(drawCardGlyphs);

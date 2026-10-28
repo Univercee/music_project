@@ -166,6 +166,7 @@ describe('the sections across hosts', () => {
       feedback: '/feedback/inbox',
       hub: 'https://app.example.com/',
       help: 'https://app.example.com/help',
+      seo: '/seo',
       // Root goes into the tools with the account it has.
       tools: 'https://dev.example.com/portal',
     });

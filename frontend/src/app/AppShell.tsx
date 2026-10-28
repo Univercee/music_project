@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 import { Link, Outlet, useLocation, useMatches, useNavigate } from 'react-router';
 
+import { PageViews } from '@/features/analytics/PageViews';
 import { signInUrl } from '@/features/auth/destination';
 import { LanguageSwitcher } from '@/features/settings/LanguageSwitcher';
 import { forgetConfirmation } from '@/features/access-control/confirmation';
@@ -80,6 +81,7 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-dvh flex-col">
+      <PageViews />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-40 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2"

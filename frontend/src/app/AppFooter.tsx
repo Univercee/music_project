@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { APP_NAME } from '@/shared/lib/brand';
 import { useContentLocale } from '@/shared/lib/locale';
-import { browser, urlOf } from '@/shared/lib/site';
+import { browser, privacyPageUrl, urlOf } from '@/shared/lib/site';
 import { Footer, type FooterLink } from '@/shared/ui/shell';
 
 /** The front page is a static page per language, beside the application (frontend/site). */
@@ -19,9 +19,12 @@ export function AppFooter({ actions }: { actions?: ReactNode }) {
   const front = frontPageUrl(locale);
   // The help and the glossary are sections of every interface that has them: the foot
   // does not say them twice.
-  const links: FooterLink[] = [{ id: 'home', label: t('footer.frontPage'), href: front }];
-  // The front page is no page of the application, even at the same address.
-  const go = () => browser.leave(front);
+  const links: FooterLink[] = [
+    { id: 'home', label: t('footer.frontPage'), href: front },
+    { id: 'privacy', label: t('footer.privacy'), href: privacyPageUrl(locale) },
+  ];
+  // The static pages are no pages of the application, even at the same address.
+  const go = (id: string) => browser.leave(links.find((link) => link.id === id)?.href ?? front);
   return (
     <Footer
       brand={APP_NAME}

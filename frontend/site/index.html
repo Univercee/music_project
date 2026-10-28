@@ -9,14 +9,22 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{{meta.title}}</title>
-    <meta name="description" content="{{meta.description}}" />
+    <!--
+      The gateway puts in what the backend says of this page (docs/seo.md): the title and the
+      description written on the page "SEO", else these; the page's own address and its
+      languages in full, else these relative ones; and what search engines and counters read.
+    -->
+    <!--# block name="meta" --><title>{{meta.title}}</title>
+    <meta name="description" content="{{meta.description}}" /><!--# endblock -->
+    <!--# include virtual="/_seo/meta" stub="meta" -->
+    <!--# block name="links" --><link rel="canonical" href="/{{lang}}/" />
+    {{{alternates}}}<!--# endblock -->
+    <!--# include virtual="/_seo/head" stub="links" -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="{{app}}" />
     <meta property="og:title" content="{{meta.title}}" />
     <meta property="og:description" content="{{meta.description}}" />
-    <meta property="og:locale" content="{{lang}}" />
-    <link rel="canonical" href="/{{lang}}/" />
-    {{{alternates}}}
+    <meta property="og:locale" content="{{ogLocale}}" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="stylesheet" href="/site/site.css" />
     <script type="module" src="/site/main.ts"></script>
@@ -337,8 +345,18 @@
       <div class="container foot">
         <a class="logo" href="#top"><svg class="logo-mark" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="9" x2="3" y2="15" /><line x1="7.5" y1="5" x2="7.5" y2="19" /><line x1="12" y1="2" x2="12" y2="22" /><line x1="16.5" y1="6" x2="16.5" y2="18" /><line x1="21" y1="10" x2="21" y2="14" /></svg>{{app}}</a>
         <nav><a href="#how">{{nav.how}}</a><a href="#features">{{nav.features}}</a><a href="#langs">{{nav.langs}}</a></nav>
+        <a href="/{{lang}}/privacy/">{{footer.privacy}}</a>
         <span>{{footer.rights}}</span>
       </div>
     </footer>
+
+    <!-- Shown by site/consent.ts when the page has a counter and nobody answered yet. -->
+    <section class="consent" data-consent hidden aria-label="{{consent.label}}">
+      <p>{{consent.text}} <a href="/{{lang}}/privacy/">{{consent.policy}}</a></p>
+      <div class="consent-actions">
+        <button type="button" class="btn btn-primary btn-sm" data-consent-accept>{{consent.accept}}</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-consent-necessary>{{consent.necessary}}</button>
+      </div>
+    </section>
   </body>
 </html>

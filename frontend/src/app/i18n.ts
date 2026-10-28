@@ -3,16 +3,15 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 import HttpBackend from 'i18next-http-backend';
 import { initReactI18next } from 'react-i18next';
 
-import { LOCALE_COOKIE, LOCALE_STORAGE_KEY, LOCALES } from '@/shared/lib/locale';
+import { LANGUAGE_DETECTION, LOCALES } from '@/shared/lib/locale';
 
 /**
  * Interface translations. Each language and namespace is its own JSON file under
  * public/locales, fetched only when needed, so adding a language adds no weight
  * for everyone else.
  *
- * Language choice, in order: an explicit choice made on this device, then one made
- * at another host of the installation or on its static front page (a cookie of the
- * whole domain), then the browser's language; a signed-in account's language applies
+ * Language choice: shared/lib/locale.ts, LANGUAGE_DETECTION (the address, this device,
+ * another host or the front page, the browser); a signed-in account's language applies
  * when the device has no choice of its own (see App.tsx).
  */
 void i18n
@@ -32,13 +31,7 @@ void i18n
       // A new build must not be served the previous build's cached translations.
       queryStringParams: { v: import.meta.env.VITE_BUILD_ID ?? 'dev' },
     },
-    detection: {
-      order: ['localStorage', 'cookie', 'navigator'],
-      lookupLocalStorage: LOCALE_STORAGE_KEY,
-      lookupCookie: LOCALE_COOKIE,
-      // Only an explicit choice is stored (see rememberLocale), not what was detected.
-      caches: [],
-    },
+    detection: LANGUAGE_DETECTION,
     interpolation: { escapeValue: false }, // React escapes on its own
   });
 

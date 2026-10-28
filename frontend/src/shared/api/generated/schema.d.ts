@@ -1730,6 +1730,88 @@ export interface paths {
         patch: operations["mark_feedback"];
         trace?: never;
     };
+    "/api/v1/seo/robots.txt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Robots
+         * @description robots.txt of the host asked: everything closed where nothing is for search engines.
+         */
+        get: operations["get_robots"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/seo/sitemap.xml": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Sitemap
+         * @description The public pages of the host asked, in each of their languages. 404 where nothing
+         *     may be indexed.
+         */
+        get: operations["get_sitemap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/seo/fragment/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Fragment
+         * @description A part of the HTML of a page, for the gateway to put into it.
+         */
+        get: operations["get_fragment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/seo/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Seo Settings */
+        get: operations["get_seo_settings"];
+        /**
+         * Save Seo Settings
+         * @description Change the settings; written to the journal of account management (audit_events).
+         */
+        put: operations["save_seo_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/healthz": {
         parameters: {
             query?: never;
@@ -1822,7 +1904,7 @@ export interface components {
              */
             role: "student" | "teacher" | "admin" | "developer" | "root" | "guest";
             /** Permissions */
-            permissions: ("moderation.users.decide" | "moderation.content.decide" | "help.edit" | "accounts.manage" | "tools.database")[];
+            permissions: ("moderation.users.decide" | "moderation.content.decide" | "help.edit" | "seo.manage" | "accounts.manage" | "tools.database")[];
             /**
              * Createdat
              * Format: date-time
@@ -2877,6 +2959,22 @@ export interface components {
             /** Fixed */
             fixed?: string[];
         };
+        /**
+         * LandingMeta
+         * @description The title and the description of the front page in one language.
+         */
+        LandingMeta: {
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+        };
         /** LessonDraftOut */
         LessonDraftOut: {
             /** Revision */
@@ -3174,7 +3272,7 @@ export interface components {
              * Permissions
              * @description The full set of attributes of this account; each must be made for its role
              */
-            permissions: ("moderation.users.decide" | "moderation.content.decide" | "help.edit" | "accounts.manage" | "tools.database")[];
+            permissions: ("moderation.users.decide" | "moderation.content.decide" | "help.edit" | "seo.manage" | "accounts.manage" | "tools.database")[];
         };
         /** PersonOut */
         PersonOut: {
@@ -3603,6 +3701,78 @@ export interface components {
             /** Comment */
             comment: string | null;
         };
+        /** SeoSettingsIn */
+        SeoSettingsIn: {
+            /**
+             * Indexingenabled
+             * @description Whether search engines may index the site; the environment may forbid it
+             */
+            indexingEnabled: boolean;
+            /**
+             * Yandexmetrikaid
+             * @description The Yandex Metrika counter; null: none
+             */
+            yandexMetrikaId?: number | null;
+            /**
+             * Webvisor
+             * @description Whether Metrika records sessions
+             * @default false
+             */
+            webvisor: boolean;
+            /** Yandexverification */
+            yandexVerification?: string | null;
+            /** Googleverification */
+            googleVerification?: string | null;
+            /**
+             * Landingmeta
+             * @description The front page's title and description by language; empty: its own
+             */
+            landingMeta?: {
+                [key: string]: components["schemas"]["LandingMeta"];
+            };
+        };
+        /** SeoSettingsOut */
+        SeoSettingsOut: {
+            /**
+             * Indexingenabled
+             * @description Whether search engines may index the site; the environment may forbid it
+             */
+            indexingEnabled: boolean;
+            /**
+             * Yandexmetrikaid
+             * @description The Yandex Metrika counter; null: none
+             */
+            yandexMetrikaId?: number | null;
+            /**
+             * Webvisor
+             * @description Whether Metrika records sessions
+             * @default false
+             */
+            webvisor: boolean;
+            /** Yandexverification */
+            yandexVerification?: string | null;
+            /** Googleverification */
+            googleVerification?: string | null;
+            /**
+             * Landingmeta
+             * @description The front page's title and description by language; empty: its own
+             */
+            landingMeta?: {
+                [key: string]: components["schemas"]["LandingMeta"];
+            };
+            /**
+             * Indexingallowed
+             * @description Whether the environment lets this installation be indexed (APP_SEO_INDEXING)
+             */
+            indexingAllowed: boolean;
+            /**
+             * Locales
+             * @description The languages of the front page
+             */
+            locales: string[];
+            /** Updatedat */
+            updatedAt: string | null;
+        };
         /**
          * SessionOut
          * @description The access token lives in client memory; the refresh token travels in a cookie.
@@ -3983,7 +4153,7 @@ export interface components {
              * Permissions
              * @description What this account may do beyond its role. Root holds every permission
              */
-            permissions: ("moderation.users.decide" | "moderation.content.decide" | "help.edit" | "accounts.manage" | "tools.database")[];
+            permissions: ("moderation.users.decide" | "moderation.content.decide" | "help.edit" | "seo.manage" | "accounts.manage" | "tools.database")[];
             /** Settings */
             settings: {
                 [key: string]: unknown;
@@ -11664,6 +11834,336 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FeedbackItemOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_robots: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_sitemap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_fragment: {
+        parameters: {
+            query?: {
+                /** @description The page, when no gateway names it */
+                path?: string | null;
+            };
+            header?: {
+                "X-Original-URI"?: string | null;
+            };
+            path: {
+                kind: "meta" | "head" | "body";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_seo_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeoSettingsOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_seo_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeoSettingsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeoSettingsOut"];
                 };
             };
             /** @description Unauthorized */

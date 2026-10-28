@@ -108,6 +108,58 @@
     "member": "前往我的课程"
   },
   "footer": {
-    "rights": "© {{year}} {{app}}"
+    "rights": "© {{year}} {{app}}",
+    "privacy": "隐私"
+  },
+  "consent": {
+    "label": "Cookie",
+    "text": "我们使用 Yandex Metrica 统计访问量，以了解哪些课程有用。这需要使用 cookie。未经您同意，统计不会启动。",
+    "accept": "接受",
+    "necessary": "仅必要的",
+    "policy": "隐私政策"
+  },
+  "privacy": {
+    "title": "隐私政策",
+    "description": "{{app}} 收集哪些数据、为什么收集、保存多久以及如何删除。",
+    "updated": "2026 年 10 月 28 日版。",
+    "back": "返回首页",
+    "intro": "本页说明 {{app}} 收集您的哪些数据、为什么收集以及保存多久。我们只收集网站运行所必需的数据，或您自己允许的数据。",
+    "data": {
+      "title": "我们收集什么",
+      "account": "<b>账户</b>：电子邮件地址、姓名、地址中的名称（handle）、语言、角色、密码的哈希值。密码本身从不保存。",
+      "learning": "<b>学习</b>：练习的答案、测验结果、您停在课程的哪一步；您编写的课程。",
+      "guest": "<b>无账户学习</b>：如果您不注册就学习公开课程，结果会保存在临时访客档案中。在同一浏览器中注册后，它们会转入您的账户。",
+      "technical": "<b>技术数据</b>：IP 地址和请求时间、浏览器中的错误报告，用于防止猜测密码和修复错误。",
+      "feedback": "您通过反馈表单发送的<b>消息</b>。"
+    },
+    "cookies": {
+      "title": "Cookie",
+      "text": "本网站使用 cookie，即浏览器中的小文件：",
+      "session": "<b>必要的</b>：登录状态（会话）以及已登录的标记；没有它们就无法登录；",
+      "preferences": "<b>偏好</b>：您选择的语言；",
+      "consent": "您对 cookie 问题的<b>回答</b>；",
+      "metrika": "<b>统计</b>：Yandex Metrica 的 cookie，仅在您点击“接受”后使用。",
+      "change": "更改 cookie 选择"
+    },
+    "metrika": {
+      "title": "Yandex Metrica",
+      "text": "如果您同意，我们使用 Yandex Metrica（YANDEX LLC）统计访问：打开了哪些页面、访客从哪里来、使用什么设备。我们不会向 Metrica 发送您的电子邮件、姓名或答案；页面地址中的邀请码和邮件链接中的代码会被删除。Metrica 根据其<a href=\"https://yandex.com/legal/confidential/\" rel=\"noopener\">隐私政策</a>处理数据。未经您同意，不会加载统计代码。"
+    },
+    "purposes": {
+      "title": "为什么",
+      "text": "为了让您能够登录和学习、保存您的结果并让您的老师看到、保护账户并修复错误，以及在您同意的情况下了解哪些页面和课程有用。"
+    },
+    "keeping": {
+      "title": "保存多久",
+      "text": "账户及其学习数据：在账户存在期间保存。访客档案在 30 天未使用后删除。技术日志保存约两周，账户变更日志保存一年。"
+    },
+    "rights": {
+      "title": "您的权利",
+      "text": "您可以询问保存了您的哪些数据、要求更正，或删除账户及其数据，也可以随时通过上面的按钮撤回对统计 cookie 的同意。写信给我们，我们会回复。"
+    },
+    "contact": {
+      "title": "如何联系我们",
+      "text": "通过<a href=\"/feedback\">反馈表单</a>。"
+    }
   }
 }

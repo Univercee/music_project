@@ -35,7 +35,7 @@ RESERVED = frozenset(
     {
         # pages
         "access", "feedback", "glossary", "help", "history", "join", "login", "moderation",
-        "portal", "register", "settings", "studio", "teaching", "verify-email",
+        "portal", "register", "seo", "settings", "studio", "teaching", "verify-email",
         "forgot-password", "reset-password",
         # served beside them; the static site is under a language ("/en/"), which is
         # shorter than a handle can be, and goes into the application through /learn

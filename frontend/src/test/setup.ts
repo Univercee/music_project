@@ -15,16 +15,17 @@ import history from '../../public/locales/en/history.json';
 import moderation from '../../public/locales/en/moderation.json';
 import music from '../../public/locales/en/music.json';
 import portal from '../../public/locales/en/portal.json';
+import seo from '../../public/locales/en/seo.json';
 import teaching from '../../public/locales/en/teaching.json';
 
 // The real English translations, loaded synchronously instead of over HTTP.
 void i18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['common', 'exercises', 'music', 'admin', 'access', 'moderation', 'teaching', 'history', 'help', 'portal', 'feedback'],
+  ns: ['common', 'exercises', 'music', 'admin', 'access', 'moderation', 'teaching', 'history', 'help', 'portal', 'feedback', 'seo'],
   defaultNS: 'common',
   resources: {
-    en: { common, exercises, music, admin, access, moderation, teaching, history, help, portal, feedback },
+    en: { common, exercises, music, admin, access, moderation, teaching, history, help, portal, feedback, seo },
   },
   interpolation: { escapeValue: false },
 });

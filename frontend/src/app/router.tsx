@@ -14,7 +14,7 @@ import {
 } from '@/pages/AuthPages';
 import { CourseMapPage } from '@/pages/CourseMapPage';
 import { HubPage } from '@/pages/HubPage';
-import { ACCOUNT_MANAGERS, DEVELOPERS, LEARNERS, MEMBERS, MODERATORS, STUDENTS } from '@/shared/lib/roles';
+import { ACCOUNT_MANAGERS, DEVELOPERS, LEARNERS, MEMBERS, MODERATORS, SEO_MANAGERS, STUDENTS } from '@/shared/lib/roles';
 import { browser, partHere, urlOf, type Part } from '@/shared/lib/site';
 
 import { AppShell } from './AppShell';
@@ -27,6 +27,7 @@ const settingsPage = () => import('@/pages/SettingsPage');
 // The studio is used by teachers only; nobody else downloads it.
 const studioPages = () => import('@/pages/StudioPages');
 const accessPage = () => import('@/pages/AccessPage');
+const seoPage = () => import('@/pages/SeoPage');
 const moderationPage = () => import('@/pages/ModerationPage');
 const teachingPages = () => import('@/pages/TeachingPages');
 const historyPages = () => import('@/pages/HistoryPages');
@@ -203,6 +204,15 @@ const MODERATION: RouteObject[] = [
       {
         path: '/access',
         lazy: async () => ({ Component: (await accessPage()).AccessPage }),
+      },
+    ],
+  },
+  {
+    element: <RequireRole roles={SEO_MANAGERS} permission="seo.manage" />,
+    children: [
+      {
+        path: '/seo',
+        lazy: async () => ({ Component: (await seoPage()).SeoPage }),
       },
     ],
   },

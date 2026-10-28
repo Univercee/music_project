@@ -1,7 +1,8 @@
 /**
- * The static site: site/index.html made into a page per language, /en/, /ru/, /zh/.
+ * The static site: its templates made into a page per language. site/index.html is the
+ * front page, /en/, /ru/, /zh/; site/privacy.html the privacy policy, /en/privacy/, ….
  *
- * Vite builds the template like any page (its script and styles become hashed assets);
+ * Vite builds each template like any page (its script and styles become hashed assets);
  * this plugin then writes it out once per language, with the texts of
  * site/i18n/<language>.json, and drops the template itself. The dev server serves the
  * same pages at the same addresses. A key the dictionary lacks, or a placeholder left
@@ -17,8 +18,11 @@ import type { Plugin } from 'vite';
 
 import { LOCALE_NAMES, LOCALES, type Locale } from '../src/shared/lib/locales.ts';
 
-/** Where the template lands in the build, relative to the root: it is not served from there. */
-const TEMPLATE_OUT = 'site/index.html';
+/** The pages of the site: the template, and where under a language it is served. */
+export const PAGES = [
+  { template: 'index.html', path: '' },
+  { template: 'privacy.html', path: 'privacy/' },
+] as const;
 
 export interface SiteOptions {
   /** This folder (site/), as the configuration finds it: the configuration is bundled elsewhere. */
@@ -46,22 +50,31 @@ function lookup(words: Dictionary, path: string, locale: Locale): string {
 /** A language's short label: its code, or its own name where the code means little (中文). */
 const shortName = (locale: Locale) => (locale === 'zh' ? LOCALE_NAMES[locale] : locale.toUpperCase());
 
+/** A language as share cards name it (og:locale): the same as the backend's (app/seo/texts.py). */
+const OG_LOCALES: Record<Locale, string> = { en: 'en_US', ru: 'ru_RU', zh: 'zh_CN' };
+
+/** Links to the same page in every language, the current one marked. */
+const languageLinks = (locale: Locale, path: string) =>
+  LOCALES.map(
+    (other) =>
+      `<a href="/${other}/${path}" hreflang="${other}" lang="${other}" title="${escape(LOCALE_NAMES[other])}"${
+        other === locale ? ' aria-current="page"' : ''
+      }>${escape(shortName(other))}</a>`,
+  ).join('');
+
 /** What the plugin writes itself, beside the dictionary's texts. */
 function generated(locale: Locale, appName: string): Record<string, string> {
   return {
     lang: locale,
+    ogLocale: OG_LOCALES[locale],
     app: appName,
     year: String(new Date().getFullYear()),
     alternates: [
       ...LOCALES.map((other) => `<link rel="alternate" hreflang="${other}" href="/${other}/" />`),
       '<link rel="alternate" hreflang="x-default" href="/" />',
     ].join('\n    '),
-    languageLinks: LOCALES.map(
-      (other) =>
-        `<a href="/${other}/" hreflang="${other}" lang="${other}" title="${escape(LOCALE_NAMES[other])}"${
-          other === locale ? ' aria-current="page"' : ''
-        }>${escape(shortName(other))}</a>`,
-    ).join(''),
+    languageLinks: languageLinks(locale, ''),
+    privacyLanguageLinks: languageLinks(locale, 'privacy/'),
     languageChips: LOCALES.map((other) => `<span lang="${other}">${escape(LOCALE_NAMES[other])}</span>`).join(''),
     // A face for each language, then music on the faces that are left.
     cubeFaces: [...LOCALES.map((other) => escape(shortName(other))), '♪', '𝄞', '']
@@ -89,39 +102,50 @@ export function render(template: string, locale: Locale, { dir, appName }: SiteO
 }
 
 export function staticSite(options: SiteOptions): Plugin {
-  const template = resolve(options.dir, 'index.html');
   return {
     name: 'easymusic-static-site',
 
-    // The pages are written per language; the template itself is not served. After Vite's
-    // own plugins: the HTML of the pages is written by one of them, in this same hook.
+    // The pages are written per language; the templates themselves are not served. After
+    // Vite's own plugins: the HTML of the pages is written by one of them, in this same hook.
     generateBundle: {
       order: 'post',
       handler(_, bundle) {
-        const built = bundle[TEMPLATE_OUT];
-        if (!built || built.type !== 'asset') throw new Error(`the build has no ${TEMPLATE_OUT}`);
-        const html = String(built.source);
-        delete bundle[TEMPLATE_OUT];
-        for (const locale of LOCALES) {
-          this.emitFile({ type: 'asset', fileName: `${locale}/index.html`, source: render(html, locale, options) });
+        for (const page of PAGES) {
+          const out = `site/${page.template}`;
+          const built = bundle[out];
+          if (!built || built.type !== 'asset') throw new Error(`the build has no ${out}`);
+          const html = String(built.source);
+          delete bundle[out];
+          for (const locale of LOCALES) {
+            this.emitFile({
+              type: 'asset',
+              fileName: `${locale}/${page.path}index.html`,
+              source: render(html, locale, options),
+            });
+          }
         }
       },
     },
 
     configureServer(server) {
-      const languages = new RegExp(`^/(${LOCALES.join('|')})(/(index\\.html)?)?(\\?.*)?$`);
+      const paths = PAGES.map((page) => page.path.replace('/', '')).filter(Boolean);
+      const languages = new RegExp(
+        `^/(${LOCALES.join('|')})(?:/(${paths.join('|')}))?(/(index\\.html)?)?(\\?.*)?$`,
+      );
       server.middlewares.use((request, response, next) => {
         const found = languages.exec(request.url ?? '');
         if (!found) return next();
         const locale = found[1] as Locale;
-        if (!found[2]) {
+        const page = PAGES.find((entry) => entry.path === (found[2] ? `${found[2]}/` : ''))!;
+        if (!found[3]) {
           response.statusCode = 301;
-          response.setHeader('Location', `/${locale}/`);
+          response.setHeader('Location', `/${locale}/${page.path}`);
           response.end();
           return;
         }
+        const template = resolve(options.dir, page.template);
         void server
-          .transformIndexHtml(`/${locale}/`, readFileSync(template, 'utf8'))
+          .transformIndexHtml(`/${locale}/${page.path}`, readFileSync(template, 'utf8'))
           .then((html) => {
             response.setHeader('Content-Type', 'text/html; charset=utf-8');
             response.setHeader('Cache-Control', 'no-cache');

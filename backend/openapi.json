@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "EasyMusic API",
-    "version": "0.29.1"
+    "version": "0.30.0"
   },
   "paths": {
     "/api/v1/auth/register": {
@@ -9980,6 +9980,413 @@
         }
       }
     },
+    "/api/v1/seo/robots.txt": {
+      "get": {
+        "tags": [
+          "seo"
+        ],
+        "summary": "Get Robots",
+        "description": "robots.txt of the host asked: everything closed where nothing is for search engines.",
+        "operationId": "get_robots",
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/seo/sitemap.xml": {
+      "get": {
+        "tags": [
+          "seo"
+        ],
+        "summary": "Get Sitemap",
+        "description": "The public pages of the host asked, in each of their languages. 404 where nothing\nmay be indexed.",
+        "operationId": "get_sitemap",
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/seo/fragment/{kind}": {
+      "get": {
+        "tags": [
+          "seo"
+        ],
+        "summary": "Get Fragment",
+        "description": "A part of the HTML of a page, for the gateway to put into it.",
+        "operationId": "get_fragment",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "meta",
+                "head",
+                "body"
+              ],
+              "type": "string",
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 2048
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The page, when no gateway names it",
+              "title": "Path"
+            },
+            "description": "The page, when no gateway names it"
+          },
+          {
+            "name": "X-Original-URI",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Original-Uri"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/seo/settings": {
+      "get": {
+        "tags": [
+          "seo"
+        ],
+        "summary": "Get Seo Settings",
+        "operationId": "get_seo_settings",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeoSettingsOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "seo"
+        ],
+        "summary": "Save Seo Settings",
+        "description": "Change the settings; written to the journal of account management (audit_events).",
+        "operationId": "save_seo_settings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeoSettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeoSettingsOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/healthz": {
       "get": {
         "tags": [
@@ -10213,6 +10620,7 @@
                 "moderation.users.decide",
                 "moderation.content.decide",
                 "help.edit",
+                "seo.manage",
                 "accounts.manage",
                 "tools.database"
               ]
@@ -12763,6 +13171,26 @@
         ],
         "title": "KeyboardResponse"
       },
+      "LandingMeta": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Title",
+            "default": ""
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Description",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "LandingMeta",
+        "description": "The title and the description of the front page in one language."
+      },
       "LessonDraftOut": {
         "properties": {
           "revision": {
@@ -13511,6 +13939,7 @@
                 "moderation.users.decide",
                 "moderation.content.decide",
                 "help.edit",
+                "seo.manage",
                 "accounts.manage",
                 "tools.database"
               ]
@@ -14505,6 +14934,168 @@
         "title": "SentOut",
         "description": "One teacher an attempt was sent to, and what came back."
       },
+      "SeoSettingsIn": {
+        "properties": {
+          "indexingEnabled": {
+            "type": "boolean",
+            "title": "Indexingenabled",
+            "description": "Whether search engines may index the site; the environment may forbid it"
+          },
+          "yandexMetrikaId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000000000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yandexmetrikaid",
+            "description": "The Yandex Metrika counter; null: none"
+          },
+          "webvisor": {
+            "type": "boolean",
+            "title": "Webvisor",
+            "description": "Whether Metrika records sessions",
+            "default": false
+          },
+          "yandexVerification": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yandexverification"
+          },
+          "googleVerification": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Googleverification"
+          },
+          "landingMeta": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LandingMeta"
+            },
+            "type": "object",
+            "title": "Landingmeta",
+            "description": "The front page's title and description by language; empty: its own"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "indexingEnabled"
+        ],
+        "title": "SeoSettingsIn"
+      },
+      "SeoSettingsOut": {
+        "properties": {
+          "indexingEnabled": {
+            "type": "boolean",
+            "title": "Indexingenabled",
+            "description": "Whether search engines may index the site; the environment may forbid it"
+          },
+          "yandexMetrikaId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000000000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yandexmetrikaid",
+            "description": "The Yandex Metrika counter; null: none"
+          },
+          "webvisor": {
+            "type": "boolean",
+            "title": "Webvisor",
+            "description": "Whether Metrika records sessions",
+            "default": false
+          },
+          "yandexVerification": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yandexverification"
+          },
+          "googleVerification": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Googleverification"
+          },
+          "landingMeta": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LandingMeta"
+            },
+            "type": "object",
+            "title": "Landingmeta",
+            "description": "The front page's title and description by language; empty: its own"
+          },
+          "indexingAllowed": {
+            "type": "boolean",
+            "title": "Indexingallowed",
+            "description": "Whether the environment lets this installation be indexed (APP_SEO_INDEXING)"
+          },
+          "locales": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Locales",
+            "description": "The languages of the front page"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updatedat"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "indexingEnabled",
+          "indexingAllowed",
+          "locales",
+          "updatedAt"
+        ],
+        "title": "SeoSettingsOut"
+      },
       "SessionOut": {
         "properties": {
           "accessToken": {
@@ -15357,6 +15948,7 @@
                 "moderation.users.decide",
                 "moderation.content.decide",
                 "help.edit",
+                "seo.manage",
                 "accounts.manage",
                 "tools.database"
               ]

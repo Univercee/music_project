@@ -1,0 +1,85 @@
+<!doctype html>
+<!--
+  The privacy policy, one page per language at /<language>/privacy/: written out by the
+  build (site/plugin.ts) like the front page, with the texts of site/i18n/<language>.json
+  under "privacy". {{{…}}} texts are ours and carry links and emphasis.
+-->
+<html lang="{{lang}}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--# block name="meta" --><title>{{privacy.title}} — {{app}}</title>
+    <meta name="description" content="{{privacy.description}}" /><!--# endblock -->
+    <!--# include virtual="/_seo/meta" stub="meta" -->
+    <!--# block name="links" --><link rel="canonical" href="/{{lang}}/privacy/" /><!--# endblock -->
+    <!--# include virtual="/_seo/head" stub="links" -->
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="{{app}}" />
+    <meta property="og:title" content="{{privacy.title}} — {{app}}" />
+    <meta property="og:locale" content="{{ogLocale}}" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/site/legal.css" />
+    <script type="module" src="/site/legal.ts"></script>
+  </head>
+
+  <body>
+    <header class="legal-top">
+      <a class="legal-brand" href="/{{lang}}/">{{app}}</a>
+      <nav class="lang-switch" aria-label="{{nav.language}}">{{{privacyLanguageLinks}}}</nav>
+    </header>
+
+    <main class="legal">
+      <h1>{{privacy.title}}</h1>
+      <p class="legal-note">{{privacy.updated}}</p>
+      <p>{{{privacy.intro}}}</p>
+
+      <h2>{{privacy.data.title}}</h2>
+      <ul>
+        <li>{{{privacy.data.account}}}</li>
+        <li>{{{privacy.data.learning}}}</li>
+        <li>{{{privacy.data.guest}}}</li>
+        <li>{{{privacy.data.technical}}}</li>
+        <li>{{{privacy.data.feedback}}}</li>
+      </ul>
+
+      <h2>{{privacy.cookies.title}}</h2>
+      <p>{{{privacy.cookies.text}}}</p>
+      <ul>
+        <li>{{{privacy.cookies.session}}}</li>
+        <li>{{{privacy.cookies.preferences}}}</li>
+        <li>{{{privacy.cookies.consent}}}</li>
+        <li>{{{privacy.cookies.metrika}}}</li>
+      </ul>
+      <p><button type="button" class="legal-button" data-consent-reset>{{privacy.cookies.change}}</button></p>
+
+      <h2>{{privacy.metrika.title}}</h2>
+      <p>{{{privacy.metrika.text}}}</p>
+
+      <h2>{{privacy.purposes.title}}</h2>
+      <p>{{{privacy.purposes.text}}}</p>
+
+      <h2>{{privacy.keeping.title}}</h2>
+      <p>{{{privacy.keeping.text}}}</p>
+
+      <h2>{{privacy.rights.title}}</h2>
+      <p>{{{privacy.rights.text}}}</p>
+
+      <h2>{{privacy.contact.title}}</h2>
+      <p>{{{privacy.contact.text}}}</p>
+    </main>
+
+    <footer class="legal-foot">
+      <a href="/{{lang}}/">{{privacy.back}}</a>
+      <span>{{footer.rights}}</span>
+    </footer>
+
+    <!-- Shown by site/consent.ts when the page has a counter and nobody answered yet. -->
+    <section class="consent" data-consent hidden aria-label="{{consent.label}}">
+      <p>{{consent.text}}</p>
+      <div class="consent-actions">
+        <button type="button" class="legal-button" data-consent-accept>{{consent.accept}}</button>
+        <button type="button" class="legal-button legal-button-quiet" data-consent-necessary>{{consent.necessary}}</button>
+      </div>
+    </section>
+  </body>
+</html>

@@ -1,0 +1,41 @@
+{
+  "title": "SEO",
+  "subtitle": "What search engines see and how visits are counted",
+  "loading": "Loading…",
+  "indexing": {
+    "title": "Indexing",
+    "label": "Let search engines index the site",
+    "help": "Switch off to close the whole site for a while: robots.txt forbids everything and pages say noindex.",
+    "forbidden": "The environment of this installation forbids indexing (APP_SEO_INDEXING is off): search engines will not see the site whatever is chosen here. Only the production server switches it on.",
+    "robots": "robots.txt",
+    "sitemapFront": "sitemap.xml of the front page",
+    "sitemapApp": "sitemap.xml of the lessons"
+  },
+  "metrika": {
+    "title": "Yandex Metrica",
+    "help": "The counter starts only for visitors who accepted cookies, and only on the front page and in learning — never at admin. or dev.",
+    "counter": "Counter number",
+    "counterHint": "The digits from the counter's address in Metrica. Empty: no counter.",
+    "counterBad": "A counter number is digits only.",
+    "webvisor": "Session Replay (Webvisor)",
+    "webvisorHelp": "Records what visitors do. Switch it on only if you need it: it collects more data."
+  },
+  "verification": {
+    "title": "Site verification",
+    "help": "The codes of the meta tags Yandex Webmaster and Google Search Console give: the content value only.",
+    "yandex": "Yandex Webmaster",
+    "yandexHint": "yandex-verification",
+    "google": "Google Search Console",
+    "googleHint": "google-site-verification",
+    "bad": "Latin letters, digits, “-” and “_” only."
+  },
+  "landing": {
+    "title": "Front page",
+    "help": "The front page's title and description for search engines. Empty: the page's own texts.",
+    "pageTitle": "Title ({{language}})",
+    "description": "Description ({{language}})",
+    "both": "Write both the title and the description, or leave both empty."
+  },
+  "save": "Save",
+  "saved": "Saved. The other servers take the settings within a minute."
+}

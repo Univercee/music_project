@@ -122,6 +122,7 @@ export const baseApi = createApi({
     'Submissions',
     'Help',
     'Feedback',
+    'Seo',
     'Audit',
   ],
   endpoints: () => ({}),

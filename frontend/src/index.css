@@ -145,3 +145,37 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* The words of a public page as the server writes them (docs/seo.md), shown until the
+   application starts and replaces them: plain, but readable. */
+.seo-page {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+  line-height: 1.6;
+}
+.seo-page h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+.seo-page h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 1.25rem 0 0.5rem;
+}
+.seo-page h3 {
+  font-weight: 600;
+  margin: 1rem 0 0.25rem;
+}
+.seo-page p,
+.seo-page nav {
+  margin: 0.5rem 0;
+}
+.seo-page ul {
+  list-style: disc;
+  padding-left: 1.5rem;
+}
+.seo-page a {
+  text-decoration: underline;
+}

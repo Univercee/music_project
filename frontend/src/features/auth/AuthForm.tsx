@@ -8,6 +8,7 @@ import {
   useResendVerificationMutation,
 } from '@/shared/api/endpoints';
 import { errorCode, errorDetails } from '@/shared/api/errors';
+import { analytics } from '@/shared/lib/analytics';
 import { useContentLocale } from '@/shared/lib/locale';
 import { browser, isElsewhere } from '@/shared/lib/site';
 import { Button } from '@/shared/ui/Button';
@@ -49,7 +50,8 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
     if (mode === 'register') {
-      await register({ email, displayName: displayName.trim(), locale, role });
+      const asked = await register({ email, displayName: displayName.trim(), locale, role });
+      if (asked.data) analytics.goal('registered');
       return;
     }
     const signedIn = await login({ email, password, code: askCode ? code : null });

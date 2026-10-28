@@ -29,7 +29,7 @@ describe('the static front page', () => {
     expect(html).toMatch(new RegExp(`href="/${locale}/" hreflang="${locale}"[^>]*aria-current="page"`));
     expect(html).not.toMatch(/lorem|ipsum/i);
     // It leads into the application only through the addresses the gateway knows.
-    const known = new RegExp(`^href="/((${LOCALES.join('|')})/|learn|login|register|site/site\\.css|favicon\\.svg)?"$`);
+    const known = new RegExp(`^href="/((${LOCALES.join('|')})/(privacy/)?|learn|login|register|site/site\\.css|favicon\\.svg)?"$`);
     for (const href of html.match(/href="\/[^"#]*"/g) ?? []) expect(href).toMatch(known);
   });
 
@@ -62,5 +62,38 @@ describe('the static front page', () => {
     const html = page('en');
     expect(html).toContain('<span class="line"><em>hear music</em></span>');
     expect(html).toContain('<title>EasyMusic — solfeggio online</title>');
+  });
+
+  it('asks the gateway for what the server says of it, and keeps its own texts if it says nothing', () => {
+    const html = page('ru');
+    expect(html).toContain('<!--# include virtual="/_seo/meta" stub="meta" -->');
+    expect(html).toContain('<!--# include virtual="/_seo/head" stub="links" -->');
+    expect(html).toMatch(/<!--# block name="meta" --><title>[^<]+<\/title>/);
+    expect(html).toContain('<meta property="og:locale" content="ru_RU" />');
+  });
+
+  it('asks about cookies only from a hidden banner, and links to the policy', () => {
+    const html = page('en');
+    expect(html).toMatch(/<section class="consent" data-consent hidden/);
+    expect(html).toContain('<a href="/en/privacy/">Privacy</a>');
+  });
+});
+
+describe('the privacy policy', () => {
+  const privacy = readFileSync(`${dir}/privacy.html`, 'utf8');
+  const policy = (locale: (typeof LOCALES)[number]) => render(privacy, locale, { dir, appName: 'EasyMusic' });
+
+  it.each(LOCALES)('is written out whole in %s', (locale) => {
+    const html = policy(locale);
+    expect(html).not.toMatch(/\{\{/);
+    expect(html).toContain(`<html lang="${locale}">`);
+    expect(html).toContain(`<link rel="canonical" href="/${locale}/privacy/" />`);
+    for (const other of LOCALES) expect(html).toContain(`href="/${other}/privacy/" hreflang="${other}"`);
+    expect(html).toContain('data-consent-reset');
+  });
+
+  it('names the counter and the product', () => {
+    expect(policy('ru')).toContain('Яндекс Метрика');
+    expect(policy('en')).toContain('What data EasyMusic collects');
   });
 });

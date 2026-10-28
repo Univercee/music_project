@@ -108,6 +108,58 @@
     "member": "Go to my lessons"
   },
   "footer": {
-    "rights": "© {{year}} {{app}}"
+    "rights": "© {{year}} {{app}}",
+    "privacy": "Privacy"
+  },
+  "consent": {
+    "label": "Cookies",
+    "text": "We count visits with Yandex Metrica to learn which lessons help. It needs cookies. Without your consent the counter does not start.",
+    "accept": "Accept",
+    "necessary": "Only necessary",
+    "policy": "Privacy policy"
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "description": "What data {{app}} collects, why, how long it keeps it, and how to remove it.",
+    "updated": "Version of 28 October 2026.",
+    "back": "To the front page",
+    "intro": "This page says what data about you {{app}} collects, why, and how long it keeps it. We collect only what the site cannot work without, or what you allowed yourself.",
+    "data": {
+      "title": "What we collect",
+      "account": "<b>Your account</b>: e-mail address, name, handle (the name in addresses), language, role, a hash of the password. The password itself is never stored.",
+      "learning": "<b>Your learning</b>: answers to exercises, test results, the step of a lesson you stopped at; the courses and lessons you wrote.",
+      "guest": "<b>Learning without an account</b>: if you take public lessons without an account, your results are kept under a temporary guest profile. When you register in the same browser, they move into your account.",
+      "technical": "<b>Technical data</b>: IP address and time of requests, reports of errors in the browser, to stop password guessing and to fix errors.",
+      "feedback": "<b>Messages</b> you send through the feedback form."
+    },
+    "cookies": {
+      "title": "Cookies",
+      "text": "The site uses cookies, small files in your browser:",
+      "session": "<b>necessary</b>: being signed in (the session) and a note that you signed in; without them you cannot sign in;",
+      "preferences": "<b>preferences</b>: the language you chose;",
+      "consent": "<b>your answer</b> to the question about cookies;",
+      "metrika": "<b>statistics</b>: the cookies of Yandex Metrica, only if you pressed “Accept”.",
+      "change": "Change the choice of cookies"
+    },
+    "metrika": {
+      "title": "Yandex Metrica",
+      "text": "If you agreed, we count visits with Yandex Metrica (YANDEX LLC): which pages are opened, where visitors come from, on which devices. We do not send Metrica your e-mail, name or answers; codes of invitations and of links from mails are removed from the addresses of pages. Metrica processes the data under its own <a href=\"https://yandex.com/legal/confidential/\" rel=\"noopener\">privacy policy</a>. Without your consent the counter is not loaded."
+    },
+    "purposes": {
+      "title": "Why",
+      "text": "So that you can sign in and learn, your results are kept and your teachers see them, accounts are protected and errors fixed, and, with your consent, so that we learn which pages and lessons help."
+    },
+    "keeping": {
+      "title": "How long",
+      "text": "The data of an account and its learning: as long as the account exists. Guest profiles are removed after 30 days unused. Technical logs are kept for about two weeks, the journal of changes to accounts for a year."
+    },
+    "rights": {
+      "title": "Your rights",
+      "text": "You may ask what data about you is kept, have it corrected, or remove your account together with it, and withdraw your consent to the statistics cookies at any time with the button above. Write to us and we will answer."
+    },
+    "contact": {
+      "title": "How to reach us",
+      "text": "Through the <a href=\"/feedback\">feedback form</a>."
+    }
   }
 }

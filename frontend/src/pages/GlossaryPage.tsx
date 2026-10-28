@@ -5,6 +5,7 @@ import { useLocation } from 'react-router';
 import { useMusicFormatter } from '@/music/i18n/MusicI18n';
 import { termAnchor, type TermRef } from '@/music/text/segments';
 import { cn } from '@/shared/lib/cn';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { Alert, PageTitle, SearchField } from '@/shared/ui/primitives';
 
 /** The order of the page: the words of notation first, the families of terms after. */
@@ -32,6 +33,7 @@ function matches(term: TermRef, query: string): boolean {
 export function GlossaryPage() {
   const { t } = useTranslation();
   const terms = useMusicFormatter().terms();
+  usePageTitle(t('glossary.title'));
   const [search, setSearch] = useState('');
   const { hash } = useLocation();
   const target = decodeURIComponent(hash.slice(1));

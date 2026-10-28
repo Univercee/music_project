@@ -35,8 +35,12 @@ export default defineConfig({
     target: 'es2022',
     sourcemap: true,
     rollupOptions: {
-      // The application, and the template of the static site (written out per language).
-      input: { app: fromHere('./index.html'), site: fromHere('./site/index.html') },
+      // The application, and the templates of the static site (written out per language).
+      input: {
+        app: fromHere('./index.html'),
+        site: fromHere('./site/index.html'),
+        privacy: fromHere('./site/privacy.html'),
+      },
     },
   },
   test: {

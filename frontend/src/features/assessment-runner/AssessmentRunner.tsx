@@ -10,6 +10,7 @@ import { SubmissionPanel } from '@/features/submissions/SubmissionPanel';
 import { useFinishAttemptMutation } from '@/shared/api/endpoints';
 import { errorCode } from '@/shared/api/errors';
 import type { Answer, AttemptOut } from '@/shared/api/types';
+import { analytics } from '@/shared/lib/analytics';
 import { cn } from '@/shared/lib/cn';
 import { useHeld } from '@/shared/lib/hooks';
 import { useContentLocale } from '@/shared/lib/locale';
@@ -87,9 +88,18 @@ function Sitting({ attempt, submit }: SittingProps) {
   const item = attempt.items[index]!;
   const unanswered = attempt.items.filter((entry) => !entry.result).length;
 
+  // A pass is counted when it happens, not each time its results are shown again.
+  const close = () =>
+    void finish({ id: attempt.id, lang })
+      .unwrap()
+      .then((done) => {
+        if (done.passed) analytics.goal(done.kind === 'topic_check' ? 'topic_passed' : 'lesson_passed');
+      })
+      .catch(() => undefined);
+
   const requestFinish = () => {
     if (unanswered > 0 && !confirming) setConfirming(true);
-    else void finish({ id: attempt.id, lang });
+    else close();
   };
 
   return (
@@ -153,7 +163,7 @@ function Sitting({ attempt, submit }: SittingProps) {
       {confirming && unanswered > 0 ? (
         <Alert tone="warn" live title={t('assessment.unanswered', { count: unanswered })}>
           <div className="mt-2 flex flex-wrap gap-2">
-            <Button size="sm" onClick={() => void finish({ id: attempt.id, lang })}>
+            <Button size="sm" onClick={close}>
               {t('assessment.finishAnyway')}
             </Button>
             <Button size="sm" variant="secondary" onClick={() => setConfirming(false)}>

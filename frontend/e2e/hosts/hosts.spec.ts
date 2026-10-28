@@ -130,7 +130,7 @@ test('root goes into every part with the one account it has', async ({ page }) =
   await signIn(page, ROOT.email, ROOT.password);
   await expect(page).toHaveURL(`${ADMIN}/access`);
   await expect(page.getByRole('table', { name: 'Accounts' })).toBeVisible();
-  await expect(sections(page).getByRole('link')).toHaveText(['Access', 'Moderation', 'Feedback', 'Hub', 'Help', 'Tools']);
+  await expect(sections(page).getByRole('link')).toHaveText(['Access', 'Moderation', 'Feedback', 'Hub', 'Help', 'SEO', 'Tools']);
 
   // Learning, on its host.
   await sections(page).getByRole('link', { name: 'Hub' }).click();
@@ -247,4 +247,28 @@ test('a guest who signs in at the front keeps what was done at app.', async ({ p
   await expect(page).toHaveURL(`${APP}/`);
   await page.goto(`${APP}/${COURSE.id}`);
   await expect(page.getByRole('link', { name: /Notes on the staff/ })).toContainText('In progress');
+});
+
+test('search engines read the front and learning, and nothing of the team', async ({ page }) => {
+  // The team's hosts are closed whatever is linked there.
+  const robots = await page.goto(`${ADMIN}/robots.txt`);
+  expect(await robots!.text()).toBe('User-agent: *\nDisallow: /\n');
+  const admin = await page.goto(`${ADMIN}/`);
+  expect(admin!.headers()['x-robots-tag']).toBe('noindex, nofollow');
+
+  // A course is described by the server in the page itself, at its own host.
+  const course = await page.goto(`${APP}/${COURSE.id}?lang=ru`);
+  const html = await course!.text();
+  expect(html).toContain('<title>Сольфеджио: основы — EasyMusic</title>');
+  expect(html).toContain(`<link rel="canonical" href="${APP}/${COURSE.id}?lang=ru" />`);
+  expect(html).toMatch(/<div id="root"><main class="seo-page" lang="ru"/);
+  // The application replaces those words with itself, in the language the address names.
+  await expect(page.getByRole('heading', { level: 1, name: 'Сольфеджио: основы' })).toBeVisible();
+  await expect(page.locator('[data-server-rendered]')).toHaveCount(0);
+
+  // The front page names its languages in full, at the domain.
+  const front = await page.goto(`${FRONT}/ru/`);
+  expect(await front!.text()).toContain(`<link rel="alternate" hreflang="en" href="${FRONT}/en/" />`);
+  // No counter is named here, so nobody is asked about cookies.
+  await expect(page.locator('[data-consent]')).toBeHidden();
 });

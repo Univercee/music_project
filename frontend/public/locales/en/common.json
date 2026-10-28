@@ -21,7 +21,8 @@
     "tools": "Tools",
     "signIn": "Sign in",
     "frontPage": "{{app}}, the front page",
-    "feedback": "Feedback"
+    "feedback": "Feedback",
+    "seo": "SEO"
   },
   "status": {
     "completed": "Completed",
@@ -359,10 +360,18 @@
     "label": "Footer",
     "frontPage": "Front page",
     "rights": "© {{year}} {{app}}",
-    "report": "Report a problem"
+    "report": "Report a problem",
+    "privacy": "Privacy"
   },
   "field": {
     "showPassword": "Show password",
     "hidePassword": "Hide password"
+  },
+  "consent": {
+    "label": "Cookies",
+    "text": "We count visits with Yandex Metrica to learn which lessons help. It needs cookies. Without your consent the counter does not start.",
+    "accept": "Accept",
+    "necessary": "Only necessary",
+    "policy": "Privacy policy"
   }
 }

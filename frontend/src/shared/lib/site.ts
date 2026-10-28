@@ -69,6 +69,9 @@ export const isHere = (part: Part): boolean => {
 export const urlOf = (part: Part, path = '/'): string =>
   isHere(part) ? path : `${site[part].replace(/\/$/, '')}${path}`;
 
+/** What is done with what visitors leave: a static page beside the front page (frontend/site). */
+export const privacyPageUrl = (locale: string): string => urlOf('home', `/${locale}/privacy/`);
+
 /** Whether an address belongs to this installation: a path here, or a page of one of its hosts. */
 export function isOwnUrl(url: string): boolean {
   if (url.startsWith('/')) return !url.startsWith('//');

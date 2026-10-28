@@ -784,6 +784,7 @@ async def test_the_root_is_created_at_first_start(client: httpx.AsyncClient, roo
         "moderation.users.decide",
         "moderation.content.decide",
         "help.edit",
+        "seo.manage",
         "accounts.manage",
         "tools.database",
     ]

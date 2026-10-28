@@ -23,6 +23,8 @@ MODERATE_CONTENT = "moderation.content.decide"
 EDIT_HELP = "help.edit"
 # Create, change, switch off and remove accounts, other than root and other managers.
 MANAGE_ACCOUNTS = "accounts.manage"
+# Count visits and say what search engines may index: the page "SEO" (app/seo).
+MANAGE_SEO = "seo.manage"
 # Open the database at dev. (Adminer); what it may do there is the Postgres account's.
 USE_DATABASE = "tools.database"
 
@@ -31,6 +33,7 @@ APPLIES_TO: dict[str, tuple[str, ...]] = {
     MODERATE_USERS: (ROLE_ADMIN,),
     MODERATE_CONTENT: (ROLE_ADMIN,),
     EDIT_HELP: (ROLE_ADMIN,),
+    MANAGE_SEO: (ROLE_ADMIN,),
     MANAGE_ACCOUNTS: (ROLE_ADMIN, ROLE_DEVELOPER),
     USE_DATABASE: (ROLE_DEVELOPER,),
 }

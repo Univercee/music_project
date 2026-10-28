@@ -84,6 +84,12 @@ class Settings(BaseSettings):
     # example.com itself (which `public_url` must then be) has the front page and the
     # way in. Empty: everything at one address, which is how a developer's machine runs.
     base_domain: str = ""
+    # Whether search engines may index this installation at all (app/seo/). Only the
+    # production server says yes: a test stand, e2e and a developer's machine never.
+    # The page "SEO" can close an installation that is open, not open a closed one.
+    seo_indexing: bool = False
+    # How long a process keeps the settings of the page "SEO" before reading them again.
+    seo_settings_ttl_seconds: float = 30.0
     # How long a developer's way into the tools at dev. lasts before they ask again.
     dev_session_hours: int = 8
     email_verification_ttl_hours: int = 48

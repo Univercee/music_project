@@ -219,7 +219,7 @@ test('nobody but root, and whom it lets, reaches the accounts, in the app or ove
     permissions: string[];
   };
   expect(account.role).toBe('root');
-  expect(account.permissions).toHaveLength(5);
+  expect(account.permissions).toHaveLength(6);
 });
 
 test('a forgotten password is chosen anew through the mail', async ({ page, request }) => {

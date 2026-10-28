@@ -65,6 +65,8 @@ main            сборка приложения, запуск, наполне�
 | куда сообщать команде | `core/notify.py` | реализация порта `Notifier` (сейчас Telegram) |
 | блок теории | `content/models.py` | модель блока в объединении `Block` |
 | модуль с таблицами | `app/<модуль>/` | роутер в `api.py`, модели в `migrations/env.py`, слой в `pyproject.toml` |
+| публичная страница в поиске | `seo/pages.py`, `seo/robots.py` | описание страницы и её адреса в sitemap ([seo.md](seo.md)) |
+| счётчик посещений | `frontend/src/shared/lib/analytics/` | провайдер `AnalyticsProvider` в `PROVIDERS` ([seo.md](seo.md)) |
 
 Пошаговые инструкции — в конце [access-control.md](access-control.md),
 [exercise-editor.md](exercise-editor.md), [help.md](help.md) и в README («Как расширять»).

@@ -33,6 +33,7 @@ from app.core.mail import Mailer, build_mailer
 from app.core.notify import Notifier, build_notifier
 from app.core.observability import configure_logging, install_observability
 from app.help.seed import read_help_files, seed_help
+from app.seo.service import SeoSettingsCache
 
 
 def _operation_id(route: APIRoute) -> str:
@@ -40,7 +41,7 @@ def _operation_id(route: APIRoute) -> str:
 
 
 # The release, as the API, the metrics and the reports of failures name it.
-RELEASE = "0.29.1"
+RELEASE = "0.30.0"
 
 
 def create_app(
@@ -78,6 +79,8 @@ def create_app(
             app.state.glossaries = GlossaryProvider(database, settings.content_refresh_seconds)
             await app.state.glossaries.get()
             app.state.content_cache = ContentCache(settings.content_cache_size)
+            # The settings of the page "SEO", read on every page shown: see seo/service.py.
+            app.state.seo_cache = SeoSettingsCache(settings.seo_settings_ttl_seconds)
             checks.configure(settings.authoring_validation_concurrency)
             # Registrations whose link expired unopened are forgotten: see auth/cleanup.py.
             if settings.registration_cleanup_minutes > 0:

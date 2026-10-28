@@ -68,9 +68,9 @@ test('root gets the accounts and moderation', async ({ page }) => {
 
   await expect(page).toHaveURL(/\/access$/);
   // Root goes everywhere: the tools of the developers are among its sections.
-  await expect(sections(page)).toHaveText(['Access', 'Moderation', 'Feedback', 'Hub', 'Help', 'Tools']);
+  await expect(sections(page)).toHaveText(['Access', 'Moderation', 'Feedback', 'Hub', 'Help', 'SEO', 'Tools']);
   await expect(page.getByRole('banner').getByText('Root')).toBeVisible();
-  await expect(page.getByRole('complementary').getByRole('link')).toHaveCount(6);
+  await expect(page.getByRole('complementary').getByRole('link')).toHaveCount(7);
   await expect(page.getByRole('banner').getByRole('link')).toHaveCount(1);
   await expect(
     page.getByRole('complementary').getByRole('link', { name: 'Access' }),

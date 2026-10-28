@@ -14,6 +14,7 @@ Permission = Literal[
     "moderation.users.decide",
     "moderation.content.decide",
     "help.edit",
+    "seo.manage",
     "accounts.manage",
     "tools.database",
 ]

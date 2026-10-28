@@ -13,5 +13,6 @@ export * from './content';
 export * from './feedback';
 export * from './help';
 export * from './moderation';
+export * from './seo';
 export * from './submissions';
 export * from './teaching';

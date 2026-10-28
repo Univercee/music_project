@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Provider, useSelector } from 'react-redux';
 import { RouterProvider } from 'react-router';
 
+import { ConsentBanner } from '@/features/analytics/ConsentBanner';
 import { flushRequested, outboxCleared } from '@/features/outbox/outboxSlice';
 import { selectSettings } from '@/features/settings/settingsSlice';
 import { AudioProvider } from '@/music/audio/AudioProvider';
@@ -109,6 +110,7 @@ export function App({ store }: { store: AppStore }) {
         <MusicProviders>
           <RouterProvider router={router} />
         </MusicProviders>
+        <ConsentBanner />
       </Suspense>
     </Provider>
     </ErrorBoundary>

@@ -117,6 +117,7 @@ services:
       GATEWAY_CSP: ""
     volumes:
       - ./infra/gateway/dev.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./infra/gateway/snippets:/etc/nginx/snippets:ro
     ports:
       - "${GATEWAY_PORT:-8080}:8080"
     depends_on:

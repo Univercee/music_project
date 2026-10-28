@@ -38,7 +38,7 @@ import { useConfirmation } from './confirmation';
  * has it (app/auth/permissions.py). `accounts.manage` only root gives.
  */
 export const PERMISSIONS_OF: Partial<Record<Role, Permission[]>> = {
-  admin: ['moderation.users.decide', 'moderation.content.decide', 'help.edit', 'accounts.manage'],
+  admin: ['moderation.users.decide', 'moderation.content.decide', 'help.edit', 'seo.manage', 'accounts.manage'],
   developer: ['tools.database', 'accounts.manage'],
 };
 export const ROOT_GIVES: Permission[] = ['accounts.manage'];

@@ -16,16 +16,18 @@ describe('the interface of each role', () => {
   it('gives each role its own work and nobody else\'s', () => {
     expect(INTERFACES.student.sections).toEqual(['hub', 'history', 'glossary', 'help']);
     expect(INTERFACES.teacher.sections).toEqual(['studio', 'students', 'hub', 'history', 'glossary', 'help']);
-    expect(INTERFACES.admin.sections).toEqual(['moderation', 'feedback', 'hub', 'glossary', 'help', 'access']);
+    expect(INTERFACES.admin.sections).toEqual(['moderation', 'feedback', 'hub', 'glossary', 'help', 'seo', 'access']);
     expect(INTERFACES.developer.sections).toEqual(['tools', 'access']);
     // Root goes everywhere, the tools of the developers included.
-    expect(INTERFACES.root.sections).toEqual(['access', 'moderation', 'feedback', 'hub', 'help', 'tools']);
+    expect(INTERFACES.root.sections).toEqual(['access', 'moderation', 'feedback', 'hub', 'help', 'seo', 'tools']);
     // No role includes another: an admin has no studio, a teacher does not moderate.
     expect(INTERFACES['admin'].sections.includes('studio')).toBe(false);
     expect(INTERFACES['root'].sections.includes('studio')).toBe(false);
     expect(INTERFACES['teacher'].sections.includes('moderation')).toBe(false);
     // The accounts are an admin's or a developer's only with the permission (SECTION_PERMISSIONS).
   expect(SECTION_PERMISSIONS.access).toBe('accounts.manage');
+    // So is the page "SEO".
+    expect(SECTION_PERMISSIONS.seo).toBe('seo.manage');
   });
 
   it('lets everyone who has a part in the product see what is published', () => {

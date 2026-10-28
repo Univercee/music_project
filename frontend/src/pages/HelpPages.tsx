@@ -6,6 +6,7 @@ import { RichMarkdown } from '@/music/text/RichMarkdown';
 import { useGetHelpArticleQuery, useGetHelpIndexQuery } from '@/shared/api/endpoints';
 import type { HelpAudience } from '@/shared/api/types';
 import { isLocale, LOCALE_NAMES, useContentLocale, type Locale } from '@/shared/lib/locale';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { Alert, Card, PageTitle, Spinner } from '@/shared/ui/primitives';
 import { linkButton } from '@/shared/ui/Button';
 
@@ -28,6 +29,7 @@ export function HelpIndexPage() {
   const { t } = useTranslation(['help', 'common']);
   const lang = useContentLocale();
   const index = useGetHelpIndexQuery(lang);
+  usePageTitle(t('title'));
 
   return (
     <>
@@ -74,6 +76,7 @@ export function HelpArticlePage() {
   const { slug = '' } = useParams();
   const lang = useContentLocale();
   const article = useGetHelpArticleQuery({ slug, lang });
+  usePageTitle(article.data?.title);
 
   if (article.isError) {
     return (

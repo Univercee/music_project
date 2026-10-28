@@ -14,6 +14,21 @@ export const LOCALE_STORAGE_KEY = 'easymusic:lang';
  */
 export const LOCALE_COOKIE = 'easymusic_lang';
 
+/**
+ * Where the interface's language comes from, in order (app/i18n.ts): the address
+ * (`?lang=ru`: what search engines link to, one address per language; docs/seo.md), a
+ * choice made on this device, one made at another host or on the front page, the
+ * browser. Only an explicit choice is stored (see rememberLocale): not what was detected,
+ * so the address's language is for this visit.
+ */
+export const LANGUAGE_DETECTION = {
+  order: ['querystring', 'localStorage', 'cookie', 'navigator'],
+  lookupQuerystring: 'lang',
+  lookupLocalStorage: LOCALE_STORAGE_KEY,
+  lookupCookie: LOCALE_COOKIE,
+  caches: [] as string[],
+};
+
 export function isLocale(value: string | null | undefined): value is Locale {
   return (LOCALES as readonly string[]).includes(value ?? '');
 }

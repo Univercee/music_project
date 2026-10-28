@@ -1,0 +1,41 @@
+{
+  "title": "SEO",
+  "subtitle": "搜索引擎能看到什么，以及如何统计访问",
+  "loading": "加载中…",
+  "indexing": {
+    "title": "索引",
+    "label": "允许搜索引擎索引网站",
+    "help": "关闭可暂时关闭整个网站：robots.txt 将禁止一切，页面会声明 noindex。",
+    "forbidden": "此安装的环境禁止索引（APP_SEO_INDEXING 未开启）：无论这里如何选择，搜索引擎都看不到网站。只有生产服务器会开启它。",
+    "robots": "robots.txt",
+    "sitemapFront": "首页的 sitemap.xml",
+    "sitemapApp": "课程的 sitemap.xml"
+  },
+  "metrika": {
+    "title": "Yandex Metrica",
+    "help": "统计只对接受 cookie 的访客启动，且只在首页和学习部分 —— 绝不在 admin. 或 dev.。",
+    "counter": "计数器编号",
+    "counterHint": "Metrica 中计数器地址里的数字。留空：没有计数器。",
+    "counterBad": "计数器编号只能是数字。",
+    "webvisor": "Webvisor（会话录制）",
+    "webvisorHelp": "记录访客的操作。仅在需要时开启：它会收集更多数据。"
+  },
+  "verification": {
+    "title": "网站验证",
+    "help": "Yandex Webmaster 和 Google Search Console 提供的 meta 标签代码：只填 content 的值。",
+    "yandex": "Yandex Webmaster",
+    "yandexHint": "yandex-verification",
+    "google": "Google Search Console",
+    "googleHint": "google-site-verification",
+    "bad": "只能使用拉丁字母、数字、“-” 和 “_”。"
+  },
+  "landing": {
+    "title": "首页",
+    "help": "供搜索引擎使用的首页标题和描述。留空：使用页面自己的文字。",
+    "pageTitle": "标题（{{language}}）",
+    "description": "描述（{{language}}）",
+    "both": "请同时填写标题和描述，或两者都留空。"
+  },
+  "save": "保存",
+  "saved": "已保存。其他服务器将在一分钟内应用这些设置。"
+}
